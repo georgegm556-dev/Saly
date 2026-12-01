@@ -18,9 +18,8 @@ out.fondoInerte=await p.evaluate(()=>document.querySelector('.app').inert===true
 for(let i=0;i<60;i++) await p.keyboard.press('Tab');
 out.tabAtrapado=await p.evaluate(()=>!!document.querySelector('.sheet')?.contains(document.activeElement));
 out.badgeEjemploPerfil=await p.evaluate(()=>document.querySelector('.sheet .tag.warn')?.textContent||'');
-// perfil de ejemplo no reservable en modo Supabase
-await p.click('.sheet .slot:not([disabled])');await p.click('#ctaDoc');await p.waitForTimeout(200);
-out.toastEjemplo=await p.evaluate(()=>document.querySelector('.toast')?.textContent||'');
+// perfil de demostración: se reconoce antes de elegir horario (no hay horarios ni botón de continuar)
+out.demoSinHorarios=await p.evaluate(()=>({horarios:document.querySelectorAll('.sheet .slot').length,continuar:!!document.querySelector('#ctaDoc'),aviso:document.querySelector('#agenda h3')?.textContent}));
 await p.keyboard.press('Escape');await p.waitForTimeout(200);
 out.focoRegresa=await p.evaluate(()=>document.activeElement?.classList.contains('doc-hit'));
 out.fondoActivo=await p.evaluate(()=>document.querySelector('.app').inert===false);
