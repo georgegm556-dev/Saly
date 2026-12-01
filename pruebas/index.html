@@ -168,6 +168,23 @@ textarea.input{min-height:84px;resize:vertical}
 .avatar.xl{width:96px;height:96px;border-radius:28px;font-size:1.8rem}
 .foto-ed{display:flex;gap:14px;align-items:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Splash del logo */
+#splash{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:var(--bg);transition:opacity .28s ease,visibility .28s}
+#splash.sp-fuera{opacity:0;visibility:hidden}
+#splash.sp-fuera .sp-logo{transform:scale(1.06);transition:transform .28s ease}
+.sp-bur{fill:var(--brand)}
+.sp-chk{stroke:var(--on-brand);stroke-dasharray:60;stroke-dashoffset:60}
+.sp-wm{fill:var(--ink)}
+.sp-iso{transform-box:fill-box;transform-origin:30% 90%}
+@media (prefers-reduced-motion:no-preference){
+  .sp-iso{animation:spPop .42s cubic-bezier(.34,1.56,.64,1) both}
+  .sp-chk{animation:spChk .3s .26s ease-out forwards}
+  .sp-wm{animation:spWm .38s .38s cubic-bezier(.2,.8,.2,1) both}
+}
+@media (prefers-reduced-motion:reduce){.sp-chk{stroke-dashoffset:0}}
+@keyframes spPop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spChk{to{stroke-dashoffset:0}}
+@keyframes spWm{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
 /* Credencial */
 .qr-cred{background:#fff;padding:6px;border-radius:10px;width:88px;height:88px;flex:none}
 .qr-cred img,.qr-cred canvas{width:76px!important;height:76px!important;display:block}
@@ -655,6 +672,14 @@ nav button[aria-current="page"] .nav-ic svg{animation:pop .35s var(--ease-pop)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-full{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 259 96%22%3E%3Cpath d=%22M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z%22 fill=%22%235FD3C6%22/%3E%3Cpolyline points=%2231 44 44 57 69 32%22 fill=%22none%22 stroke=%22%230E2A30%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cg transform=%22translate%28101.54 67%29 scale%280.082%29%22 fill=%22%23ffffff%22%3E%3Cpath d=%22M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z%22/%3E%3C/g%3E%3C/svg%3E")}}
 </style>
 
+<div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
+<script>
+/* Animación del logo al abrir: ~1 s. Se quita en cuanto la app está lista (mínimo 1 s, máximo 2.5 s). */
+(function(){var t0=Date.now(),hecho=false,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,MIN=rm?300:950;
+window.quitarSplash=function(){if(hecho)return;hecho=true;var e=document.getElementById('splash');if(!e)return;
+  setTimeout(function(){e.classList.add('sp-fuera');setTimeout(function(){e.remove()},300)},Math.max(0,MIN-(Date.now()-t0)))};
+setTimeout(window.quitarSplash,2500)})();
+</script>
 <div class="app">
   <header class="top">
     <div class="top-row">
@@ -1204,6 +1229,7 @@ let ST;
 function loadScript(src){return new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)})}
 // Página que ve quien escanea el QR de la credencial (consultorio, laboratorio). No requiere cuenta.
 async function verCredencial(sb,code){
+  window.quitarSplash&&quitarSplash();
   $('#nav').hidden=true; const v=$('#view'); v.innerHTML='<div class="card elev empty"><p class="muted">Verificando credencial…</p></div>';
   let r=null; if(/^[0-9a-f-]{36}$/i.test(code)){try{const {data,error}=await sb.rpc('verificar_credencial',{p_codigo:code}); if(!error) r=data}catch(e){}}
   const ahora=new Date(), hhmm=String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
@@ -1268,7 +1294,7 @@ function start(store){
   store.onDoctores&&store.onDoctores(list=>{DOCS_DB=list.map(mapDoc);S.docsCargados=true;if(S.ready)render(true)});
   if(S.rol==='medico'){
     S.tab='agenda'; S.citasDoc=[]; S.miDoc=undefined;
-    let pend=3; const fin=()=>{if(--pend===0){S.ready=true;render()}}; const f={m:true,o:true,r:true};
+    let pend=3; const fin=()=>{if(--pend===0){S.ready=true;render();window.quitarSplash&&quitarSplash()}}; const f={m:true,o:true,r:true};
     store.onMiDoc(d=>{const nuevo=!S.miDoc&&d;if(S.miDoc&&d&&(S.miDoc.verificado!==d.verificado||S.miDoc.verificacionNota!==d.verificacionNota))S.verif=undefined;S.miDoc=d;if(nuevo)store.refresh('citasdoc');if(f.m){f.m=false;fin()}else render(true)});
     store.onOcupados(list=>{fijaOcupados(list);if(f.o){f.o=false;fin()}else{render(true);refreshSheetSlots()}});
     store.onResenas(r=>{S.resenas=r;if(f.r){f.r=false;fin()}else{render(true);refreshSheetSlots()}});
@@ -1276,7 +1302,7 @@ function start(store){
     if(S.volvioTarjeta){toast('Tarjeta registrada. Tu perfil se actualizará en unos segundos.');S.tab='pagosmed';[3000,8000].forEach(t=>setTimeout(()=>store.refresh('midoc'),t))}
     if(store.go) store.go(); return;
   }
-  let pending=4; const done=()=>{if(--pending===0){S.ready=true;render();retomarPendiente()}};
+  let pending=4; const done=()=>{if(--pending===0){S.ready=true;render();retomarPendiente();window.quitarSplash&&quitarSplash()}};
   let first={p:true,c:true,o:true,r:true};
   const fijaPerfil=p=>{S.perfil=p||(store.modo!=='supabase'||store.invitado?INVITADO:null); if(p&&S.pantalla==='onb')S.pantalla=null};
   store.onPerfil(p=>{const antes=esInvitado();fijaPerfil(p); if(first.p){first.p=false;done()} else {render(); if(antes&&!esInvitado())retomarPendiente()}});
