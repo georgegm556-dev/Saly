@@ -6,7 +6,7 @@
 //   STRIPE_SECRET_KEY   clave secreta de Stripe (sk_test_... o sk_live_...)
 //   PRICE_INDIVIDUAL    id del precio del Plan Individual (price_...)
 //   PRICE_FAMILIAR      id del precio del Plan Familiar (price_...)
-//   SITE_URL            https://georgegm556-dev.github.io/health-digital/
+//   SITE_URL            https://georgegm556-dev.github.io/saly/
 // SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los pone Supabase automáticamente.
 
 import Stripe from "npm:stripe@17.7.0";

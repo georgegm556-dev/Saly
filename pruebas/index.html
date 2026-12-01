@@ -2014,7 +2014,7 @@ async function descargarPDF(id){
   for(const [h,t] of caps){ if(y>H*0.6){doc.addPage();y=M+8} y+=8; linea(h,15,true,4); for(const p of t.split(/\n\n+/)) linea(p.replace(/\*\*/g,''),11,false,6) }
   y+=10; linea('Información general. No sustituye la consulta con un profesional de la salud. Contenido de muestra de Saly.',8,false);
   const n=doc.getNumberOfPages(); for(let i=2;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,130,135);doc.text(`${e.t} · Saly`,M,H-18);doc.text(String(i-1),W-M,H-18,{align:'right'})}
-  const blob=doc.output('blob'); const nombre=`${e.id}-health-digital.pdf`;
+  const blob=doc.output('blob'); const nombre=`${e.id}-saly.pdf`;
   try{
     if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads'); if(!dl){toast('La descarga no está disponible aquí. Ábrelo desde el enlace público de la app.');return} await dl.save({filename:nombre,data:blob}); toast('PDF guardado.'); return}
     const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000); toast('PDF descargado.');
@@ -2486,7 +2486,7 @@ function calendarioHTML(c){
 function descargarICS(c){
   const [a,b]=calFechas(c); const t=calTexto(c); const x=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m);
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Saly//Citas//ES','BEGIN:VEVENT','UID:'+(c.folio||uid())+'@saly','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=America/Mexico_City:'+a,'DTEND;TZID=America/Mexico_City:'+b,'SUMMARY:'+x(t.titulo),'DESCRIPTION:'+x(t.detalle),'LOCATION:'+x(t.lugar),'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Recordatorio de tu cita','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); const el=document.createElement('a'); el.href=url; el.download='cita-health-digital.ics'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); const el=document.createElement('a'); el.href=url; el.download='cita-saly.ics'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 function nuevoFolio(){return 'HD'+Date.now().toString(36).toUpperCase().slice(-6)}
 

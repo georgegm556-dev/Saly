@@ -13,7 +13,7 @@ Tiempo aproximado: 15 minutos. No necesitas saber programar.
 
 1. Entra a **supabase.com** y crea una cuenta. Usa el correo de Health Digital.
 2. Presiona **New project**.
-   - Name: `health-digital`
+   - Name: `saly`
    - Database password: genera una y guárdala en un lugar seguro.
    - Region: **East US (North Virginia)**, que es la más cercana a México.
 3. Espera 1 o 2 minutos a que termine de crearse.

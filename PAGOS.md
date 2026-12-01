@@ -51,7 +51,7 @@ Tiempo aproximado: 30 a 40 minutos.
 | `STRIPE_SECRET_KEY` | tu clave `sk_test_...` |
 | `PRICE_INDIVIDUAL` | el `price_...` del Plan Individual |
 | `PRICE_FAMILIAR` | el `price_...` del Plan Familiar |
-| `SITE_URL` | `https://georgegm556-dev.github.io/health-digital/` |
+| `SITE_URL` | `https://georgegm556-dev.github.io/saly/` |
 | `CRON_SECRET` | una contraseña larga que tú inventes, por ejemplo `hd-cobro-7Kq2-9fXz-2026`. Protege el cobro mensual |
 
 3. Guarda.
