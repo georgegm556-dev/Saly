@@ -1,13 +1,15 @@
 // Prueba de la actualización 9 en la app: menú de 4, síntomas, recomendados, membresía Plus, enlace/QR del médico, origen y anticipo.
 import {chromium} from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'fs';
-const D='/tmp/claude-0/-home-claude/4541fbf9-33c8-5596-91a5-5a22d9b8083f/scratchpad/';
+import path from 'path';
+const AQUI=path.dirname(new URL(import.meta.url).pathname);
+const D=process.env.CAPTURAS_T18||'/tmp/';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}).catch(()=>chromium.launch());
 const out={};const errs=[];
 const ctx=await b.newContext({viewport:{width:390,height:844}});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.route('**/supabase.js',r=>r.fulfill({body:fs.readFileSync(D+'scripts/mock5.js','utf8'),contentType:'text/javascript'}));
-const src=fs.readFileSync(process.argv[2]||D+'health-digital.html','utf8').replace("SUPABASE_URL: ''","SUPABASE_URL: 'https://example.supabase.co'").replace("SUPABASE_ANON_KEY: ''","SUPABASE_ANON_KEY: 'x'");
+await p.route('**/supabase.js',r=>r.fulfill({body:fs.readFileSync(AQUI+'/mock5.js','utf8'),contentType:'text/javascript'}));
+const src=fs.readFileSync(process.argv[2]||'index.html','utf8').replace(/SUPABASE_URL: '[^']*'/,"SUPABASE_URL: 'https://example.supabase.co'").replace(/SUPABASE_ANON_KEY: '[^']*'/,"SUPABASE_ANON_KEY: 'x'");
 await p.route('https://app.test/**',r=>r.fulfill({body:'<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>'+src+'</body></html>',contentType:'text/html'}));
 await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',r=>r.fulfill({body:fs.readFileSync('/tmp/qrpkg/package/qrcode.min.js','utf8'),contentType:'text/javascript'}));
 await p.goto('https://app.test/');await p.waitForTimeout(800);
