@@ -35,7 +35,7 @@ def build(src, url, key, pruebas=False):
     s = re.sub(r"  SUPABASE_URL: '[^']*',", "  SUPABASE_URL: '%s'," % url, s, count=1)
     s = re.sub(r"  SUPABASE_ANON_KEY: '[^']*',", "  SUPABASE_ANON_KEY: '%s'," % key, s, count=1)
     if pruebas:
-        s = s.replace('<title>Health Digital</title>', '<title>Health Digital · PRUEBAS</title>\n<meta name="robots" content="noindex,nofollow">', 1)
+        s = s.replace('<title>Saly</title>', '<title>Saly · PRUEBAS</title>\n<meta name="robots" content="noindex,nofollow">', 1)
         s += ('\n<div aria-hidden="true" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;background:#B45309;color:#fff;'
               'font:600 11px/1.4 system-ui,sans-serif;padding:2px 10px;border-radius:0 0 8px 8px;pointer-events:none;letter-spacing:.04em">'
               'PROYECTO DE PRUEBAS · datos ficticios</div>\n')
