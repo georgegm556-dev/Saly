@@ -167,6 +167,18 @@ textarea.input{min-height:84px;resize:vertical}
 .avatar.xl{width:96px;height:96px;border-radius:28px;font-size:1.8rem}
 .foto-ed{display:flex;gap:14px;align-items:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Tarjeta Saly */
+.sellos{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 6px}
+.sello{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.sello-c{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line);color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;background:var(--surface)}
+.sello-c svg{width:22px;height:22px}
+.sello.on .sello-c{border:0;background:var(--brand);color:var(--on-brand)}
+.sello.medio .sello-c{border-style:solid;border-color:var(--brand);background:linear-gradient(90deg,var(--brand-soft,var(--surface-2)) 50%,var(--surface) 50%)}
+.sello-p{font-size:.6875rem;line-height:1.2;color:var(--muted)}
+.sello.on .sello-p{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.sello.on .sello-c{animation:selloIn .35s ease-out both}}
+@keyframes selloIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.cupon-box{background:var(--surface-2);border:0;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .redes-ed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (max-width:380px){.redes-ed{grid-template-columns:1fr}}
 .sede{display:flex;gap:5px;align-items:flex-start;color:var(--ink);font-weight:500}
@@ -1015,6 +1027,9 @@ function SupabaseStore(sb,user){
     async confirmarAsistencia(id,v){chk(await sb.rpc('confirmar_asistencia',{p_cita:id,p_valor:v}));await refetch('citas')},
     async cancelarPorMedico(id){chk(await sb.rpc('cancelar_por_medico',{p_cita:id}));await refetch('citasdoc');await refetch('ocupados')},
     async estadoCuenta(desde,hasta){return chk(await sb.rpc('estado_cuenta',{p_desde:desde,p_hasta:hasta})).map(toCamel)},
+    // Tarjeta Saly: si la base no tiene la actualización 10, regresa null y la tarjeta no se muestra.
+    async lealtad(){const {data,error}=await sb.rpc('mi_lealtad');return error?null:data},
+    async usarCupon(cita,cupon){const {data,error}=await sb.rpc('usar_cupon',{p_cita:cita,p_cupon:cupon});await refetch('citas');if(error) throw error;return toCamel(data)},
     async cobros(){return chk(await sb.from('cobros_medicos').select('*').order('periodo_inicio',{ascending:false})).map(toCamel)},
     go(){ch.subscribe()}, stop(){try{sb.removeChannel(ch)}catch(e){} for(const k in L) L[k]=[]},
     onPerfil:on('perfil'), onCitas:on('citas'), onOcupados:on('ocupados'), onResenas:on('resenas'),
@@ -1075,7 +1090,7 @@ async function leerFlags(sb){
   const {data,error}=await sb.from('config_plataforma').select('clave,valor');
   if(error) return {cobertura:false,venta:false,anticipo:false};   // sin la actualización 7: apagado por seguridad
   const v=k=>(data.find(x=>x.clave===k)||{}).valor===true; const num=(k,d)=>{const x=Number((data.find(y=>y.clave===k)||{}).valor);return x>0?x:d};
-  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200)}}
+  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10)}}
 function GuestStore(sb){
   const L={ocupados:[],resenas:[],doctores:[]};
   const fetchers={
@@ -1126,6 +1141,33 @@ const coberturaOn=()=>!!(S.flags&&S.flags.cobertura);
 const ventaOn=()=>!!(S.flags&&S.flags.venta);
 const anticipoOn=()=>!!(S.flags&&S.flags.anticipo)&&S.store&&S.store.modo==='supabase';
 const montoAnticipo=()=>(S.flags&&S.flags.montoAnticipo)||200;
+/* Tarjeta Saly: 1 sello por consulta agendada en Saly y atendida; 10 sellos por tarjeta; vencen a los 12 meses.
+   El servidor cuenta los sellos y guarda los beneficios; aquí solo se muestran. */
+const lealtadOn=()=>!!(S.flags&&S.flags.lealtad)&&S.store&&S.store.modo==='supabase'&&!!ST&&!!ST.lealtad&&!esInvitado();
+const PREMIO_CORTO={ebook10:'E-books 10%',lab5:'Labs 5%',ebook15:'E-books 15%',consulta10:'Consulta 10%',lab10:'Labs 10%',ebook_gratis:'E-book gratis',lab15:'Labs 15%',ebook20:'E-books 20%',membresia50:'Plus 50%'};
+const cuponConsulta=()=>S.lealtad&&S.lealtad.activa?(S.lealtad.cupones||[]).find(u=>u.tipo==='consulta10'&&u.estado==='disponible'):null;
+async function cargarLealtad(force){
+  if(!lealtadOn()||S._lealBusy) return; if(!force&&S.lealtad&&Date.now()-S.lealtad._t<60e3) return;
+  S._lealBusy=true; let r=null; try{r=await ST.lealtad()}catch(e){}
+  S._lealBusy=false; S.lealtad={...(r||{activa:false}),_t:Date.now()};
+  if(r&&r.activa){const k='saly_sellos_'+(ST.uid||''), tot=(Number(r.tarjeta)-1)*10+Number(r.sellos), prev=Number(lsGet(k));
+    if(lsGet(k)!==null&&tot>prev) toast(tot-prev>=2?'Sumaste sellos a tu Tarjeta Saly.':'Sumaste un sello a tu Tarjeta Saly.'); lsSet(k,String(tot))}
+  if(S.sheet) renderSheet(); else if(['perfil','citas'].includes(S.tab)) render(true);
+}
+function cuponBoxHTML(citaId,precio){const pct=Math.round(((S.flags&&S.flags.pctLealtad)||0.10)*100), desc=Math.round(precio*pct/100);
+  return `<div class="card cupon-box"><p class="small"><b>Tienes ${pct}% de descuento</b> de tu Tarjeta Saly: pagarías ${money(precio-desc)} en vez de ${money(precio)}. Lo paga Saly, no tu médico.</p><button class="btn btn-soft btn-sm" data-act="usarCupon" data-v="${citaId}">Usar mi ${pct}% en esta cita</button></div>`}
+function tarjetaSalyHTML(){const L=S.lealtad; if(!L||!L.activa) return '';
+  const n=Number(L.sellos)||0, niv=L.niveles||[], sig=niv.find(x=>x.nivel>n);
+  const fechaCorta=t=>{const d=new Date(t);return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear()};
+  const cup=(L.cupones||[]).filter(u=>u.tipo==='consulta10'), tienda=(L.cupones||[]).filter(u=>u.tipo!=='consulta10');
+  return `<div class="card elev stack tarjeta-saly" id="tarjetaSaly"><div class="section-head"><h3>Tu tarjeta Saly</h3><span class="small muted">${Number(L.tarjeta)>1?'Tarjeta '+L.tarjeta+' · ':''}${n%1?n.toFixed(1):n} de 10 sellos</span></div>
+    <p class="small muted">Ganas un sello por cada consulta que agendas en Saly y a la que asistes. Cada sello abre un beneficio.</p>
+    <ol class="sellos" aria-label="Sellos de tu tarjeta">${niv.map(x=>{const on=n>=x.nivel, medio=!on&&n>=x.nivel-0.5;
+      return `<li class="sello${on?' on':medio?' medio':''}" title="${esc(x.titulo)}"><span class="sello-c">${on?I.check:x.nivel}</span><span class="sello-p">${esc(PREMIO_CORTO[x.tipo]||x.titulo)}</span><span class="sr-only">${on?'ganado':'pendiente'}: ${esc(x.titulo)}</span></li>`}).join('')}</ol>
+    <p class="small">${sig?`Siguiente beneficio: <b>${esc(sig.titulo)}</b> al llegar a ${sig.nivel} ${sig.nivel===1?'sello':'sellos'}.`:'<b>¡Completaste tu tarjeta!</b> Tu siguiente consulta atendida empieza una nueva.'}</p>
+    ${cup.length?`<div class="list cupones">${cup.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':'Úsalo en una cita agendada en Saly, desde Mis citas'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.tipo==='consulta10'&&u.estado==='disponible'?'<span class="tag ok">Disponible</span>':u.estado==='reservado'?'<span class="tag">Aplicado</span>':''}</div>`).join('')}</div>`:''}
+    ${tienda.length?`<p class="small"><b>Guardados para la tienda</b> <span class="tag">Próximamente</span><br><span class="muted">${tienda.map(u=>esc(u.titulo)).join(' · ')}</span></p>`:''}
+    <p class="small muted">Los sellos y beneficios vencen a los 12 meses. Los descuentos los paga Saly: tu médico recibe su precio completo. Las citas por el enlace propio del médico no suman sellos.</p></div>`}
 // Enlace o QR del médico (?m=id): las citas con ese médico cuentan como "su paciente" (0% de comisión). El servidor lo vuelve a validar.
 function guardarEnlace(id){lsSet('hd_enlace',JSON.stringify({doc:id,t:Date.now()}))}
 function origenPara(id){try{const x=JSON.parse(lsGet('hd_enlace')||'null'); if(x&&x.doc===id&&Date.now()-x.t<90*864e5) return 'enlace_medico'}catch(e){} return 'app'}
@@ -1137,7 +1179,8 @@ function abrirEnlace(){const id=S.abrirDoc; if(!id||S.sheet||S.rol==='medico'||S
 const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medico_no_disponible:'Este profesional no está disponible para reservar en este momento.',
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
-  cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.'};
+  cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
+  cupon_invalido:'Ese beneficio ya no está disponible.',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.'};
 const errTxt=(e,def)=>ERR_TXT[e&&(e.message||e.code)]||def;
 // Inicio de un horario (CDMX, UTC−6 sin horario de verano desde 2022). Pendiente: zona por sede.
 const instante=(fecha,hora)=>new Date(fecha+'T'+hora+':00-06:00').getTime();
@@ -1556,12 +1599,12 @@ function politicaTxt({fecha,hora,anticipo,precio}){
 }
 function pagoTxt(c){
   if(c.cubierta) return 'Incluida en tu membresía';
-  const a=Number(c.anticipo)||0, e=c.anticipoEstado;
-  if(e==='pagado') return `Anticipo pagado ${esc(money(a))} · ${esc(money(Math.max(0,c.precio-a)))} en consulta`;
-  if(e==='pendiente') return `Anticipo de ${esc(money(a))} por pagar · ${esc(money(Math.max(0,c.precio-a)))} en consulta`;
+  const a=Number(c.anticipo)||0, e=c.anticipoEstado, ds=Number(c.descuento)||0, p=c.precio-ds, tx=ds?` · incluye ${esc(money(ds))} de descuento de tu Tarjeta Saly`:'';
+  if(e==='pagado') return `Anticipo pagado ${esc(money(a))} · ${esc(money(Math.max(0,p-a)))} en consulta`+tx;
+  if(e==='pendiente') return `Anticipo de ${esc(money(a))} por pagar · ${esc(money(Math.max(0,p-a)))} en consulta`+tx;
   if(e==='reembolso_pendiente') return `Devolución en proceso: ${esc(money(a))} a la tarjeta con la que pagaste`;
   if(e==='reembolsado') return `Anticipo de ${esc(money(a))} devuelto`;
-  return esc(money(c.precio))+(c.modalidad==='Videoconsulta'?' · pago directo al profesional':' en consultorio');
+  return esc(money(p))+(c.modalidad==='Videoconsulta'?' · pago directo al profesional':' en consultorio')+tx;
 }
 // La app todavía no crea salas de video: el profesional comparte su propio enlace.
 const VIDEO_TXT='El profesional te enviará el enlace de la videollamada antes de la cita. La app todavía no crea la sala de video.';
@@ -1582,7 +1625,8 @@ function citaCard(c){
       <dt>Folio</dt><dd class="num">${esc(c.folio)}</dd>
     </dl>
     ${S.confirmCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> El horario quedará libre para otros pacientes${c.cubierta?' y se te devolverá la consulta de tu membresía':''}.${c.anticipoEstado==='pagado'?(citaTime(c)-Date.now()>=864e5?` Te devolveremos el anticipo de ${money(c.anticipo)} a tu tarjeta.`:` Ya pasó la fecha límite (${fmtLimite(citaTime(c)-864e5)}): el anticipo de ${money(c.anticipo)} no se devuelve.`):''}</p><div class="row"><button class="btn btn-danger btn-sm" data-act="cancelarSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="cancelarNo">No, mantenerla</button></div></div>`:
-    futura?`${c.anticipoEstado==='pendiente'?(S.pagoEnProceso===c.id?`<div class="confirm-box" role="status"><p class="small"><b>Estamos confirmando tu pago con Stripe.</b> Tu cita queda confirmada cuando lo recibamos; esto suele tardar unos segundos. Si no cambia en unos minutos, revisa tu correo de Stripe antes de volver a pagar.</p></div>`:`<div class="confirm-box"><p class="small"><b>Falta pagar tu anticipo.</b> ${c.creado?`El horario está apartado hasta las ${(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(new Date(c.creado).getTime()+20*60e3))}; después se libera.`:'Si no se paga en 20 minutos desde que reservaste, el horario se libera.'}</p><button class="btn btn-primary btn-sm" data-act="pagarAnticipo" data-v="${c.id}">Pagar anticipo de ${money(c.anticipo)}</button></div>`):''}${c.anticipoEstado==='pagado'&&S.pagoEnProceso===c.id?`<div class="note" role="status">${I.check}<span><b>Pago confirmado.</b> Tu cita está confirmada.</span></div>`:''}${c.anticipoEstado==='pagado'?`<p class="small muted">${politicaTxt({fecha:c.fecha,hora:c.hora,anticipo:c.anticipo,precio:c.precio})}</p>`:''}${calendarioHTML({...c,min:((d.servicios||[]).find(x=>x.n===c.servicio)||{min:30}).min})}<div class="row"><button class="btn btn-ghost btn-sm" style="flex:1" data-act="reprogramar" data-v="${c.id}">Reprogramar</button><button class="btn btn-danger btn-sm" style="flex:1" data-act="cancelar" data-v="${c.id}">Cancelar</button></div>
+    futura?`${c.anticipoEstado==='pendiente'?(S.pagoEnProceso===c.id?`<div class="confirm-box" role="status"><p class="small"><b>Estamos confirmando tu pago con Stripe.</b> Tu cita queda confirmada cuando lo recibamos; esto suele tardar unos segundos. Si no cambia en unos minutos, revisa tu correo de Stripe antes de volver a pagar.</p></div>`:`<div class="confirm-box"><p class="small"><b>Falta pagar tu anticipo.</b> ${c.creada?`El horario está apartado hasta las ${(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(new Date(c.creada).getTime()+20*60e3))}; después se libera.`:'Si no se paga en 20 minutos desde que reservaste, el horario se libera.'}</p><button class="btn btn-primary btn-sm" data-act="pagarAnticipo" data-v="${c.id}">Pagar anticipo de ${money(c.anticipo)}</button></div>`):''}${c.anticipoEstado==='pagado'&&S.pagoEnProceso===c.id?`<div class="note" role="status">${I.check}<span><b>Pago confirmado.</b> Tu cita está confirmada.</span></div>`:''}${c.anticipoEstado==='pagado'?`<p class="small muted">${politicaTxt({fecha:c.fecha,hora:c.hora,anticipo:c.anticipo,precio:c.precio})}</p>`:''}${calendarioHTML({...c,min:((d.servicios||[]).find(x=>x.n===c.servicio)||{min:30}).min})}<div class="row"><button class="btn btn-ghost btn-sm" style="flex:1" data-act="reprogramar" data-v="${c.id}">Reprogramar</button><button class="btn btn-danger btn-sm" style="flex:1" data-act="cancelar" data-v="${c.id}">Cancelar</button></div>
+      ${lealtadOn()&&!c.cubierta&&!(Number(c.descuento)>0)&&c.origen!=='enlace_medico'&&c.anticipoEstado!=='pendiente'&&cuponConsulta()?cuponBoxHTML(c.id,c.precio):''}
       ${S.store.modo!=='supabase'?`<button class="link small" data-act="simular" data-v="${c.id}" style="align-self:flex-start">Demo: marcar como atendida</button>`:''}`:
     (S.store.modo==='supabase'&&c.estado==='confirmada'&&!c.asistenciaPaciente&&citaTime(c)<=Date.now()&&Date.now()-citaTime(c)<7*864e5)?`<div class="card" style="background:var(--surface-2);border:0"><p class="small"><b>¿Asististe a esta consulta?</b> Nos ayuda a mantener la calidad del directorio.</p><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|asistio">Sí asistí</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|no_asistio">No asistí</button></div></div>`:
     puedeOpinar?`<button class="btn btn-soft btn-sm" data-act="opinar" data-v="${c.id}">${I.star} Calificar consulta</button>`:
@@ -1590,6 +1634,7 @@ function citaCard(c){
   </article>`;
 }
 function viewCitas(){
+  if(lealtadOn()) setTimeout(()=>cargarLealtad(),0);
   if(esInvitado()) return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Aquí verás tus próximas citas y tu historial.</p></section>
     <div class="card elev empty">${I.cal}<h3>Entra para ver tus citas</h3><p class="small muted">Puedes buscar médicos y ver sus horarios sin cuenta. Solo te pedimos entrar al momento de agendar.</p>
     <div class="row" style="gap:8px;justify-content:center"><button class="btn btn-primary btn-sm" data-act="entrar">Entrar</button><button class="btn btn-ghost btn-sm" data-act="tab" data-v="descubrir">Buscar médico</button></div></div>`;
@@ -1686,6 +1731,7 @@ function viewPerfil(){
     <div class="card elev list"><button data-act="aviso"><span class="li-ic">${I.shield}</span><span class="grow"><b>Privacidad y seguridad</b><span class="small muted" style="display:block">Aviso de privacidad y cómo protegemos tus datos</span></span>${I.chev}</button></div>`}
   const P=S.perfil; const ini=(P.nombre||'?').split(' ').map(x=>x[0]).slice(0,2).join('');
   return `<section class="row" style="gap:14px"><div class="avatar lg" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}</div><div style="min-width:0"><h1>${esc(P.nombre)}</h1><p class="muted small">${esc(P.email||P.telefono||'Completa tus datos de contacto')}</p>${P.plan?`<span class="tag ok" style="margin-top:4px">${esc(PLANES[P.plan].nombre)}</span>`:''}</div></section>
+  ${lealtadOn()?(setTimeout(()=>cargarLealtad(),0),tarjetaSalyHTML()):''}
   <div class="perfil-grid"><div class="card elev list">
     <button data-act="editarPerfil"><span class="li-ic">${I.user}</span><span class="grow"><b>Mis datos</b><span class="small muted" style="display:block">Nombre, teléfono y correo</span></span>${I.chev}</button>
     <button data-act="seguros"><span class="li-ic">${I.umbrella}</span><span class="grow"><b>Mis seguros</b><span class="small muted" style="display:block">${P.seguros&&P.seguros.length?esc(P.seguros.join(', ')):'Agrega tu aseguradora'}</span></span>${I.chev}</button>
@@ -2079,11 +2125,14 @@ function bannerDoc(){const d=S.miDoc;
     ${filaPaso(d.tarjetaOk?'aprobado':'pendiente','4. Tarjeta para tu comisión','Solo se cobra el 10% + IVA de las consultas atendidas, una vez al mes. Hoy no se cobra nada.',d.tarjetaOk?'':`<button class="btn btn-primary btn-sm" style="align-self:flex-start" data-act="docTarjeta">${I.card} Registrar tarjeta</button>`)}
   </div>${opcionalesHTML(d)}`;
 }
+// Lo que el médico cobra en consultorio: precio − anticipo pagado en Saly − descuento Tarjeta Saly (ambos se los acredita Saly).
+function cobroConsultorio(c){const ds=Number(c.descuento)||0, an=c.anticipoEstado==='pagado'?Number(c.anticipo)||0:0;
+  return `${money(Math.max(0,c.precio-ds-an))} en consultorio${an?` (anticipo de ${money(an)} pagado en Saly)`:''}${ds?` · el paciente usa 10% de su Tarjeta Saly: Saly te acredita ${money(ds)}`:''}`}
 function citaDocCard(c,modo){
   const dt=parseYmd(c.fecha); const [k,lbl,cls]=estadoCom(c);
   return `<article class="card elev cita">
     <div class="cita-when"><div class="cal"><span>${MESES[dt.getMonth()]}</span><b class="num">${dt.getDate()}</b></div>
-      <div style="min-width:0;flex:1"><div class="row between wrap" style="gap:6px;align-items:flex-start"><h3>${esc(c.paciente)}</h3><span class="${cls}">${lbl}</span></div><p class="small"><b class="num">${esc(relDia(c.fecha))} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.cubierta?'Membresía Saly':money(c.precio)+' en consultorio'}</p></div></div>
+      <div style="min-width:0;flex:1"><div class="row between wrap" style="gap:6px;align-items:flex-start"><h3>${esc(c.paciente)}</h3><span class="${cls}">${lbl}</span></div><p class="small"><b class="num">${esc(relDia(c.fecha))} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.cubierta?'Membresía Saly':cobroConsultorio(c)}</p></div></div>
     ${c.motivo?`<p class="small"><b>Motivo:</b> ${esc(c.motivo)}</p>`:''}
     ${modo==='confirmar'?`<p class="small muted">¿El paciente asistió? Tienes 72 horas para marcarlo. Si no marcas nada, la consulta cuenta como atendida.</p><div class="row"><button class="btn btn-primary btn-sm" style="flex:1" data-act="docAsis" data-v="${c.id}|asistio">${I.check} Asistió</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="docAsis" data-v="${c.id}|no_asistio">No asistió</button></div>`:''}
     ${modo==='proxima'?(S.docCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> Avisaremos al paciente y el horario quedará libre. Las cancelaciones frecuentes afectan tu calificación.</p><div class="row"><button class="btn btn-danger btn-sm" data-act="docCancelSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="docCancelNo">No</button></div></div>`:`<button class="link small" style="align-self:flex-start;color:var(--danger)" data-act="docCancel" data-v="${c.id}">Cancelar cita</button>`):''}
@@ -2109,7 +2158,7 @@ async function cargarCuenta(off){const [a,b]=rangoMes(off);S.cuenta={off,cargand
 function viewDocPagos(){
   const d=S.miDoc; const off=S.cuentaOff||0; if(!S.cuenta||S.cuenta.off!==off){setTimeout(()=>cargarCuenta(off),0)}
   const cu=S.cuenta&&S.cuenta.off===off?S.cuenta:{cargando:true,filas:[]}; const [,,nombreMes]=rangoMes(off);
-  const f=cu.filas||[]; const sum=k=>f.reduce((a,x)=>a+Number(x[k]||0),0); const com=sum('comision'),cred=sum('credito'),iva=Math.round(com*16)/100,ant=sum('anticipo'),neto=com+iva-cred-ant;
+  const f=cu.filas||[]; const sum=k=>f.reduce((a,x)=>a+Number(x[k]||0),0); const com=sum('comision'),cred=sum('credito'),iva=Math.round(com*16)/100,ant=sum('anticipo'),dsc=sum('descuento'),neto=com+iva-cred-ant-dsc;
   const n=e=>f.filter(x=>x.estado===e).length;
   return `<section class="stack" style="gap:6px"><h1>Pagos</h1><p class="muted">Sin mensualidad. 10% + IVA por consulta atendida que llega por la app. Tus propios pacientes: 0%.</p></section>
   <div class="card elev stack"><div class="row between"><h3>Tarjeta para comisiones</h3>${d.tarjetaOk&&!d.suspendido?'<span class="tag ok">Registrada</span>':'<span class="tag warn">Pendiente</span>'}</div>
@@ -2124,10 +2173,11 @@ function viewDocPagos(){
       <dt>IVA 16% de la comisión</dt><dd class="num">${money(iva.toFixed(2))}</dd>
       <dt>A tu favor por membresías (90%)</dt><dd class="num" style="white-space:nowrap">−&nbsp;${money(cred.toFixed(2))}</dd>
       ${ant?`<dt>Anticipos que pagaron tus pacientes</dt><dd class="num" style="white-space:nowrap">−&nbsp;${money(ant.toFixed(2))}</dd>`:''}
+      ${dsc?`<dt>Descuentos Tarjeta Saly (los paga Saly)</dt><dd class="num" style="white-space:nowrap">−&nbsp;${money(dsc.toFixed(2))}</dd>`:''}
       <dt><b>${neto>=0?'Total a cobrar':'Saldo a tu favor'}</b></dt><dd class="num"><b>${money(Math.abs(neto).toFixed(2))}</b></dd>
     </dl>
     ${n('por_confirmar')||n('en_revision')?`<p class="small muted">${n('por_confirmar')?`${n('por_confirmar')} por marcar asistencia. `:''}${n('en_revision')?`${n('en_revision')} en revisión: tú marcaste "no asistió" y el paciente dice que sí. Saly las revisa antes del cobro.`:''}</p>`:''}
-    ${f.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th class="r">Comisión</th></tr></thead><tbody>${f.map(x=>`<tr><td class="num">${esc(fmtCorta(x.fecha))} ${esc(x.hora)}</td><td>${esc(x.paciente)}${x.cubierta?' <span class="tag ok">Membresía</span>':''}</td><td>${esc(ESTADO_TXT[x.estado]||x.estado)}</td><td class="r num">${Number(x.comision)?money(Number(x.comision).toFixed(2)):Number(x.credito)?'+'+money(Number(x.credito).toFixed(2)):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Sin consultas en este mes.</p>'}`}
+    ${f.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th class="r">Comisión</th></tr></thead><tbody>${f.map(x=>`<tr><td class="num">${esc(fmtCorta(x.fecha))} ${esc(x.hora)}</td><td>${esc(x.paciente)}${x.cubierta?' <span class="tag ok">Membresía</span>':''}${Number(x.descuento)?' <span class="tag">Tarjeta Saly</span>':''}</td><td>${esc(ESTADO_TXT[x.estado]||x.estado)}</td><td class="r num">${Number(x.comision)?money(Number(x.comision).toFixed(2)):Number(x.credito)?'+'+money(Number(x.credito).toFixed(2)):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Sin consultas en este mes.</p>'}`}
   </div>
   ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${c.consultas} consultas${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor (transferencia pendiente)',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span></div>`).join('')}</div></div>`:''}
   <div class="card stack"><h3>Cómo se calcula</h3><ul class="reglas">
@@ -2141,6 +2191,7 @@ function viewDocPagos(){
     <li><b>Revisión:</b> si marcas "no asistió" y el paciente confirma que sí fue, Saly lo revisa y te avisa antes de cobrar. Nada en revisión se cobra.</li>
     <li><b>Rechazo de tarjeta:</b> te avisamos y reintentamos en el siguiente cierre. Solo después de dos rechazos seguidos se pausa tu perfil.</li>
     <li><b>Membresía:</b> el paciente no te paga a ti; Saly te acredita el 90% y lo descuenta de tu cobro.</li>
+    ${S.flags&&S.flags.lealtad?'<li><b>Tarjeta Saly:</b> si el paciente usa su 10% de descuento, te paga 10% menos en consultorio y Saly te acredita esa diferencia completa en tu cierre.</li>':''}
   </ul><button class="link small" data-act="terminosMed" style="align-self:flex-start">Leer términos completos</button></div>`;
 }
 function miEnlace(d){return location.origin+location.pathname+'?m='+encodeURIComponent(d.id)}
@@ -2247,7 +2298,8 @@ function sheetDoctor(s){
   const d=docById(s.id); const c=calif(d.id);
   if(s.paso==='listo'){
     return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok"><div class="ring">${I.check}</div><h2>¡Listo, tu cita está confirmada!</h2><p class="muted">${esc(fmtLarga(s.fecha))} a las ${esc(s.hora)}</p></div>
-      <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money(s.precioFinal||servDe(d,s.serv).p)}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>En consulta</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
+      <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(10% Tarjeta Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>En consulta</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
+      ${lealtadOn()&&s.citaId&&s.metodo!=='membresia'&&!s.descuento&&!s.reprogramar&&origenPara(d.id)!=='enlace_medico'&&cuponConsulta()?cuponBoxHTML(s.citaId,s.precioFinal||servDe(d,s.serv).p):''}
       ${calendarioHTML({doctorId:d.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,servicio:servDe(d,s.serv).n,folio:s.folio,min:servDe(d,s.serv).min})}
       <div class="note">${I.bell}<span>Agrega la cita a tu calendario para que tu teléfono te la recuerde.</span></div>`,
       `<button class="btn btn-ghost grow" data-act="close">Cerrar</button><button class="btn btn-primary grow" data-act="verCitas">Ver mis citas</button>`);
@@ -2420,7 +2472,7 @@ async function confirmarCita(){
       const c=s.reprogramar?await ST.reprogramar(s.reprogramar,{fecha:s.fecha,hora:s.hora,modalidad:s.modo})
         :await ST.reservar({doctorId:d.id,servicioId:sv.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,paciente:s.paciente,motivo:s.motivo,membresia:s.metodo==='membresia',idem:s.idem,origen:origenPara(d.id)});
       s.folio=c.folio; s.metodo=c.cubierta?'membresia':'consultorio'; s.precioFinal=c.precio; s.busy=false; s.citaId=c.id;
-      s.anticipo=c.anticipoEstado==='pendiente'?Number(c.anticipo)||0:0; s.creado=c.creado||null; s.paso=s.anticipo?'anticipo':'listo'; renderSheet();
+      s.anticipo=c.anticipoEstado==='pendiente'?Number(c.anticipo)||0:0; s.creado=c.creada||null; s.paso=s.anticipo?'anticipo':'listo'; s.descuento=0; renderSheet(); cargarLealtad();
     }catch(e){s.busy=false;
       if(e&&e.message==='horario_ocupado'){s.paso='elegir';s.hora=null;s.idem=null;renderSheet();toast(ERR_TXT.horario_ocupado);return}
       if(e&&ERR_TXT[e.message]) s.idem=null;   // error de regla: la siguiente vez es otra solicitud
@@ -2473,6 +2525,10 @@ document.addEventListener('click',async e=>{
     case 'continuar': if(S.sheet.hora){if(S.store.modo==='supabase'&&!docById(S.sheet.id).db){toast('Perfil de demostración: no se puede reservar.');break} const sh={...S.sheet,paso:'confirmar'}; if(!pedirCuenta('Inicia sesión o crea tu cuenta para confirmar tu cita. Conservamos el horario que elegiste mientras siga libre.',{sheet:sh}))break; S.sheet.paso='confirmar';renderSheet();$('#sheetBody').scrollTop=0} break;
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
     case 'confirmar': confirmarCita(); break;
+    case 'usarCupon':{const u=cuponConsulta(); if(!u){toast(ERR_TXT.cupon_invalido);break}
+      t.disabled=true; try{const c=await ST.usarCupon(v,u.id); if(S.sheet&&S.sheet.citaId===v) S.sheet.descuento=Number(c.descuento)||0;
+        toast(`Listo: pagas ${money(c.precio-c.descuento)} en consulta.`); await cargarLealtad(true); if(!S.sheet) render(true)}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo aplicar el descuento. Inténtalo de nuevo.'))} break}
     case 'pagarAnticipo': try{t.disabled=true;const r=await llamarPagos({accion:'anticipo',cita:v});if(r.url) location.href=r.url}catch(err){if(S.sheet&&S.sheet.paso==='anticipo'){S.sheet.error=err.message;renderSheet()}else toast(err.message)}finally{t.disabled=false} break;
     case 'avisame': {if(!pedirCuenta('Crea tu cuenta y te avisamos cuando abran las membresías.',{tab:'membresia'}))break;
       const x={plan:v,precio:precioPlan(v),grupo:grupoPrecio()};

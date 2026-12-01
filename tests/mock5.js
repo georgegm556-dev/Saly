@@ -22,6 +22,16 @@ const start=c=>{const [y,mo,d]=c.fecha.split('-').map(Number);const [H,M]=c.hora
 const est=c=>{if(c.estado==='cancelada')return 'sin_comision';if(c.origen==='enlace_medico')return 'paciente_propio';const t=start(c),n=Date.now();if(n<t)return 'pendiente';if(c.asistencia_medico==='no_asistio'&&c.asistencia_paciente==='asistio')return 'en_revision';if(c.asistencia_medico==='no_asistio')return 'no_asistio';if(c.asistencia_medico==='asistio')return 'cobrable';if(n>t+72*36e5)return 'cobrable';return 'por_confirmar'};
 const rpcs={
 
+ // Tarjeta Saly (actualización 10), versión simple: 1 sello por cita de la app atendida.
+ mi_lealtad:()=>{const u=sess.user.id;if(!(T.config_plataforma.find(x=>x.clave==='lealtad_activa')||{}).valor)return{activa:false};
+   const PR=[['ebook10','10% en e-books',0],['lab5','5% en laboratorios',0],['ebook15','15% en e-books',0],['consulta10','10% en tu siguiente consulta',1],['lab10','10% en laboratorios',0],['ebook_gratis','Un e-book de regalo',0],['consulta10','10% en tu siguiente consulta',1],['lab15','15% en laboratorios',0],['ebook20','20% en e-books',0],['membresia50','50% en un mes de membresía Plus',0]];
+   T.cupones=T.cupones||[];const n=Math.min(10,T.citas.filter(c=>c.user_id===u&&est(c)==='cobrable').length);
+   for(let i=1;i<=n;i++)if(!T.cupones.some(x=>x.user_id===u&&x.nivel===i))T.cupones.push({id:'cup'+i,user_id:u,nivel:i,tipo:PR[i-1][0],titulo:PR[i-1][1],estado:'disponible',vence:new Date(Date.now()+365*864e5).toISOString()});
+   return {activa:true,tarjeta:1,sellos:n,pct_consulta:0.1,niveles:PR.map((x,i)=>({nivel:i+1,tipo:x[0],titulo:x[1],disponible:!!x[2]})),cupones:T.cupones.filter(x=>x.user_id===u&&['disponible','reservado'].includes(x.estado))}},
+ usar_cupon:a=>{const c=T.citas.find(x=>x.id===a.p_cita&&x.user_id===sess.user.id);if(!c)throw new Error('cita_no_encontrada');if(c.descuento>0)throw new Error('ya_tiene_descuento');
+   const u=(T.cupones||[]).find(x=>x.id===a.p_cupon);if(!u||u.estado!=='disponible'||u.tipo!=='consulta10')throw new Error('cupon_invalido');
+   u.estado='reservado';u.cita_id=c.id;c.descuento=Math.round(c.precio*0.1);return c},
+
  // Simulación de las funciones del servidor (actualización 7): precio y servicio salen del catálogo del médico.
  reservar_cita:a=>{const u=sess.user.id;const prev=T.citas.find(c=>c.user_id===u&&c.idem_key===a.p_idem);if(prev)return prev;
    const d=T.doctores.find(x=>x.id===a.p_doctor);if(!d||!d.verificado||!d.tarjeta_ok||d.suspendido)throw new Error('medico_no_disponible');
