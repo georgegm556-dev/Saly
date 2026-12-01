@@ -21,6 +21,8 @@ function Q(t){let filters=[],op='select',payload=null,single=false,maybe=false;
 const start=c=>{const [y,mo,d]=c.fecha.split('-').map(Number);const [H,M]=c.hora.split(':').map(Number);return new Date(y,mo-1,d,H,M).getTime()};
 const est=c=>{if(c.estado==='cancelada')return 'sin_comision';if(c.origen==='enlace_medico')return 'paciente_propio';const t=start(c),n=Date.now();if(n<t)return 'pendiente';if(c.asistencia_medico==='no_asistio'&&c.asistencia_paciente==='asistio')return 'en_revision';if(c.asistencia_medico==='no_asistio')return 'no_asistio';if(c.asistencia_medico==='asistio')return 'cobrable';if(n>t+72*36e5)return 'cobrable';return 'por_confirmar'};
 const rpcs={
+ verificar_credencial:a=>{const p=T.perfiles.find(x=>x.credencial===a.p_codigo);if(!p)return{valida:false};const n=(p.nombre||'').trim().split(' ');
+   return {valida:true,vigente:!!p.plan&&['active','trialing'].includes(p.plan_estado),nombre:n[0]+(n[1]?' '+n[1][0]+'.':''),plan:p.plan==='familiar'?'Familiar':p.plan?'Plus':null,socio:p.socio,hasta:p.renovacion,miembros:[]}},
 
  // Tarjeta Saly (actualización 10), versión simple: 1 sello por cita de la app atendida.
  mi_lealtad:()=>{const u=sess.user.id;if(!(T.config_plataforma.find(x=>x.clave==='lealtad_activa')||{}).valor)return{activa:false};

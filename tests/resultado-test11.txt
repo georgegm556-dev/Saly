@@ -1,0 +1,20 @@
+--- 1 sin membresía: día 13 sí, día 14 no
+22222222-2222-2222-2222-222222222222
+d13|confirmada
+ERROR:  fuera_de_ventana
+--- 2 con membresía activa: día 45 sí, día 60 no
+22222222-2222-2222-2222-222222222222
+d45|confirmada
+ERROR:  fuera_de_ventana
+--- 3 pago vencido: vuelve a 14 días
+22222222-2222-2222-2222-222222222222
+ERROR:  fuera_de_ventana
+--- 4 credencial: cualquiera con el QR ve nombre corto, plan y vigencia; un código inventado no sirve
+true|false|Beto P.|Plus
+false
+f|f
+--- 5 nadie puede cambiar su código ni leer el de otros
+22222222-2222-2222-2222-222222222222
+ERROR:  permission denied for table perfiles
+11111111-1111-1111-1111-111111111111
+Ana ve credenciales ajenas:|0

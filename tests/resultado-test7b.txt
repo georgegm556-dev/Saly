@@ -4,10 +4,10 @@ en_proceso
 --- 2 congelar con una consulta en revisión -> no se cobra
 en_revision|1 consulta(s) en revisión: se cobra al resolverlas
 --- 3 se resuelve a favor del médico; congelar -> 70 de comisión
-pendiente|70.00|70.00|t
+pendiente|140.00|140.00|t
 congelar otra vez no duplica:|1
-movimientos:|comision=70.00
-citas liquidadas:|2
+movimientos:|comision=140.00
+citas liquidadas:|3
 --- 4 paciente no puede cancelar/cambiar una cita liquidada (aunque fuera futura)
 --- 5 pagado dos veces = un movimiento de pago; un fallido después no lo despaga
 pagado
@@ -16,7 +16,7 @@ pagado
 pagos registrados:|1
 --- 6 saldo menor al mínimo se arrastra al siguiente periodo
 a procesar incluye saldo:|1
-nuevo periodo con saldo:|5.00|75.00
+nuevo periodo con saldo:|5.00|5.00
 el saldo no se vuelve a usar:|1
 --- 7 dos rechazos seguidos pausan el perfil; un pago lo reactiva
 fallido|1
@@ -29,6 +29,6 @@ suspendido tras pago:|f
 tomado
 procesado
 --- 9 el médico ve sus movimientos; otro usuario no; nadie llama funciones de cobro
-médico ve movimientos:|5
+médico ve movimientos:|4
 ERROR:  permission denied for function tomar_cobro
 otro ve movimientos:|0

@@ -167,6 +167,15 @@ textarea.input{min-height:84px;resize:vertical}
 .avatar.xl{width:96px;height:96px;border-radius:28px;font-size:1.8rem}
 .foto-ed{display:flex;gap:14px;align-items:center}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Credencial */
+.qr-cred{background:#fff;padding:6px;border-radius:10px;width:88px;height:88px;flex:none}
+.qr-cred img,.qr-cred canvas{width:76px!important;height:76px!important;display:block}
+.verif-card{align-items:center;text-align:center}
+.verif-card .kv{width:100%;text-align:left}
+.verif-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.verif-ic svg{width:32px;height:32px}
+.verif-card.ok .verif-ic{background:var(--brand-soft);color:var(--brand)}
+.verif-card.no .verif-ic{background:var(--danger-soft);color:var(--danger)}
 /* Tarjeta Saly */
 .sellos{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 6px}
 .sello{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
@@ -831,8 +840,8 @@ const PROVEEDORES = [
   {id:'lab-cent', nombre:'Laboratorio Clínico Central', tipo:'Laboratorio', zona:'Condesa', km:2.2, horario:'Lun a dom · 6:30 a 14:00', servicios:['Perfil de lípidos','Glucosa y HbA1c','Prueba de embarazo','Perfil hormonal'], rango:'$150 – $1,800'}
 ];
 const PLANES = {
-  individual:{nombre:'Plus', precio:149, cupo:1, miembros:1, beneficios:['1 consulta de orientación al mes con médico general, por videollamada','Agenda preferente con especialistas','Credencial digital','Descuentos en laboratorios e imagen']},
-  familiar:{nombre:'Familiar', precio:399, cupo:2, miembros:4, beneficios:['Hasta 4 miembros','2 consultas de orientación al mes, compartidas','Credencial digital para cada miembro','Descuentos en laboratorios e imagen']}
+  individual:{nombre:'Plus', precio:149, cupo:1, miembros:1, beneficios:['1 consulta de orientación al mes con médico general, por videollamada','Agenda preferente: reserva con especialistas hasta 60 días antes (sin membresía, 14)','Credencial digital con QR que el consultorio o laboratorio puede verificar','20% de descuento en todos los e-books','Descuentos en laboratorios e imagen']},
+  familiar:{nombre:'Familiar', precio:399, cupo:2, miembros:4, beneficios:['Hasta 4 miembros','2 consultas de orientación al mes, compartidas','Agenda preferente: reserva hasta 60 días antes','Credencial digital con QR, con los miembros de tu familia','20% de descuento en todos los e-books','Descuentos en laboratorios e imagen']}
 };
 // Prueba de precio del plan Plus: cada persona ve siempre el mismo precio (grupo A $149, grupo B $199).
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -862,6 +871,8 @@ const minutos = h=>{const [H,M]=h.split(':').map(Number);return H*60+M};
 const citaTime = c=>{const d=parseYmd(c.fecha);const [H,M]=c.hora.split(':').map(Number);d.setHours(H,M,0,0);return d.getTime()};
 const slotKey = (docId,fecha,hora)=>`${docId}_${fecha}_${hora.replace(':','')}`;
 const docById = id=>allDocs().find(d=>d.id===id);
+// Agenda preferente: socios reservan hasta 60 días antes; sin membresía, 14 (el servidor aplica la misma regla).
+const diasAgenda=()=>{const f=S.flags||{};return esMiembro()?(f.diasSocio||60):(f.diasGeneral||14)};
 function proximosDias(n){const out=[];const d=new Date();for(let i=0;i<n;i++){out.push(ymd(d));d.setDate(d.getDate()+1)}return out}
 function horasDe(doc,fecha){
   const d=parseYmd(fecha); if(!doc.dias.includes(d.getDay())) return [];
@@ -877,7 +888,7 @@ function fijaOcupados(list){S.ocupados=new Map(list.map(o=>[o.id,o])); const m=n
   for(const o of list){if(!o.inicio||!o.fin) continue; const a=Date.parse(o.inicio), b=Date.parse(o.fin); if(!(b>a)) continue; if(!m.has(o.doctorId)) m.set(o.doctorId,[]); m.get(o.doctorId).push([a,b])}
   S.intervalos=m}
 function libresDe(doc,fecha){return horasDe(doc,fecha).filter(h=>libre(doc,fecha,h))}
-function proxima(doc){for(const f of proximosDias(14)){const l=libresDe(doc,f);if(l.length) return {fecha:f,hora:l[0]}}return null}
+function proxima(doc){for(const f of proximosDias(diasAgenda())){const l=libresDe(doc,f);if(l.length) return {fecha:f,hora:l[0]}}return null}
 const CATS=[['puntualidad','Puntualidad'],['trato','Trato'],['instalaciones','Instalaciones']];
 function califCats(docId){const r=S.resenas.filter(x=>x.doctorId===docId);return CATS.map(([k,l])=>{const v=r.map(x=>x[k]).filter(n=>n>=1);return {k,l,prom:v.length?v.reduce((a,b)=>a+b,0)/v.length:null}})}
 const estrellas=(n,max=5)=>`<span class="stars" aria-label="${n} de ${max} estrellas">${'★'.repeat(n)}<span style="color:var(--line)">${'★'.repeat(max-n)}</span></span>`;
@@ -1033,7 +1044,7 @@ function SupabaseStore(sb,user){
     async cobros(){return chk(await sb.from('cobros_medicos').select('*').order('periodo_inicio',{ascending:false})).map(toCamel)},
     go(){ch.subscribe()}, stop(){try{sb.removeChannel(ch)}catch(e){} for(const k in L) L[k]=[]},
     onPerfil:on('perfil'), onCitas:on('citas'), onOcupados:on('ocupados'), onResenas:on('resenas'),
-    async savePerfil(p){const x={id:me,...toSnake(p)};for(const k of ['plan','socio','renovacion','plan_estado','stripe_customer_id','stripe_subscription_id'])delete x[k];chk(await safe(y=>sb.from('perfiles').upsert(y),x));await refetch('perfil')},
+    async savePerfil(p){const x={id:me,...toSnake(p)};for(const k of ['plan','socio','renovacion','plan_estado','stripe_customer_id','stripe_subscription_id','credencial'])delete x[k];chk(await safe(y=>sb.from('perfiles').upsert(y),x));await refetch('perfil')},
     refresh:k=>refetch(k),
     async listaEspera(x){const {error}=await sb.from('lista_espera').insert(x); if(error&&error.code!=='23505') throw error},
     async miEspera(){const {data,error}=await sb.from('lista_espera').select('plan').eq('user_id',me).maybeSingle(); return error?null:(data?data.plan:null)},
@@ -1090,7 +1101,7 @@ async function leerFlags(sb){
   const {data,error}=await sb.from('config_plataforma').select('clave,valor');
   if(error) return {cobertura:false,venta:false,anticipo:false};   // sin la actualización 7: apagado por seguridad
   const v=k=>(data.find(x=>x.clave===k)||{}).valor===true; const num=(k,d)=>{const x=Number((data.find(y=>y.clave===k)||{}).valor);return x>0?x:d};
-  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10)}}
+  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60)}}
 function GuestStore(sb){
   const L={ocupados:[],resenas:[],doctores:[]};
   const fetchers={
@@ -1167,7 +1178,7 @@ function tarjetaSalyHTML(){const L=S.lealtad; if(!L||!L.activa) return '';
     <p class="small">${sig?`Siguiente beneficio: <b>${esc(sig.titulo)}</b> al llegar a ${sig.nivel} ${sig.nivel===1?'sello':'sellos'}.`:'<b>¡Completaste tu tarjeta!</b> Tu siguiente consulta atendida empieza una nueva.'}</p>
     ${cup.length?`<div class="list cupones">${cup.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':'Úsalo en una cita agendada en Saly, desde Mis citas'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.tipo==='consulta10'&&u.estado==='disponible'?'<span class="tag ok">Disponible</span>':u.estado==='reservado'?'<span class="tag">Aplicado</span>':''}</div>`).join('')}</div>`:''}
     ${tienda.length?`<p class="small"><b>Guardados para la tienda</b> <span class="tag">Próximamente</span><br><span class="muted">${tienda.map(u=>esc(u.titulo)).join(' · ')}</span></p>`:''}
-    <p class="small muted">Los sellos y beneficios vencen a los 12 meses. Los descuentos los paga Saly: tu médico recibe su precio completo. Las citas por el enlace propio del médico no suman sellos.</p></div>`}
+    <p class="small muted">Los sellos y beneficios vencen a los 12 meses. Los descuentos los paga Saly: tu médico recibe su precio completo. En e-books, si eres socio, se usa el descuento mayor (no se suman). Las citas por el enlace propio del médico no suman sellos.</p></div>`}
 // Enlace o QR del médico (?m=id): las citas con ese médico cuentan como "su paciente" (0% de comisión). El servidor lo vuelve a validar.
 function guardarEnlace(id){lsSet('hd_enlace',JSON.stringify({doc:id,t:Date.now()}))}
 function origenPara(id){try{const x=JSON.parse(lsGet('hd_enlace')||'null'); if(x&&x.doc===id&&Date.now()-x.t<90*864e5) return 'enlace_medico'}catch(e){} return 'app'}
@@ -1180,7 +1191,7 @@ const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medi
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
-  cupon_invalido:'Ese beneficio ya no está disponible.',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.'};
+  cupon_invalido:'Ese beneficio ya no está disponible.',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
 const errTxt=(e,def)=>ERR_TXT[e&&(e.message||e.code)]||def;
 // Inicio de un horario (CDMX, UTC−6 sin horario de verano desde 2022). Pendiente: zona por sede.
 const instante=(fecha,hora)=>new Date(fecha+'T'+hora+':00-06:00').getTime();
@@ -1188,11 +1199,26 @@ let ST;
 
 /* ============ Arranque ============ */
 function loadScript(src){return new Promise((ok,ko)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=ko;document.head.appendChild(t)})}
+// Página que ve quien escanea el QR de la credencial (consultorio, laboratorio). No requiere cuenta.
+async function verCredencial(sb,code){
+  $('#nav').hidden=true; const v=$('#view'); v.innerHTML='<div class="card elev empty"><p class="muted">Verificando credencial…</p></div>';
+  let r=null; if(/^[0-9a-f-]{36}$/i.test(code)){try{const {data,error}=await sb.rpc('verificar_credencial',{p_codigo:code}); if(!error) r=data}catch(e){}}
+  const ahora=new Date(), hhmm=String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
+  const ok=r&&r.valida&&r.vigente;
+  v.innerHTML=`<section class="stack verif" style="gap:14px;max-width:520px;margin:0 auto">
+    <div class="card elev stack verif-card ${ok?'ok':'no'}"><div class="verif-ic" aria-hidden="true">${ok?I.check:I.info}</div>
+      <h1>${!r||!r.valida?'Credencial no encontrada':ok?'Membresía vigente':'Membresía no vigente'}</h1>
+      ${r&&r.valida?`<dl class="kv"><dt>Socio</dt><dd>${esc(r.nombre||'')}</dd>${r.plan?`<dt>Plan</dt><dd>${esc(r.plan)}</dd>`:''}${r.socio?`<dt>No. de socio</dt><dd class="num">${esc(r.socio)}</dd>`:''}${ok&&r.hasta?`<dt>Vigente hasta</dt><dd>${esc(fmtMes(r.hasta))}</dd>`:''}${(r.miembros||[]).length?`<dt>Miembros</dt><dd>${(r.miembros||[]).map(esc).join(', ')}</dd>`:''}</dl>`:'<p class="muted">Este código no corresponde a ninguna credencial de Saly. Pide al paciente que abra su credencial desde la app.</p>'}
+      <p class="small muted">Consultado hoy a las ${hhmm}. ${ok?'Confirma el nombre con una identificación.':''}</p></div>
+    <p class="small muted">Saly solo muestra lo necesario para aplicar el beneficio: no comparte datos de salud, teléfono ni correo.</p>
+    <a class="btn btn-ghost btn-block" href="${esc(location.pathname)}">Ir a Saly</a></section>`;
+}
 async function bootSupabase(){
   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js')}
   catch(e){$('#view').innerHTML='<div class="card empty"><h3>No se pudo conectar</h3><p class="muted small">Revisa tu conexión a internet y recarga la página.</p></div>';return}
   const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   S.sb=sb;
+  {const cq=new URLSearchParams(location.search).get('credencial'); if(cq){verCredencial(sb,cq);return}}
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY'){S.auth={modo:'nueva'};showAuth();return}
     if(session&&!(S.auth&&S.auth.modo==='nueva')&&(!ST||ST.uid!==session.user.id)){S.pantalla=null;start(SupabaseStore(sb,session.user))}
@@ -1462,7 +1488,7 @@ function filtrarDoctores(){
   else {const R=new Map(r.map(d=>[d.id,reputacion(d)])); r.sort((a,b)=>R.get(b.id)-R.get(a.id))}
   return r;
 }
-function proximosLibres(doc,n){const out=[];for(const f of proximosDias(14)){for(const h of libresDe(doc,f)){out.push({fecha:f,hora:h});if(out.length>=n) return out}}return out}
+function proximosLibres(doc,n){const out=[];for(const f of proximosDias(diasAgenda())){for(const h of libresDe(doc,f)){out.push({fecha:f,hora:h});if(out.length>=n) return out}}return out}
 // En la app real (con base de datos) los perfiles de ejemplo no se pueden reservar: se avisa antes de elegir horario.
 const demoBloq=d=>!d.db&&S.store&&S.store.modo==='supabase';
 function demoNota(d){return `<div class="demo-nota"><span class="small"><b>Perfil de demostración.</b> Datos y horarios ficticios: no se puede reservar.</span><button class="btn btn-ghost btn-sm" data-act="doctor" data-v="${d.id}">Explorar ejemplo</button></div>`}
@@ -1488,7 +1514,7 @@ function docCard(d){
 }
 function insigniasHTML(d){return (d.espOk?`<span class="tag blue">${I.verified} Especialidad verificada</span>`:'')+(d.consejoOk?`<span class="tag blue">${I.shield} Certificado por su consejo</span>`:'')+(d.consultorioOk?`<span class="tag blue">${I.pin} Consultorio verificado</span>`:'')}
 function docCalHTML(d){
-  const dias=proximosDias(14).map(f=>({f,h:libresDe(d,f)})).filter(x=>x.h.length).slice(0,3);
+  const dias=proximosDias(diasAgenda()).map(f=>({f,h:libresDe(d,f)})).filter(x=>x.h.length).slice(0,3);
   if(!dias.length) return `<div class="doc-cal"><p class="small muted">Sin horarios en las próximas 2 semanas</p><button class="btn btn-soft btn-sm" data-act="doctor" data-v="${d.id}">Ver perfil</button></div>`;
   return `<div class="doc-cal" aria-label="Horarios disponibles"><div class="doc-cal-g">${dias.map(x=>{const dt=parseYmd(x.f);return `<div class="doc-cal-d"><span class="doc-cal-h"><b>${x.f===hoy()?'Hoy':relDia(x.f)==='Mañana'?'Mañana':cap(DIAS[dt.getDay()])}</b><small class="num">${dt.getDate()} ${MESES[dt.getMonth()]}</small></span>${x.h.slice(0,4).map(h=>`<button class="qslot num" data-act="rapido" data-v="${d.id}|${x.f}|${h}">${h}</button>`).join('')}${x.h.length>4?`<span class="small muted num">+${x.h.length-4} más</span>`:''}</div>`}).join('')}</div>
     <button class="link small" data-act="doctor" data-v="${d.id}">Ver todos los horarios</button></div>`;
@@ -1693,7 +1719,7 @@ function viewMembresia(){
         <span class="small">${esc(plan.nombre)} · Titular</span>
         <span class="small num">No. de socio <b>${esc(P.socio)}</b></span>
         <span class="small">Vigente hasta ${esc(fmtMes(P.renovacion))}</span></div>
-      <canvas id="qr" width="64" height="64" aria-label="Código de la credencial"></canvas>
+      ${P.credencial?`<div id="qrCred" class="qr-cred" role="img" aria-label="Código QR para verificar tu credencial"></div>`:'<canvas id="qr" width="64" height="64" aria-label="Código de la credencial (demostración)"></canvas>'}
     </div>
   </div>
   <div class="card elev stack">
@@ -1712,7 +1738,13 @@ function viewMembresia(){
   ${conStripe()?`<button class="btn btn-ghost btn-block" data-act="portalPago">${I.card} Pagos, recibos y cancelación</button>`:`<button class="btn btn-ghost btn-block" data-act="cancelarPlan">Cancelar membresía</button>`}
   ${notaPago}`;
 }
+// QR real: abre la página de verificación (nombre corto, plan y vigencia; sin datos de salud).
+const urlCredencial=P=>location.origin+location.pathname+'?credencial='+encodeURIComponent(P.credencial);
 function drawQR(){
+  const box=$('#qrCred'); if(box&&!box.dataset.ok&&S.perfil&&S.perfil.credencial){const u=urlCredencial(S.perfil);
+    const pinta=()=>{box.innerHTML=''; new window.QRCode(box,{text:u,width:200,height:200,colorDark:'#0B1311',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M}); box.dataset.ok='1'};
+    if(window.QRCode) pinta(); else loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(pinta).catch(()=>{box.innerHTML='<span class="small">QR no disponible sin conexión</span>'});
+    return}
   const cv=$('#qr'); if(!cv) return; const ctx=cv.getContext('2d'); const n=21, s=64/n;
   let h=0; for(const ch of (S.perfil.socio||'HD')) h=(h*31+ch.charCodeAt(0))>>>0;
   const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};
@@ -1885,7 +1917,7 @@ const ARTICULOS = [
 /* ============ Salud y nutrición: lógica ============ */
 const catDe=id=>SALUD_CATS.find(c=>c.id===id)||SALUD_CATS[0];
 const ebookDe=id=>EBOOKS.find(e=>e.id===id);
-const DESC_MIEMBRO=0.30;
+const DESC_MIEMBRO=0.20;   // socios: 20% en e-books. Si también tiene cupón de la Tarjeta Saly, se usa el mayor (no se suman).
 function comprasKey(){return 'hd-compras-'+((S.store&&S.store.uid)||'local')}
 function misCompras(){if(S._compras&&S._compras.k===comprasKey()) return S._compras.v; let v=[]; try{v=JSON.parse(localStorage.getItem(comprasKey())||'[]')}catch(e){} S._compras={k:comprasKey(),v}; return v}
 function guardarCompras(ids){const v=[...new Set([...misCompras(),...ids])]; S._compras={k:comprasKey(),v}; try{localStorage.setItem(comprasKey(),JSON.stringify(v))}catch(e){}}
@@ -2322,7 +2354,7 @@ function sheetDoctor(s){
       <p class="small muted">Al confirmar, compartes tu nombre y motivo solo con ${esc(d.nombre)}.${anticipoOn()&&!s.reprogramar&&s.metodo!=='membresia'?'':' '+politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:0})}</p>`,
       `<div class="grow"><span class="small muted">Total</span><div class="price num">${s.metodo==='membresia'?'$0':money(sv.p)}</div></div><button class="btn btn-primary" data-act="confirmar" ${s.busy?'disabled':''}>${s.busy?'Confirmando…':(s.reprogramar?'Confirmar cambio':'Confirmar cita')}</button>`,'atrasDoc');
   }
-  const dias=proximosDias(14);
+  const dias=proximosDias(diasAgenda());
   const res=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
     <section class="row" style="gap:14px;align-items:flex-start">${avatar(d,'lg')}<div class="stack" style="gap:4px;min-width:0">
@@ -2344,7 +2376,8 @@ function sheetDoctor(s){
     ${d.seguros.length?`<div class="row wrap" style="gap:6px"><span class="small muted">Acepta:</span>${d.seguros.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'<p class="small muted">No trabaja con aseguradoras.</p>'}
     </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="close">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:`<section class="stack card elev" id="agenda"><h3>Agenda tu cita</h3>
       ${d.modos.length>1?`<div class="seg">${d.modos.map(m=>`<button data-act="modo" data-v="${m}" aria-pressed="${s.modo===m}">${m==='Videoconsulta'?'Videoconsulta':'En consultorio'}</button>`).join('')}</div>`:`<span class="small muted">Solo ${d.modos[0]==='Presencial'?'en consultorio':'videoconsulta'}</span>`}
-      <div class="days" role="group" aria-label="Fecha">${dias.map(f=>{const dt=parseYmd(f);const n=libresDe(d,f).length;return `<button class="day" data-act="fecha" data-v="${f}" aria-pressed="${s.fecha===f}" ${horasDe(d,f).length?'':'disabled'}><span>${f===hoy()?'hoy':DIAS[dt.getDay()]}</span><b class="num">${dt.getDate()}</b><small>${horasDe(d,f).length?(n?n+' lib.':'lleno'):'—'}</small></button>`}).join('')}</div>
+      <div class="days" role="group" aria-label="Fecha">${dias.map(f=>{const dt=parseYmd(f);const n=libresDe(d,f).length;return `<button class="day" data-act="fecha" data-v="${f}" aria-pressed="${s.fecha===f}" ${horasDe(d,f).length?'':'disabled'}><span>${f===hoy()?'hoy':dt.getDate()===1?MESES[dt.getMonth()]:DIAS[dt.getDay()]}</span><b class="num">${dt.getDate()}</b><small>${horasDe(d,f).length?(n?n+' lib.':'lleno'):'—'}</small></button>`}).join('')}</div>
+      ${esMiembro()?`<p class="small muted">${I.check} Agenda preferente: ves hasta ${diasAgenda()} días.</p>`:`<p class="small muted">¿Buscas una fecha más lejana? Con la membresía reservas hasta 60 días antes. <button class="link small" data-act="tab" data-v="membresia">Ver membresía</button></p>`}
       <div id="slotBox">${slotsHTML(d,s)}</div>
     </section>`}</aside>
     <div class="pf-b"><section class="stack" style="gap:0"><div class="section-head"><h3>Opiniones de pacientes</h3><span class="small muted">Solo con cita atendida</span></div>
