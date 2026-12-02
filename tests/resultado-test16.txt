@@ -1,0 +1,37 @@
+--- 1 sin consultas: 0 puntos, premios con costo; e-books "pronto" mientras la venta esté apagada
+33333333-3333-3333-3333-333333333333
+puntos|0|por_consulta|100
+ebook15:250:false, consulta10:400:true, ebook_gratis:900:false, membresia50:1200:false
+--- 2 consultas atendidas: 3 cuentan (300 pts); no cuentan: misma semana mismo médico, cancelada, enlace propio, sin atender aún
+33333333-3333-3333-3333-333333333333
+puntos|300|ganados|300
+otra vez no duplica|300
+ultimo|Dr. Otro Nombre|100
+historial|3
+--- 3 canjes: no alcanza para 10% (400); premio apagado; premio inexistente
+ERROR:  puntos_insuficientes
+ERROR:  premio_no_disponible
+ERROR:  premio_invalido
+--- 4 una consulta más (400): canjea 10% y queda en 0; el cupón sirve en una cita futura
+33333333-3333-3333-3333-333333333333
+tras canje|0
+cupones|consulta10:disponible:400
+ERROR:  puntos_insuficientes
+descuento|700|70
+historial con canje|Canjeaste: 10% en una consulta|-400
+--- 5 nadie escribe puntos ni cupones desde el navegador; nadie ve los ajenos; no se llama sumar_sellos
+ERROR:  permission denied for table cupones_lealtad
+ERROR:  permission denied for table sellos_lealtad
+11111111-1111-1111-1111-111111111111
+A ve cupones ajenos:|0
+A puntos|400
+ERROR:  permission denied for function sumar_sellos
+ERROR:  permission denied for function saldo_puntos
+--- 6 con la venta de e-books encendida, se puede canjear 15% e-book y el precio lo usa
+33333333-3333-3333-3333-333333333333
+puntos|300
+tras canjear e-book|50
+--- 7 vencen tras 12 meses sin consultas
+33333333-3333-3333-3333-333333333333
+puntos tras vencer|0
+historial|Puntos vencidos (12 meses sin consultas)
