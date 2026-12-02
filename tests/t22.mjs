@@ -1,0 +1,73 @@
+// Panel "Revisar médicos": solo admins; aprobar cédula publica con "Identidad por confirmar"; aprobar identidad la quita.
+// Uso: node tests/t22.mjs app/fuente.html
+import {chromium} from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import fs from 'fs';
+import path from 'path';
+const AQUI=path.dirname(new URL(import.meta.url).pathname);
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
+const out={};const errs=[];const fallos=[];const ok=(c,m)=>{if(!c) fallos.push(m)};
+const ANCHO=Number(process.env.ANCHO||390), CAP=process.env.CAPTURAS, TEMA=process.env.TEMA||'light';
+const ctx=await b.newContext({viewport:{width:ANCHO,height:844},colorScheme:TEMA,deviceScaleFactor:CAP?2:1});
+const p=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));
+await p.route('**/supabase.js',r=>r.fulfill({body:fs.readFileSync(AQUI+'/mock5.js','utf8'),contentType:'text/javascript'}));
+const src=fs.readFileSync(process.argv[2],'utf8').replace(/SUPABASE_URL: '[^']*'/,"SUPABASE_URL: 'https://example.supabase.co'").replace(/SUPABASE_ANON_KEY: '[^']*'/,"SUPABASE_ANON_KEY: 'x'");
+await p.route('https://app.test/**',r=>r.fulfill({body:src,contentType:'text/html'}));
+const T=(f,a)=>p.evaluate(f,a); const esc=ms=>p.waitForTimeout(ms);
+const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await esc(400); await p.screenshot({path:`${CAP}/${ANCHO}-${TEMA}-${n}.png`})};
+await p.goto('https://app.test/');await esc(1300);
+// médico se registra (no verificado, con tarjeta)
+await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
+out.labelPass=await T(()=>document.querySelector('label[for=a-pass]').textContent);
+ok(/Crea una contraseña/.test(out.labelPass),'la etiqueta de contraseña no dice "Crea una contraseña"');
+await p.fill('#a-mail','manuel@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(700);
+await p.fill('#d-nombre','Dr. Manuel Prueba Alcantar');await p.fill('#d-ced','6926208');await p.selectOption('#d-esp','Alergología');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 2');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','800');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
+await T(()=>{__T.doctores[0].tarjeta_ok=true;__save()});
+await p.click('[data-act=tab][data-v=perfilmed]');await esc(400);
+out.medicoSinPanel=await T(()=>!document.querySelector('[data-act=adminAbrir]'));
+ok(out.medicoSinPanel,'un médico normal ve el panel');
+await p.click('[data-act=logout]');await esc(500);
+// paciente admin
+await p.goto('https://app.test/');await esc(1300);
+await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.fill('#a-mail','arumi@saly.mx');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
+await p.fill('#o-nombre','Arumi');await p.check('#o-aviso');await p.click('#onbForm button[type=submit]');await esc(500);
+out.antes=await T(()=>{S.tab='descubrir';render();return allDocs().filter(d=>d.db&&!d.oculto).length});
+await T(()=>{__T.admins=[__T.perfiles[0].id];__save()});
+await p.goto('https://app.test/?admin=medicos');await esc(1500);
+out.panel=await T(()=>document.querySelector('.admin-doc h3')?.textContent);
+ok(/Manuel/.test(out.panel||''),'el enlace ?admin=medicos no abre el panel con el médico');
+await foto('1-panel');
+// sin evidencia no deja
+await p.click('[data-act=adminVerif][data-v$="|aprobado"]');await esc(300);
+out.sinEvid=await T(()=>document.querySelector('.admin-doc .tag')?.textContent);
+await p.fill('.admin-form input[name=evid]','SEP: Médico Cirujano, UNAM 2005, cédula vigente');
+await p.click('[data-act=adminVerif][data-v$="|aprobado"]');await esc(700);
+out.chips=await T(()=>[...document.querySelectorAll('.admin-doc .tag')].map(x=>x.textContent));
+ok(out.chips.some(t=>/Cédula: aprobada/.test(t))&&out.chips.some(t=>/Visible en Saly/.test(t)),'aprobar cédula no lo publica');
+out.pasoSig=await T(()=>document.querySelector('.admin-form select').value);
+ok(out.pasoSig==='identidad','tras la cédula no sugiere identidad');
+out.wa=await T(()=>[...document.querySelectorAll('.admin-doc a')].find(a=>/WhatsApp/.test(a.textContent))?.href);
+ok(/wa\.me\/52/.test(out.wa||''),'falta el enlace de WhatsApp');
+await foto('2-cedula-ok');
+await p.click('[data-act=adminCerrar]');await esc(400);
+await p.goto('https://app.test/');await esc(1300);
+out.visible=await T(()=>{S.tab='descubrir';render();const d=allDocs().find(x=>x.db&&/Manuel/.test(x.nombre));return d&&!d.oculto});
+ok(out.visible,'no aparece en el directorio tras aprobar la cédula');
+await p.fill('#q','Manuel');await esc(300);await p.click('.doc:has-text("Manuel") .doc-hit');await esc(600);
+out.tag=await T(()=>document.querySelector('.sheet')?.textContent.includes('Identidad por confirmar'));
+ok(out.tag,'el perfil no dice "Identidad por confirmar"');
+await foto('3-perfil-publico');
+await p.click('[data-act=close]').catch(()=>{});await esc(200);
+// aprobar identidad
+await T(()=>{S.tab='perfil';render()});await esc(300);await p.click('[data-act=adminAbrir]');await esc(700);
+await p.fill('.admin-form input[name=evid]','Videollamada 01/12, INE coincide');await p.click('[data-act=adminVerif][data-v$="|aprobado"]');await esc(700);
+out.pendientes=await T(()=>document.querySelectorAll('.admin-doc').length);
+ok(out.pendientes===0,'el médico sigue en pendientes tras aprobar todo');
+await p.click('[data-act=adminCerrar]');await esc(300);
+out.sinTag=await T(()=>{const d=allDocs().find(x=>x.db&&/Manuel/.test(x.nombre));return d&&d.identidadOk});
+await p.goto('https://app.test/');await esc(1300);
+out.sinTag=await T(()=>{const d=allDocs().find(x=>x.db&&/Manuel/.test(x.nombre));return !!(d&&d.identidadOk)});
+ok(out.sinTag,'la etiqueta no se quitó tras aprobar identidad');
+console.log(JSON.stringify(out,null,1));console.log('errores:',errs);console.log(fallos.length?'FALLOS:\n- '+fallos.join('\n- '):'TODO BIEN');
+await b.close();
