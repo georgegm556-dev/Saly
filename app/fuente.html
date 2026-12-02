@@ -234,6 +234,8 @@ textarea.input{min-height:84px;resize:vertical}
 @keyframes loOnda{0%{opacity:0;transform:scale(.9)}8%{opacity:.7}100%{opacity:0;transform:scale(1.9)}}
 @keyframes loConf{0%{opacity:0;transform:rotate(var(--a)) translateY(0) rotate(0) scale(.4)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(var(--r)) scale(1)}}
 @keyframes loTxt{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+/* Reportar perfil */
+.reportar-links{text-align:center;margin-top:18px}
 /* Recepción */
 .recep-cita h3{margin:0;font-size:1.05rem}
 .recep-cita.cancelada{opacity:.6}
@@ -1282,7 +1284,7 @@ const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medi
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
-  cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',no_permiso:'No tienes permiso para hacer eso en esta agenda.',solo_consultorio:'Las citas de pacientes de Saly las reprograma el paciente. Puedes cancelarla si es necesario.',invitacion_invalida:'Esta invitación ya no es válida. Pide una nueva.',invitacion_usada:'Esta invitación ya la usó otra persona. Pide una nueva.',demasiadas_invitaciones:'Tienes 5 invitaciones sin usar. Cancela alguna primero.',url_invalida:'Ese enlace no parece de calendario. Copia la dirección secreta en formato iCal.',medico_no_disponible:'Esta agenda está pausada.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
+  cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',limite_identidad:'Este médico está terminando de verificar su identidad y por ahora no tiene más horarios en Saly. Intenta en unos días.',falta_contacto:'Déjanos un teléfono o correo para contactarte.',demasiados_reportes:'Ya recibimos tus avisos de hoy. Los estamos revisando.',no_permiso:'No tienes permiso para hacer eso en esta agenda.',solo_consultorio:'Las citas de pacientes de Saly las reprograma el paciente. Puedes cancelarla si es necesario.',invitacion_invalida:'Esta invitación ya no es válida. Pide una nueva.',invitacion_usada:'Esta invitación ya la usó otra persona. Pide una nueva.',demasiadas_invitaciones:'Tienes 5 invitaciones sin usar. Cancela alguna primero.',url_invalida:'Ese enlace no parece de calendario. Copia la dirección secreta en formato iCal.',medico_no_disponible:'Esta agenda está pausada.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
 const errTxt=(e,def)=>ERR_TXT[e&&(e.message||e.code)]||def;
 // Inicio de un horario (CDMX, UTC−6 sin horario de verano desde 2022). Pendiente: zona por sede.
 const instante=(fecha,hora)=>new Date(fecha+'T'+hora+':00-06:00').getTime();
@@ -2478,9 +2480,11 @@ function revisarAdmin(){
 function adminEntradaHTML(){if(!S.admin) return '';
   return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos</b><span class="small muted" style="display:block">Aprueba cédulas e identidades · solo equipo Saly</span></span>${I.chev||''}</button>`}
 async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.adminData=null; S.adminErr=null; render();
-  try{S.adminData=await ST.adminMedicos(S.adminTodos)}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')} if(S.adminPanel) render(true)}
+  try{S.adminData=await ST.adminMedicos(S.adminTodos)}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')}
+  try{S.adminRep=await AG.rpc('admin_reportes',{p_todos:false})}catch(e){S.adminRep=null}
+  if(S.adminPanel) render(true)}
 const PASOS_ADMIN={cedula_sep:'Cédula (SEP)',identidad:'Identidad (llamada con INE)',especialidad:'Especialidad',consejo:'Certificación del consejo',consultorio:'Consultorio'};
-const EVID_DEF={cedula_sep:'SEP: ',get identidad(){const d=new Date();return `Videollamada ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}, INE coincide con nombre y foto`},especialidad:'Cédula de especialidad: ',consejo:'Certificado del consejo vigente: ',consultorio:'Comprobante/placa coincide con la dirección'};
+const EVID_DEF={cedula_sep:'SEP: ',get identidad(){const d=new Date();return `Llamé al consultorio (número público de Google Maps/Doctoralia) el ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} y confirmaron que se registró`},especialidad:'Cédula de especialidad: ',consejo:'Certificado del consejo vigente: ',consultorio:'Comprobante/placa coincide con la dirección'};
 function telMx(t){const d=String(t||'').replace(/\D/g,'');return d.length===10?'52'+d:d}
 function viewAdmin(){
   const L=S.adminData, chip=(st,txt)=>`<span class="tag ${st==='aprobado'?'ok':st==='rechazado'?'warn':''}">${txt}: ${st==='aprobado'?'aprobada':st==='rechazado'?'rechazada':'pendiente'}</span>`;
@@ -2495,6 +2499,8 @@ function viewAdmin(){
         ${x.universidad?`<dt>Escuela (dice él)</dt><dd>${esc(x.universidad)}</dd>`:''}
         ${x.telefono?`<dt>Teléfono</dt><dd><a class="link" href="tel:${esc(x.telefono)}">${esc(x.telefono)}</a> · <a class="link" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></dd>`:''}
         ${x.email?`<dt>Correo</dt><dd><a class="link" href="mailto:${esc(x.email)}">${esc(x.email)}</a></dd>`:''}</dl>
+      <div class="note" style="flex-direction:column;align-items:stretch;gap:6px">${I.shield}<span class="small"><b>Para confirmar su identidad, usa un número que él no te dio.</b> Busca el teléfono de su consultorio u hospital y pregunta ahí si se registró en Saly. Quien copia datos de una receta puede poner su propio celular, pero no contesta en el consultorio.</span>
+        <span class="row wrap" style="gap:8px"><a class="link small" href="https://www.google.com/maps/search/${encodeURIComponent(x.nombre+' '+(x.especialidad||'')+' '+(x.zona||''))}" target="_blank" rel="noopener">Buscar en Google Maps</a><a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('"'+String(x.nombre||'').replace(/^(dra?\.?\s+)/i,'')+'" '+(x.especialidad||'')+' teléfono consultorio')}" target="_blank" rel="noopener">Buscar en Google</a><a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('site:doctoralia.com.mx "'+String(x.nombre||'').replace(/^(dra?\.?\s+)/i,'')+'"')}" target="_blank" rel="noopener">Buscar en Doctoralia</a></span></div>
       ${(x.documentos||[]).length?`<div class="stack" style="gap:4px"><b class="small">Documentos que subió</b>${x.documentos.map(o=>`<button class="link small" style="text-align:left" data-act="adminDoc" data-v="${esc(o.nombre)}">${esc(String(o.nombre).split('/').pop())}</button>`).join('')}</div>`:''}
       <form class="stack admin-form" data-doc="${esc(x.id)}" style="gap:8px" onsubmit="return false">
         <label class="small" for="ap-${esc(x.id)}"><b>¿Qué revisas?</b></label>
@@ -2512,6 +2518,13 @@ function viewAdmin(){
     <div class="row between" style="gap:8px"><h1>Revisar médicos</h1><button class="btn btn-ghost btn-sm" data-act="adminCerrar">Cerrar</button></div>
     <p class="small muted">Con la cédula aprobada y su tarjeta registrada, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.</p>
     <div class="seg" role="group"><button data-act="adminFiltro" data-v="0" aria-pressed="${!S.adminTodos}">Pendientes</button><button data-act="adminFiltro" data-v="1" aria-pressed="${!!S.adminTodos}">Todos</button></div>
+    ${(S.adminRep||[]).length?`<section class="stack" style="gap:10px"><h2>Reportes por revisar</h2>${S.adminRep.map(r=>`<article class="card elev stack" style="gap:8px;border-left:4px solid var(--danger)">
+      <div class="row between wrap" style="gap:8px"><b>${esc(r.medico)}</b><span class="tag ${r.visible?'':'warn'}">${r.visible?'Visible':'Pausado'}</span></div>
+      <p class="small"><b>${esc({soy_yo:'Dice ser el médico real',no_es_el:'No es quien dice ser',datos_falsos:'Datos falsos',cedula_duplicada:'Intentó registrarse con la misma cédula',otro:'Otro'}[r.tipo]||r.tipo)}</b>${r.mensaje?': '+esc(r.mensaje):''}</p>
+      <p class="small muted">Cédula ${esc(r.cedula)} · de ${esc(r.quien)}${r.contacto?' · contacto: '+esc(r.contacto):''} · ${esc(new Date(r.creado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>
+      <p class="small muted">${r.identidad_ok?'Su identidad ya estaba confirmada: revisa con calma.':'Su identidad no estaba confirmada. Llama al número público de su consultorio (abajo, en su ficha) antes de reactivarlo; para reactivarlo, aprueba de nuevo su cédula.'}</p>
+      <div class="row" style="gap:8px"><input class="input" id="rr-${r.id}" placeholder="Qué hiciste (ej. llamé al consultorio)" maxlength="300" style="flex:1"><button class="btn btn-ghost btn-sm" data-act="repResolver" data-v="${r.id}">Resolver</button></div>
+    </article>`).join('')}</section>`:''}
     ${S.adminErr?`<div class="card empty"><p>${esc(S.adminErr)}</p></div>`:!L?'<div class="card empty"><p class="muted">Cargando…</p></div>':!L.length?`<div class="card empty">${I.check}<h3>Nada pendiente</h3><p class="small muted">Te llegará un correo cuando se registre otro médico.</p></div>`:L.map(card).join('')}
   </section>`;
 }
@@ -2705,10 +2718,22 @@ function tocarJingle(){
     nota(1760.00,t0+0.46,0.75,0.42);   //         La agudo
   }catch(e){}
 }
+/* ---------- Reportar un perfil / "¿Eres este médico?" ---------- */
+const TIPOS_REP={no_es_el:'No es quien dice ser',datos_falsos:'Datos falsos o engañosos',otro:'Otro motivo'};
+function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const sesion=!!(ST&&ST.uid);
+  if(s.enviado) return sheetFrame('Gracias',`<div class="hero-ok"><div class="ring">${I.check}</div><h2>Recibimos tu aviso</h2><p class="muted">${s.tipo==='soy_yo'?'Te contactaremos para confirmar que eres tú y resolverlo.':'Lo revisamos lo antes posible.'}${s.pausado?' Mientras lo revisamos, este perfil ya no aparece en Saly.':''}</p></div>`,`<button class="btn btn-primary btn-block" data-act="close">Cerrar</button>`);
+  const soy=s.tipo==='soy_yo';
+  return sheetFrame(soy?`¿Eres ${d.nombre}?`:'Reportar perfil',`<form class="stack" id="repForm" onsubmit="return false" style="gap:12px">
+    ${soy?`<p>Si alguien creó este perfil con tus datos o quieres administrarlo, avísanos. Lo revisamos y te contactamos para confirmar tu identidad.</p>`
+      :`<fieldset class="stack" style="gap:8px;border:0;padding:0;margin:0"><legend class="label">¿Qué pasa con este perfil?</legend>${Object.entries(TIPOS_REP).map(([k,t])=>`<label class="row" style="gap:8px"><input type="radio" name="rep-tipo" value="${k}" ${s.tipo===k?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>`}
+    <div class="field"><label for="rep-msg">Cuéntanos (opcional)</label><textarea class="input" id="rep-msg" rows="3" maxlength="600">${esc(s.msg||'')}</textarea></div>
+    <div class="field"><label for="rep-con">Teléfono o correo para contactarte${soy||!sesion?'':' (opcional)'}</label><input class="input" id="rep-con" maxlength="120" autocomplete="off" value="${esc(s.con||'')}"></div>
+    <p class="small muted">Solo el equipo de Saly ve este aviso. Si el perfil aún no tiene la identidad confirmada, lo pausamos mientras lo revisamos.</p>
+  </form>`,`<button class="btn btn-primary btn-block" data-act="repEnviar">Enviar aviso</button>`)}
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep}[s.type];
+  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -2765,9 +2790,9 @@ function sheetDoctor(s){
         ${coberturaOn()?`        <label class="opt"><input type="radio" name="metodo" value="membresia" ${s.metodo==='membresia'?'checked':''} ${rest?'':'disabled'}><span><b>Usar mi membresía</b><span class="small muted" style="display:block">${!sv.mem?'Este servicio no está incluido en la membresía':P.plan?(rest?`Te ${rest===1?'queda 1 consulta':'quedan '+rest+' consultas'} este mes · $0`:'Ya usaste tus consultas de este mes'):'Activa un plan desde '+money(precioPlan('individual'))+' al mes'}</span></span></label>`:''}
         <label class="opt"><input type="radio" name="metodo" value="consultorio" ${s.metodo==='consultorio'?'checked':''}><span><b>Pagar en consultorio</b><span class="small muted" style="display:block">${money(sv.p)} MXN · efectivo o tarjeta${d.seguros.length?' · acepta '+esc(d.seguros.join(', ')):''}</span></span></label>
       </div>
-      ${anticipoOn()&&!s.reprogramar&&s.metodo!=='membresia'?`<div class="note">${I.card}<span>Para apartar tu horario pagarás un <b>anticipo de ${money(Math.min(montoAnticipo(),sv.p))}</b> con tarjeta. Se descuenta del precio: en consulta pagas ${money(Math.max(0,sv.p-montoAnticipo()))}. ${politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:Math.min(montoAnticipo(),sv.p)})}</span></div>`:''}
+      ${anticipoOn()&&d.identidadOk!==false&&!s.reprogramar&&s.metodo!=='membresia'?`<div class="note">${I.card}<span>Para apartar tu horario pagarás un <b>anticipo de ${money(Math.min(montoAnticipo(),sv.p))}</b> con tarjeta. Se descuenta del precio: en consulta pagas ${money(Math.max(0,sv.p-montoAnticipo()))}. ${politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:Math.min(montoAnticipo(),sv.p)})}</span></div>`:''}
       ${s.error?`<p class="err">${esc(s.error)}</p>`:''}
-      <p class="small muted">Al confirmar, compartes tu nombre y motivo solo con ${esc(d.nombre)}.${anticipoOn()&&!s.reprogramar&&s.metodo!=='membresia'?'':' '+politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:0})}</p>`,
+      <p class="small muted">Al confirmar, compartes tu nombre y motivo solo con ${esc(d.nombre)}.${anticipoOn()&&d.identidadOk!==false&&!s.reprogramar&&s.metodo!=='membresia'?'':' '+politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:0})}</p>`,
       `<div class="grow"><span class="small muted">Total</span><div class="price num">${s.metodo==='membresia'?'$0':money(sv.p)}</div></div><button class="btn btn-primary" data-act="confirmar" ${s.busy?'disabled':''}>${s.busy?'Confirmando…':(s.reprogramar?'Confirmar cambio':'Confirmar cita')}</button>`,'atrasDoc');
   }
   const dias=proximosDias(diasAgenda());
@@ -2798,7 +2823,8 @@ function sheetDoctor(s){
     </section>`}</aside>
     <div class="pf-b"><section class="stack" style="gap:0"><div class="section-head"><h3>Opiniones de pacientes</h3><span class="small muted">Solo con cita atendida</span></div>
       ${res.length?`<div class="rev-sum"><div class="rev-big"><b class="num">${c.prom.toFixed(1)}</b>${estrellas(Math.round(c.prom))}<span class="small muted">${c.n} ${c.n===1?'opinión':'opiniones'}</span></div><div class="rev-bars">${califCats(d.id).map(x=>`<div class="rev-bar"><span class="small">${x.l}</span><span class="bar"><i style="width:${x.prom?x.prom/5*100:0}%"></i></span><span class="small num">${x.prom?x.prom.toFixed(1):'—'}</span></div>`).join('')}</div></div>`+res.slice(0,8).map(r=>`<div class="review"><div class="row between">${estrellas(r.estrellas)}<span class="small muted">${esc(r.fecha?fmtCorta(r.fecha):'')}</span></div>${CATS.some(([k])=>r[k])?`<span class="small muted">${CATS.filter(([k])=>r[k]).map(([k,l])=>`${l} ${r[k]}/5`).join(' · ')}</span>`:''}${r.texto?`<p class="small">${esc(r.texto)}</p>`:''}<span class="small muted">${I.verified.replace('<svg','<svg style="width:13px;height:13px;color:var(--blue);vertical-align:-2px"')} Paciente verificado</span>${r.respuesta?`<div class="reply"><b class="small">Respuesta de ${esc(d.nombre)}</b><p class="small">${esc(r.respuesta)}</p></div>`:''}</div>`).join(''):`<p class="small muted" style="padding-top:8px">Todavía no hay opiniones. Las opiniones solo se publican después de una consulta atendida.</p>`}
-    </section></div></div>`,
+    </section>
+    ${d.db&&!s.vista&&S.sb?`<p class="small muted reportar-links"><button class="link small" data-act="reporte" data-v="soy_yo">¿Eres ${esc(d.nombre)}? Avísanos</button> · <button class="link small" data-act="reporte" data-v="no_es_el">Reportar este perfil</button></p>`:''}</div></div>`,
     s.vista?`<p class="small muted grow">Así ven tu perfil los pacientes.</p><button class="btn btn-primary" data-act="close">Cerrar</button>`:demoBloq(d)?`<p class="small muted grow">Perfil de demostración · no se puede reservar</p><button class="btn btn-ghost" data-act="close">Cerrar</button>`:`<div class="grow"><span class="small muted">${s.hora?esc(relDia(s.fecha))+' · '+esc(s.hora):'Elige un horario'}</span><div class="price num" id="docPrice">${money(servDe(d,s.serv).p)}</div></div><button class="btn btn-primary" id="ctaDoc" data-act="continuar" ${s.hora?'':'disabled'}>Continuar</button>`,null,'doc-sheet');
 }
 function sheetPlan(s){
@@ -2977,6 +3003,16 @@ document.addEventListener('click',async e=>{
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
     case 'confirmar': confirmarCita(); break;
     case 'adminAbrir': abrirAdmin(false); break;
+    case 'reporte': {const doc=S.sheet&&S.sheet.id; if(!doc) break; S._volverDoc=S.sheet; openSheet({type:'reporte',doc,tipo:v==='soy_yo'?'soy_yo':'no_es_el'}); break}
+    case 'repEnviar':{const s2=S.sheet; const tipo=s2.tipo==='soy_yo'?'soy_yo':((document.querySelector('input[name="rep-tipo"]:checked')||{}).value||'no_es_el');
+      s2.msg=($('#rep-msg')||{}).value||''; s2.con=($('#rep-con')||{}).value||''; s2.tipo=tipo;
+      t.disabled=true; try{const r=await AG.rpc('reportar_medico',{p_doctor:s2.doc,p_tipo:tipo,p_mensaje:s2.msg,p_contacto:s2.con}); s2.enviado=true; s2.pausado=!!(r&&r.pausado); renderSheet(); if(s2.pausado&&ST&&ST.refresh) ST.refresh('doctores')}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo enviar. Inténtalo de nuevo.'))} break}
+    case 'reclamarCedula':{t.disabled=true; const g=id=>(document.getElementById(id)||{}).value||'';
+      try{await AG.rpc('reclamar_cedula',{p_cedula:g('d-ced').trim(),p_nombre:g('d-nombre'),p_telefono:g('d-tel'),p_mensaje:''}); const m=$('#d-err'); if(m){m.innerHTML='<b>Recibimos tu aviso.</b> El equipo de Saly te contactará para confirmar que la cédula es tuya.'; m.hidden=false}}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo enviar el aviso.'))} break}
+    case 'repResolver':{const nota=(document.getElementById('rr-'+v)||{}).value||''; t.disabled=true;
+      try{await AG.rpc('admin_resolver_reporte',{p_id:Number(v),p_nota:nota}); S.adminRep=await AG.rpc('admin_reportes',{p_todos:false}); render(true); toast('Reporte resuelto.')}catch(err){t.disabled=false; toast(errTxt(err,'No se pudo resolver.'))} break}
     case 'sonido':{const on=!sonidoOn(); lsSet('saly_sonido',on?'1':'0'); t.setAttribute('aria-pressed',on); t.textContent=on?'Sonido activado':'Sonido desactivado'; if(on) tocarJingle(); break}
     case 'invCerrar': olvidarInvitacion(); S.invPanel=null; render(); break;
     case 'invCuenta': S.auth={modo:v,rol:'asistente',motivo:S.inv&&S.inv.valida?`Invitación de ${S.inv.medico}: ${v==='crear'?'crea tu cuenta':'entra'} para manejar su agenda.`:null}; S.pantalla='auth'; render(); break;
@@ -3158,7 +3194,10 @@ document.addEventListener('submit',async e=>{
          S.foto=null;
          if(nuevo){await ST.saveDoctor({...d,id:slugDoc(d.nombre),terminosAceptados:new Date().toISOString(),color:['#0B7D91','#2E6DA4','#6B5B95','#2A6F7A','#5B7A3A','#9C4D7A'][Math.floor(Math.random()*6)]},true); window.scrollTo(0,0); toast('¡Perfil creado! Ahora registra tu tarjeta.')}
          else {await ST.saveDoctor({...d,id:S.miDoc.id},false); toast('Cambios guardados.')} }
-    catch(err){const m=$('#d-err'); m.textContent=err&&err.code==='23505'?'Ya existe un perfil de médico con esta cuenta.':'No se pudo guardar. Revisa tus datos e inténtalo de nuevo.'; m.hidden=false}
+    catch(err){const m=$('#d-err');
+      if(err&&err.code==='23505'&&/cedula/.test((err.message||'')+(err.details||''))){m.innerHTML='<b>Esta cédula ya tiene un perfil en Saly.</b> Si es tuya, avísanos: lo revisamos y, si alguien la usó sin permiso, pausamos ese perfil. <button type="button" class="btn btn-primary btn-sm" data-act="reclamarCedula" style="margin-top:8px">Es mi cédula, avísenle a Saly</button>'}
+      else m.textContent=err&&err.code==='23505'?'Ya existe un perfil de médico con esta cuenta.':'No se pudo guardar. Revisa tus datos e inténtalo de nuevo.';
+      m.hidden=false}
     finally{btn.disabled=false; btn.textContent=nuevo?'Crear mi perfil de médico':'Guardar cambios'} return}
   if(e.target.id!=='onbForm') return; e.preventDefault();
   const n=$('#o-nombre').value.trim(), tel=$('#o-tel').value.replace(/\D/g,''), m=$('#o-mail').value.trim(), er=$('#o-err');

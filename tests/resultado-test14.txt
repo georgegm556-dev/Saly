@@ -1,0 +1,36 @@
+--- 1 sin identidad: sin anticipo y máximo 3 citas
+22222222-2222-2222-2222-222222222222
+0|no_requerido
+confirmada
+confirmada
+ERROR:  limite_identidad
+                     servicio, servicio_id, duracion_min, inicio, fin, slot, folio, idem_key, reglas,
+                     origen, anticipo, anticipo_estado)
+  values (v_uid, d.id, p_fecha, p_hora, p_modalidad, p_paciente, nullif(btrim(p_motivo), ''), 'confirmada', v_cubierta,
+          (v->>'p')::int, left(v->>'n', 120), v->>'id', extract(epoch from (v_fin - v_ini))::int / 60, v_ini, v_fin,
+          v_key, 'HD' || upper(substr(md5(gen_random_uuid()::text), 1, 8)), p_idem,
+          jsonb_build_object('comision', case when v_origen = 'enlace_medico' then 0 else d.comision end,
+                             'iva', config_num('iva_comision', 0.16), 'precio', (v->>'p')::int, 'servicio', v,
+                             'origen', v_origen, 'reservada', now()),
+          v_origen, v_anticipo, v_ant_estado)
+  returning *"
+--- 2 con identidad confirmada: sí hay anticipo y no hay límite
+22222222-2222-2222-2222-222222222222
+t|pendiente
+--- 3 reporte sin sesión necesita contacto; con identidad confirmada no pausa
+ERROR:  falta_contacto
+false
+--- 4 sin identidad: un reporte lo pausa (deja de aparecer)
+true
+anon lo ve|0
+--- 5 cédula repetida: no se puede; reclamar la pausa
+ERROR:  duplicate key value violates unique constraint "doctores_cedula_unica"
+bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb
+{"ok": true}
+f
+--- 6 panel
+11111111-1111-1111-1111-111111111111
+3
+2
+22222222-2222-2222-2222-222222222222
+ERROR:  no_admin
