@@ -1,0 +1,66 @@
+--- 1 solo el médico invita; nombre obligatorio
+22222222-2222-2222-2222-222222222222
+ERROR:  no_medico
+33333333-3333-3333-3333-333333333333
+ERROR:  nombre_invalido
+--- 2 cualquiera ve de quién es la invitación (sin sesión)
+Dra. Uno Prueba|true
+--- 3 Laura acepta; nadie más puede usar el mismo enlace
+99999999-9999-9999-9999-999999999999
+agenda
+agenda
+aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+ERROR:  invitacion_usada
+0
+--- 4 Laura ve la agenda pero no el motivo; X no ve nada
+99999999-9999-9999-9999-999999999999
+Beto|(sin motivo)
+aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+X ve|0
+33333333-3333-3333-3333-333333333333
+dolor fuerte
+--- 5 Laura agenda a un paciente de teléfono (0% comisión), hasta 90 días adelante
+99999999-9999-9999-9999-999999999999
+consultorio|55 1234 5678|700
+consultorio
+ERROR:  horario_ocupado
+99999999-9999-9999-9999-999999999999
+--- 6 mover la de consultorio sí; la de la app no
+10:00
+99999999-9999-9999-9999-999999999999
+ERROR:  solo_consultorio
+--- 7 con permiso "ver" no puede agendar ni cancelar
+33333333-3333-3333-3333-333333333333
+99999999-9999-9999-9999-999999999999
+ERROR:  no_permiso
+ERROR:  cita_cerrada
+33333333-3333-3333-3333-333333333333
+99999999-9999-9999-9999-999999999999
+cancelada
+99999999-9999-9999-9999-999999999999
+--- 8 pagos solo con permiso de pagos
+ERROR:  no_permiso
+--- 9 historial
+33333333-3333-3333-3333-333333333333
+Laura Recepción canceló la cita de | El médico cambió el permiso de | El médico cambió el permiso de | Laura Recepción movió la cita de | Laura Recepción agendó a | Laura Recepción agendó a | Laura Recepción aceptó la invitación | El médico invitó
+--- 10 calendario: la asistente no ve el token; el médico sí
+t
+99999999-9999-9999-9999-999999999999
+t
+ERROR:  url_invalida
+--- 11 eventos del calendario bloquean horarios; se juntan los encimados; una cita existente se respeta
+{"ok": true, "choques": 1, "bloqueos": 1}
+09:00|bloqueo|calendario|02:00:00
+--- 12 un paciente ya no puede reservar en ese horario
+22222222-2222-2222-2222-222222222222
+ERROR:  horario_ocupado
+--- 13 sincronizar otra vez reemplaza (no duplica)
+0
+0
+--- 14 feed del calendario con token
+t
+t
+--- 15 quitar a Laura
+33333333-3333-3333-3333-333333333333
+99999999-9999-9999-9999-999999999999
+0

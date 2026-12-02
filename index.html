@@ -203,6 +203,12 @@ textarea.input{min-height:84px;resize:vertical}
 .chip.filtro-on{background:var(--brand);color:var(--on-brand);border-color:transparent;display:inline-flex;align-items:center;gap:6px}
 .chip.filtro-on svg{width:14px;height:14px}
 .quick-acts button[aria-pressed=true]{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
+/* Recepción */
+.recep-cita h3{margin:0;font-size:1.05rem}
+.recep-cita.cancelada{opacity:.6}
+.recep-hora{font-size:1.15rem;min-width:52px;color:var(--brand)}
+.recep-dia .icon-btn{flex:none}
+.input-sm{padding:6px 10px;min-height:36px;font-size:.875rem;width:auto}
 /* Panel de revisión */
 .admin-doc h3{margin:0}
 .admin-hist{margin:6px 0 0;padding-left:18px;display:grid;gap:6px}
@@ -1043,7 +1049,7 @@ function CloudStore(db,me){
 const toSnake = o=>{const r={};for(const k in o){if(o[k]===undefined)continue;r[k.replace(/[A-Z]/g,m=>'_'+m.toLowerCase())]=o[k]}return r};
 const toCamel = o=>{const r={};for(const k in o){r[k.replace(/_([a-z])/g,(_,c)=>c.toUpperCase())]=o[k]}return r};
 function SupabaseStore(sb,user){
-  const me=user.id; const rol=(user.user_metadata&&user.user_metadata.rol)==='medico'?'medico':'paciente';
+  const me=user.id; const rmeta=user.user_metadata&&user.user_metadata.rol; const rol=rmeta==='medico'?'medico':rmeta==='asistente'?'asistente':'paciente';
   const L={perfil:[],citas:[],ocupados:[],resenas:[],doctores:[],midoc:[],citasdoc:[]};
   const chk=({data,error})=>{if(error) throw error; return data};
   const fail=()=>toast('No se pudo sincronizar. Revisa tu conexión.');
@@ -1245,7 +1251,7 @@ const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medi
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
-  cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
+  cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',no_permiso:'No tienes permiso para hacer eso en esta agenda.',solo_consultorio:'Las citas de pacientes de Saly las reprograma el paciente. Puedes cancelarla si es necesario.',invitacion_invalida:'Esta invitación ya no es válida. Pide una nueva.',invitacion_usada:'Esta invitación ya la usó otra persona. Pide una nueva.',demasiadas_invitaciones:'Tienes 5 invitaciones sin usar. Cancela alguna primero.',url_invalida:'Ese enlace no parece de calendario. Copia la dirección secreta en formato iCal.',medico_no_disponible:'Esta agenda está pausada.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
 const errTxt=(e,def)=>ERR_TXT[e&&(e.message||e.code)]||def;
 // Inicio de un horario (CDMX, UTC−6 sin horario de verano desde 2022). Pendiente: zona por sede.
 const instante=(fecha,hora)=>new Date(fecha+'T'+hora+':00-06:00').getTime();
@@ -1291,6 +1297,8 @@ async function bootSupabase(){
   if(session&&!(S.auth&&S.auth.modo==='nueva')){if(!ST||ST.invitado) start(SupabaseStore(sb,session.user))} else if(S.auth&&S.auth.modo==='nueva'){showAuth()} else if(!ST){start(GuestStore(sb))}
 }
 async function boot(){
+  {const q=new URLSearchParams(location.search); const t=q.get('asistente');
+   if(t&&/^[0-9a-f-]{36}$/i.test(t)){guardarInvitacion(t); q.delete('asistente'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
   {const q=new URLSearchParams(location.search); const m=q.get('m');
    if(m&&/^[a-z0-9-]{3,60}$/.test(m)){guardarEnlace(m); S.abrirDoc=m; q.delete('m'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
   if(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY) return bootSupabase();
@@ -1318,9 +1326,15 @@ function start(store){
   S.rol=store.rol||'paciente';
   if(store.flags) store.flags().then(f=>{if(f){S.flags=f; if(S.ready) render(true)}}).catch(()=>{});
   store.onDoctores&&store.onDoctores(list=>{DOCS_DB=list.map(mapDoc);S.docsCargados=true;if(S.ready)render(true)});
+  S.recep=null; S.recepPanel=false; S.equipo=undefined; S.calDoc=undefined; S.invNueva=null;
+  if(S.rol==='asistente'){
+    S.tab='recepcion'; store.onOcupados(list=>{fijaOcupados(list); if(S.ready) render(true)});
+    S.ready=true; render(); window.quitarSplash&&quitarSplash(); cargarRecepcion(); revisarInvitacion();
+    if(store.go) store.go(); return;
+  }
   if(S.rol==='medico'){
     S.tab='agenda'; S.citasDoc=[]; S.miDoc=undefined;
-    let pend=3; const fin=()=>{if(--pend===0){S.ready=true;render();window.quitarSplash&&quitarSplash()}}; const f={m:true,o:true,r:true};
+    let pend=3; const fin=()=>{if(--pend===0){S.ready=true;render();window.quitarSplash&&quitarSplash();revisarInvitacion()}}; const f={m:true,o:true,r:true};
     store.onMiDoc(d=>{const nuevo=!S.miDoc&&d;if(S.miDoc&&d&&(S.miDoc.verificado!==d.verificado||S.miDoc.verificacionNota!==d.verificacionNota))S.verif=undefined;S.miDoc=d;if(nuevo)store.refresh('citasdoc');if(f.m){f.m=false;fin()}else render(true)});
     store.onOcupados(list=>{fijaOcupados(list);if(f.o){f.o=false;fin()}else{render(true);refreshSheetSlots()}});
     store.onResenas(r=>{S.resenas=r;if(f.r){f.r=false;fin()}else{render(true);refreshSheetSlots()}});
@@ -1328,7 +1342,7 @@ function start(store){
     if(S.volvioTarjeta){toast('Tarjeta registrada. Tu perfil se actualizará en unos segundos.');S.tab='pagosmed';[3000,8000].forEach(t=>setTimeout(()=>store.refresh('midoc'),t))}
     if(store.go) store.go(); return;
   }
-  let pending=4; const done=()=>{if(--pending===0){S.ready=true;render();retomarPendiente();window.quitarSplash&&quitarSplash()}};
+  let pending=4; const done=()=>{if(--pending===0){S.ready=true;render();retomarPendiente();window.quitarSplash&&quitarSplash();revisarInvitacion()}};
   let first={p:true,c:true,o:true,r:true};
   const fijaPerfil=p=>{S.perfil=p||(store.modo!=='supabase'||store.invitado?INVITADO:null); if(p&&S.pantalla==='onb')S.pantalla=null};
   store.onPerfil(p=>{const antes=esInvitado();fijaPerfil(p); if(first.p){first.p=false;done()} else {render(); if(antes&&!esInvitado())retomarPendiente()}});
@@ -1362,6 +1376,8 @@ function render(soft){
   const v=$('#view'); renderCuentaBtn(); renderPie();
   revisarAdmin();
   if(S.adminPanel&&S.admin){$('#nav').hidden=true; v.innerHTML=viewAdmin(); if(!soft) window.scrollTo(0,0); return}
+  if(S.invPanel&&S.pantalla!=='auth'){$('#nav').hidden=true; v.innerHTML=viewInvitacion(); return}
+  if((S.rol==='asistente'||S.recepPanel)&&S.pantalla!=='auth'){$('#nav').hidden=true; const y=window.scrollY; v.innerHTML=viewRecepcion(); if(soft) window.scrollTo(0,y); else window.scrollTo(0,0); return}
   if(S.rol==='medico'){
     if(!S.miDoc){$('#nav').hidden=true; if(!soft||!v.querySelector('#donb')){v.innerHTML=viewDocOnboarding(); animaSiCambia(false)} return}
     $('#nav').hidden=false; renderNav();
@@ -1382,7 +1398,7 @@ function render(soft){
   animaSiCambia(soft);
 }
 function renderPie(){const f=$('#pie'); if(!f) return;
-  if(S.rol==='medico'){f.innerHTML='';return}
+  if(S.rol==='medico'||S.rol==='asistente'||S.recepPanel){f.innerHTML='';return}
   const sb=S.store&&S.store.modo==='supabase';
   f.innerHTML=`<div class="pie-in">
     <div class="pie-marca"><div class="brand" role="img" aria-label="Saly"><span class="logo-full" style="height:30px"></span></div>
@@ -1392,7 +1408,7 @@ function renderPie(){const f=$('#pie'); if(!f) return;
     <div class="pie-col"><b>Médicos</b>${sb?'<button data-act="crearCuenta" data-v="medico">Registrarme como médico</button>':'<button data-act="portal">Portal médico</button>'}<span class="small muted">Sin mensualidad · 10% por consulta atendida</span></div>
     <div class="pie-col"><b>Saly</b><button data-act="aviso">Aviso de privacidad</button><span class="small muted">Tus datos viajan cifrados</span></div>
   </div><div class="pie-legal small muted">© ${new Date().getFullYear()} Saly · La información de la plataforma no sustituye la consulta médica.</div>`}
-function renderCuentaBtn(){const b=$('#cuentaBtn'); if(!b) return; const inv=S.store&&S.rol!=='medico'&&esInvitado()&&!S.pantalla; b.hidden=!inv}
+function renderCuentaBtn(){const b=$('#cuentaBtn'); if(!b) return; const inv=S.store&&S.rol!=='medico'&&S.rol!=='asistente'&&esInvitado()&&!S.pantalla&&!S.invPanel; b.hidden=!inv}
 function renderNav(){
   if(S.rol==='medico'){const pc=docPorConfirmar().length;
     $('#navIn').style.setProperty('--cols','3');
@@ -1415,9 +1431,9 @@ function viewAuth(){
     ${S.store&&S.store.invitado?`<button class="link small" data-act="seguirSinCuenta" style="align-self:flex-start">${I.back.replace('<svg','<svg style="width:16px;height:16px;vertical-align:-3px"')} Seguir explorando sin cuenta</button>`:''}
     ${a.motivo?`<div class="note">${I.info}<span>${esc(a.motivo)}</span></div>`:`<div class="auth-logo"><span class="logo-full" role="img" aria-label="Saly" style="width:200px"></span></div>`}
     <div class="stack" style="gap:8px"><span class="tag ok">${I.lock} Conexión cifrada</span><h1>${t[0]}</h1>
-      <p class="muted">${a.modo==='crear'?'Con tu cuenta puedes reservar citas, activar tu membresía y ver tu historial desde cualquier dispositivo.':a.modo==='olvide'?'Te enviaremos un enlace para crear una nueva contraseña.':a.modo==='nueva'?'Usa al menos 8 caracteres.':'Accede a tus citas y tu membresía.'}</p></div>
+      <p class="muted">${a.modo==='crear'&&a.rol==='asistente'?'Con tu cuenta manejas la agenda del médico desde cualquier celular o computadora.':a.modo==='crear'?'Con tu cuenta puedes reservar citas, activar tu membresía y ver tu historial desde cualquier dispositivo.':a.modo==='olvide'?'Te enviaremos un enlace para crear una nueva contraseña.':a.modo==='nueva'?'Usa al menos 8 caracteres.':'Accede a tus citas y tu membresía.'}</p></div>
     <form id="authForm" class="card elev stack" novalidate>
-      ${a.modo==='crear'?`<div class="field"><span class="label">¿Cómo usarás Saly?</span><div class="rol-pick" role="radiogroup">
+      ${a.modo==='crear'&&a.rol!=='asistente'?`<div class="field"><span class="label">¿Cómo usarás Saly?</span><div class="rol-pick" role="radiogroup">
         <label class="rol ${a.rol!=='medico'?'on':''}" ><input type="radio" name="rol" value="paciente" ${a.rol!=='medico'?'checked':''}><span class="li-ic">${I.user}</span><b>Soy paciente</b><small>Busco médico y agendo citas</small></label>
         <label class="rol ${a.rol==='medico'?'on':''}"><input type="radio" name="rol" value="medico" ${a.rol==='medico'?'checked':''}><span class="li-ic">${I.steth}</span><b>Soy médico</b><small>Recibo pacientes · sin mensualidad</small></label>
       </div></div>`:''}
@@ -1441,7 +1457,7 @@ async function submitAuth(){
   const redirect=location.origin+location.pathname;
   try{
     if(a.modo==='entrar'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});if(error) return fail(AUTH_ERR(error.message))}
-    else if(a.modo==='crear'){S.tabTrasEntrar=S.pendiente&&S.pendiente.tab||null;const rol=(document.querySelector('input[name="rol"]:checked')||{}).value==='medico'?'medico':'paciente';const {data,error}=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:redirect,data:{rol}}});if(error) return fail(AUTH_ERR(error.message));
+    else if(a.modo==='crear'){S.tabTrasEntrar=S.pendiente&&S.pendiente.tab||null;const rol=S.auth&&S.auth.rol==='asistente'?'asistente':(document.querySelector('input[name="rol"]:checked')||{}).value==='medico'?'medico':'paciente';const inv=invitacionPendiente();const {data,error}=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:redirect+(rol==='asistente'&&inv?'?asistente='+inv:''),data:{rol}}});if(error) return fail(AUTH_ERR(error.message));
       if(!data.session){S.auth={modo:'enviado',msg:'Te enviamos un enlace a '+mail+' para confirmar tu cuenta. Ábrelo y vuelve a iniciar sesión.'};showAuth()}}
     else if(a.modo==='olvide'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:redirect});if(error) return fail(AUTH_ERR(error.message));S.auth={modo:'enviado',msg:'Si existe una cuenta con '+mail+', recibirás un enlace para cambiar tu contraseña.'};showAuth()}
     else if(a.modo==='nueva'){const {error}=await sb.auth.updateUser({password:pass});if(error) return fail(AUTH_ERR(error.message));S.auth={modo:'entrar'};toast('Contraseña actualizada.');const {data:{session}}=await sb.auth.getSession();if(session) start(SupabaseStore(sb,session.user))}
@@ -1825,6 +1841,7 @@ function viewPerfil(){
   const P=S.perfil; const ini=(P.nombre||'?').split(' ').map(x=>x[0]).slice(0,2).join('');
   return `<section class="row" style="gap:14px"><div class="avatar lg" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}</div><div style="min-width:0"><h1>${esc(P.nombre)}</h1><p class="muted small">${esc(P.email||P.telefono||'Completa tus datos de contacto')}</p>${P.plan?`<span class="tag ok" style="margin-top:4px">${esc(PLANES[P.plan].nombre)}</span>`:''}</div></section>
   ${adminEntradaHTML()}
+  ${S.sb&&S.agendasPaciente&&S.agendasPaciente.length?`<button class="card elev row" data-act="rcAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.cal}</span><span class="grow"><b>Agenda del consultorio</b><span class="small muted" style="display:block">${esc(S.agendasPaciente.map(a=>a.nombre).join(', '))}</span></span>${I.chev||''}</button>`:''}
   ${lealtadOn()?(setTimeout(()=>cargarLealtad(),0),tarjetaSalyHTML()):''}
   <div class="perfil-grid"><div class="card elev list">
     <button data-act="editarPerfil"><span class="li-ic">${I.user}</span><span class="grow"><b>Mis datos</b><span class="small muted" style="display:block">Nombre, teléfono y correo</span></span>${I.chev}</button>
@@ -2199,6 +2216,226 @@ function opcionalesHTML(d){
       return `<div class="verif-paso"><div class="row between" style="gap:10px;align-items:flex-start"><b class="small">${o.t}</b>${activo?`<span class="tag ok">${I.verified} Insignia activa</span>`:enviado?'<span class="tag blue">Enviado · en revisión</span>':''}</div>
       <p class="small muted">${o.d}</p>${activo?'':`<label class="btn btn-soft btn-sm" style="align-self:flex-start;cursor:pointer" for="doc-${o.tipo}">${I.doc} ${enviado?'Subir otro':'Subir documento'}</label><input type="file" id="doc-${o.tipo}" data-doc="${o.tipo}" accept="application/pdf,image/jpeg,image/png,image/webp" class="sr-only">`}</div>`}).join('')}
     <p class="small muted">PDF o imagen, máximo 5 MB.</p></div>`}
+/* ===== Equipo del médico (asistentes), Recepción y calendario conectado (actualización 13) ===== */
+const AG={
+  async rpc(fn,args){const {data,error}=await S.sb.rpc(fn,args||{}); if(error) throw error; return data},
+  agendas:()=>AG.rpc('mis_agendas'),
+  citas:(d,h)=>AG.rpc('agenda_citas',{p_desde:d,p_hasta:h}),
+  consultorio:(o)=>AG.rpc('agenda_cita_consultorio',{p_doctor:o.doc,p_servicio:o.serv,p_fecha:o.fecha,p_hora:o.hora,p_modalidad:o.modo,p_paciente:o.paciente,p_contacto:o.contacto||''}),
+  mover:(id,f,h)=>AG.rpc('agenda_mover',{p_cita:id,p_fecha:f,p_hora:h}),
+  cancelar:id=>AG.rpc('cancelar_por_medico',{p_cita:id}),
+  asistencia:(id,v)=>AG.rpc('marcar_asistencia',{p_cita:id,p_valor:v}),
+  bloquear:(doc,f,h,m)=>AG.rpc('agenda_bloquear',{p_doctor:doc,p_fecha:f,p_hora:h,p_min:m}),
+  liberar:(doc,f,h)=>AG.rpc('agenda_liberar',{p_doctor:doc,p_fecha:f,p_hora:h}),
+  invitar:(n,p)=>AG.rpc('invitar_asistente',{p_nombre:n,p_permiso:p}),
+  equipo:()=>AG.rpc('mi_equipo'),
+  cambiar:(u,p)=>AG.rpc('cambiar_asistente',{p_user:u,p_permiso:p}),
+  cancelarInv:t=>AG.rpc('cancelar_invitacion',{p_token:t}),
+  verInv:t=>AG.rpc('ver_invitacion',{p_token:t}),
+  aceptarInv:t=>AG.rpc('aceptar_invitacion',{p_token:t}),
+  calendario:doc=>AG.rpc('mi_calendario',{p_doctor:doc}),
+  nuevoEnlace:()=>AG.rpc('nuevo_enlace_calendario'),
+  guardarExterno:(doc,url)=>AG.rpc('guardar_calendario_externo',{p_doctor:doc,p_url:url}),
+  async sincronizar(doc){const {data,error}=await S.sb.functions.invoke('sincronizar-calendario',{body:{doctor_id:doc}}); if(error) throw error; return data},
+  cuenta:(doc,d,h)=>AG.rpc('estado_cuenta_de',{p_doctor:doc,p_desde:d,p_hasta:h}),
+};
+const PERMISOS={ver:['Solo ver la agenda','Ve citas y horarios; no cambia nada.'],agenda:['Manejar la agenda','Agenda, mueve, cancela, bloquea y marca llegadas.'],agenda_pagos:['Agenda y pagos','Todo lo anterior y además ve tu estado de cuenta.']};
+const sumaDias=(f,n)=>{const d=parseYmd(f); d.setDate(d.getDate()+n); return ymd(d)};
+const urlFn=fn=>CONFIG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/'+fn;
+const enlaceInvitacion=t=>location.origin+location.pathname+'?asistente='+encodeURIComponent(t);
+const horaCita=c=>c.hora||'';
+
+// Confirmación en dos toques (sin ventanas del navegador): el primer toque avisa, el segundo confirma.
+function confirmar2(btn,msg){const k=btn.dataset.act+'|'+(btn.dataset.v||''); if(S._conf===k&&Date.now()-S._confT<6000){S._conf=null; return true}
+  S._conf=k; S._confT=Date.now(); toast(msg); return false}
+/* --- Invitación: ?asistente=TOKEN --- */
+function guardarInvitacion(t){lsSet('saly_inv',JSON.stringify({t,ts:Date.now()}))}
+function invitacionPendiente(){try{const x=JSON.parse(lsGet('saly_inv')||'null'); if(x&&Date.now()-x.ts<7*864e5&&/^[0-9a-f-]{36}$/i.test(x.t)) return x.t}catch(e){} return null}
+function olvidarInvitacion(){try{localStorage.removeItem('saly_inv')}catch(e){}}
+async function revisarInvitacion(){
+  const t=invitacionPendiente(); if(!t||!S.sb||S.invPanel===t) return;
+  S.invPanel=t; S.inv=null; render();
+  try{S.inv=await AG.verInv(t)}catch(e){S.inv={valida:false,error:true}}
+  render();
+}
+function viewInvitacion(){
+  const i=S.inv, sesion=!!(ST&&ST.uid);
+  if(!i) return '<div class="card empty"><p class="muted">Abriendo tu invitación…</p></div>';
+  if(!i.valida) return `<section class="stack angosto" style="gap:14px"><div class="card empty">${I.info}<h3>${i.usada?'Esta invitación ya se usó':'Esta invitación ya no es válida'}</h3><p class="small muted">Pide al médico que te mande una nueva desde Saly (Mi perfil → Tu equipo).</p><button class="btn btn-ghost btn-sm" data-act="invCerrar">Ir a Saly</button></div></section>`;
+  const p=PERMISOS[i.permiso]||PERMISOS.ver;
+  return `<section class="stack angosto" style="gap:16px">
+    <div class="auth-logo"><span class="logo-full" role="img" aria-label="Saly" style="width:180px"></span></div>
+    <div class="card elev stack" style="gap:10px"><span class="tag ok">${I.family} Invitación de equipo</span>
+      <h1>Hola, ${esc(i.nombre)}</h1>
+      <p><b>${esc(i.medico)}</b>${i.especialidad?` (${esc(i.especialidad)})`:''} te invitó a manejar su agenda en Saly.</p>
+      <dl class="kv"><dt>Podrás</dt><dd>${esc(p[0])}</dd></dl><p class="small muted">${esc(p[1])} No verás datos clínicos de los pacientes ni la tarjeta del médico.</p>
+      ${sesion?`<button class="btn btn-primary btn-block" data-act="invAceptar">Aceptar y abrir la agenda</button><p class="small muted">Entraste como ${esc(ST.email||'')}. <button class="link small" data-act="logout">¿No eres tú?</button></p>`
+        :`<button class="btn btn-primary btn-block" data-act="invCuenta" data-v="crear">Crear mi cuenta</button><button class="btn btn-ghost btn-block" data-act="invCuenta" data-v="entrar">Ya tengo cuenta en Saly</button>`}
+    </div></section>`;
+}
+
+/* --- Recepción --- */
+async function cargarRecepcion(forzar){
+  if(!S.sb) return;
+  const R=S.recep||(S.recep={fecha:hoy(),doc:null,citas:[],agendas:null,cargando:false});
+  if(R.cargando&&!forzar) return; R.cargando=true;
+  try{
+    if(!R.agendas||forzar) R.agendas=await AG.agendas();
+    if(!R.doc||!R.agendas.some(a=>a.doctor_id===R.doc)) R.doc=R.agendas[0]&&R.agendas[0].doctor_id||null;
+    R.citas=R.doc?(await AG.citas(sumaDias(R.fecha,-1),sumaDias(R.fecha,7))).filter(c=>c.doctor_id===R.doc):[];
+    R.error=null; R.cuando=Date.now();
+  }catch(e){R.error=errTxt(e,'No pudimos cargar la agenda.')}
+  R.cargando=false; if(S.rol==='asistente'||S.recepPanel) render(true);
+  const a=agendaActual(); if(a&&a.permiso!=='ver') sincronizarSiToca(a.doctor_id);
+}
+function agendaActual(){const R=S.recep; return R&&R.agendas&&R.agendas.find(a=>a.doctor_id===R.doc)||null}
+const puedeManejar=a=>a&&a.permiso!=='ver';
+// Doctor "para agendar": mismos campos que usa el buscador (días, horas, servicios).
+function docAgenda(a){return {id:a.doctor_id,dias:(a.dias||[]).map(Number),horas:a.horas||[],servicios:a.servicios||[],modos:a.modos||['Presencial']}}
+function cobroTxt(c){
+  if(c.cubierta) return 'Membresía Saly: no se cobra';
+  const n=Math.max(0,(c.precio||0)-(c.descuento||0)-(c.anticipo||0));
+  return `Cobrar ${money(n)}`+(c.anticipo?` (ya pagó ${money(c.anticipo)} de anticipo)`:'')+(c.descuento?` · 10% Tarjeta Saly`:'');
+}
+function telLimpio(t){return String(t||'').replace(/[^\d+]/g,'')}
+function filaCitaRecep(c,a){
+  const ahora=Date.now(), ini=Date.parse(c.inicio), canc=c.estado==='cancelada';
+  const marcable=!canc&&ahora>=ini-36e5&&ahora<=ini+72*36e5;
+  const futura=!canc&&ini>ahora;
+  const origen=c.origen==='consultorio'?'<span class="tag">Consultorio</span>':c.origen==='enlace_medico'?'<span class="tag">Tu enlace</span>':'<span class="tag ok">Saly</span>';
+  const llego=c.asistencia==='asistio'?'<span class="tag ok">Llegó</span>':c.asistencia==='no_asistio'?'<span class="tag warn">No llegó</span>':'';
+  const tel=telLimpio(c.contacto), wa=tel?(tel.length===10?'52'+tel:tel.replace(/^\+/,'')):'';
+  return `<article class="card recep-cita ${canc?'cancelada':''}" id="rc-${esc(c.id)}">
+    <div class="row" style="gap:12px;align-items:flex-start"><b class="num recep-hora">${esc(horaCita(c))}</b>
+      <div class="grow" style="min-width:0"><h3>${esc(c.paciente)}</h3><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.modalidad==='Videoconsulta'?'Videoconsulta':'En consultorio'}</p>
+        <div class="row wrap" style="gap:6px;margin-top:6px">${origen}${canc?'<span class="tag warn">Cancelada</span>':llego}</div>
+        ${!canc?`<p class="small" style="margin-top:6px">${esc(cobroTxt(c))}</p>`:''}
+        ${c.motivo?`<p class="small muted">Motivo: ${esc(c.motivo)}</p>`:''}
+        ${tel?`<p class="small"><a class="link" href="tel:${esc(tel)}">${esc(c.contacto)}</a> · <a class="link" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></p>`:''}
+      </div></div>
+    ${puedeManejar(a)&&!canc?`<div class="row wrap" style="gap:8px">
+      ${marcable&&c.asistencia!=='asistio'?`<button class="btn btn-primary btn-sm" data-act="rcLlego" data-v="${esc(c.id)}">${I.check} Llegó</button>`:''}
+      ${marcable&&c.asistencia!=='no_asistio'&&ahora>=ini?`<button class="btn btn-ghost btn-sm" data-act="rcNoLlego" data-v="${esc(c.id)}">No llegó</button>`:''}
+      ${futura&&c.origen==='consultorio'?`<button class="btn btn-ghost btn-sm" data-act="rcMover" data-v="${esc(c.id)}">Mover</button>`:''}
+      ${futura?`<button class="btn btn-ghost btn-sm" data-act="rcCancelar" data-v="${esc(c.id)}">Cancelar</button>`:''}
+    </div>`:''}
+  </article>`;
+}
+function viewRecepcion(){
+  const R=S.recep; const soloAsist=S.rol==='asistente';
+  const top=`<div class="row between" style="gap:8px"><h1>Recepción</h1>${soloAsist?'<button class="btn btn-ghost btn-sm" data-act="logout">Salir</button>':'<button class="btn btn-ghost btn-sm" data-act="rcCerrar">Cerrar</button>'}</div>`;
+  if(!R||!R.agendas) return `<section class="stack" style="gap:14px">${top}<div class="card empty"><p class="muted">${R&&R.error?esc(R.error):'Cargando agenda…'}</p></div></section>`;
+  if(!R.agendas.length) return `<section class="stack" style="gap:14px">${top}<div class="card empty">${I.family}<h3>Aún no manejas ninguna agenda</h3><p class="small muted">Pide al médico que te invite desde Saly (Mi perfil → Tu equipo) y abre el enlace que te mande.</p></div></section>`;
+  const a=agendaActual(), d=docAgenda(a);
+  const delDia=R.citas.filter(c=>c.fecha===R.fecha).sort((x,y)=>x.hora<y.hora?-1:1);
+  const activas=delDia.filter(c=>c.estado!=='cancelada');
+  const bloqueos=[...(S.ocupados||new Map()).values()].filter(o=>o.doctorId===R.doc&&o.fecha===R.fecha&&o.tipo==='bloqueo').sort((x,y)=>x.hora<y.hora?-1:1);
+  const fin=b=>{const t=new Date(b.fin);return pad(t.getHours())+':'+pad(t.getMinutes())};
+  return `<section class="stack" style="gap:14px">${top}
+    ${R.agendas.length>1?`<div class="field"><label for="rc-doc">Agenda de</label><select class="input" id="rc-doc">${R.agendas.map(x=>`<option value="${esc(x.doctor_id)}" ${x.doctor_id===R.doc?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></div>`:`<p class="muted">${esc(a.nombre)} · ${esc(a.especialidad||'')}</p>`}
+    <div class="row between recep-dia" style="gap:8px"><button class="icon-btn" data-act="rcDia" data-v="-1" aria-label="Día anterior">${I.back}</button>
+      <div style="text-align:center"><b>${esc(cap(fmtLarga(R.fecha)))}</b>${R.fecha!==hoy()?'<br><button class="link small" data-act="rcHoy">Ir a hoy</button>':'<br><span class="small muted">Hoy</span>'}</div>
+      <button class="icon-btn" data-act="rcDia" data-v="1" aria-label="Día siguiente" style="transform:scaleX(-1)">${I.back}</button></div>
+    <div class="stats"><div class="card stat"><span class="small muted">Citas</span><b class="num">${activas.length}</b></div><div class="card stat"><span class="small muted">Llegaron</span><b class="num">${activas.filter(c=>c.asistencia==='asistio').length}</b></div><div class="card stat"><span class="small muted">Por llegar</span><b class="num">${activas.filter(c=>!c.asistencia).length}</b></div></div>
+    ${puedeManejar(a)?`<div class="row" style="gap:8px"><button class="btn btn-primary" style="flex:1" data-act="rcAgendar">${I.cal} Agendar paciente</button><button class="btn btn-ghost" data-act="rcBloquear">Bloquear</button></div>`:'<p class="small muted">Tienes permiso solo para ver esta agenda.</p>'}
+    ${R.error?`<div class="note">${I.info}<span>${esc(R.error)}</span></div>`:''}
+    <div class="stack" style="gap:10px">${delDia.length?delDia.map(c=>filaCitaRecep(c,a)).join(''):`<div class="card empty">${I.cal}<h3>Sin citas este día</h3></div>`}</div>
+    ${bloqueos.length?`<section class="stack" style="gap:8px"><h3>Horarios bloqueados</h3>${bloqueos.map(b=>`<div class="card row between" style="gap:8px"><span><b class="num">${esc(b.hora)}–${fin(b)}</b> <span class="small muted">${b.fuente==='calendario'?'Ocupado en su calendario':'Bloqueado en Saly'}</span></span>${puedeManejar(a)&&b.fuente!=='calendario'?`<button class="link small" data-act="rcLiberar" data-v="${esc(b.hora)}">Liberar</button>`:''}</div>`).join('')}</section>`:''}
+    <p class="small muted">${R.cuando?'Actualizado a las '+new Date(R.cuando).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+' · ':''}<button class="link small" data-act="rcRecargar">Actualizar</button>${a.permiso==='agenda_pagos'||a.permiso==='medico'?` · <button class="link small" data-act="rcCuenta">Estado de cuenta</button>`:''}</p>
+    ${S.rol==='asistente'&&a.yo?`<p class="small muted">Entraste como ${esc(a.yo)} · ${esc((PERMISOS[a.permiso]||[''])[0])}</p>`:''}
+  </section>`;
+}
+// Hoja para agendar, mover o bloquear (usa los horarios libres reales del médico).
+function sheetRecep(s){
+  const a=agendaActual(); if(!a) return sheetFrame('Agenda','<p class="muted">Sin agenda.</p>','');
+  const d=docAgenda(a); const dias=[]; for(let i=0;i<(s.modo==='bloquear'?60:90);i++) dias.push(sumaDias(hoy(),i));
+  const diasAt=dias.filter(f=>d.dias.includes(parseYmd(f).getDay()));
+  if(!s.fecha||!diasAt.includes(s.fecha)) s.fecha=diasAt[0];
+  // Al abrir, salta al primer día con horarios libres (p. ej. si hoy ya no queda ninguno).
+  if(!s.fechaVista){s.fechaVista=true; if(!horasDe(d,s.fecha).some(h=>libre(d,s.fecha,h))){const f=diasAt.find(x=>x>=s.fecha&&horasDe(d,x).some(h=>libre(d,x,h))); if(f) s.fecha=f}}
+  const hs=s.fecha?horasDe(d,s.fecha):[];
+  const titulo=s.modo==='mover'?'Mover cita':s.modo==='bloquear'?'Bloquear horario':'Agendar paciente';
+  const body=`<form class="stack" id="rcForm" onsubmit="return false" style="gap:12px">
+    ${s.modo==='agendar'?`<div class="field"><label for="rc-pac">Nombre del paciente</label><input class="input" id="rc-pac" maxlength="120" autocomplete="off" value="${esc(s.paciente||'')}" required></div>
+      <div class="field"><label for="rc-tel">Teléfono (opcional)</label><input class="input" id="rc-tel" type="tel" inputmode="tel" maxlength="20" value="${esc(s.contacto||'')}" placeholder="10 dígitos"></div>
+      <div class="field"><label for="rc-serv">Servicio</label><select class="input" id="rc-serv">${d.servicios.map(x=>`<option value="${esc(x.id)}" ${s.serv===x.id?'selected':''}>${esc(x.n)} · ${money(x.p)}</option>`).join('')}</select></div>
+      ${d.modos.length>1?`<div class="field"><label for="rc-modo">Modalidad</label><select class="input" id="rc-modo">${d.modos.map(m=>`<option value="${m}" ${s.modalidad===m?'selected':''}>${m==='Videoconsulta'?'Videoconsulta':'En consultorio'}</option>`).join('')}</select></div>`:''}`:''}
+    ${s.modo==='mover'?`<p>${esc(s.paciente)} · hoy está el ${esc(relDia(s.fechaAnt))} a las ${esc(s.horaAnt)}</p>`:''}
+    <div class="field"><label for="rc-fecha">Día</label><select class="input" id="rc-fecha">${diasAt.map(f=>`<option value="${f}" ${f===s.fecha?'selected':''}>${esc(cap(relDia(f)))}${relDia(f)===fmtCorta(f)?'':' · '+esc(fmtCorta(f))}</option>`).join('')}</select></div>
+    <div class="field"><span class="label">Hora</span>${hs.length?`<div class="slots">${hs.map(h=>{const ok=libre(d,s.fecha,h);return `<button type="button" class="slot num" data-act="rcHora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`}).join('')}</div>`:'<p class="small muted">Sin horarios este día.</p>'}</div>
+    ${s.modo==='bloquear'?`<div class="field"><label for="rc-min">Duración</label><select class="input" id="rc-min">${[[30,'30 minutos'],[60,'1 hora'],[120,'2 horas'],[240,'4 horas'],[720,'Todo el día']].map(([m,t])=>`<option value="${m}" ${String(s.min||30)===String(m)?'selected':''}>${t}</option>`).join('')}</select></div>`:''}
+    ${s.modo==='agendar'?'<p class="small muted">Las citas que agendas aquí son de tus propios pacientes: no pagan comisión a Saly.</p>':''}
+  </form>`;
+  const foot=`<button class="btn btn-primary btn-block" data-act="rcGuardar" ${s.hora?'':'disabled'}>${s.modo==='mover'?'Mover cita':s.modo==='bloquear'?'Bloquear':'Agendar'}${s.hora?' · '+esc(relDia(s.fecha))+' '+s.hora:''}</button>`;
+  return sheetFrame(titulo,body,foot);
+}
+function leerFormRecep(){const s=S.sheet; if(!s) return; const v=id=>{const e=document.getElementById(id); return e?e.value:undefined};
+  if(v('rc-pac')!==undefined) s.paciente=v('rc-pac'); if(v('rc-tel')!==undefined) s.contacto=v('rc-tel'); if(v('rc-serv')!==undefined) s.serv=v('rc-serv');
+  if(v('rc-modo')!==undefined) s.modalidad=v('rc-modo'); if(v('rc-min')!==undefined) s.min=Number(v('rc-min'))}
+
+/* --- Sincronización automática del calendario externo (cuando se abre la agenda) --- */
+const _sincro={};
+async function sincronizarSiToca(doc){
+  if(!S.sb||_sincro[doc]&&Date.now()-_sincro[doc]<20*6e4) return; _sincro[doc]=Date.now();
+  try{const c=await AG.calendario(doc); if(!c||!c.externo) return;
+    if(!c.ultimo||Date.now()-Date.parse(c.ultimo)>25*6e4){await AG.sincronizar(doc); ST&&ST.refresh&&ST.refresh('ocupados')}}catch(e){}
+}
+
+/* --- Tarjetas en el perfil del médico: equipo y calendario --- */
+async function cargarEquipo(forzar){
+  if(!S.sb||S._eqCarga&&!forzar) return; S._eqCarga=true;
+  try{const [eq,cal]=await Promise.all([AG.equipo(),AG.calendario(S.miDoc.id)]); S.equipo=eq; S.calDoc=cal; S.equipoErr=null}
+  catch(e){S.equipoErr=e&&(e.code==='PGRST202'||/function/.test(e.message||''))?'pendiente':errTxt(e,'No pudimos cargar tu equipo.')}
+  pintaEquipo();
+}
+// El perfil del médico tiene un formulario abierto: se actualizan solo estas dos tarjetas, sin redibujar todo.
+function pintaEquipo(){if(S.tab!=='perfilmed') return; const e=document.getElementById('equipo'), c=document.getElementById('calendario');
+  const he=equipoCardHTML(), hc=calendarioCardHTML(), tmp=document.createElement('div');
+  if(e){tmp.innerHTML=he; e.replaceWith(...tmp.childNodes)}
+  const e2=document.getElementById('equipo');
+  if(c){tmp.innerHTML=hc; c.replaceWith(...tmp.childNodes)} else if(e2&&hc){tmp.innerHTML=hc; e2.after(...tmp.childNodes)}}
+function equipoCardHTML(){
+  if(!S.sb||!S.miDoc) return '';
+  if(S.equipo===undefined&&!S._eqCarga) setTimeout(()=>cargarEquipo(),0);
+  if(S.equipoErr==='pendiente') return '';
+  const E=S.equipo, nueva=S.invNueva;
+  const share=t=>{const u=enlaceInvitacion(t), txt=`Hola, te invito a manejar mi agenda en Saly. Abre este enlace y crea tu cuenta: ${u}`;
+    return `<div class="row wrap" style="gap:8px"><a class="btn btn-primary btn-sm" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-ghost btn-sm" href="mailto:?subject=${encodeURIComponent('Invitación para manejar mi agenda en Saly')}&body=${encodeURIComponent(txt)}">Correo</a><button class="btn btn-ghost btn-sm" data-act="eqCopiar" data-v="${esc(u)}">Copiar enlace</button></div>`};
+  return `<div class="card elev stack" id="equipo" style="gap:12px"><div class="section-head"><h3>Tu equipo</h3><span class="small muted">Asistente o recepción</span></div>
+    <p class="small muted">Invita a quien te ayuda con la agenda. Entra con su propia cuenta, nunca ve datos clínicos ni tu tarjeta, y todo lo que haga queda en el historial.</p>
+    ${!E?'<p class="small muted">Cargando…</p>':''}
+    ${E&&E.asistentes.length?`<div class="list">${E.asistentes.map(x=>`<div class="row between wrap" style="gap:8px"><span><b>${esc(x.nombre)}</b><span class="small muted" style="display:block">${esc(PERMISOS[x.permiso][0])}</span></span>
+      <span class="row" style="gap:6px"><select class="input input-sm" data-eq-permiso="${esc(x.user_id)}" aria-label="Permiso de ${esc(x.nombre)}">${Object.entries(PERMISOS).map(([k,[t]])=>`<option value="${k}" ${x.permiso===k?'selected':''}>${t}</option>`).join('')}</select><button class="link small" data-act="eqQuitar" data-v="${esc(x.user_id)}">Quitar</button></span></div>`).join('')}</div>`:''}
+    ${E&&E.invitaciones.filter(x=>!nueva||x.token!==nueva.token).length?`<div class="stack" style="gap:8px"><b class="small">Invitaciones sin aceptar</b>${E.invitaciones.filter(x=>!nueva||x.token!==nueva.token).map(x=>`<div class="card stack" style="gap:8px;background:var(--surface-2);border:0"><span><b>${esc(x.nombre)}</b> <span class="small muted">· ${esc(PERMISOS[x.permiso][0])} · vence ${esc(relDia(ymd(new Date(x.vence))).toLowerCase())}</span></span>${share(x.token)}<button class="link small" style="align-self:flex-start" data-act="eqCancelarInv" data-v="${esc(x.token)}">Cancelar invitación</button></div>`).join('')}</div>`:''}
+    ${nueva?'':`<form class="stack" id="eqForm" onsubmit="return false" style="gap:10px"><div class="field"><label for="eq-nombre">Nombre de tu asistente</label><input class="input" id="eq-nombre" maxlength="60" placeholder="Ej. Laura" autocomplete="off"></div>
+      <fieldset class="stack" style="gap:6px;border:0;padding:0;margin:0"><legend class="label">Qué puede hacer</legend>${Object.entries(PERMISOS).map(([k,[t,d]])=>`<label class="row" style="gap:8px;align-items:flex-start"><input type="radio" name="eq-permiso" value="${k}" ${k==='agenda'?'checked':''}><span><b>${t}</b><span class="small muted" style="display:block">${d}</span></span></label>`).join('')}</fieldset>
+      <button class="btn btn-primary btn-sm" data-act="eqInvitar" style="align-self:flex-start">${I.family} Crear invitación</button></form>`}
+    ${nueva?`<div class="note" style="flex-direction:column;align-items:stretch;gap:10px"><span><b>Invitación lista para ${esc(nueva.nombre)}.</b> Mándale el enlace; vale 7 días y solo lo puede usar una persona.</span>${share(nueva.token)}<button class="link small" style="align-self:flex-start" data-act="eqOtra">Invitar a alguien más</button></div>`:''}
+    ${E&&E.historial.length?`<details><summary class="small">Historial de cambios en tu agenda</summary><ul class="small admin-hist">${E.historial.map(h=>`<li><b>${esc(h.quien)}</b> ${esc(h.accion)} ${esc(h.detalle||'')} <span class="muted">· ${esc(new Date(h.creado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></li>`).join('')}</ul></details>`:''}
+    <button class="btn btn-ghost btn-sm" data-act="rcAbrir" style="align-self:flex-start">${I.cal} Abrir Recepción</button>
+  </div>`;
+}
+function calendarioCardHTML(){
+  if(!S.sb||!S.miDoc||S.equipoErr==='pendiente') return '';
+  const C=S.calDoc; if(!C) return '';
+  const feed=C.token?urlFn('calendario')+'?t='+C.token:'', webcal=feed.replace(/^https:/,'webcal:');
+  const ult=C.ultimo?new Date(C.ultimo).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  return `<div class="card elev stack" id="calendario" style="gap:14px"><div class="section-head"><h3>Calendario</h3><span class="small muted">Google · iPhone · Outlook</span></div>
+    <div class="stack" style="gap:8px"><b>1. Tus citas de Saly en tu calendario</b><p class="small muted">Cada cita aparece sola en tu calendario y se actualiza cada 30 minutos aprox.</p>
+      ${feed?`<div class="row wrap" style="gap:8px"><a class="btn btn-ghost btn-sm" href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-ghost btn-sm" href="${esc(webcal)}">iPhone / Mac</a><a class="btn btn-ghost btn-sm" href="https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(feed)}&name=${encodeURIComponent('Saly')}" target="_blank" rel="noopener">Outlook</a><button class="btn btn-ghost btn-sm" data-act="eqCopiar" data-v="${esc(feed)}">Copiar enlace</button></div>
+      <p class="small muted">Es un enlace privado: no lo compartas. Si lo compartiste por error, <button class="link small" data-act="calNuevo">crea uno nuevo</button> (el anterior deja de funcionar).</p>`:''}</div>
+    <div class="stack" style="gap:8px"><b>2. Que tu calendario bloquee horarios en Saly</b><p class="small muted">Si tienes una cirugía, congreso o junta en tu calendario, Saly no ofrece ese horario a pacientes. Solo leemos si estás ocupado.</p>
+      ${C.externo?`<div class="note">${C.estado==='error'?I.info:I.check}<span>${C.estado==='error'?`<b>No pudimos leer tu calendario.</b> ${esc(C.error||'')}`:C.estado==='ok'?`<b>Conectado.</b> ${C.bloqueos} horario(s) bloqueado(s) en los próximos meses. Revisado: ${esc(ult)}${C.error?'. '+esc(C.error):''}`:'<b>Conectado.</b> Revisando tu calendario…'}</span></div>
+        <div class="row wrap" style="gap:8px"><button class="btn btn-ghost btn-sm" data-act="calSincronizar">Revisar ahora</button><button class="link small" data-act="calQuitar">Desconectar</button></div>`
+      :`<div class="field"><label for="cal-url">Dirección secreta de tu calendario (iCal)</label><input class="input" id="cal-url" type="url" inputmode="url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocomplete="off"></div>
+        <button class="btn btn-primary btn-sm" data-act="calGuardar" style="align-self:flex-start">Conectar calendario</button>
+        <details><summary class="small">¿Dónde encuentro esa dirección?</summary><div class="small stack" style="gap:8px;margin-top:8px">
+          <p><b>Google Calendar</b> (en computadora): Configuración ⚙ → en "Configuración de mis calendarios" elige tu calendario → "Integrar el calendario" → copia la <b>Dirección secreta en formato iCal</b>.</p>
+          <p><b>iPhone / iCloud</b>: entra a icloud.com/calendar → junto a tu calendario toca el ícono de compartir → activa <b>Calendario público</b> → copia el enlace.</p>
+          <p><b>Outlook</b>: Configuración → Calendario → Calendarios compartidos → "Publicar un calendario" → elige <b>Puede ver cuándo estoy ocupado</b> → copia el enlace <b>ICS</b>.</p></div></details>`}
+    </div></div>`;
+}
+
 /* ===== Panel "Revisar médicos" (solo equipo Saly; la base lo valida con es_admin) ===== */
 function revisarAdmin(){
   const uid=(S.store&&S.store.uid)||null; if(S.adminUid!==uid){S.adminUid=uid; S.admin=undefined; S.adminPanel=false; S.adminData=null}
@@ -2290,6 +2527,7 @@ function viewDocAgenda(){
   ${bannerDoc()}
   <div class="stats"><div class="card stat"><span class="small muted">Hoy</span><b class="num">${hoyN}</b></div><div class="card stat"><span class="small muted">Próximas</span><b class="num">${prox.length}</b></div><div class="card stat"><span class="small muted">Por marcar</span><b class="num">${conf.length}</b></div></div>
   ${conf.length?`<section class="stack"><h2>Marca la asistencia</h2><div class="lista-citas stack">${conf.map(c=>citaDocCard(c,'confirmar')).join('')}</div></section>`:''}
+  ${S.sb?`<button class="card row" data-act="rcAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.cal}</span><span class="grow"><b>Recepción</b><span class="small muted" style="display:block">Citas del día, llegadas y pacientes de teléfono o mostrador</span></span>${I.chev||''}</button>`:''}
   <section class="stack"><div class="section-head"><h2>Próximas citas</h2><button class="link small" data-act="docHorarios">Bloquear horarios</button></div>
     ${prox.length?`<div class="lista-citas stack">${prox.map(c=>citaDocCard(c,'proxima')).join('')}</div>`:`<div class="card empty">${I.cal}<h3>Aún no tienes citas próximas</h3><p class="small muted">${d.verificado&&d.tarjetaOk?'Cuando un paciente agende contigo, aparecerá aquí al instante.':'Completa los pasos de arriba para aparecer en el directorio.'}</p></div>`}</section>
   ${hist.length?`<section class="stack"><h2>Historial</h2><div class="lista-citas stack">${hist.map(c=>citaDocCard(c,'hist')).join('')}</div></section>`:''}
@@ -2371,6 +2609,8 @@ function viewDocPerfil(){
   return `<section class="row" style="gap:14px">${avatar(mapDoc(d),'lg')}<div style="min-width:0"><h1>${esc(d.nombre)}</h1><p class="muted small">${esc(d.especialidad)} · Cédula ${esc(d.cedula)}</p><div class="row wrap" style="gap:6px">${d.verificado?`<span class="tag blue">${I.verified} Cédula verificada</span>`:'<span class="tag warn">En verificación</span>'}${insigniasHTML(mapDoc(d))}</div></div></section>
   ${adminEntradaHTML()}
   ${enlaceCardHTML(d)}
+  ${equipoCardHTML()}
+  ${calendarioCardHTML()}
   ${recomEditorHTML(d)}
   ${agenciaHTML()}
   <button class="btn btn-ghost btn-block" data-act="docVista">Ver mi perfil como paciente</button>
@@ -2404,7 +2644,7 @@ function sheetFrame(title,body,foot,back,cls){
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal}[s.type];
+  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -2672,6 +2912,53 @@ document.addEventListener('click',async e=>{
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
     case 'confirmar': confirmarCita(); break;
     case 'adminAbrir': abrirAdmin(false); break;
+    case 'invCerrar': olvidarInvitacion(); S.invPanel=null; render(); break;
+    case 'invCuenta': S.auth={modo:v,rol:'asistente',motivo:S.inv&&S.inv.valida?`Invitación de ${S.inv.medico}: ${v==='crear'?'crea tu cuenta':'entra'} para manejar su agenda.`:null}; S.pantalla='auth'; render(); break;
+    case 'invAceptar':{const tk=S.invPanel; t.disabled=true; try{await AG.aceptarInv(tk); olvidarInvitacion(); S.invPanel=null; S.recep=null; if(S.rol!=='asistente') S.recepPanel=true; toast('Listo: ya puedes manejar la agenda.'); render(); cargarRecepcion(true)}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo aceptar la invitación.'))} break}
+    case 'rcAbrir': S.recepPanel=true; S.recep=S.recep||null; render(); cargarRecepcion(true); break;
+    case 'rcCerrar': S.recepPanel=false; render(); break;
+    case 'rcDia': S.recep.fecha=sumaDias(S.recep.fecha,Number(v)); render(true); cargarRecepcion(true); break;
+    case 'rcHoy': S.recep.fecha=hoy(); render(true); cargarRecepcion(true); break;
+    case 'rcRecargar': cargarRecepcion(true); break;
+    case 'rcAgendar':{const a=agendaActual(); const d=docAgenda(a); openSheet({type:'recep',modo:'agendar',fecha:S.recep.fecha>=hoy()?S.recep.fecha:hoy(),serv:d.servicios[0]&&d.servicios[0].id,modalidad:d.modos[0]}); break}
+    case 'rcBloquear': openSheet({type:'recep',modo:'bloquear',fecha:S.recep.fecha>=hoy()?S.recep.fecha:hoy(),min:60}); break;
+    case 'rcMover':{const c=S.recep.citas.find(x=>x.id===v); if(!c) break; openSheet({type:'recep',modo:'mover',cita:c.id,paciente:c.paciente,fechaAnt:c.fecha,horaAnt:c.hora,fecha:c.fecha}); break}
+    case 'rcHora': leerFormRecep(); S.sheet.hora=v; renderSheet(); break;
+    case 'rcGuardar':{const s2=S.sheet; leerFormRecep(); const a=agendaActual(); if(!s2||!a||!s2.hora) break;
+      if(s2.modo==='agendar'&&String(s2.paciente||'').trim().length<2){toast('Escribe el nombre del paciente.'); document.getElementById('rc-pac')&&document.getElementById('rc-pac').focus(); break}
+      t.disabled=true;
+      try{
+        if(s2.modo==='agendar'){await AG.consultorio({doc:a.doctor_id,serv:s2.serv,fecha:s2.fecha,hora:s2.hora,modo:s2.modalidad||'Presencial',paciente:s2.paciente.trim(),contacto:s2.contacto}); toast(`Agendado: ${s2.paciente.trim()}, ${relDia(s2.fecha).toLowerCase()} a las ${s2.hora}.`)}
+        else if(s2.modo==='mover'){await AG.mover(s2.cita,s2.fecha,s2.hora); toast(`Cita movida a ${relDia(s2.fecha).toLowerCase()}, ${s2.hora}.`)}
+        else {await AG.bloquear(a.doctor_id,s2.fecha,s2.hora,s2.min||60); toast('Horario bloqueado.')}
+        closeSheet(); S.recep.fecha=s2.fecha; ST&&ST.refresh&&ST.refresh('ocupados'); if(S.rol==='medico') ST.refresh&&ST.refresh('citasdoc'); cargarRecepcion(true)}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo guardar. Inténtalo de nuevo.')); ST&&ST.refresh&&ST.refresh('ocupados')} break}
+    case 'rcLlego': case 'rcNoLlego':{t.disabled=true; try{await AG.asistencia(v,a==='rcLlego'?'asistio':'no_asistio'); const c=S.recep.citas.find(x=>x.id===v); if(c) c.asistencia=a==='rcLlego'?'asistio':'no_asistio'; render(true); cargarRecepcion(true)}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo marcar.'))} break}
+    case 'rcCancelar':{const c=S.recep.citas.find(x=>x.id===v); if(!c) break;
+      if(!confirmar2(t,`¿Cancelar la cita de ${c.paciente}? Toca de nuevo para confirmar.`)) break;
+      t.disabled=true; try{await AG.cancelar(v); toast(c.origen==='consultorio'?'Cita cancelada.':'Cita cancelada. Avisa al paciente por teléfono o WhatsApp.'); ST&&ST.refresh&&ST.refresh('ocupados'); cargarRecepcion(true)}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo cancelar.'))} break}
+    case 'rcLiberar':{const a=agendaActual(); t.disabled=true; try{await AG.liberar(a.doctor_id,S.recep.fecha,v); toast('Horario liberado.'); ST&&ST.refresh&&ST.refresh('ocupados')}catch(err){t.disabled=false; toast(errTxt(err,'No se pudo liberar.'))} break}
+    case 'rcCuenta':{const a=agendaActual(); const d0=S.recep.fecha.slice(0,8)+'01'; const d1=ymd(new Date(parseYmd(d0).getFullYear(),parseYmd(d0).getMonth()+1,0));
+      try{const rows=await AG.cuenta(a.doctor_id,d0,d1); const com=rows.reduce((x,r)=>x+Number(r.comision||0),0), n=rows.filter(r=>r.estado!=='sin_comision').length;
+        toast(`${cap(MESES_L[parseYmd(d0).getMonth()])}: ${n} consulta(s), comisiones ${money(com.toFixed(2))} + IVA.`)}catch(err){toast(errTxt(err,'No tienes permiso para ver pagos.'))} break}
+    case 'eqInvitar':{const n=(document.getElementById('eq-nombre')||{}).value||''; const p=(document.querySelector('input[name="eq-permiso"]:checked')||{}).value||'agenda';
+      if(n.trim().length<2){toast('Escribe el nombre de tu asistente.'); break}
+      t.disabled=true; try{const tok=await AG.invitar(n.trim(),p); S.invNueva={token:tok,nombre:n.trim()}; await cargarEquipo(true)}catch(err){t.disabled=false; toast(errTxt(err,'No se pudo crear la invitación.'))} break}
+    case 'eqOtra': S.invNueva=null; pintaEquipo(); break;
+    case 'eqCopiar': try{await navigator.clipboard.writeText(v); toast('Enlace copiado.')}catch(e){prompt('Copia el enlace:',v)} break;
+    case 'eqCancelarInv': try{await AG.cancelarInv(v); if(S.invNueva&&S.invNueva.token===v) S.invNueva=null; await cargarEquipo(true); toast('Invitación cancelada.')}catch(err){toast(errTxt(err,'No se pudo cancelar.'))} break;
+    case 'eqQuitar':{const x=S.equipo&&S.equipo.asistentes.find(a=>a.user_id===v); if(!confirmar2(t,`¿Quitar a ${x?x.nombre:'esta persona'}? Toca de nuevo para confirmar.`)) break;
+      try{await AG.cambiar(v,'quitar'); await cargarEquipo(true); toast('Acceso quitado.')}catch(err){toast(errTxt(err,'No se pudo quitar.'))} break}
+    case 'calNuevo':{if(!confirmar2(t,'El enlace anterior dejará de funcionar. Toca de nuevo para confirmar.')) break; try{await AG.nuevoEnlace(); await cargarEquipo(true); toast('Enlace nuevo creado: vuelve a agregarlo a tu calendario.')}catch(err){toast(errTxt(err,'No se pudo cambiar el enlace.'))} break}
+    case 'calGuardar':{const u=((document.getElementById('cal-url')||{}).value||'').trim(); if(!u){toast('Pega la dirección de tu calendario.'); break}
+      t.disabled=true; try{await AG.guardarExterno(S.miDoc.id,u); toast('Calendario conectado. Revisando…'); await cargarEquipo(true); try{await AG.sincronizar(S.miDoc.id)}catch(e){} await cargarEquipo(true); ST.refresh&&ST.refresh('ocupados')}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo conectar el calendario.'))} break}
+    case 'calSincronizar': t.disabled=true; try{await AG.sincronizar(S.miDoc.id); _sincro[S.miDoc.id]=Date.now()}catch(e){toast('No pudimos revisar tu calendario ahora.')} await cargarEquipo(true); ST.refresh&&ST.refresh('ocupados'); break;
+    case 'calQuitar':{if(!confirmar2(t,'¿Desconectar tu calendario? Se liberan los horarios que bloqueaba. Toca de nuevo para confirmar.')) break;
+      try{await AG.guardarExterno(S.miDoc.id,''); await cargarEquipo(true); ST.refresh&&ST.refresh('ocupados'); toast('Calendario desconectado.')}catch(err){toast(errTxt(err,'No se pudo desconectar.'))} break}
     case 'adminCerrar': S.adminPanel=false; if(new URLSearchParams(location.search).get('admin')) history.replaceState(null,'',location.pathname); render(); break;
     case 'adminFiltro': abrirAdmin(v==='1'); break;
     case 'adminCopiar': try{await navigator.clipboard.writeText(v); toast('Cédula copiada.')}catch(e){toast('Cédula: '+v)} break;
@@ -2781,6 +3068,9 @@ document.addEventListener('change',e=>{
   if(id==='f-seguro'){S.f.seguro=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML()}
   if(id==='f-modo'){S.f.modo=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML();document.querySelectorAll('[data-act=soloVideo][aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',S.f.modo==='Videoconsulta'))}
   if(id==='sal-target'){S.sal.target=e.target.value;render()}
+  if(id==='rc-doc'&&S.recep){S.recep.doc=e.target.value; S.recep.citas=[]; render(true); cargarRecepcion(true)}
+  if(id==='rc-fecha'&&S.sheet&&S.sheet.type==='recep'){leerFormRecep(); S.sheet.fecha=e.target.value; S.sheet.hora=null; renderSheet()}
+  if(e.target.dataset&&e.target.dataset.eqPermiso){const u=e.target.dataset.eqPermiso, pv=e.target.value; AG.cambiar(u,pv).then(()=>{toast('Permiso actualizado.'); cargarEquipo(true)}).catch(err=>{toast(errTxt(err,'No se pudo cambiar el permiso.')); cargarEquipo(true)})}
   if(id==='f-precio'){S.f.precio=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML()}
   if(id==='f-orden'){S.f.orden=e.target.value;$('#results').innerHTML=resultsHTML()}
   if(id==='b-pac'&&S.sheet) S.sheet.paciente=e.target.value;
