@@ -2040,7 +2040,7 @@ function comprasKey(){return 'hd-compras-'+((S.store&&S.store.uid)||'local')}
 function misCompras(){if(S._compras&&S._compras.k===comprasKey()) return S._compras.v; let v=[]; try{v=JSON.parse(localStorage.getItem(comprasKey())||'[]')}catch(e){} S._compras={k:comprasKey(),v}; return v}
 function guardarCompras(ids){const v=[...new Set([...misCompras(),...ids])]; S._compras={k:comprasKey(),v}; try{localStorage.setItem(comprasKey(),JSON.stringify(v))}catch(e){}}
 const tengo=id=>!esInvitado()&&misCompras().includes(id);
-const esMiembro=()=>!esInvitado()&&!!PLANES[S.perfil.plan]&&!pagoPendiente();
+const esMiembro=()=>!esInvitado()&&!!S.perfil&&!!PLANES[S.perfil.plan]&&!pagoPendiente();
 const precioFinal=p=>esMiembro()?Math.round(p*(1-DESC_MIEMBRO)):p;
 function md(t){
   return String(t).split(/\n\n+/).map(b=>{const L=b.split('\n'); const fmt=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
@@ -2779,8 +2779,11 @@ function descargarQR(){const src=document.querySelector('#qrMed canvas'); if(!sr
   x.font='700 24px system-ui,sans-serif'; x.fillText('Agenda tu cita conmigo',W/2,405); x.font='18px system-ui,sans-serif'; x.fillStyle='#4A5A57'; x.fillText(String(S.miDoc.nombre||'').slice(0,40),W/2,440); x.fillText('Escanea con la cámara de tu celular',W/2,470);
   const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='qr-mi-consultorio.png'; document.body.appendChild(a); a.click(); a.remove()}
 function recomEditorHTML(d){const sel=(d.recomendados||[]).filter(id=>docById(id)); const ops=allDocs().filter(x=>x.db&&!x.oculto&&x.id!==d.id&&!sel.includes(x.id));
-  return `<div class="card elev stack" id="recomCard"><div class="section-head"><h3>Médicos que recomiendo</h3><span class="small muted num">${sel.length} de 12</span></div>
-    <p class="small muted">Aparecen en tu perfil público. Solo puedes elegir médicos verificados, y ellos también pueden recomendarte.</p>
+  const por=recomiendanA(d.id);
+  return `<div class="card elev stack" id="recomCard"><div class="section-head"><h3>Recomendaciones entre colegas</h3><span class="small muted num">${sel.length} de 12</span></div>
+    ${por.length?`<div class="stack" style="gap:6px"><b class="small">Te recomiendan</b>${por.map(x=>`<div class="row between" style="gap:8px"><span class="small" style="min-width:0">${esc(x.nombre)} <span class="muted">· ${esc(x.esp)}</span></span>${sel.includes(x.id)?'<span class="small muted">Ya lo recomiendas</span>':sel.length<12?`<button class="link small" style="white-space:nowrap" data-act="recomDe" data-v="${esc(x.id)}">Recomendar también</button>`:''}</div>`).join('')}<p class="small muted">Tus pacientes lo ven en tu perfil como "Lo recomiendan sus colegas".</p></div>`:''}
+    <b class="small">Médicos que recomiendo</b>
+    <p class="small muted">Aparecen en tu perfil público, y en el perfil de cada uno sale que tú lo recomiendas. Solo puedes elegir médicos verificados en Saly.</p>
     ${sel.length?`<div class="row wrap" style="gap:6px">${sel.map(id=>{const x=docById(id);return `<span class="tag recom-chip">${esc(x.nombre)}<button data-act="quitarRecom" data-v="${esc(id)}" aria-label="Quitar a ${esc(x.nombre)}">×</button></span>`}).join('')}</div>`:''}
     ${sel.length<12&&ops.length?`<div class="row" style="gap:8px"><select class="input" id="recomSel" aria-label="Elegir médico" style="flex:1;min-width:0"><option value="">Elige un médico…</option>${ops.map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)} · ${esc(x.esp)}</option>`).join('')}</select><button class="btn btn-soft btn-sm" data-act="agregarRecom">Agregar</button></div>`:sel.length?'':'<p class="small muted">Cuando haya más médicos verificados podrás elegirlos aquí.</p>'}</div>`}
 async function guardarRecom(list){if(!ST.guardarRecomendados){toast('Disponible al publicar tu perfil.');return}
@@ -2898,10 +2901,15 @@ function slotsHTML(d,s){
   return `<div class="slots">${hs.map(h=>{const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`}).join('')}</div>`;
 }
 function pasos(n){const t=['Horario','Confirmar','Listo'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
+// Colegas (registrados y visibles) que recomiendan a este médico.
+const recomiendanA=id=>allDocs().filter(x=>x.db&&!x.oculto&&x.id!==id&&(x.recomendados||[]).includes(id));
+function recomListaHTML(l){return `<div class="recom-list">${l.map(x=>`<button data-act="doctor" data-v="${esc(x.id)}">${avatar(x,'sm')}<span class="grow" style="min-width:0"><b>${esc(x.nombre)}</b><span class="small muted" style="display:block">${esc(x.esp)}${x.zona?' · '+esc(x.zona):''}</span></span>${I.chev}</button>`).join('')}</div>`}
 function recomendadosHTML(d){
-  const l=(d.recomendados||[]).map(docById).filter(x=>x&&!x.oculto); if(!l.length) return '';
-  return `<section class="stack" style="gap:8px"><h3>Médicos que recomiendo</h3><div class="recom-list">${l.map(x=>`<button data-act="doctor" data-v="${esc(x.id)}">${avatar(x,'sm')}<span class="grow" style="min-width:0"><b>${esc(x.nombre)}</b><span class="small muted" style="display:block">${esc(x.esp)}${x.zona?' · '+esc(x.zona):''}</span></span>${I.chev}</button>`).join('')}</div></section>`;
+  const l=(d.recomendados||[]).map(docById).filter(x=>x&&!x.oculto), por=d.db?recomiendanA(d.id):[];
+  return (por.length?`<section class="stack" style="gap:8px"><div class="section-head"><h3>Lo recomiendan sus colegas</h3><span class="small muted">Médicos verificados en Saly</span></div>${recomListaHTML(por)}</section>`:'')
+    +(l.length?`<section class="stack" style="gap:8px"><h3>Médicos que recomiendo</h3>${recomListaHTML(l)}</section>`:'');
 }
+function recomTagHTML(d){const n=d.db?recomiendanA(d.id).length:0; return n?`<span class="tag ok">${I.check.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} Recomendado por ${n} ${n===1?'colega':'colegas'}</span>`:''}
 function sheetAnticipo(s,d){
   const sv=servDe(d,s.serv); const resto=Math.max(0,(s.precioFinal||sv.p)-s.anticipo);
   return sheetFrame('Aparta tu cita',`${pasos(2)}<div class="hero-ok"><div class="ring">${I.card}</div><h2>Tu cita aún no está confirmada</h2><p class="muted">${s.creado?`Apartamos tu horario hasta las ${(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(new Date(s.creado).getTime()+20*60e3))}. Si no se paga el anticipo, se libera.`:'Apartamos tu horario por 20 minutos. Si no se paga el anticipo, se libera.'}</p></div>
@@ -2943,8 +2951,8 @@ function sheetDoctor(s){
   const res=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
     <section class="row" style="gap:14px;align-items:flex-start">${avatar(d,'lg')}<div class="stack" style="gap:4px;min-width:0">
-      <div class="row" style="gap:8px;align-items:flex-start"><h2 style="flex:1">${esc(d.nombre)}</h2><button class="fav-btn static" data-act="fav" data-v="${d.id}" aria-pressed="${(S.perfil.favoritos||[]).includes(d.id)}" aria-label="Guardar en favoritos">${heart((S.perfil.favoritos||[]).includes(d.id))}</button></div><p class="muted">${esc(d.esp)}</p>
-      <div class="row wrap" style="gap:6px">${d.db?`<span class="tag blue">${I.verified} Cédula verificada</span>${insigniasHTML(d)}`:'<span class="tag warn">Perfil de demostración · datos ficticios</span>'}${c?`<span class="tag"><span class="stars">★ ${c.prom.toFixed(1)}</span>&nbsp;${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="tag">Sin opiniones aún</span>'}</div>
+      <div class="row" style="gap:8px;align-items:flex-start"><h2 style="flex:1">${esc(d.nombre)}</h2><button class="fav-btn static" data-act="fav" data-v="${d.id}" aria-pressed="${((S.perfil||{}).favoritos||[]).includes(d.id)}" aria-label="Guardar en favoritos">${heart(((S.perfil||{}).favoritos||[]).includes(d.id))}</button></div><p class="muted">${esc(d.esp)}</p>
+      <div class="row wrap" style="gap:6px">${d.db?`<span class="tag blue">${I.verified} Cédula verificada</span>${insigniasHTML(d)}${recomTagHTML(d)}`:'<span class="tag warn">Perfil de demostración · datos ficticios</span>'}${c?`<span class="tag"><span class="stars">★ ${c.prom.toFixed(1)}</span>&nbsp;${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="tag">Sin opiniones aún</span>'}</div>
     </div></section>
     <div class="card elev"><dl class="kv">
       <dt>Cédula profesional</dt><dd class="num">${esc(d.cedula)}</dd><dt>Formación</dt><dd>${esc(d.uni)}</dd><dt>Experiencia</dt><dd>${d.exp?d.exp+' años':'—'}</dd><dt>Idiomas</dt><dd>${esc(d.idiomas.join(', '))}</dd>
@@ -3242,6 +3250,7 @@ document.addEventListener('click',async e=>{
     case 'copiarEnlace': {const u=miEnlace(S.miDoc); try{await navigator.clipboard.writeText(u); toast('Enlace copiado.')}catch(err){toast('Mantén presionado el enlace para copiarlo.')} break}
     case 'descargarQR': descargarQR(); break;
     case 'agregarRecom': {const id=($('#recomSel')||{}).value; if(!id){toast('Elige un médico de la lista.');break} await guardarRecom([...(S.miDoc.recomendados||[]),id]); break}
+    case 'recomDe': await guardarRecom([...(S.miDoc.recomendados||[]),v]); break;
     case 'quitarRecom': await guardarRecom((S.miDoc.recomendados||[]).filter(x=>x!==v)); break;
     case 'verCitas': closeSheet(); S.tab='citas'; S.citasTab='proximas'; render(); window.scrollTo(0,0); break;
     case 'close': closeSheet(); break;
