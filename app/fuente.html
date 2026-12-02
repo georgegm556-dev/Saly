@@ -139,6 +139,24 @@ textarea.input{min-height:84px;resize:vertical}
 
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .tag.ok{background:var(--brand-soft);color:var(--brand-ink)}
+.tag.dest{background:#FFE7A8;color:#5A3D00}
+.tag.dest svg{width:12px;height:12px}
+/* Médicos destacados */
+.dest-sec{display:grid;gap:10px}
+.dest-rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(62%,230px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;margin:-4px -4px 0;scrollbar-width:none}
+.dest-rail::-webkit-scrollbar{display:none}
+.dest-card{position:relative;scroll-snap-align:start;border:0;padding:0;border-radius:20px;overflow:hidden;aspect-ratio:4/5;background:var(--surface-2);text-align:left;color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(10,40,45,.12)}
+.dest-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dest-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(5,25,28,.86) 100%)}
+.dest-card .dest-chip{position:absolute;top:10px;left:10px;z-index:1;display:inline-flex;gap:4px;align-items:center;padding:4px 9px;border-radius:99px;background:#FFE7A8;color:#5A3D00;font-size:.75rem;font-weight:700}
+.dest-card .dest-chip svg{width:12px;height:12px}
+.dest-info{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:grid;gap:2px}
+.dest-info b{font-size:1.05rem;line-height:1.2}
+.dest-info span{font-size:.8125rem;opacity:.92}
+.dest-card:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.dest-pts{display:flex;gap:8px}
+.dest-pts i{flex:1;height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line)}
+.dest-pts i.on{background:linear-gradient(90deg,#F4B740,#E08A12);border-color:transparent}
 .tag.blue{background:var(--blue-soft);color:var(--blue)}
 .tag.warn{background:var(--warn-soft);color:var(--warn)}
 .tag.danger{background:var(--danger-soft);color:var(--danger)}
@@ -1002,6 +1020,7 @@ function mapDoc(r){const serv=(r.servicios&&r.servicios.length)?r.servicios:[{id
     dias:r.dias||[],horas:r.horas||[],bio:r.bio||'',servicios:serv,pad:r.padecimientos||[],precio:serv[0].p,
     foto:r.fotoUrl||null,web:r.web||null,redes:r.redes||{},
     identidadOk:r.identidadOk!==false,espOk:!!r.espVerificada,consejoOk:!!r.consejoVerificado,consultorioOk:!!r.consultorioVerificado,recomendados:Array.isArray(r.recomendados)?r.recomendados:[],
+    destacado:!!r.destacado,destOrden:r.destacadoOrden??-1,
     oculto:!(r.verificado&&r.tarjetaOk&&!r.suspendido)}}
 const SEGUROS = ['GNP','AXA','MetLife','Seguros Monterrey','Bupa'];
 const PROVEEDORES = [
@@ -1217,6 +1236,7 @@ function SupabaseStore(sb,user){
     async adminVerificar(doc,paso,res,evid,nota){const {data,error}=await sb.rpc('admin_verificar',{p_doctor:doc,p_paso:paso,p_resultado:res,p_evidencia:evid,p_nota:nota||null});if(error) throw error;return data},
     async adminDocUrl(path){const {data,error}=await sb.storage.from('documentos-medicos').createSignedUrl(path,300);if(error) throw error;return data.signedUrl},
     async lealtad(){const {data,error}=await sb.rpc('mi_lealtad');return error?null:data},
+    async miDestacado(){const {data,error}=await sb.rpc('mi_destacado');if(error){if(['PGRST202','42883'].includes(error.code)) return null;throw error}return data},
     async canjear(tipo){const {data,error}=await sb.rpc('canjear_puntos',{p_tipo:tipo});if(error) throw error;return data},
     async usarCupon(cita,cupon){const {data,error}=await sb.rpc('usar_cupon',{p_cita:cita,p_cupon:cupon});await refetch('citas');if(error) throw error;return toCamel(data)},
     async cobros(){return chk(await sb.from('cobros_medicos').select('*').order('periodo_inicio',{ascending:false})).map(toCamel)},
@@ -1262,7 +1282,8 @@ async function leerDoctores(sb){
   const colsBase='id,nombre,especialidad,cedula,universidad,experiencia,zona,direccion,modos,seguros,idiomas,dias,horas,bio,servicios,padecimientos,color,verificado,suspendido,tarjeta_ok,foto_url,web,redes,hospital,consultorio';
   for(const cols of [colsBase+',esp_verificada,consejo_verificado,consultorio_verificado,recomendados,identidad_ok',colsBase+',esp_verificada,consejo_verificado,consultorio_verificado,recomendados',colsBase+',esp_verificada,consejo_verificado,consultorio_verificado',colsBase,'id,nombre,especialidad,cedula,universidad,experiencia,zona,direccion,modos,seguros,idiomas,dias,horas,bio,servicios,padecimientos,color,verificado,suspendido,tarjeta_ok']){
     const r=await sb.from('doctores').select(cols);
-    if(!r.error) return r.data;
+    if(!r.error){try{const dd=await sb.rpc('medicos_destacados'); const ids=(!dd.error&&Array.isArray(dd.data))?dd.data:[];
+      r.data.forEach(x=>{const i=ids.indexOf(x.id); x.destacado=i>=0; x.destacado_orden=i})}catch(e){} return r.data}
     if(['42P01','PGRST205'].includes(r.error.code)) return [];
     if(!['42703','PGRST204'].includes(r.error.code)) throw r.error;
   }
@@ -1394,6 +1415,29 @@ function sheetPuntosDemo(s){const n=s.paso||0, total=3;
   if(n===1) setTimeout(()=>contarPuntos(document.getElementById('demoN'),0,(premiosDisp(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{puntos:100,disponible:true}]})[0]||{puntos:100}).puntos,2600),250);
   return sheetFrame('Así funcionan tus puntos',`<div class="stack" style="gap:12px"><div class="demo-pasos" role="tablist">${[0,1,2].map(i=>`<button role="tab" aria-label="Paso ${i+1}" aria-current="${i===n}" data-act="demoPaso" data-v="${i}"></button>`).join('')}</div>${[esc0,esc1,esc2][n]}</div>`,
     `${n>0?`<button class="btn btn-ghost" data-act="demoPaso" data-v="${n-1}">Anterior</button>`:''}<button class="btn btn-primary" style="flex:1" data-act="${n<total-1?'demoPaso':'close'}" data-v="${n+1}">${n<total-1?'Siguiente':'¡Entendido!'}</button>`)}
+// Carrusel de médicos destacados (con foto). El orden rota cada día para repartir la vista entre todos.
+function destacadosHTML(){
+  const hoyK=hoy(), h=s=>{let x=0; for(const ch of s) x=(x*31+ch.charCodeAt(0))>>>0; return x};
+  const l=allDocs().filter(d=>d.destacado&&!d.oculto&&d.foto).sort((a,b)=>h(hoyK+a.id)-h(hoyK+b.id)).slice(0,8);
+  if(!l.length) return '';
+  const est=I.star||'★';
+  return `<section class="dest-sec" aria-labelledby="destT"><div class="section-head"><h2 id="destT" style="font-size:1.25rem">Médicos destacados</h2></div>
+    <p class="small muted" style="margin-top:-6px">Con más pacientes nuevos en Saly en los últimos 90 días.</p>
+    <div class="dest-rail">${l.map(d=>{const c=calif(d.id); return `<button class="dest-card" data-act="doctor" data-v="${esc(d.id)}" aria-label="Ver perfil de ${esc(d.nombre)}, médico destacado">
+      <img src="${esc(d.foto)}" alt="" loading="lazy"><span class="dest-chip">${est} Destacado</span>
+      <span class="dest-info"><b>${esc(d.nombre)}</b><span>${esc(d.esp)}${d.zona?' · '+esc(d.zona):''}</span>${c?`<span>★ ${c.prom.toFixed(1)} (${c.n})</span>`:''}</span></button>`}).join('')}</div></section>`}
+// Panel del médico: cómo va para ser destacado.
+function destacadoCardHTML(){const m=S.miDest;
+  if(!m) return `<div class="card elev stack" id="destCard"><h3>Médico destacado</h3><p class="small muted">Cargando…</p></div>`;
+  const n=Math.min(m.puntos,m.meta), faltan=Math.max(0,m.meta-m.puntos), fecha=t=>{const d=new Date(t+'T12:00:00');return d.getDate()+' de '+MESES[d.getMonth()]};
+  return `<div class="card elev stack" id="destCard"><div class="section-head"><h3>Médico destacado</h3>${m.destacado?`<span class="tag dest">${I.star||'★'} Eres destacado</span>`:`<span class="small muted num">${m.puntos} de ${m.meta}</span>`}</div>
+    <div class="dest-pts" aria-hidden="true">${Array.from({length:m.meta},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
+    ${m.bloqueado?'<p class="small">El equipo de Saly pausó tu lugar como destacado. Escríbenos si crees que es un error.</p>'
+     :m.destacado?`<p class="small"><b>¡Felicidades!</b> Sales en el carrusel de Inicio${m.tiene_foto?'':' (cuando subas tu foto)'}, primero en las búsquedas de tu especialidad y con insignia en tu perfil${m.hasta?`, por lo menos hasta el ${esc(fecha(m.hasta))}`:''}.</p>${m.tiene_foto?'':'<p class="small" style="color:var(--warn,#B26B00)"><b>Sube tu foto de perfil</b> para aparecer en el carrusel de Inicio.</p>'}`
+     :`<p class="small">Te ${faltan===1?'falta <b>1 paciente nuevo</b>':`faltan <b>${faltan} pacientes nuevos</b>`} para ser médico destacado: saldrías en el carrusel de Inicio, primero en las búsquedas de tu especialidad y con insignia en tu perfil.</p>`}
+    <p class="small muted">Cuenta cada paciente que agenda por primera vez en Saly con tu enlace y asiste a su consulta, en los últimos ${m.dias} días. Por ellos no pagas comisión.</p></div>`}
+function pintaDestacado(){const e=document.getElementById('destCard'); if(!e) return; const t=document.createElement('div'); t.innerHTML=destacadoCardHTML(); e.replaceWith(...t.childNodes)}
+async function cargaDestacado(){if(S._destBusy||!ST||!ST.miDestacado||(S.miDest&&Date.now()-(S._destT||0)<60000)) return; S._destBusy=true; S._destT=Date.now(); try{const r=await ST.miDestacado(); if(r) S.miDest=r}catch(e){} S._destBusy=false; pintaDestacado()}
 function puntosCardHTML(){const L=S.lealtad;
   const m=metaPuntos(L), cups=(L.cupones||[]);
   const fechaCorta=t=>{const d=new Date(t);return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear()};
@@ -1775,7 +1819,7 @@ function filtrarDoctores(){
   else if(orden==='distancia') r.sort((a,b)=>(a.km??99)-(b.km??99));
   else if(orden==='calificacion') r.sort((a,b)=>((calif(b.id)||{prom:0}).prom)-((calif(a.id)||{prom:0}).prom));
   else if(orden==='disponible') r.sort((a,b)=>p(a)-p(b));
-  else {const R=new Map(r.map(d=>[d.id,reputacion(d)])); r.sort((a,b)=>R.get(b.id)-R.get(a.id))}
+  else {const R=new Map(r.map(d=>[d.id,reputacion(d)])); r.sort((a,b)=>(!!b.destacado-!!a.destacado)||(R.get(b.id)-R.get(a.id)))}
   return r;
 }
 function proximosLibres(doc,n){const out=[];for(const f of proximosDias(diasAgenda())){for(const h of libresDe(doc,f)){out.push({fecha:f,hora:h});if(out.length>=n) return out}}return out}
@@ -1791,7 +1835,7 @@ function docCard(d){
     <div class="doc-top">${avatar(d)}
       <div class="doc-main">
         <span class="doc-name">${esc(d.nombre)} ${d.db&&d.verificado!==false?`<span title="Cédula verificada">${I.verified}</span>`:''}</span>
-        <span class="muted small">${esc(d.esp)}${d.exp?` · ${d.exp} años de experiencia`:''}</span>
+        ${d.destacado?`<span class="tag dest" style="justify-self:start;width:max-content">${I.star||'★'} Destacado</span>`:''}<span class="muted small">${esc(d.esp)}${d.exp?` · ${d.exp} años de experiencia`:''}</span>
         ${sede(d)?`<span class="sede small">${I.hosp}<span>${esc(sede(d))}</span></span>`:''}
         <span class="doc-meta">${c?`<span><span class="stars">★ ${c.prom.toFixed(1)}</span> (${c.n})</span>`:''}<span>${esc(d.zona)}${d.km?` · ${d.km} km`:''}</span><span class="price num">${esc(servPrincipal(d).n)} · ${money(servPrincipal(d).p)}</span></span>
       </div>
@@ -1846,6 +1890,7 @@ function viewDescubrir(){
       <div class="li-ic" style="background:var(--surface)">${I.cal}</div>
       <div class="grow" style="min-width:0;flex:1"><b>Tu próxima cita: ${relDia(prox.fecha)}, ${prox.hora}</b><p class="small muted">${esc(docById(prox.doctorId)?.nombre)} · ${esc(prox.modalidad)}</p></div>${I.chev}</button>`:''}
   ${puntosMiniHTML()}
+  ${destacadosHTML()}
   <div class="quick-acts">
     <button data-act="soloVideo" aria-pressed="${S.f.modo==='Videoconsulta'}"><span class="li-ic qa-ic" style="--c:#3D8FE0"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z"/></svg></span><b>En línea</b><small>Videoconsulta</small></button>
     <button data-act="tab" data-v="servicios"><span class="li-ic qa-ic" style="--c:#7563DB"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,216a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16H181.25A72,72,0,0,0,144,80.46V136a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V32A16,16,0,0,1,80,16h48a16,16,0,0,1,16,16V64.37A88.05,88.05,0,0,1,203.94,208H224A8,8,0,0,1,232,216Zm-96-32a8,8,0,0,0,0-16H72a8,8,0,0,0,0,16Z"/></svg></span><b>Laboratorios</b><small>Estudios y hospitales</small></button>
@@ -2976,6 +3021,7 @@ function viewDocPerfil(){
   const d=S.miDoc;
   return `<section class="row" style="gap:14px">${avatar(mapDoc(d),'lg')}<div style="min-width:0"><h1>${esc(d.nombre)}</h1><p class="muted small">${esc(d.especialidad)} · Cédula ${esc(d.cedula)}</p><div class="row wrap" style="gap:6px">${d.verificado?`<span class="tag blue">${I.verified} Cédula verificada</span>`:'<span class="tag warn">En verificación</span>'}${insigniasHTML(mapDoc(d))}</div></div></section>
   ${adminEntradaHTML()}
+  ${(setTimeout(cargaDestacado,0),destacadoCardHTML())}
   ${enlaceCardHTML(d)}
   ${equipoCardHTML()}
   ${calendarioCardHTML()}
@@ -3132,7 +3178,7 @@ function sheetDoctor(s){
   return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
     <section class="row" style="gap:14px;align-items:flex-start">${avatar(d,'lg')}<div class="stack" style="gap:4px;min-width:0">
       <div class="row" style="gap:8px;align-items:flex-start"><h2 style="flex:1">${esc(d.nombre)}</h2><button class="fav-btn static" data-act="fav" data-v="${d.id}" aria-pressed="${((S.perfil||{}).favoritos||[]).includes(d.id)}" aria-label="Guardar en favoritos">${heart(((S.perfil||{}).favoritos||[]).includes(d.id))}</button></div><p class="muted">${esc(d.esp)}</p>
-      <div class="row wrap" style="gap:6px">${d.db?`<span class="tag blue">${I.verified} Cédula verificada</span>${insigniasHTML(d)}${recomTagHTML(d)}`:'<span class="tag warn">Perfil de demostración · datos ficticios</span>'}${c?`<span class="tag"><span class="stars">★ ${c.prom.toFixed(1)}</span>&nbsp;${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="tag">Sin opiniones aún</span>'}</div>
+      <div class="row wrap" style="gap:6px">${d.db?`${d.destacado?`<span class="tag dest">${I.star||'★'} Médico destacado</span>`:''}<span class="tag blue">${I.verified} Cédula verificada</span>${insigniasHTML(d)}${recomTagHTML(d)}`:'<span class="tag warn">Perfil de demostración · datos ficticios</span>'}${c?`<span class="tag"><span class="stars">★ ${c.prom.toFixed(1)}</span>&nbsp;${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="tag">Sin opiniones aún</span>'}</div>
     </div></section>
     <div class="card elev"><dl class="kv">
       <dt>Cédula profesional</dt><dd class="num">${esc(d.cedula)}</dd><dt>Formación</dt><dd>${esc(d.uni)}</dd><dt>Experiencia</dt><dd>${d.exp?d.exp+' años':'—'}</dd><dt>Idiomas</dt><dd>${esc(d.idiomas.join(', '))}</dd>

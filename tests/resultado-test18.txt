@@ -1,0 +1,16 @@
+--- 1 cuentan solo P1 y P2 (2 de 3): aún no es destacado
+traidos|1,2
+destacados|[]
+44444444-4444-4444-4444-444444444444
+mi_destacado|{"dias": 90, "meta": 3, "hasta": null, "puntos": 2, "bloqueado": false, "destacado": false, "tiene_foto": false}
+--- 2 llega P7 (nuevo, asistió): ya es destacado y aparece en la lista pública
+publico (anon)|["dr-dos"]
+44444444-4444-4444-4444-444444444444
+mi_destacado|{"dias": 90, "meta": 3, "hasta": "2027-02-10", "puntos": 3, "bloqueado": false, "destacado": true, "tiene_foto": false}
+--- 3 nadie más puede ver quiénes son los pacientes ni bloquear
+ERROR:  permission denied for function traidos_por
+ERROR:  no_admin
+--- 4 el admin le quita el destacado
+11111111-1111-1111-1111-111111111111
+tras bloqueo|[]
+devuelto|["dr-dos"]

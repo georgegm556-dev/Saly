@@ -77,6 +77,11 @@ const rpcs={
    return {activa:true,modelo:'puntos',puntos:ganados-gastados,ganados,por_consulta:10,monto_consulta:50,tope_consulta:150,pct_consulta:0.1,vencen:ult?new Date(Date.parse(ult.fecha)+365*864e5).toISOString():null,
      ultimo:ult?{puntos:10,doctor:dn(ult.doctor_id),fecha:ult.fecha}:null,premios:PR.map(x=>({tipo:x[0],titulo:x[1],detalle:x[2],puntos:x[3],disponible:x[4]})),
      cupones:mis.filter(x=>['disponible','reservado'].includes(x.estado)),historial:hist}},
+ medicos_destacados:()=>{const n=id=>new Set(T.citas.filter(c=>c.doctor_id===id&&c.origen==='enlace_medico'&&c.estado!=='cancelada'&&c.asistencia_medico==='asistio').map(c=>c.user_id)).size;
+   return T.doctores.filter(d=>d.verificado&&d.tarjeta_ok&&!d.suspendido&&!d.destacado_bloqueado).map(d=>[d.id,n(d.id)]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).map(x=>x[0])},
+ mi_destacado:()=>{const d=T.doctores.find(x=>x.user_id===sess.user.id);if(!d)throw new Error('no_medico');
+   const n=new Set(T.citas.filter(c=>c.doctor_id===d.id&&c.origen==='enlace_medico'&&c.estado!=='cancelada'&&c.asistencia_medico==='asistio').map(c=>c.user_id)).size;
+   return {puntos:n,meta:3,dias:90,destacado:n>=3&&!!d.verificado&&!!d.tarjeta_ok,bloqueado:false,tiene_foto:!!d.foto_url,hasta:n>=3?new Date(Date.now()+80*864e5).toISOString().slice(0,10):null}},
  canjear_puntos:a=>{const L=rpcs.mi_lealtad();if(!L.activa)throw new Error('lealtad_apagada');const pr=L.premios.find(x=>x.tipo===a.p_tipo);if(!pr)throw new Error('premio_invalido');if(!pr.disponible)throw new Error('premio_no_disponible');
    if(L.puntos<pr.puntos)throw new Error('puntos_insuficientes');T.cupones.push({id:'cup'+Math.random().toString(36).slice(2,8),user_id:sess.user.id,tipo:pr.tipo,titulo:pr.titulo,estado:'disponible',puntos:pr.puntos,creado:new Date().toISOString(),vence:new Date(Date.now()+365*864e5).toISOString()});return rpcs.mi_lealtad()},
  usar_cupon:a=>{const c=T.citas.find(x=>x.id===a.p_cita&&x.user_id===sess.user.id);if(!c)throw new Error('cita_no_encontrada');if(c.descuento>0)throw new Error('ya_tiene_descuento');

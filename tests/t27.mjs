@@ -1,0 +1,56 @@
+// Médico destacado: con 3 pacientes nuevos por su enlace sale en el carrusel de Inicio, primero en búsquedas y con insignia.
+import {chromium} from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import fs from 'fs';
+import path from 'path';
+const AQUI=path.dirname(new URL(import.meta.url).pathname);
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
+const out={};const errs=[];const fallos=[];const ok=(c,m)=>{if(!c) fallos.push(m)};
+const CAP=process.env.CAPTURAS;
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:CAP?2:1});
+const p=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));
+await p.route('**/supabase.js',r=>r.fulfill({body:fs.readFileSync(AQUI+'/mock5.js','utf8'),contentType:'text/javascript'}));
+const src=fs.readFileSync(process.argv[2],'utf8').replace(/SUPABASE_URL: '[^']*'/,"SUPABASE_URL: 'https://example.supabase.co'").replace(/SUPABASE_ANON_KEY: '[^']*'/,"SUPABASE_ANON_KEY: 'x'");
+await p.route('https://app.test/**',r=>r.fulfill({body:src,contentType:'text/html'}));
+const T=(f,a)=>p.evaluate(f,a); const esc=ms=>p.waitForTimeout(ms);
+const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await esc(400); await p.screenshot({path:`${CAP}/${n}.png`})};
+await p.goto('https://app.test/');await esc(1300);
+await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
+await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(700);
+await p.fill('#d-nombre','Dra. Ana Torres');await p.fill('#d-ced','8765432');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 1');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','600');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
+
+const FOTO='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#9fd3d9"/><circle cx="200" cy="190" r="90" fill="#f1c7a3"/><path d="M60 500c10-120 80-190 140-190s130 70 140 190z" fill="#0B7D91"/><path d="M120 170c0-70 160-90 160 0-30-30-130-30-160 0z" fill="#3b2a20"/></svg>');
+await T(f=>{const a=__T.doctores[0];a.verificado=true;a.tarjeta_ok=true;a.identidad_ok=true;a.foto_url=f;__save()},FOTO);
+const pacientes=n=>T(n=>{const a=__T.doctores[0];for(let i=0;i<n;i++){const k=__T.citas.length;const f=new Date(Date.now()-(5+k)*864e5).toISOString().slice(0,10);
+  __T.citas.push({id:'e'+k,user_id:'pac-'+k,doctor_id:a.id,fecha:f,hora:'10:00',modalidad:'Presencial',paciente:'Paciente '+k,estado:'confirmada',precio:600,servicio:'Consulta',origen:'enlace_medico',asistencia_medico:'asistio',folio:'E'+k,descuento:0})}__save()},n);
+await pacientes(2);
+await p.goto('https://app.test/');await esc(1300);
+await p.click('[data-act=tab][data-v=perfilmed]');await esc(1200);
+out.panel2=await T(()=>document.querySelector('#destCard')?.innerText);
+ok(/Te falta 1 paciente nuevo/.test(out.panel2||'')&&/2 de 3/.test(out.panel2||''),'el panel no dice que le falta 1 paciente (2 de 3)');
+await p.locator('#destCard').scrollIntoViewIfNeeded();await foto('dest-1-panel-2de3');
+await pacientes(1);
+await p.goto('https://app.test/');await esc(1300);
+await p.click('[data-act=tab][data-v=perfilmed]');await esc(1200);
+out.panel3=await T(()=>document.querySelector('#destCard')?.innerText);
+ok(/Eres destacado/.test(out.panel3||'')&&/Felicidades/.test(out.panel3||''),'el panel no dice que ya es destacado');
+await p.locator('#destCard').scrollIntoViewIfNeeded();await foto('dest-2-panel-destacado');
+// Un colega sin destacar, para ver el orden en la búsqueda
+await T(()=>{const a=__T.doctores[0];__T.doctores.push({...JSON.parse(JSON.stringify(a)),id:'dr-beto',user_id:'otro-uid',nombre:'Dr. Beto Ruiz',cedula:'1234567',foto_url:null});__save()});
+// Como paciente (sin sesión)
+await T(()=>S.sb.auth.signOut());await esc(800);
+await p.goto('https://app.test/');await esc(1500);
+out.carrusel=await T(()=>[...document.querySelectorAll('.dest-card')].map(b=>b.getAttribute('aria-label')));
+ok(out.carrusel.length===1&&/Dra. Ana Torres/.test(out.carrusel[0]),'el carrusel de Inicio no muestra a la Dra. Ana');
+await p.evaluate(()=>document.querySelector('.dest-sec')?.scrollIntoView({block:'center'}));await foto('dest-3-inicio');
+out.orden=await T(()=>[...document.querySelectorAll('.doc .doc-name')].map(x=>x.textContent.trim()).slice(0,2));
+ok(/Ana Torres/.test(out.orden[0]||''),'la Dra. Ana no sale primero en la búsqueda');
+out.etiqueta=await T(()=>document.querySelector('.doc .tag.dest')?.textContent);
+ok(/Destacado/.test(out.etiqueta||''),'falta la etiqueta Destacado en la búsqueda');
+await p.click('.dest-card');await esc(900);
+out.insignia=await T(()=>document.querySelector('.sheet .tag.dest')?.textContent);
+ok(/Médico destacado/.test(out.insignia||''),'falta la insignia en el perfil');
+await foto('dest-4-perfil');
+console.log(JSON.stringify(out,null,1));console.log('errores:',errs);console.log(fallos.length?'FALLOS:\n- '+fallos.join('\n- '):'TODO BIEN');
+await b.close();
