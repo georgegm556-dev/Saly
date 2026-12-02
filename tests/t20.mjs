@@ -58,6 +58,13 @@ out.trasCanje=await T(()=>{const t=document.querySelector('#tarjetaSaly');return
 ok(out.trasCanje&&out.trasCanje.num==='0'&&out.trasCanje.premios.includes('10% en una consulta'),'el canje no dejó 0 puntos y el premio en "Tus premios"');
 await p.evaluate(()=>document.querySelector('#tarjetaSaly details').open=true);
 await foto('4-canjeado');
+out.camino=await T(()=>document.querySelectorAll('#tarjetaSaly .camino-m').length);
+ok(out.camino===4,'no aparece el camino de 4 monedas');
+await p.click('#tarjetaSaly [data-act=puntosDemo]');await esc(700);
+out.demo=[];for(let i=0;i<3;i++){out.demo.push(await T(()=>document.querySelector('.sheet .demo-esc h3')?.textContent));await esc(i===1?2900:1500);await foto('6-demo-'+(i+1));if(i<2){await p.click('.sheet-foot .btn-primary');await esc(400)}}
+ok(out.demo.length===3&&/Agenda/.test(out.demo[0])&&/100 puntos/.test(out.demo[1])&&/Canjéalos/.test(out.demo[2]),'el ejemplo animado no muestra los 3 pasos');
+await p.click('.sheet-foot .btn-primary');await esc(400);
+ok(await T(()=>!S.sheet),'"¡Entendido!" no cierra el ejemplo');
 // Reservar y aplicar el 10% en la pantalla de confirmación
 await p.click('[data-act=tab][data-v=descubrir]');await esc(300);await p.fill('#q','Ana López');await esc(300);
 await p.click('.doc:has-text("Ana López") .doc-hit');await esc(500);await p.click('.sheet .slot:not([disabled])');await p.click('#ctaDoc');await esc(300);
