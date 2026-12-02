@@ -68,11 +68,17 @@ const rpcs={
    return {valida:true,vigente:!!p.plan&&['active','trialing'].includes(p.plan_estado),nombre:n[0]+(n[1]?' '+n[1][0]+'.':''),plan:p.plan==='familiar'?'Familiar':p.plan?'Plus':null,socio:p.socio,hasta:p.renovacion,miembros:[]}},
 
  // Tarjeta Saly (actualización 10), versión simple: 1 sello por cita de la app atendida.
- mi_lealtad:()=>{const u=sess.user.id;if(!(T.config_plataforma.find(x=>x.clave==='lealtad_activa')||{}).valor)return{activa:false};
-   const PR=[['ebook10','10% en e-books',0],['lab5','5% en laboratorios',0],['ebook15','15% en e-books',0],['consulta10','10% en tu siguiente consulta',1],['lab10','10% en laboratorios',0],['ebook_gratis','Un e-book de regalo',0],['consulta10','10% en tu siguiente consulta',1],['lab15','15% en laboratorios',0],['ebook20','20% en e-books',0],['membresia50','50% en un mes de membresía Plus',0]];
-   T.cupones=T.cupones||[];const n=Math.min(10,T.citas.filter(c=>c.user_id===u&&est(c)==='cobrable').length);
-   for(let i=1;i<=n;i++)if(!T.cupones.some(x=>x.user_id===u&&x.nivel===i))T.cupones.push({id:'cup'+i,user_id:u,nivel:i,tipo:PR[i-1][0],titulo:PR[i-1][1],estado:'disponible',vence:new Date(Date.now()+365*864e5).toISOString()});
-   return {activa:true,tarjeta:1,sellos:n,pct_consulta:0.1,niveles:PR.map((x,i)=>({nivel:i+1,tipo:x[0],titulo:x[1],disponible:!!x[2]})),cupones:T.cupones.filter(x=>x.user_id===u&&['disponible','reservado'].includes(x.estado))}},
+ mi_lealtad:()=>{const u=sess.user.id;const cfg=k=>(T.config_plataforma.find(x=>x.clave===k)||{}).valor;if(!cfg('lealtad_activa'))return{activa:false};
+   const ganadas=T.citas.filter(c=>c.user_id===u&&c.origen!=='enlace_medico'&&c.estado!=='cancelada'&&est(c)==='cobrable').sort((a,b)=>a.fecha.localeCompare(b.fecha));
+   T.cupones=T.cupones||[];const mis=T.cupones.filter(x=>x.user_id===u);const ganados=ganadas.length*100,gastados=mis.reduce((a,x)=>a+(x.puntos||0),0);
+   const PR=[['ebook15','15% en un e-book','En cualquier e-book escrito por los médicos de Saly.',250,!!cfg('ebooks_venta_activa')],['consulta10','10% en una consulta','En cualquier cita agendada en Saly. Lo paga Saly: tu médico recibe su precio completo.',400,true],['ebook_gratis','Un e-book de regalo','El que tú elijas de la tienda de Saly.',900,!!cfg('ebooks_venta_activa')],['membresia50','50% en un mes de membresía Plus','Muy pronto.',1200,false]];
+   const ult=ganadas[ganadas.length-1],dn=id=>(T.doctores.find(d=>d.id===id)||{}).nombre;
+   const hist=ganadas.map(c=>({fecha:c.fecha+'T10:00:00Z',puntos:100,texto:'Consulta con '+dn(c.doctor_id)})).concat(mis.map(x=>({fecha:x.creado,puntos:-x.puntos,texto:'Canjeaste: '+x.titulo}))).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+   return {activa:true,modelo:'puntos',puntos:ganados-gastados,ganados,por_consulta:100,pct_consulta:0.1,vencen:ult?new Date(Date.parse(ult.fecha)+365*864e5).toISOString():null,
+     ultimo:ult?{puntos:100,doctor:dn(ult.doctor_id),fecha:ult.fecha}:null,premios:PR.map(x=>({tipo:x[0],titulo:x[1],detalle:x[2],puntos:x[3],disponible:x[4]})),
+     cupones:mis.filter(x=>['disponible','reservado'].includes(x.estado)),historial:hist}},
+ canjear_puntos:a=>{const L=rpcs.mi_lealtad();if(!L.activa)throw new Error('lealtad_apagada');const pr=L.premios.find(x=>x.tipo===a.p_tipo);if(!pr)throw new Error('premio_invalido');if(!pr.disponible)throw new Error('premio_no_disponible');
+   if(L.puntos<pr.puntos)throw new Error('puntos_insuficientes');T.cupones.push({id:'cup'+Math.random().toString(36).slice(2,8),user_id:sess.user.id,tipo:pr.tipo,titulo:pr.titulo,estado:'disponible',puntos:pr.puntos,creado:new Date().toISOString(),vence:new Date(Date.now()+365*864e5).toISOString()});return rpcs.mi_lealtad()},
  usar_cupon:a=>{const c=T.citas.find(x=>x.id===a.p_cita&&x.user_id===sess.user.id);if(!c)throw new Error('cita_no_encontrada');if(c.descuento>0)throw new Error('ya_tiene_descuento');
    const u=(T.cupones||[]).find(x=>x.id===a.p_cupon);if(!u||u.estado!=='disponible'||u.tipo!=='consulta10')throw new Error('cupon_invalido');
    u.estado='reservado';u.cita_id=c.id;c.descuento=Math.round(c.precio*0.1);return c},
