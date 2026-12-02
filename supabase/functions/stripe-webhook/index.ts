@@ -93,6 +93,13 @@ async function procesar(evento: Stripe.Event) {
         }
         return;
       }
+      if (s.mode === "payment" && s.metadata?.tipo === "ebook" && s.metadata.compra_id) {
+        const actual = await stripe.checkout.sessions.retrieve(s.id);
+        if (actual.payment_status !== "paid") return;
+        const { error } = await admin.rpc("ebook_pagado", { p_compra: s.metadata.compra_id, p_checkout: s.id });
+        if (error) throw new Error(`ebook_pagado: ${error.message}`);
+        return;
+      }
       if (s.mode === "payment" && s.metadata?.tipo === "anticipo" && s.metadata.cita_id) {
         // Se confirma contra Stripe que el pago sí quedó pagado (no basta con el evento).
         const actual = await stripe.checkout.sessions.retrieve(s.id);

@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   if (authErr || !auth?.user) return json({ error: "Inicia sesión para continuar." }, 401);
   const user = auth.user;
 
-  let body: { accion?: string; plan?: string; cita?: string } = {};
+  let body: { accion?: string; plan?: string; cita?: string; ebook?: string } = {};
   try { body = await req.json(); } catch { /* cuerpo vacío */ }
   const accion = body.accion ?? "";
 
@@ -88,6 +88,33 @@ Deno.serve(async (req) => {
 
   // Anticipo de una cita (decisión 19/11/2026). Solo si la bandera anticipo_activo está encendida.
   // El monto lo fija la base de datos al reservar; aquí nunca se recibe un monto del navegador.
+  // E-books de los médicos: Saly cobra y el 70% va al estado de cuenta del autor.
+  if (accion === "ebook") {
+    try {
+      const ebookId = String(body.ebook ?? "");
+      if (!/^[0-9a-f-]{36}$/.test(ebookId)) return json({ error: "E-book no válido." }, 400);
+      const { data: x, error: eX } = await admin.rpc("iniciar_compra_ebook", { p_user: user.id, p_ebook: ebookId });
+      if (eX) return json({ error: eX.message.includes("ya_comprado") ? "Ya tienes este e-book." : eX.message.includes("venta_apagada") ? "La venta de e-books abre muy pronto." : "Ese e-book ya no está a la venta." }, 409);
+      if (x.total <= 0) {   // regalo de la Tarjeta Saly: no hay cobro
+        await admin.rpc("ebook_pagado", { p_compra: x.compra_id, p_checkout: "regalo" });
+        return json({ gratis: true });
+      }
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        customer_email: user.email ?? undefined,
+        line_items: [{ quantity: 1, price_data: { currency: "mxn", unit_amount: x.total * 100, product_data: { name: `E-book · ${x.titulo}` } } }],
+        metadata: { tipo: "ebook", compra_id: x.compra_id, user_id: user.id },
+        payment_intent_data: { metadata: { tipo: "ebook", compra_id: x.compra_id } },
+        success_url: `${SITE}?ebook=ok&compra=${x.compra_id}`,
+        cancel_url: `${SITE}?ebook=cancelado`,
+      }, { idempotencyKey: `ebook-${x.compra_id}` });
+      return json({ url: session.url });
+    } catch (e) {
+      console.error("ebook", e);
+      return json({ error: "No se pudo abrir el pago. Inténtalo de nuevo." }, 500);
+    }
+  }
+
   if (accion === "anticipo") {
     try {
       const { data: activo } = await admin.rpc("bandera", { p_clave: "anticipo_activo" });

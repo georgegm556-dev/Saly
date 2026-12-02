@@ -234,6 +234,9 @@ textarea.input{min-height:84px;resize:vertical}
 @keyframes loOnda{0%{opacity:0;transform:scale(.9)}8%{opacity:.7}100%{opacity:0;transform:scale(1.9)}}
 @keyframes loConf{0%{opacity:0;transform:rotate(var(--a)) translateY(0) rotate(0) scale(.4)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(var(--r)) scale(1)}}
 @keyframes loTxt{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+/* Portada subida por el médico */
+.cover.cover-img{padding:0;overflow:hidden;background:var(--surface-2)}
+.cover.cover-img img{width:100%;height:100%;object-fit:cover;display:block}
 /* Reportar perfil */
 .reportar-links{text-align:center;margin-top:18px}
 /* Recepción */
@@ -1194,7 +1197,7 @@ async function leerFlags(sb){
   const {data,error}=await sb.from('config_plataforma').select('clave,valor');
   if(error) return {cobertura:false,venta:false,anticipo:false};   // sin la actualización 7: apagado por seguridad
   const v=k=>(data.find(x=>x.clave===k)||{}).valor===true; const num=(k,d)=>{const x=Number((data.find(y=>y.clave===k)||{}).valor);return x>0?x:d};
-  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60)}}
+  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),ebooksVenta:v('ebooks_venta_activa')}}
 function GuestStore(sb){
   const L={ocupados:[],resenas:[],doctores:[]};
   const fetchers={
@@ -1284,7 +1287,7 @@ const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medi
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
-  cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',limite_identidad:'Este médico está terminando de verificar su identidad y por ahora no tiene más horarios en Saly. Intenta en unos días.',falta_contacto:'Déjanos un teléfono o correo para contactarte.',demasiados_reportes:'Ya recibimos tus avisos de hoy. Los estamos revisando.',no_permiso:'No tienes permiso para hacer eso en esta agenda.',solo_consultorio:'Las citas de pacientes de Saly las reprograma el paciente. Puedes cancelarla si es necesario.',invitacion_invalida:'Esta invitación ya no es válida. Pide una nueva.',invitacion_usada:'Esta invitación ya la usó otra persona. Pide una nueva.',demasiadas_invitaciones:'Tienes 5 invitaciones sin usar. Cancela alguna primero.',url_invalida:'Ese enlace no parece de calendario. Copia la dirección secreta en formato iCal.',medico_no_disponible:'Esta agenda está pausada.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
+  cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',sin_verificar:'Para publicar e-books necesitas tu cédula y tu identidad confirmadas.',pdf_invalido:'Sube tu e-book en PDF.',falta_nota:'Escribe qué debe corregir el médico.',demasiados_ebooks:'Máximo 20 e-books por médico.',limite_identidad:'Este médico está terminando de verificar su identidad y por ahora no tiene más horarios en Saly. Intenta en unos días.',falta_contacto:'Déjanos un teléfono o correo para contactarte.',demasiados_reportes:'Ya recibimos tus avisos de hoy. Los estamos revisando.',no_permiso:'No tienes permiso para hacer eso en esta agenda.',solo_consultorio:'Las citas de pacientes de Saly las reprograma el paciente. Puedes cancelarla si es necesario.',invitacion_invalida:'Esta invitación ya no es válida. Pide una nueva.',invitacion_usada:'Esta invitación ya la usó otra persona. Pide una nueva.',demasiadas_invitaciones:'Tienes 5 invitaciones sin usar. Cancela alguna primero.',url_invalida:'Ese enlace no parece de calendario. Copia la dirección secreta en formato iCal.',medico_no_disponible:'Esta agenda está pausada.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'La Tarjeta Saly aún no está activa.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
 const errTxt=(e,def)=>ERR_TXT[e&&(e.message||e.code)]||def;
 // Inicio de un horario (CDMX, UTC−6 sin horario de verano desde 2022). Pendiente: zona por sede.
 const instante=(fecha,hora)=>new Date(fecha+'T'+hora+':00-06:00').getTime();
@@ -1321,6 +1324,9 @@ async function bootSupabase(){
   const {data:{session}}=await sb.auth.getSession();
   const qs=new URLSearchParams(location.search); const pago=qs.get('pago');
   const tarj=qs.get('tarjeta'); if(tarj){history.replaceState(null,'',location.pathname); if(tarj==='ok') S.volvioTarjeta=true; else setTimeout(()=>toast('Registro de tarjeta cancelado.'),1200)}
+  const ebq=qs.get('ebook'); if(ebq){history.replaceState(null,'',location.pathname); S.tabTrasEntrar='salud';
+    if(ebq==='ok'){setTimeout(()=>toast('¡Gracias! Tu e-book aparece en Bienestar en cuanto se confirme el pago.'),1200); [2500,6000,12000].forEach(t=>setTimeout(()=>cargarEbooksMed(true),t))}
+    else setTimeout(()=>toast('Pago cancelado. No se hizo ningún cargo.'),1200)}
   const ant=qs.get('anticipo');
   if(ant){history.replaceState(null,'',location.pathname); S.tabTrasEntrar='citas';
     // Volver de Stripe no confirma el pago: se espera a que el servidor (webhook) marque el anticipo como pagado.
@@ -2059,6 +2065,7 @@ function viewSalud(){
   <div class="chips" role="group" aria-label="Tema"><button class="chip" data-act="salcat" data-v="todo" aria-pressed="${S.sal.cat==='todo'}">Todo</button>${SALUD_CATS.map(c=>`<button class="chip" data-act="salcat" data-v="${c.id}" aria-pressed="${S.sal.cat===c.id}">${esc(c.n)}</button>`).join('')}</div>
   <div class="filters"><select class="input ${S.sal.target?'on':''}" id="sal-target" aria-label="Para quién"><option value="">Para todos</option>${SALUD_TARGETS.map(x=>`<option ${S.sal.target===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
   ${!ventaOn()?'':esMiembro()?`<div class="note" style="background:var(--brand-soft)">${I.card.replace('<svg','<svg style="color:var(--brand)"')}<span>Como miembro tienes <b>${DESC_MIEMBRO*100}% de descuento</b> en todos los e-books y programas.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left;width:100%">${I.info}<span>Con una membresía tienes <b>${DESC_MIEMBRO*100}% de descuento</b> en todos los e-books. <b style="color:var(--blue)">Ver planes</b></span></button>`}
+  ${seccionEbooksMed(S.sal.cat)}
   <section class="stack"><div class="section-head"><h2>E-books y programas</h2><span class="small muted">Vista previa gratis</span></div>
     ${ebooks.length?`<div class="eb-grid">${ebooks.map(ebookCard).join('')}</div>`:'<p class="small muted">No hay e-books con esos filtros.</p>'}</section>
   ${packs?`<section class="stack"><h2>Paquetes</h2><div class="pack-grid">${PACKS.map(pk=>{const items=pk.ids.map(ebookDe);const suma=items.reduce((a,e)=>a+e.precio,0);const todos=items.every(e=>tengo(e.id));
@@ -2249,6 +2256,136 @@ function opcionalesHTML(d){
       return `<div class="verif-paso"><div class="row between" style="gap:10px;align-items:flex-start"><b class="small">${o.t}</b>${activo?`<span class="tag ok">${I.verified} Insignia activa</span>`:enviado?'<span class="tag blue">Enviado · en revisión</span>':''}</div>
       <p class="small muted">${o.d}</p>${activo?'':`<label class="btn btn-soft btn-sm" style="align-self:flex-start;cursor:pointer" for="doc-${o.tipo}">${I.doc} ${enviado?'Subir otro':'Subir documento'}</label><input type="file" id="doc-${o.tipo}" data-doc="${o.tipo}" accept="application/pdf,image/jpeg,image/png,image/webp" class="sr-only">`}</div>`}).join('')}
     <p class="small muted">PDF o imagen, máximo 5 MB.</p></div>`}
+/* ===== E-books de los médicos (actualización 15) ===== */
+const EBM={
+  async publicos(){const {data,error}=await S.sb.rpc('ebooks_publicos'); if(error) throw error; return data||[]},
+  async compras(){const {data,error}=await S.sb.rpc('mis_compras_ebook'); if(error) return []; return data||[]},
+};
+const ebVentaOn=()=>!!(S.flags&&S.flags.ebooksVenta)&&S.store&&S.store.modo==='supabase';
+function cargarEbooksMed(forzar){
+  if(!S.sb||(S._ebmCarga&&!forzar)) return; S._ebmCarga=true;
+  Promise.all([EBM.publicos(),ST&&ST.uid?EBM.compras():Promise.resolve([])]).then(([l,c])=>{S.ebooksMed=l; S.misEbooksMed=new Set(c); if(['salud'].includes(S.tab)||S.sheet&&S.sheet.type==='doctor') {render(true); if(S.sheet) renderSheet()}})
+    .catch(()=>{S.ebooksMed=[]});
+}
+const ebmDe=id=>(S.ebooksMed||[]).find(e=>e.id===id);
+const tengoEbm=id=>!!(S.misEbooksMed&&S.misEbooksMed.has(id));
+function portadaMed(e,cls=''){
+  if(e.portada_url) return `<div class="cover cover-img ${cls}" aria-hidden="true"><img src="${esc(e.portada_url)}" alt="" loading="lazy"></div>`;
+  const c=catDe(e.tema); return `<div class="cover ${cls}" style="--cc:${c?c.c:'var(--brand)'}" aria-hidden="true"><span class="cover-tipo">E-book</span><b>${esc(e.titulo)}</b><small>${esc(e.autor||'')}</small><span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span></div>`}
+function ebookMedCard(e){const c=catDe(e.tema); const mio=tengoEbm(e.id);
+  return `<button class="eb-card" data-act="ebm" data-v="${e.id}">${portadaMed(e)}
+    <span class="eb-info">${c?`<span class="tag" style="background:color-mix(in srgb,${c.c} 14%,transparent);color:${c.c}">${esc(c.n)}</span>`:''}
+      <b class="eb-t">${esc(e.titulo)}</b><span class="small muted">${esc(e.autor)} · ${esc(e.especialidad||'')}</span>
+      <span class="eb-precio">${mio?'<span class="tag ok">Comprado</span>':`<b class="num">${money(e.precio)}</b>`}</span></span></button>`}
+function seccionEbooksMed(filtroCat){
+  if(!S.sb) return '';
+  if(S.ebooksMed===undefined){setTimeout(()=>cargarEbooksMed(),0); return ''}
+  let l=S.ebooksMed||[]; if(filtroCat&&filtroCat!=='todo') l=l.filter(e=>e.tema===filtroCat);
+  const q=(S.sal&&S.sal.q||'').trim().toLowerCase(); if(q) l=l.filter(e=>(e.titulo+' '+e.descripcion+' '+e.autor).toLowerCase().includes(q));
+  if(!l.length) return '';
+  return `<section class="stack"><div class="section-head"><h2>Escritos por médicos de Saly</h2><span class="small muted">Especialistas verificados</span></div><div class="eb-grid">${l.map(ebookMedCard).join('')}</div></section>`;
+}
+function sheetEbookMed(s){
+  const e=ebmDe(s.id); if(!e) return sheetFrame('E-book','<p class="muted">Este e-book ya no está disponible.</p>','');
+  const mio=tengoEbm(e.id), sesion=!!(ST&&ST.uid), c=catDe(e.tema);
+  if(sesion&&!mio&&ebVentaOn()&&s.precio===undefined){s.precio=null; S.sb.rpc('precio_ebook',{p_ebook:e.id}).then(({data})=>{s.precio=data||false; if(S.sheet===s) renderSheet()})}
+  const p=s.precio;
+  const body=`<section class="row" style="gap:14px;align-items:flex-start">${portadaMed(e,'lg')}<div class="stack" style="gap:6px;min-width:0">
+      ${c?`<span class="tag" style="align-self:flex-start;background:color-mix(in srgb,${c.c} 14%,transparent);color:${c.c}">${esc(c.n)}</span>`:''}
+      <h2>${esc(e.titulo)}</h2><button class="link small" style="align-self:flex-start;text-align:left" data-act="docVer" data-v="${esc(e.doctor_id)}">${I.verified.replace('<svg','<svg style="width:16px;height:16px;vertical-align:-3px"')} ${esc(e.autor)} · ${esc(e.especialidad||'')}</button></div></section>
+    <p>${esc(e.descripcion)}</p>
+    <div class="card elev"><dl class="kv"><dt>Autor</dt><dd>${esc(e.autor)}</dd>${e.paginas?`<dt>Extensión</dt><dd>${e.paginas} páginas</dd>`:''}<dt>Cómo lo recibes</dt><dd>Lectura en la app y PDF</dd><dt>Revisado por</dt><dd>Equipo de Saly</dd></dl></div>
+    ${mio?`<div class="note" style="background:var(--brand-soft)">${I.check}<span>Ya es tuyo. Tu copia lleva tu nombre: es para uso personal.</span></div>`:''}
+    ${!mio&&p&&p.descuento>0?`<div class="note">${I.card}<span><s class="muted">${money(p.precio)}</s> <b>${money(p.total)}</b> · ${esc(p.motivo||'')}</span></div>`:''}
+    <p class="small muted">Contenido informativo escrito por un profesional verificado. No sustituye una consulta.</p>`;
+  const foot=mio?`<button class="btn btn-ghost" data-act="ebmLeer" data-v="${e.id}|descargar">Descargar PDF</button><button class="btn btn-primary" style="flex:1" data-act="ebmLeer" data-v="${e.id}|leer">Leer</button>`
+    :!ebVentaOn()?`<p class="small muted grow">Venta disponible pronto</p><b class="num price">${money(e.precio)}</b>`
+    :!sesion?`<b class="num price">${money(e.precio)}</b><button class="btn btn-primary" style="flex:1" data-act="crearCuenta" data-v="paciente">Crea tu cuenta para comprarlo</button>`
+    :`<b class="num price">${money(p&&p.total!==undefined?p.total:e.precio)}</b><button class="btn btn-primary" style="flex:1" data-act="ebmComprar" data-v="${e.id}">${p&&p.total===0?'Obtener gratis':'Comprar'}</button>`;
+  return sheetFrame(mio?'Tu e-book':'E-book',body,foot);
+}
+async function abrirEbookMed(id,modo){
+  const {data:{session}}=await S.sb.auth.getSession(); if(!session){toast('Inicia sesión para leer tu e-book.'); return}
+  const w=modo==='leer'?window.open('about:blank','_blank'):null;
+  try{
+    const r=await fetch(CONFIG.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/ebook-descarga',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'apikey':CONFIG.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({ebook_id:id})});
+    if(!r.ok){let m='No pudimos abrir tu e-book.'; try{m=(await r.json()).error||m}catch(e){} throw new Error(m)}
+    const url=URL.createObjectURL(await r.blob()); const e=ebmDe(id)||{titulo:'ebook'};
+    if(modo==='leer'){if(w) w.location=url; else location.href=url}
+    else {const a=document.createElement('a'); a.href=url; a.download=(e.titulo||'ebook').replace(/[^\wáéíóúñü -]/gi,'').trim().replace(/\s+/g,'-')+'.pdf'; document.body.appendChild(a); a.click(); a.remove()}
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(err){if(w) w.close(); toast(err.message||'No pudimos abrir tu e-book.')}
+}
+
+/* --- El médico: Mis e-books --- */
+async function cargarMisEbooks(){
+  if(!S.sb) return; try{const {data,error}=await S.sb.rpc('mis_ebooks'); if(error) throw error; S.misEbooks=data||[]}catch(e){S.misEbooks=null; S.misEbooksErr=true}
+  pintaMisEbooks();
+}
+function pintaMisEbooks(){const el=document.getElementById('misEbooks'); if(!el) return; const t=document.createElement('div'); t.innerHTML=misEbooksHTML(); el.replaceWith(...t.childNodes)}
+const EST_EB={borrador:['Borrador',''],en_revision:['En revisión',''],publicado:['Publicado','ok'],rechazado:['Con cambios pedidos','warn'],retirado:['Retirado','']};
+function misEbooksHTML(){
+  if(!S.sb||!S.miDoc) return '';
+  if(S.misEbooks===undefined&&!S.misEbooksErr){setTimeout(cargarMisEbooks,0)}
+  if(S.misEbooksErr) return '';
+  const d=S.miDoc, L=S.misEbooks||[], listo=d.verificado&&d.identidadOk!==false;
+  const total=L.reduce((a,e)=>a+Number(e.ganado||0),0);
+  return `<div class="card elev stack" id="misEbooks" style="gap:12px"><div class="section-head"><h3>Mis e-books</h3>${L.length?`<span class="small muted">${money(total.toFixed(0))} ganados</span>`:''}</div>
+    <p class="small muted">Publica tus guías en PDF y gana el <b>70%</b> de cada venta. Saly se encarga del cobro, la tienda y la entrega; tus ganancias entran a tu estado de cuenta cada mes.</p>
+    ${L.map(e=>`<div class="row between wrap" style="gap:10px;align-items:flex-start"><span style="min-width:0;flex:1"><b>${esc(e.titulo)}</b><span class="small muted" style="display:block">${money(e.precio)} · ${e.ventas} venta(s) · ${money(Number(e.ganado||0).toFixed(0))} para ti</span>${e.nota?`<span class="small" style="display:block;color:var(--danger)">${esc(e.nota)}</span>`:''}</span>
+      <span class="row" style="gap:6px;align-items:center"><span class="tag ${EST_EB[e.estado][1]}">${EST_EB[e.estado][0]}</span><button class="link small" data-act="ebEditar" data-v="${e.id}">Editar</button></span></div>`).join('')}
+    ${listo?`<button class="btn btn-primary btn-sm" data-act="ebNuevo" style="align-self:flex-start">Subir un e-book</button>`:`<p class="small muted">${I.lock} Podrás publicar cuando tu cédula y tu identidad estén confirmadas.</p>`}
+  </div>`;
+}
+function sheetEbookForm(s){
+  const e=s.id?(S.misEbooks||[]).find(x=>x.id===s.id):null; const v=k=>esc(s[k]!==undefined?s[k]:e?e[k]:'');
+  return sheetFrame(e?'Editar e-book':'Subir un e-book',`<form class="stack" id="ebForm" onsubmit="return false" style="gap:12px">
+    <div class="field"><label for="eb-titulo">Título</label><input class="input" id="eb-titulo" maxlength="90" value="${v('titulo')}" placeholder="Ej. Guía para controlar el asma en niños"></div>
+    <div class="field"><label for="eb-desc">De qué trata</label><textarea class="input" id="eb-desc" rows="4" maxlength="900" placeholder="Para quién es, qué aprenderá y qué incluye.">${v('descripcion')}</textarea></div>
+    <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="eb-tema">Tema</label><select class="input" id="eb-tema">${SALUD_CATS.map(c=>`<option value="${c.id}" ${(s.tema||e&&e.tema)===c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select></div>
+      <div class="field" style="width:120px"><label for="eb-precio">Precio (MXN)</label><input class="input num" id="eb-precio" type="number" min="29" max="1999" step="1" value="${v('precio')||149}"></div></div>
+    <div class="field"><label for="eb-pags">Páginas (opcional)</label><input class="input num" id="eb-pags" type="number" min="1" max="2000" value="${v('paginas')}"></div>
+    <div class="field"><label for="eb-pdf">Tu e-book en PDF ${e?'(solo si quieres reemplazarlo)':''}</label><input class="input" id="eb-pdf" type="file" accept="application/pdf"><span class="small muted">Máximo 30 MB. Puedes hacerlo en Word, Canva o Google Docs y guardarlo como PDF.</span></div>
+    <div class="field"><label for="eb-portada">Portada (opcional)</label><input class="input" id="eb-portada" type="file" accept="image/jpeg,image/png,image/webp"><span class="small muted">Si no subes una, Saly le pone una portada con el diseño de la app.</span></div>
+    <p class="small muted">Antes de publicarlo lo revisamos: que sea tuyo, que no prometa curas y que la información sea responsable. Cada copia vendida lleva el nombre del comprador.</p>
+    <p class="err" id="eb-err" hidden></p>
+  </form>`,`${e&&e.estado!=='retirado'?`<button class="btn btn-ghost" data-act="ebRetirar" data-v="${e.id}">Retirar</button>`:''}<button class="btn btn-primary" style="flex:1" data-act="ebGuardar">${e&&e.estado==='publicado'?'Guardar y enviar a revisión':'Enviar a revisión'}</button>`)}
+async function guardarEbook(btn){
+  const s=S.sheet, e=s.id?(S.misEbooks||[]).find(x=>x.id===s.id):null, g=id=>document.getElementById(id);
+  const err=m=>{const x=g('eb-err'); x.textContent=m; x.hidden=false; btn.disabled=false; btn.textContent=e&&e.estado==='publicado'?'Guardar y enviar a revisión':'Enviar a revisión'};
+  const titulo=g('eb-titulo').value.trim(), desc=g('eb-desc').value.trim(), tema=g('eb-tema').value, precio=Math.round(Number(g('eb-precio').value)), pags=g('eb-pags').value?Math.round(Number(g('eb-pags').value)):null;
+  const pdf=g('eb-pdf').files[0], img=g('eb-portada').files[0];
+  if(titulo.length<4) return err('Escribe un título (mínimo 4 letras).');
+  if(desc.length<20) return err('Cuenta de qué trata (mínimo 20 letras).');
+  if(!(precio>=29&&precio<=1999)) return err('El precio va de $29 a $1,999.');
+  if(!e&&!pdf) return err('Sube tu e-book en PDF.');
+  if(pdf&&(pdf.type!=='application/pdf'||pdf.size>30*1024*1024)) return err('El archivo debe ser PDF de máximo 30 MB.');
+  if(img&&img.size>3*1024*1024) return err('La portada debe pesar máximo 3 MB.');
+  btn.disabled=true; btn.textContent='Subiendo…';
+  try{
+    const uid=ST.uid, rnd=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+    let pdfPath=e&&e.pdf_path; if(pdf){pdfPath=`${uid}/${rnd}.pdf`; const {error}=await S.sb.storage.from('ebooks-pdf').upload(pdfPath,pdf,{contentType:'application/pdf'}); if(error) throw error}
+    let portada=null; if(img){const ext=img.type==='image/png'?'png':img.type==='image/webp'?'webp':'jpg'; const path=`${uid}/${rnd}.${ext}`; const {error}=await S.sb.storage.from('ebooks-portadas').upload(path,img,{contentType:img.type}); if(error) throw error; portada=S.sb.storage.from('ebooks-portadas').getPublicUrl(path).data.publicUrl}
+    const {data:id,error}=await S.sb.rpc('guardar_ebook',{p_id:e?e.id:null,p_titulo:titulo,p_descripcion:desc,p_tema:tema,p_precio:precio,p_paginas:pags,p_pdf_path:pdfPath,p_portada_url:portada}); if(error) throw error;
+    if(!e||e.estado!=='publicado'){const {error:e2}=await S.sb.rpc('enviar_ebook_revision',{p_id:id}); if(e2&&!/en revisi/.test(e2.message||'')) throw e2}
+    closeSheet(); toast('Listo: lo revisamos y te avisamos cuando esté publicado.'); cargarMisEbooks();
+  }catch(x){err(errTxt(x,'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'))}
+}
+function ebooksDelDoctorHTML(d){
+  const l=(S.ebooksMed||[]).filter(e=>e.doctor_id===d.id); if(!l.length) return '';
+  return `<section class="stack" style="gap:8px"><h3>Libros de ${esc(d.nombre)}</h3><div class="eb-grid">${l.map(ebookMedCard).join('')}</div></section>`}
+
+/* --- Panel: e-books por revisar --- */
+function adminEbooksHTML(){const L=S.adminEb||[]; if(!L.length) return '';
+  return `<section class="stack" style="gap:10px"><h2>E-books por revisar</h2>${L.map(e=>`<article class="card elev stack" style="gap:8px">
+    <div class="row" style="gap:12px;align-items:flex-start">${portadaMed({...e,autor:e.autor},'mini')}<div style="min-width:0"><b>${esc(e.titulo)}</b><p class="small muted">${esc(e.autor)} · ${esc(e.especialidad||'')} · ${money(e.precio)}${e.paginas?' · '+e.paginas+' págs.':''}</p></div></div>
+    <p class="small">${esc(e.descripcion)}</p>
+    <button class="btn btn-ghost btn-sm" style="align-self:flex-start" data-act="adminEbPdf" data-v="${esc(e.pdf_path)}">Abrir PDF</button>
+    <p class="small muted">Revisa: que sea del autor (no copiado), que no prometa curas ni sustituya la consulta, sin datos de pacientes y que el precio sea razonable.</p>
+    <div class="row" style="gap:8px"><input class="input" id="ae-eb-${e.id}" placeholder="Nota para el médico (obligatoria si pides cambios)" maxlength="400" style="flex:1"></div>
+    <div class="row" style="gap:8px"><button class="btn btn-primary btn-sm" style="flex:1" data-act="adminEb" data-v="${e.id}|1">${I.check} Publicar</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="adminEb" data-v="${e.id}|0">Pedir cambios</button></div>
+  </article>`).join('')}</section>`}
+
 /* ===== Equipo del médico (asistentes), Recepción y calendario conectado (actualización 13) ===== */
 const AG={
   async rpc(fn,args){const {data,error}=await S.sb.rpc(fn,args||{}); if(error) throw error; return data},
@@ -2482,6 +2619,7 @@ function adminEntradaHTML(){if(!S.admin) return '';
 async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.adminData=null; S.adminErr=null; render();
   try{S.adminData=await ST.adminMedicos(S.adminTodos)}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')}
   try{S.adminRep=await AG.rpc('admin_reportes',{p_todos:false})}catch(e){S.adminRep=null}
+  try{S.adminEb=await AG.rpc('admin_ebooks',{p_todos:false})}catch(e){S.adminEb=null}
   if(S.adminPanel) render(true)}
 const PASOS_ADMIN={cedula_sep:'Cédula (SEP)',identidad:'Identidad (llamada con INE)',especialidad:'Especialidad',consejo:'Certificación del consejo',consultorio:'Consultorio'};
 const EVID_DEF={cedula_sep:'SEP: ',get identidad(){const d=new Date();return `Llamé al consultorio (número público de Google Maps/Doctoralia) el ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} y confirmaron que se registró`},especialidad:'Cédula de especialidad: ',consejo:'Certificado del consejo vigente: ',consultorio:'Comprobante/placa coincide con la dirección'};
@@ -2518,6 +2656,7 @@ function viewAdmin(){
     <div class="row between" style="gap:8px"><h1>Revisar médicos</h1><button class="btn btn-ghost btn-sm" data-act="adminCerrar">Cerrar</button></div>
     <p class="small muted">Con la cédula aprobada y su tarjeta registrada, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.</p>
     <div class="seg" role="group"><button data-act="adminFiltro" data-v="0" aria-pressed="${!S.adminTodos}">Pendientes</button><button data-act="adminFiltro" data-v="1" aria-pressed="${!!S.adminTodos}">Todos</button></div>
+    ${adminEbooksHTML()}
     ${(S.adminRep||[]).length?`<section class="stack" style="gap:10px"><h2>Reportes por revisar</h2>${S.adminRep.map(r=>`<article class="card elev stack" style="gap:8px;border-left:4px solid var(--danger)">
       <div class="row between wrap" style="gap:8px"><b>${esc(r.medico)}</b><span class="tag ${r.visible?'':'warn'}">${r.visible?'Visible':'Pausado'}</span></div>
       <p class="small"><b>${esc({soy_yo:'Dice ser el médico real',no_es_el:'No es quien dice ser',datos_falsos:'Datos falsos',cedula_duplicada:'Intentó registrarse con la misma cédula',otro:'Otro'}[r.tipo]||r.tipo)}</b>${r.mensaje?': '+esc(r.mensaje):''}</p>
@@ -2578,11 +2717,14 @@ function viewDocAgenda(){
   <button class="btn btn-ghost btn-block" data-act="docHorarios">${I.star} Ver y responder opiniones</button>`;
 }
 function rangoMes(off){const n=new Date();const a=new Date(n.getFullYear(),n.getMonth()+off,1),b=new Date(n.getFullYear(),n.getMonth()+off+1,0);return [ymd(a),ymd(b),MESES_L[a.getMonth()]+' '+a.getFullYear()]}
+async function cargarVentasEb(off){const [a,b]=rangoMes(off); try{const {data}=await S.sb.rpc('mis_ventas_ebook',{p_desde:a,p_hasta:b}); S.ventasEb={off,filas:data||[]}}catch(e){S.ventasEb={off,filas:[]}} if(S.tab==='pagosmed') render(true)}
 async function cargarCuenta(off){const [a,b]=rangoMes(off);S.cuenta={off,cargando:true,filas:[]};try{const filas=await ST.estadoCuenta(a,b);const cob=await ST.cobros();S.cuenta={off,filas,cobros:cob}}catch(e){S.cuenta={off,filas:[],error:true}}if(S.tab==='pagosmed')render(true)}
 function viewDocPagos(){
   const d=S.miDoc; const off=S.cuentaOff||0; if(!S.cuenta||S.cuenta.off!==off){setTimeout(()=>cargarCuenta(off),0)}
   const cu=S.cuenta&&S.cuenta.off===off?S.cuenta:{cargando:true,filas:[]}; const [,,nombreMes]=rangoMes(off);
-  const f=cu.filas||[]; const sum=k=>f.reduce((a,x)=>a+Number(x[k]||0),0); const com=sum('comision'),cred=sum('credito'),iva=Math.round(com*16)/100,ant=sum('anticipo'),dsc=sum('descuento'),neto=com+iva-cred-ant-dsc;
+  const f=cu.filas||[]; const sum=k=>f.reduce((a,x)=>a+Number(x[k]||0),0); const com=sum('comision'),cred=sum('credito'),iva=Math.round(com*16)/100,ant=sum('anticipo'),dsc=sum('descuento');
+  if(S.sb&&(!S.ventasEb||S.ventasEb.off!==off)){S.ventasEb={off,filas:[]}; setTimeout(()=>cargarVentasEb(off),0)}
+  const veb=(S.ventasEb&&S.ventasEb.off===off?S.ventasEb.filas:[]).reduce((a,x)=>a+Number(x.para_ti||0),0); const neto=com+iva-cred-ant-dsc-veb;
   const n=e=>f.filter(x=>x.estado===e).length;
   return `<section class="stack" style="gap:6px"><h1>Pagos</h1><p class="muted">Sin mensualidad. 10% + IVA por consulta atendida que llega por la app. Tus propios pacientes: 0%.</p></section>
   <div class="card elev stack"><div class="row between"><h3>Tarjeta para comisiones</h3>${d.tarjetaOk&&!d.suspendido?'<span class="tag ok">Registrada</span>':'<span class="tag warn">Pendiente</span>'}</div>
@@ -2597,6 +2739,7 @@ function viewDocPagos(){
       <dt>IVA 16% de la comisión</dt><dd class="num">${money(iva.toFixed(2))}</dd>
       <dt>A tu favor por membresías (90%)</dt><dd class="num" style="white-space:nowrap">−&nbsp;${money(cred.toFixed(2))}</dd>
       ${ant?`<dt>Anticipos que pagaron tus pacientes</dt><dd class="num" style="white-space:nowrap">−&nbsp;${money(ant.toFixed(2))}</dd>`:''}
+      ${veb?`<dt>Tus ventas de e-books (70%)</dt><dd class="num" style="white-space:nowrap">−&nbsp;${money(veb.toFixed(2))}</dd>`:''}
       ${dsc?`<dt>Descuentos Tarjeta Saly (los paga Saly)</dt><dd class="num" style="white-space:nowrap">−&nbsp;${money(dsc.toFixed(2))}</dd>`:''}
       <dt><b>${neto>=0?'Total a cobrar':'Saldo a tu favor'}</b></dt><dd class="num"><b>${money(Math.abs(neto).toFixed(2))}</b></dd>
     </dl>
@@ -2655,6 +2798,7 @@ function viewDocPerfil(){
   ${enlaceCardHTML(d)}
   ${equipoCardHTML()}
   ${calendarioCardHTML()}
+  ${misEbooksHTML()}
   ${recomEditorHTML(d)}
   ${agenciaHTML()}
   <button class="btn btn-ghost btn-block" data-act="docVista">Ver mi perfil como paciente</button>
@@ -2733,7 +2877,7 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte}[s.type];
+  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -2824,6 +2968,7 @@ function sheetDoctor(s){
     <div class="pf-b"><section class="stack" style="gap:0"><div class="section-head"><h3>Opiniones de pacientes</h3><span class="small muted">Solo con cita atendida</span></div>
       ${res.length?`<div class="rev-sum"><div class="rev-big"><b class="num">${c.prom.toFixed(1)}</b>${estrellas(Math.round(c.prom))}<span class="small muted">${c.n} ${c.n===1?'opinión':'opiniones'}</span></div><div class="rev-bars">${califCats(d.id).map(x=>`<div class="rev-bar"><span class="small">${x.l}</span><span class="bar"><i style="width:${x.prom?x.prom/5*100:0}%"></i></span><span class="small num">${x.prom?x.prom.toFixed(1):'—'}</span></div>`).join('')}</div></div>`+res.slice(0,8).map(r=>`<div class="review"><div class="row between">${estrellas(r.estrellas)}<span class="small muted">${esc(r.fecha?fmtCorta(r.fecha):'')}</span></div>${CATS.some(([k])=>r[k])?`<span class="small muted">${CATS.filter(([k])=>r[k]).map(([k,l])=>`${l} ${r[k]}/5`).join(' · ')}</span>`:''}${r.texto?`<p class="small">${esc(r.texto)}</p>`:''}<span class="small muted">${I.verified.replace('<svg','<svg style="width:13px;height:13px;color:var(--blue);vertical-align:-2px"')} Paciente verificado</span>${r.respuesta?`<div class="reply"><b class="small">Respuesta de ${esc(d.nombre)}</b><p class="small">${esc(r.respuesta)}</p></div>`:''}</div>`).join(''):`<p class="small muted" style="padding-top:8px">Todavía no hay opiniones. Las opiniones solo se publican después de una consulta atendida.</p>`}
     </section>
+    ${d.db&&S.sb?(S.ebooksMed===undefined?(setTimeout(()=>cargarEbooksMed(),0),''):ebooksDelDoctorHTML(d)):''}
     ${d.db&&!s.vista&&S.sb?`<p class="small muted reportar-links"><button class="link small" data-act="reporte" data-v="soy_yo">¿Eres ${esc(d.nombre)}? Avísanos</button> · <button class="link small" data-act="reporte" data-v="no_es_el">Reportar este perfil</button></p>`:''}</div></div>`,
     s.vista?`<p class="small muted grow">Así ven tu perfil los pacientes.</p><button class="btn btn-primary" data-act="close">Cerrar</button>`:demoBloq(d)?`<p class="small muted grow">Perfil de demostración · no se puede reservar</p><button class="btn btn-ghost" data-act="close">Cerrar</button>`:`<div class="grow"><span class="small muted">${s.hora?esc(relDia(s.fecha))+' · '+esc(s.hora):'Elige un horario'}</span><div class="price num" id="docPrice">${money(servDe(d,s.serv).p)}</div></div><button class="btn btn-primary" id="ctaDoc" data-act="continuar" ${s.hora?'':'disabled'}>Continuar</button>`,null,'doc-sheet');
 }
@@ -3003,6 +3148,20 @@ document.addEventListener('click',async e=>{
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
     case 'confirmar': confirmarCita(); break;
     case 'adminAbrir': abrirAdmin(false); break;
+    case 'ebm': openSheet({type:'ebm',id:v}); break;
+    case 'docVer': {const d=docById(v); if(!d){toast('Este médico no está disponible ahora.'); break} const x=proxima(d); openSheet({type:'doctor',id:v,serv:servPrincipal(d).id,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil&&S.perfil.nombre,metodo:'consultorio'}); break}
+    case 'ebmComprar':{t.disabled=true; try{const {data,error}=await S.sb.functions.invoke('pagos',{body:{accion:'ebook',ebook:v}}); if(error) throw error;
+        if(data&&data.url){location.href=data.url; break} if(data&&data.gratis){toast('¡Listo! El e-book ya es tuyo.'); S.misEbooksMed=new Set([...(S.misEbooksMed||[]),v]); renderSheet(); break}
+        throw new Error((data&&data.error)||'')}
+      catch(err){t.disabled=false; let m=''; try{m=(await err.context.json()).error}catch(e){} toast(m||err.message||'No se pudo abrir el pago.')} break}
+    case 'ebmLeer':{const [id,modo]=v.split('|'); t.disabled=true; await abrirEbookMed(id,modo); t.disabled=false; break}
+    case 'ebNuevo': openSheet({type:'ebForm'}); break;
+    case 'ebEditar': openSheet({type:'ebForm',id:v}); break;
+    case 'ebGuardar': await guardarEbook(t); break;
+    case 'ebRetirar':{if(!confirmar2(t,'¿Retirarlo de la tienda? Quien ya lo compró lo conserva. Toca de nuevo para confirmar.')) break; try{await AG.rpc('retirar_ebook',{p_id:v}); closeSheet(); toast('E-book retirado.'); cargarMisEbooks()}catch(err){toast(errTxt(err,'No se pudo retirar.'))} break}
+    case 'adminEbPdf':{const w=window.open('about:blank','_blank'); try{const {data,error}=await S.sb.storage.from('ebooks-pdf').createSignedUrl(v,300); if(error) throw error; if(w) w.location=data.signedUrl; else location.href=data.signedUrl}catch(err){if(w) w.close(); toast('No se pudo abrir el PDF.')} break}
+    case 'adminEb':{const [id,ok]=v.split('|'); const nota=(document.getElementById('ae-eb-'+id)||{}).value||''; if(ok==='0'&&nota.trim().length<5){toast('Escribe qué debe corregir el médico.'); break}
+      t.disabled=true; try{await AG.rpc('admin_revisar_ebook',{p_id:id,p_aprobar:ok==='1',p_nota:nota}); S.adminEb=await AG.rpc('admin_ebooks',{p_todos:false}); render(true); toast(ok==='1'?'E-book publicado.':'Le pedimos cambios al médico.'); S.ebooksMed=undefined}catch(err){t.disabled=false; toast(errTxt(err,'No se pudo guardar.'))} break}
     case 'reporte': {const doc=S.sheet&&S.sheet.id; if(!doc) break; S._volverDoc=S.sheet; openSheet({type:'reporte',doc,tipo:v==='soy_yo'?'soy_yo':'no_es_el'}); break}
     case 'repEnviar':{const s2=S.sheet; const tipo=s2.tipo==='soy_yo'?'soy_yo':((document.querySelector('input[name="rep-tipo"]:checked')||{}).value||'no_es_el');
       s2.msg=($('#rep-msg')||{}).value||''; s2.con=($('#rep-con')||{}).value||''; s2.tipo=tipo;
