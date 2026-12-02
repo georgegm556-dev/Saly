@@ -198,6 +198,11 @@ textarea.input{min-height:84px;resize:vertical}
 @keyframes spPop{from{transform:scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes spChk{to{stroke-dashoffset:0}}
 @keyframes spWm{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}
+/* Filtro activo y acceso rápido presionado */
+#results{scroll-margin-top:96px}
+.chip.filtro-on{background:var(--brand);color:var(--on-brand);border-color:transparent;display:inline-flex;align-items:center;gap:6px}
+.chip.filtro-on svg{width:14px;height:14px}
+.quick-acts button[aria-pressed=true]{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
 /* Panel de revisión */
 .admin-doc h3{margin:0}
 .admin-hist{margin:6px 0 0;padding-left:18px;display:grid;gap:6px}
@@ -1572,11 +1577,14 @@ function docCalHTML(d){
   return `<div class="doc-cal" aria-label="Horarios disponibles"><div class="doc-cal-g">${dias.map(x=>{const dt=parseYmd(x.f);return `<div class="doc-cal-d"><span class="doc-cal-h"><b>${x.f===hoy()?'Hoy':relDia(x.f)==='Mañana'?'Mañana':cap(DIAS[dt.getDay()])}</b><small class="num">${dt.getDate()} ${MESES[dt.getMonth()]}</small></span>${x.h.slice(0,4).map(h=>`<button class="qslot num" data-act="rapido" data-v="${d.id}|${x.f}|${h}">${h}</button>`).join('')}${x.h.length>4?`<span class="small muted num">+${x.h.length-4} más</span>`:''}</div>`}).join('')}</div>
     <button class="link small" data-act="doctor" data-v="${d.id}">Ver todos los horarios</button></div>`;
 }
+// Filtro de modalidad visible y fácil de quitar (antes, al tocar "En línea" no había cómo regresar).
+function filtroModoHTML(){if(!S.f.modo) return '';
+  return `<div class="row wrap" style="gap:8px;margin-bottom:8px"><button class="chip filtro-on" data-act="quitarModo" aria-label="Quitar filtro: ${S.f.modo==='Videoconsulta'?'solo videoconsulta':'solo en consultorio'}">${S.f.modo==='Videoconsulta'?'Solo videoconsulta':'Solo en consultorio'} <span aria-hidden="true">${I.x}</span></button><button class="link small" data-act="quitarModo">Ver todos</button></div>`}
 function resultsHTML(){
   const r=filtrarDoctores(); const pre=avisoSintomas();
   if(!r.length&&S.f.esp&&S.f.esp!=='Todas'&&!allDocs().some(d=>!d.oculto&&d.esp===S.f.esp)) return pre+`<div class="card empty">${I.search}<h3>Muy pronto: ${esc(S.f.esp)}</h3><p class="muted small">Estamos sumando especialistas verificados en tu zona. Mientras tanto, un médico general puede orientarte y, si hace falta, canalizarte.</p><button class="btn btn-soft btn-sm" data-act="esp" data-v="Medicina General">Ver médicos generales</button></div>`;
-  if(!r.length) return pre+`<div class="card empty">${I.search}<h3>No encontramos profesionales con esos filtros</h3><p class="muted small">${S.f.fav&&!(S.perfil.favoritos||[]).length?'Aún no guardas favoritos. Toca el corazón en la tarjeta de un médico.':'Prueba con otra especialidad, otro día o quita algún filtro.'}</p><button class="btn btn-soft btn-sm" data-act="limpiar">Quitar filtros</button></div>`;
-  return pre+`<p class="muted small num">${r.length} ${r.length===1?'profesional disponible':'profesionales disponibles'}</p>`+r.map(docCard).join('');
+  if(!r.length) return pre+filtroModoHTML()+`<div class="card empty">${I.search}<h3>No encontramos profesionales con esos filtros</h3><p class="muted small">${S.f.fav&&!(S.perfil.favoritos||[]).length?'Aún no guardas favoritos. Toca el corazón en la tarjeta de un médico.':'Prueba con otra especialidad, otro día o quita algún filtro.'}</p><button class="btn btn-soft btn-sm" data-act="limpiar">Quitar filtros</button></div>`;
+  return pre+filtroModoHTML()+`<p class="muted small num">${r.length} ${r.length===1?'profesional disponible':'profesionales disponibles'}</p>`+r.map(docCard).join('');
 }
 /* ---------- Firma visual ---------- */
 const ROTA=['un médico general','una pediatra','un dermatólogo','una psicóloga','un dentista','una ginecóloga','una nutrióloga','un cardiólogo'];
@@ -1606,7 +1614,7 @@ function viewDescubrir(){
       <div class="li-ic" style="background:var(--surface)">${I.cal}</div>
       <div class="grow" style="min-width:0;flex:1"><b>Tu próxima cita: ${relDia(prox.fecha)}, ${prox.hora}</b><p class="small muted">${esc(docById(prox.doctorId)?.nombre)} · ${esc(prox.modalidad)}</p></div>${I.chev}</button>`:''}
   <div class="quick-acts">
-    <button data-act="soloVideo"><span class="li-ic qa-ic" style="--c:#3D8FE0"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z"/></svg></span><b>En línea</b><small>Videoconsulta</small></button>
+    <button data-act="soloVideo" aria-pressed="${S.f.modo==='Videoconsulta'}"><span class="li-ic qa-ic" style="--c:#3D8FE0"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z"/></svg></span><b>En línea</b><small>Videoconsulta</small></button>
     <button data-act="tab" data-v="servicios"><span class="li-ic qa-ic" style="--c:#7563DB"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,216a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16H181.25A72,72,0,0,0,144,80.46V136a16,16,0,0,1-16,16H80a16,16,0,0,1-16-16V32A16,16,0,0,1,80,16h48a16,16,0,0,1,16,16V64.37A88.05,88.05,0,0,1,203.94,208H224A8,8,0,0,1,232,216Zm-96-32a8,8,0,0,0,0-16H72a8,8,0,0,0,0,16Z"/></svg></span><b>Laboratorios</b><small>Estudios y hospitales</small></button>
     <button data-act="tab" data-v="membresia"><span class="li-ic qa-ic" style="--c:#D98A1E"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M112,120a16,16,0,1,1-16-16A16,16,0,0,1,112,120ZM232,56V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM135.75,166a39.76,39.76,0,0,0-17.19-23.34,32,32,0,1,0-45.12,0A39.84,39.84,0,0,0,56.25,166a8,8,0,0,0,15.5,4c2.64-10.25,13.06-18,24.25-18s21.62,7.73,24.25,18a8,8,0,1,0,15.5-4ZM200,144a8,8,0,0,0-8-8H152a8,8,0,0,0,0,16h40A8,8,0,0,0,200,144Zm0-32a8,8,0,0,0-8-8H152a8,8,0,0,0,0,16h40A8,8,0,0,0,200,112Z"/></svg></span><b>${S.perfil.plan?'Mi credencial':'Membresía'}</b><small>${S.perfil.plan?'Lista para usar':!ventaOn()?'Próximamente':'Desde '+money(precioPlan('individual'))+'/mes'}</small></button>
   </div>
@@ -2643,7 +2651,9 @@ document.addEventListener('click',async e=>{
       S.tab=v; S.confirmCancel=null; if(v==='pagosmed') S.cuenta=null; closeSheet(); render(); window.scrollTo(0,0); break;
     case 'espMas': S.espTodas=!S.espTodas; $('#espRow').outerHTML=espRowHTML(); break;
     case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); break;
-    case 'soloVideo': S.f.modo='Videoconsulta'; render(); $('#results')&&$('#results').scrollIntoView({behavior:'smooth',block:'start'}); toast('Mostrando médicos con videoconsulta.'); break;
+    case 'soloVideo': if(S.f.modo==='Videoconsulta'&&S.tab==='descubrir'){S.f.modo=''; render(); toast('Mostrando consultorio y videoconsulta.'); break}
+      S.f.modo='Videoconsulta'; if(S.tab!=='descubrir') S.tab='descubrir'; render(); $('#results')&&$('#results').scrollIntoView({behavior:'smooth',block:'start'}); toast('Mostrando médicos con videoconsulta. Toca de nuevo para quitar el filtro.'); break;
+    case 'quitarModo': S.f.modo=''; render(); break;
     case 'limpiar': S.f={q:'',esp:'Todas',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'disp': S.f.disp=S.f.disp===v?'':v; render(true); break;
     case 'favFiltro': if(!pedirCuenta('Crea tu cuenta para guardar y ver tus médicos favoritos.',null))break; S.f.fav=!S.f.fav; render(true); break;
@@ -2769,7 +2779,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='f-seguro'){S.f.seguro=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML()}
-  if(id==='f-modo'){S.f.modo=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML()}
+  if(id==='f-modo'){S.f.modo=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML();document.querySelectorAll('[data-act=soloVideo][aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',S.f.modo==='Videoconsulta'))}
   if(id==='sal-target'){S.sal.target=e.target.value;render()}
   if(id==='f-precio'){S.f.precio=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML()}
   if(id==='f-orden'){S.f.orden=e.target.value;$('#results').innerHTML=resultsHTML()}
