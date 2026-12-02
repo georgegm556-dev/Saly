@@ -1,20 +1,23 @@
 --- 1 escala: los puntos se dividieron entre 10 (C tenía 700 ganados, 400+250+50 gastados)
 C ganados|70
-C gastados|consulta10:40, ebook15:25, vencimiento:5
-C saldo|0
+C gastados|ebook15:25
+C saldo|45
 --- 2 premios y por consulta
 33333333-3333-3333-3333-333333333333
 por_consulta|10|monto|50
-ebook10:50:10% en un e-book:false | consulta50:100:$50 en una consulta:true | membresia50:150:50% en un mes de membresía Plus:false
+ebook10:50:10% en un e-book:false | consulta10:100:10% en tu próxima consulta:true | membresia25:100:25% en un mes de membresía Plus:false
 --- 3 nueva consulta atendida suma 10; con 100 canjea $50
 33333333-3333-3333-3333-333333333333
-puntos (10 consultas nuevas)|105
-canje $50|5
+puntos (10 consultas nuevas)|145
+canje 10%|45
 ERROR:  puntos_insuficientes
 ERROR:  premio_no_disponible
 ERROR:  premio_invalido
-descuento $50|500|50
+33333333-3333-3333-3333-333333333333
+descuento 10% de $500|500|50
+--- 3b tope: en una consulta de $2,000 el 10% se queda en $150
+33333333-3333-3333-3333-333333333333
+descuento con tope|2000|150
 --- 4 e-book con 20% de descuento: el autor cobra 70% del precio completo
 ventas autor (mes)|280.00
-ERROR:  permission denied for table doctores
 por venta (pago -> para el autor)|160->140.00, 160->140.00

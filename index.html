@@ -1344,8 +1344,8 @@ async function cargarLealtad(force){
   pintaPuntos();
   if(S.sheet) renderSheet(); else if(['perfil','citas'].includes(S.tab)) render(true);
 }
-function cuponBoxHTML(citaId,precio){const u=cuponConsulta()||{}, fijo=u.tipo==='consulta50', monto=Number(S.lealtad&&S.lealtad.monto_consulta)||50, pct=Math.round(((S.flags&&S.flags.pctLealtad)||0.10)*100), desc=fijo?Math.min(monto,precio):Math.round(precio*pct/100);
-  return `<div class="card cupon-box"><p class="small"><b>Tienes ${fijo?money(desc):pct+'%'} de descuento</b> de tus puntos Saly: pagarías ${money(precio-desc)} en vez de ${money(precio)}. Lo paga Saly, no tu médico.</p><button class="btn btn-soft btn-sm" data-act="usarCupon" data-v="${citaId}">Usar mi ${pct}% en esta cita</button></div>`}
+function cuponBoxHTML(citaId,precio){const u=cuponConsulta()||{}, fijo=u.tipo==='consulta50', monto=Number(S.lealtad&&S.lealtad.monto_consulta)||50, pct=Math.round(((S.flags&&S.flags.pctLealtad)||0.10)*100), tope=Number(S.lealtad&&S.lealtad.tope_consulta)||150, desc=fijo?Math.min(monto,precio):Math.min(Math.round(precio*pct/100),tope);
+  return `<div class="card cupon-box"><p class="small"><b>Usa tu premio y ahorra ${money(desc)}</b> de tus puntos Saly: pagarías ${money(precio-desc)} en vez de ${money(precio)}. Lo paga Saly, no tu médico.</p><button class="btn btn-soft btn-sm" data-act="usarCupon" data-v="${citaId}">Usar mi ${pct}% en esta cita</button></div>`}
 /* ===== Puntos Saly (actualización 16): 100 por consulta atendida; se canjean por premios ===== */
 let _mon=0;
 function monedaSVG(){const g='mg'+(++_mon);
@@ -1378,7 +1378,7 @@ function caminoHTML(L,demo){const m=metaPuntos(L), meta=m.sig||premiosDisp(L)[0]
   const pc=porConsulta(), tot=Math.min(10,Math.ceil(meta.puntos/pc)), llenas=demo?tot:Math.min(tot,Math.floor(m.p/pc));
   if(!demo&&!m.sig) return '';
   return `<div class="stack ${demo?'demo-camino':''}" style="gap:8px">${demo?'':`<b class="small">Tu camino a ${esc(meta.titulo)}</b>`}
-    <div class="camino ${tot>6?'muchas':''}" style="--n:${tot};${demo&&tot<=6?'justify-content:center':''}">${Array.from({length:tot},(_,i)=>i<llenas?`<span class="camino-m on" style="--i:${i}" title="Consulta ${i+1}">${moneda()}</span>`:`<span class="camino-m" title="Consulta ${i+1}">${i+1}</span>`).join('')}<span class="camino-meta">${I.check.replace('<svg','<svg style="width:14px;height:14px"')}${esc(meta.titulo.replace(/^(\$?\d+%?) en una? /,'$1 '))}</span></div>
+    <div class="camino ${tot>6?'muchas':''}" style="--n:${tot};${demo&&tot<=6?'justify-content:center':''}">${Array.from({length:tot},(_,i)=>i<llenas?`<span class="camino-m on" style="--i:${i}" title="Consulta ${i+1}">${moneda()}</span>`:`<span class="camino-m" title="Consulta ${i+1}">${i+1}</span>`).join('')}<span class="camino-meta">${I.check.replace('<svg','<svg style="width:14px;height:14px"')}${esc(meta.titulo.replace(/^(\$?\d+%?) en (una?|tu próxima) /,'$1 '))}</span></div>
     ${demo?'':`<span class="small muted">Cada moneda es una consulta atendida (${pc} puntos).</span>`}</div>`}
 function sheetPuntosDemo(s){const n=s.paso||0, total=3;
   const esc0=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>1. Agenda en Saly y asiste a tu consulta</h3>
@@ -1386,11 +1386,11 @@ function sheetPuntosDemo(s){const n=s.paso||0, total=3;
       <span class="demo-ok">${I.check} Tu médico marca que asististe</span></div>`;
   const esc1=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>2. Cada consulta te da ${porConsulta()} puntos</h3>
       <div><span class="demo-num num" id="demoN">0</span><span class="small muted" style="display:block">puntos Saly</span></div>
-      ${caminoHTML(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{tipo:'consulta50',titulo:'$50 en una consulta',puntos:100,disponible:true}]},true)}
+      ${caminoHTML(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{tipo:'consulta10',titulo:'10% en tu próxima consulta',puntos:100,disponible:true}]},true)}
       <p class="small muted">${(()=>{const pr=premiosDisp(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{puntos:100,disponible:true}]})[0], n=Math.ceil((pr?pr.puntos:100)/porConsulta()); return `Con ${n} consultas ya tienes ${n*porConsulta()} puntos.`})()}</p></div>`;
   const esc2=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>3. Canjéalos por el premio que quieras</h3>
-      <div class="premio puede" style="width:min(340px,100%);text-align:left"><span class="premio-c">100<small>puntos</small></span><span class="grow" style="min-width:0;flex:1"><b>$50 en una consulta</b><span class="small muted" style="display:block">Lo paga Saly</span></span><span class="btn btn-primary btn-sm demo-canjear" aria-hidden="true">Canjear</span></div>
-      <div class="demo-precio"><s>$700</s><b class="num">$650</b></div><p class="small muted">Tu consulta te sale más barata y tu médico recibe su precio completo.</p></div>`;
+      <div class="premio puede" style="width:min(340px,100%);text-align:left"><span class="premio-c">100<small>puntos</small></span><span class="grow" style="min-width:0;flex:1"><b>10% en tu próxima consulta</b><span class="small muted" style="display:block">Hasta $150 · lo paga Saly</span></span><span class="btn btn-primary btn-sm demo-canjear" aria-hidden="true">Canjear</span></div>
+      <div class="demo-precio"><s>$700</s><b class="num">$630</b></div><p class="small muted">En una consulta de $700 ahorras <b>$70</b>. Tu médico recibe su precio completo.</p></div>`;
   if(n===1) setTimeout(()=>contarPuntos(document.getElementById('demoN'),0,(premiosDisp(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{puntos:100,disponible:true}]})[0]||{puntos:100}).puntos,2600),250);
   return sheetFrame('Así funcionan tus puntos',`<div class="stack" style="gap:12px"><div class="demo-pasos" role="tablist">${[0,1,2].map(i=>`<button role="tab" aria-label="Paso ${i+1}" aria-current="${i===n}" data-act="demoPaso" data-v="${i}"></button>`).join('')}</div>${[esc0,esc1,esc2][n]}</div>`,
     `${n>0?`<button class="btn btn-ghost" data-act="demoPaso" data-v="${n-1}">Anterior</button>`:''}<button class="btn btn-primary" style="flex:1" data-act="${n<total-1?'demoPaso':'close'}" data-v="${n+1}">${n<total-1?'Siguiente':'¡Entendido!'}</button>`)}
@@ -2936,7 +2936,7 @@ function viewDocPagos(){
     <li><b>Revisión:</b> si marcas "no asistió" y el paciente confirma que sí fue, Saly lo revisa y te avisa antes de cobrar. Nada en revisión se cobra.</li>
     <li><b>Rechazo de tarjeta:</b> te avisamos y reintentamos en el siguiente cierre. Solo después de dos rechazos seguidos se pausa tu perfil.</li>
     <li><b>Membresía:</b> el paciente no te paga a ti; Saly te acredita el 90% y lo descuenta de tu cobro.</li>
-    ${S.flags&&S.flags.lealtad?'<li><b>Puntos Saly:</b> si el paciente canjea sus puntos por un descuento (por ejemplo $50), te paga eso menos en consultorio y Saly te acredita la diferencia completa en tu cierre.</li>':''}
+    ${S.flags&&S.flags.lealtad?'<li><b>Puntos Saly:</b> si el paciente canjea sus puntos por un descuento (10% de la consulta, hasta $150), te paga eso menos en consultorio y Saly te acredita la diferencia completa en tu cierre.</li>':''}
   </ul><button class="link small" data-act="terminosMed" style="align-self:flex-start">Leer términos completos</button></div>`;
 }
 function miEnlace(d){return location.origin+location.pathname+'?m='+encodeURIComponent(d.id)}

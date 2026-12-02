@@ -71,17 +71,17 @@ const rpcs={
  mi_lealtad:()=>{const u=sess.user.id;const cfg=k=>(T.config_plataforma.find(x=>x.clave===k)||{}).valor;if(!cfg('lealtad_activa'))return{activa:false};
    const ganadas=T.citas.filter(c=>c.user_id===u&&c.origen!=='enlace_medico'&&c.estado!=='cancelada'&&est(c)==='cobrable').sort((a,b)=>a.fecha.localeCompare(b.fecha));
    T.cupones=T.cupones||[];const mis=T.cupones.filter(x=>x.user_id===u);const ganados=ganadas.length*10,gastados=mis.reduce((a,x)=>a+(x.puntos||0),0);
-   const PR=[['ebook10','10% en un e-book','En cualquier e-book escrito por los médicos de Saly. Lo paga Saly.',50,!!cfg('ebooks_venta_activa')],['consulta50','$50 en una consulta','En cualquier cita agendada en Saly. Lo paga Saly: tu médico recibe su precio completo.',100,true],['membresia50','50% en un mes de membresía Plus','Muy pronto.',150,false]];
+   const PR=[['ebook10','10% en un e-book','En cualquier e-book escrito por los médicos de Saly. Lo paga Saly.',50,!!cfg('ebooks_venta_activa')],['consulta10','10% en tu próxima consulta','Hasta $150. Lo paga Saly: tu médico recibe su precio completo.',100,true],['membresia25','25% en un mes de membresía Plus','Muy pronto.',100,false]];
    const ult=ganadas[ganadas.length-1],dn=id=>(T.doctores.find(d=>d.id===id)||{}).nombre;
    const hist=ganadas.map(c=>({fecha:c.fecha+'T10:00:00Z',puntos:10,texto:'Consulta con '+dn(c.doctor_id)})).concat(mis.map(x=>({fecha:x.creado,puntos:-x.puntos,texto:'Canjeaste: '+x.titulo}))).sort((a,b)=>b.fecha.localeCompare(a.fecha));
-   return {activa:true,modelo:'puntos',puntos:ganados-gastados,ganados,por_consulta:10,monto_consulta:50,pct_consulta:0.1,vencen:ult?new Date(Date.parse(ult.fecha)+365*864e5).toISOString():null,
+   return {activa:true,modelo:'puntos',puntos:ganados-gastados,ganados,por_consulta:10,monto_consulta:50,tope_consulta:150,pct_consulta:0.1,vencen:ult?new Date(Date.parse(ult.fecha)+365*864e5).toISOString():null,
      ultimo:ult?{puntos:10,doctor:dn(ult.doctor_id),fecha:ult.fecha}:null,premios:PR.map(x=>({tipo:x[0],titulo:x[1],detalle:x[2],puntos:x[3],disponible:x[4]})),
      cupones:mis.filter(x=>['disponible','reservado'].includes(x.estado)),historial:hist}},
  canjear_puntos:a=>{const L=rpcs.mi_lealtad();if(!L.activa)throw new Error('lealtad_apagada');const pr=L.premios.find(x=>x.tipo===a.p_tipo);if(!pr)throw new Error('premio_invalido');if(!pr.disponible)throw new Error('premio_no_disponible');
    if(L.puntos<pr.puntos)throw new Error('puntos_insuficientes');T.cupones.push({id:'cup'+Math.random().toString(36).slice(2,8),user_id:sess.user.id,tipo:pr.tipo,titulo:pr.titulo,estado:'disponible',puntos:pr.puntos,creado:new Date().toISOString(),vence:new Date(Date.now()+365*864e5).toISOString()});return rpcs.mi_lealtad()},
  usar_cupon:a=>{const c=T.citas.find(x=>x.id===a.p_cita&&x.user_id===sess.user.id);if(!c)throw new Error('cita_no_encontrada');if(c.descuento>0)throw new Error('ya_tiene_descuento');
    const u=(T.cupones||[]).find(x=>x.id===a.p_cupon);if(!u||u.estado!=='disponible'||!/^consulta(10|50)$/.test(u.tipo))throw new Error('cupon_invalido');
-   u.estado='reservado';u.cita_id=c.id;c.descuento=u.tipo==='consulta50'?Math.min(50,c.precio):Math.round(c.precio*0.1);return c},
+   u.estado='reservado';u.cita_id=c.id;c.descuento=u.tipo==='consulta50'?Math.min(50,c.precio):Math.min(150,Math.round(c.precio*0.1));return c},
 
  // Simulación de las funciones del servidor (actualización 7): precio y servicio salen del catálogo del médico.
  reservar_cita:a=>{const u=sess.user.id;const prev=T.citas.find(c=>c.user_id===u&&c.idem_key===a.p_idem);if(prev)return prev;

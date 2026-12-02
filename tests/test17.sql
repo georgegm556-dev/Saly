@@ -13,7 +13,7 @@ update config_plataforma set valor='false' where clave='ebooks_venta_activa';
 set role authenticated; select set_config('request.jwt.claim.sub',:C,false);
 select 'por_consulta', mi_lealtad()->>'por_consulta', 'monto', mi_lealtad()->>'monto_consulta';
 select string_agg(x->>'tipo'||':'||(x->>'puntos')||':'||(x->>'titulo')||':'||(x->>'disponible'), ' | ') from jsonb_array_elements(mi_lealtad()->'premios') x;
-\echo '--- 3 nueva consulta atendida suma 10; con 100 canjea $50'
+\echo '--- 3 nueva consulta atendida suma 10; con 100 canjea 10% (tope $150)'
 reset role;
 delete from cupones_lealtad where user_id=:C and tipo='vencimiento';
 insert into citas (user_id,doctor_id,fecha,hora,modalidad,paciente,precio,folio,inicio,fin,origen,asistencia_medico,estado) values
@@ -24,13 +24,24 @@ insert into citas (user_id,doctor_id,fecha,hora,modalidad,paciente,precio,folio,
 select :C,'dr-dos',hoy_mx()-60-g*8,'09:00','Presencial','Carla',800,'R'||g,inicio_cita(hoy_mx()-60-g*8,'09:00'),inicio_cita(hoy_mx()-60-g*8,'09:30'),'app','asistio','confirmada' from generate_series(1,9) g;
 set role authenticated; select set_config('request.jwt.claim.sub',:C,false);
 select 'puntos (10 consultas nuevas)', mi_lealtad()->>'puntos';
-select 'canje $50', (canjear_puntos('consulta50'))->>'puntos';
-select 'otra vez sin puntos', canjear_puntos('consulta50');
+select 'canje 10%', (canjear_puntos('consulta10'))->>'puntos';
+select 'otra vez sin puntos', canjear_puntos('consulta10');
 select 'ebook apagado', canjear_puntos('ebook10');
-select 'viejo ya no se ofrece', canjear_puntos('consulta10');
-select id as cup from cupones_lealtad where tipo='consulta50' and estado='disponible' limit 1 \gset
-select id as futura from reservar_cita('dr-dos','s1',hoy_mx()+9,'09:00','Presencial','Carla',null,false,'idem-p17-001') \gset
-select 'descuento $50', precio, descuento from usar_cupon(:'futura', :'cup');
+select 'viejo ya no se ofrece', canjear_puntos('consulta50');
+select id as cup from cupones_lealtad where tipo='consulta10' and estado='disponible' and puntos=100 limit 1 \gset
+reset role;
+insert into citas (user_id,doctor_id,fecha,hora,modalidad,paciente,precio,folio,inicio,fin,origen,estado) values (:C,'dr-dos',hoy_mx()+20,'09:00','Presencial','Carla',500,'F1',inicio_cita(hoy_mx()+20,'09:00'),inicio_cita(hoy_mx()+20,'09:30'),'app','confirmada');
+select id as futura from citas where folio='F1' \gset
+set role authenticated; select set_config('request.jwt.claim.sub',:C,false);
+select 'descuento 10% de $500', precio, descuento from usar_cupon(:'futura', :'cup');
+\echo '--- 3b tope: en una consulta de $2,000 el 10% se queda en $150'
+reset role;
+insert into cupones_lealtad (user_id,tarjeta,tipo,titulo,puntos,vence) values (:C,0,'consulta10','prueba tope',0,now()+interval '1 year');
+select id as cup2 from cupones_lealtad where titulo='prueba tope' and estado='disponible' limit 1 \gset
+insert into citas (user_id,doctor_id,fecha,hora,modalidad,paciente,precio,folio,inicio,fin,origen,estado) values (:C,'dr-uno',hoy_mx()+21,'09:00','Presencial','Carla',2000,'F2',inicio_cita(hoy_mx()+21,'09:00'),inicio_cita(hoy_mx()+21,'09:30'),'app','confirmada');
+select id as cara from citas where folio='F2' \gset
+set role authenticated; select set_config('request.jwt.claim.sub',:C,false);
+select 'descuento con tope', precio, descuento from usar_cupon(:'cara', :'cup2');
 \echo '--- 4 e-book con 20% de descuento: el autor cobra 70% del precio completo'
 reset role;
 select id as eb, doctor_id as autor from ebooks limit 1 \gset

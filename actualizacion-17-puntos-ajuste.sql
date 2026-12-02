@@ -2,15 +2,17 @@
 -- Saly · Actualización 17: ajuste de los Puntos Saly
 --   · 10 puntos por consulta atendida (antes 100). Los puntos que ya existían se dividen entre 10,
 --     así nadie gana ni pierde.
---   · Premio de consulta: $50 de descuento a los 100 puntos (10 consultas). Monto fijo, lo paga Saly.
+--   · Premio de consulta: 10% en la próxima consulta, con tope de $150, a los 100 puntos (10 consultas).
+--     Lo paga Saly. Como la comisión también es 10%, Saly nunca pierde dinero en ninguna cita.
 --   · Premio de e-book: 10% a los 50 puntos. Lo paga Saly: el médico autor siempre cobra el 70%
 --     del precio completo del e-book, aunque el paciente use un descuento (de puntos o de socio).
---   · Ya no se ofrecen "10% en consulta", "15% en e-book" ni "e-book de regalo". Los que alguien
---     ya haya canjeado se siguen respetando.
+--   · Membresía: 25% en un mes de Plus a los 100 puntos (se activará cuando se vendan membresías).
+--   · Ya no se ofrecen "15% en e-book" ni "e-book de regalo". Los que alguien ya haya canjeado
+--     se siguen respetando.
 -- Requiere la actualización 16. Se puede correr más de una vez. No borra datos.
 -- =====================================================================
 
-insert into public.config_plataforma (clave, valor) values ('lealtad_monto_consulta', '50'::jsonb)
+insert into public.config_plataforma (clave, valor) values ('lealtad_monto_consulta', '50'::jsonb), ('lealtad_tope_consulta', '150'::jsonb)
 on conflict (clave) do nothing;
 update public.config_plataforma set valor = '10'::jsonb where clave = 'lealtad_puntos_consulta';
 
@@ -37,15 +39,15 @@ create or replace function public.premios_puntos()
 returns table (tipo text, titulo text, detalle text, puntos int, disponible boolean)
 language sql stable security definer set search_path = public, pg_temp as $$
   select * from (values
-    ('consulta50',  '$' || config_num('lealtad_monto_consulta', 50)::int || ' en una consulta',
-                    'En cualquier cita agendada en Saly. Lo paga Saly: tu médico recibe su precio completo.', 100, true),
+    ('consulta10',  round(config_num('lealtad_pct_consulta', 0.10) * 100)::int || '% en tu próxima consulta',
+                    'Hasta $' || config_num('lealtad_tope_consulta', 150)::int || '. Lo paga Saly: tu médico recibe su precio completo.', 100, true),
     ('ebook10',     '10% en un e-book', 'En cualquier e-book escrito por los médicos de Saly. Lo paga Saly.', 50, bandera('ebooks_venta_activa')),
-    ('membresia50', '50% en un mes de membresía Plus', 'Muy pronto.', 150, false)
+    ('membresia25', '25% en un mes de membresía Plus', 'Muy pronto.', 100, false)
   ) as x(tipo, titulo, detalle, puntos, disponible)
 $$;
 revoke all on function public.premios_puntos() from public, anon, authenticated;
 
--- ---------- 3. Usar el premio en una cita: $50 fijos (o 10% en los cupones viejos) ----------
+-- ---------- 3. Usar el premio en una cita: 10% con tope de $150 ----------
 create or replace function public.usar_cupon(p_cita uuid, p_cupon uuid) returns public.citas
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare v_uid uuid := auth.uid(); c citas; u cupones_lealtad; v_desc int;
@@ -63,7 +65,7 @@ begin
     perform hd_error('cupon_invalido', 'Ese cupón no está disponible.');
   end if;
   v_desc := case u.tipo when 'consulta50' then least(config_num('lealtad_monto_consulta', 50)::int, c.precio)
-                        else round(c.precio * config_num('lealtad_pct_consulta', 0.10)) end;
+                        else least(round(c.precio * config_num('lealtad_pct_consulta', 0.10)), config_num('lealtad_tope_consulta', 150)::int) end;
   update cupones_lealtad set estado = 'reservado', cita_id = c.id where id = u.id;
   update citas set descuento = v_desc,
          anticipo = case when anticipo_estado = 'pendiente' then least(anticipo, greatest(precio - v_desc, 0)) else anticipo end,
@@ -91,14 +93,15 @@ do $$
 declare def text;
 begin
   def := pg_get_functiondef('public.mi_lealtad()'::regprocedure);
-  if position('monto_consulta' in def) = 0 then
+  if position('tope_consulta' in def) = 0 then
+    def := replace(def, $a$, 'monto_consulta', config_num('lealtad_monto_consulta', 50)::int$a$, '');
     execute replace(replace(def,
       $a$'pct_consulta', config_num('lealtad_pct_consulta', 0.10),$a$,
-      $a$'pct_consulta', config_num('lealtad_pct_consulta', 0.10), 'monto_consulta', config_num('lealtad_monto_consulta', 50)::int,$a$),
+      $a$'pct_consulta', config_num('lealtad_pct_consulta', 0.10), 'monto_consulta', config_num('lealtad_monto_consulta', 50)::int, 'tope_consulta', config_num('lealtad_tope_consulta', 150)::int,$a$),
       $a$coalesce(puntos, round(valor * 100))$a$, $a$coalesce(puntos, round(valor * 10))$a$);
   end if;
 end $$;
 
--- Revisión: debe salir  por_consulta | 10,  premio_consulta | 100 puntos
+-- Revisión: deben salir 4 renglones (10 por consulta y los 3 premios)
 select 'por_consulta' as que, valor::text as valor from public.config_plataforma where clave = 'lealtad_puntos_consulta'
-union all select 'premio_consulta', puntos || ' puntos: ' || titulo from public.premios_puntos() where tipo = 'consulta50';
+union all select tipo, puntos || ' puntos: ' || titulo || ' · ' || detalle from public.premios_puntos();
