@@ -1407,7 +1407,7 @@ function viewAuth(){
         <label class="rol ${a.rol==='medico'?'on':''}"><input type="radio" name="rol" value="medico" ${a.rol==='medico'?'checked':''}><span class="li-ic">${I.steth}</span><b>Soy médico</b><small>Recibo pacientes · sin mensualidad</small></label>
       </div></div>`:''}
       ${a.modo!=='nueva'?`<div class="field"><label for="a-mail">Correo electrónico</label><input class="input" id="a-mail" type="email" autocomplete="email" value="${esc(a.email||'')}" required></div>`:''}
-      ${a.modo!=='olvide'?`<div class="field"><label for="a-pass">Contraseña</label><input class="input" id="a-pass" type="password" autocomplete="${a.modo==='entrar'?'current-password':'new-password'}" minlength="8" required></div>`:''}
+      ${a.modo!=='olvide'?`<div class="field"><label for="a-pass">${a.modo==='entrar'?'Tu contraseña de Saly':a.modo==='crear'?'Crea una contraseña para Saly':'Tu nueva contraseña de Saly'}</label><input class="input" id="a-pass" type="password" autocomplete="${a.modo==='entrar'?'current-password':'new-password'}" minlength="8" required${a.modo!=='crear'?'':' aria-describedby="a-pass-ayuda"'}>${a.modo!=='crear'?'':'<p class="small muted" id="a-pass-ayuda">Inventa una nueva, de al menos 8 caracteres. No es la contraseña de tu correo.</p>'}</div>`:''}
       <p class="err" id="a-err" ${a.err?'':'hidden'}>${esc(a.err||'')}</p>
       <button class="btn btn-primary btn-block" type="submit" ${a.busy?'disabled':''}>${a.busy?'Un momento…':t[1]}</button>
       ${a.modo==='entrar'?`<button type="button" class="link small" data-act="authModo" data-v="olvide">Olvidé mi contraseña</button>`:''}
