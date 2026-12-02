@@ -307,6 +307,12 @@ textarea.input{min-height:84px;resize:vertical}
 .camino-m{width:38px;height:38px;border-radius:50%;border:2px dashed color-mix(in srgb,#D99A1E 45%,var(--line));display:grid;place-items:center;font-size:.6875rem;font-weight:700;color:var(--muted);background:var(--surface)}
 .camino-m.on{border:0;background:none}
 .camino-m.on .moneda{width:38px;height:38px}
+.camino.muchas{display:grid;grid-template-columns:repeat(var(--n),minmax(0,34px));gap:5px;justify-content:start}
+.demo-camino .camino.muchas{justify-content:center}
+.camino.muchas .camino-m,.camino.muchas .camino-m.on .moneda{width:100%;height:auto;aspect-ratio:1}
+.camino.muchas .camino-m{font-size:.625rem;border-width:1.5px}
+.camino.muchas .camino-meta{grid-column:1/-1;justify-self:start;margin-top:4px}
+.demo-camino .camino.muchas .camino-meta{justify-self:center}
 .camino-meta{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:#FFE7A8;color:#5A3D00;font-weight:700;font-size:.8125rem}
 .demo-pasos{display:flex;gap:6px;justify-content:center}
 .demo-pasos button{width:28px;height:6px;border-radius:99px;border:0;background:var(--line);padding:0}
@@ -324,7 +330,7 @@ textarea.input{min-height:84px;resize:vertical}
   .demo-esc>*{animation:ptsSube .45s cubic-bezier(.2,1.2,.4,1) both}
   .demo-esc>*:nth-child(2){animation-delay:.12s}.demo-esc>*:nth-child(3){animation-delay:.24s}.demo-esc>*:nth-child(4){animation-delay:.36s}
   .demo-ok{animation:ptsSube .4s cubic-bezier(.2,1.4,.4,1) .9s both}
-  .demo-camino .camino-m .moneda{animation:monedaCae .5s cubic-bezier(.2,1.3,.4,1) calc(var(--i)*.6s + .3s) both}
+  .demo-camino .camino-m .moneda{animation:monedaCae .5s cubic-bezier(.2,1.3,.4,1) calc(var(--i)*.22s + .3s) both}
   .demo-precio b{animation:ptsSube .45s cubic-bezier(.2,1.4,.4,1) 1.1s both}
   .demo-precio s{animation:tacha .4s ease-out .7s both}
   .demo-canjear{animation:pulso 1.2s ease-in-out .3s 2}
@@ -1327,8 +1333,8 @@ const montoAnticipo=()=>(S.flags&&S.flags.montoAnticipo)||200;
 /* Tarjeta Saly: 1 sello por consulta agendada en Saly y atendida; 10 sellos por tarjeta; vencen a los 12 meses.
    El servidor cuenta los sellos y guarda los beneficios; aquí solo se muestran. */
 const lealtadOn=()=>!!(S.flags&&S.flags.lealtad)&&S.store&&S.store.modo==='supabase'&&!!ST&&!!ST.lealtad&&!esInvitado();
-const PREMIO_CORTO={ebook10:'E-books 10%',lab5:'Labs 5%',ebook15:'E-books 15%',consulta10:'Consulta 10%',lab10:'Labs 10%',ebook_gratis:'E-book gratis',lab15:'Labs 15%',ebook20:'E-books 20%',membresia50:'Plus 50%'};
-const cuponConsulta=()=>S.lealtad&&S.lealtad.activa?(S.lealtad.cupones||[]).find(u=>u.tipo==='consulta10'&&u.estado==='disponible'):null;
+const PREMIO_CORTO={ebook10:'E-books 10%',lab5:'Labs 5%',ebook15:'E-books 15%',consulta10:'Consulta 10%',consulta50:'Consulta $50',lab10:'Labs 10%',ebook_gratis:'E-book gratis',lab15:'Labs 15%',ebook20:'E-books 20%',membresia50:'Plus 50%'};
+const cuponConsulta=()=>S.lealtad&&S.lealtad.activa?(S.lealtad.cupones||[]).find(u=>/^consulta(10|50)$/.test(u.tipo)&&u.estado==='disponible'):null;
 async function cargarLealtad(force){
   if(!lealtadOn()||S._lealBusy) return; if(!force&&S.lealtad&&Date.now()-S.lealtad._t<60e3) return;
   S._lealBusy=true; let r=null; try{r=await ST.lealtad()}catch(e){}
@@ -1338,8 +1344,8 @@ async function cargarLealtad(force){
   pintaPuntos();
   if(S.sheet) renderSheet(); else if(['perfil','citas'].includes(S.tab)) render(true);
 }
-function cuponBoxHTML(citaId,precio){const pct=Math.round(((S.flags&&S.flags.pctLealtad)||0.10)*100), desc=Math.round(precio*pct/100);
-  return `<div class="card cupon-box"><p class="small"><b>Tienes ${pct}% de descuento</b> de tus puntos Saly: pagarías ${money(precio-desc)} en vez de ${money(precio)}. Lo paga Saly, no tu médico.</p><button class="btn btn-soft btn-sm" data-act="usarCupon" data-v="${citaId}">Usar mi ${pct}% en esta cita</button></div>`}
+function cuponBoxHTML(citaId,precio){const u=cuponConsulta()||{}, fijo=u.tipo==='consulta50', monto=Number(S.lealtad&&S.lealtad.monto_consulta)||50, pct=Math.round(((S.flags&&S.flags.pctLealtad)||0.10)*100), desc=fijo?Math.min(monto,precio):Math.round(precio*pct/100);
+  return `<div class="card cupon-box"><p class="small"><b>Tienes ${fijo?money(desc):pct+'%'} de descuento</b> de tus puntos Saly: pagarías ${money(precio-desc)} en vez de ${money(precio)}. Lo paga Saly, no tu médico.</p><button class="btn btn-soft btn-sm" data-act="usarCupon" data-v="${citaId}">Usar mi ${pct}% en esta cita</button></div>`}
 /* ===== Puntos Saly (actualización 16): 100 por consulta atendida; se canjean por premios ===== */
 let _mon=0;
 function monedaSVG(){const g='mg'+(++_mon);
@@ -1369,10 +1375,10 @@ function pintaPuntos(){
 }
 // Monedas que faltan para el siguiente premio (una por consulta).
 function caminoHTML(L,demo){const m=metaPuntos(L), meta=m.sig||premiosDisp(L)[0]; if(!meta) return '';
-  const pc=porConsulta(), tot=Math.min(8,Math.ceil(meta.puntos/pc)), llenas=demo?tot:Math.min(tot,Math.floor(m.p/pc));
+  const pc=porConsulta(), tot=Math.min(10,Math.ceil(meta.puntos/pc)), llenas=demo?tot:Math.min(tot,Math.floor(m.p/pc));
   if(!demo&&!m.sig) return '';
   return `<div class="stack ${demo?'demo-camino':''}" style="gap:8px">${demo?'':`<b class="small">Tu camino a ${esc(meta.titulo)}</b>`}
-    <div class="camino" ${demo?'style="justify-content:center"':''}>${Array.from({length:tot},(_,i)=>i<llenas?`<span class="camino-m on" style="--i:${i}" title="Consulta ${i+1}">${moneda()}</span>`:`<span class="camino-m" title="Consulta ${i+1}">${i+1}</span>`).join('')}<span class="camino-meta">${I.check.replace('<svg','<svg style="width:14px;height:14px"')}${esc(meta.titulo.replace(/^(\d+%) en una? /,'$1 '))}</span></div>
+    <div class="camino ${tot>6?'muchas':''}" style="--n:${tot};${demo&&tot<=6?'justify-content:center':''}">${Array.from({length:tot},(_,i)=>i<llenas?`<span class="camino-m on" style="--i:${i}" title="Consulta ${i+1}">${moneda()}</span>`:`<span class="camino-m" title="Consulta ${i+1}">${i+1}</span>`).join('')}<span class="camino-meta">${I.check.replace('<svg','<svg style="width:14px;height:14px"')}${esc(meta.titulo.replace(/^(\$?\d+%?) en una? /,'$1 '))}</span></div>
     ${demo?'':`<span class="small muted">Cada moneda es una consulta atendida (${pc} puntos).</span>`}</div>`}
 function sheetPuntosDemo(s){const n=s.paso||0, total=3;
   const esc0=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>1. Agenda en Saly y asiste a tu consulta</h3>
@@ -1380,12 +1386,12 @@ function sheetPuntosDemo(s){const n=s.paso||0, total=3;
       <span class="demo-ok">${I.check} Tu médico marca que asististe</span></div>`;
   const esc1=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>2. Cada consulta te da ${porConsulta()} puntos</h3>
       <div><span class="demo-num num" id="demoN">0</span><span class="small muted" style="display:block">puntos Saly</span></div>
-      ${caminoHTML(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{tipo:'consulta10',titulo:'10% en una consulta',puntos:400,disponible:true}]},true)}
-      <p class="small muted">Con 4 consultas ya tienes 400 puntos.</p></div>`;
+      ${caminoHTML(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{tipo:'consulta50',titulo:'$50 en una consulta',puntos:100,disponible:true}]},true)}
+      <p class="small muted">${(()=>{const pr=premiosDisp(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{puntos:100,disponible:true}]})[0], n=Math.ceil((pr?pr.puntos:100)/porConsulta()); return `Con ${n} consultas ya tienes ${n*porConsulta()} puntos.`})()}</p></div>`;
   const esc2=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>3. Canjéalos por el premio que quieras</h3>
-      <div class="premio puede" style="width:min(340px,100%);text-align:left"><span class="premio-c">400<small>puntos</small></span><span class="grow" style="min-width:0;flex:1"><b>10% en una consulta</b><span class="small muted" style="display:block">Lo paga Saly</span></span><span class="btn btn-primary btn-sm demo-canjear" aria-hidden="true">Canjear</span></div>
-      <div class="demo-precio"><s>$700</s><b class="num">$630</b></div><p class="small muted">Tu consulta te sale más barata y tu médico recibe su precio completo.</p></div>`;
-  if(n===1) setTimeout(()=>contarPuntos(document.getElementById('demoN'),0,porConsulta()*4,2600),250);
+      <div class="premio puede" style="width:min(340px,100%);text-align:left"><span class="premio-c">100<small>puntos</small></span><span class="grow" style="min-width:0;flex:1"><b>$50 en una consulta</b><span class="small muted" style="display:block">Lo paga Saly</span></span><span class="btn btn-primary btn-sm demo-canjear" aria-hidden="true">Canjear</span></div>
+      <div class="demo-precio"><s>$700</s><b class="num">$650</b></div><p class="small muted">Tu consulta te sale más barata y tu médico recibe su precio completo.</p></div>`;
+  if(n===1) setTimeout(()=>contarPuntos(document.getElementById('demoN'),0,(premiosDisp(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{puntos:100,disponible:true}]})[0]||{puntos:100}).puntos,2600),250);
   return sheetFrame('Así funcionan tus puntos',`<div class="stack" style="gap:12px"><div class="demo-pasos" role="tablist">${[0,1,2].map(i=>`<button role="tab" aria-label="Paso ${i+1}" aria-current="${i===n}" data-act="demoPaso" data-v="${i}"></button>`).join('')}</div>${[esc0,esc1,esc2][n]}</div>`,
     `${n>0?`<button class="btn btn-ghost" data-act="demoPaso" data-v="${n-1}">Anterior</button>`:''}<button class="btn btn-primary" style="flex:1" data-act="${n<total-1?'demoPaso':'close'}" data-v="${n+1}">${n<total-1?'Siguiente':'¡Entendido!'}</button>`)}
 function puntosCardHTML(){const L=S.lealtad;
@@ -1402,7 +1408,7 @@ function puntosCardHTML(){const L=S.lealtad;
     ${caminoHTML(L)}
     <div class="row between" style="gap:10px;align-items:center"><p class="small muted" style="flex:1;min-width:0">Ganas <b>${porConsulta()} puntos</b> por cada consulta que agendas en Saly y a la que asistes. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
     <h3 style="margin-top:2px">Canjea tus puntos</h3><div class="premios">${premios}</div>
-    ${cups.length?`<h3>Tus premios</h3><div class="list cupones">${cups.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':u.tipo==='consulta10'?'Úsalo en una cita agendada en Saly, desde Mis citas':/^ebook/.test(u.tipo)?'Se aplica solo al comprar un e-book':'Muy pronto'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.estado==='reservado'?'<span class="tag">Aplicado</span>':'<span class="tag ok">Disponible</span>'}</div>`).join('')}</div>`:''}
+    ${cups.length?`<h3>Tus premios</h3><div class="list cupones">${cups.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':/^consulta/.test(u.tipo)?'Úsalo en una cita agendada en Saly, desde Mis citas':/^ebook/.test(u.tipo)?'Se aplica solo al comprar un e-book':'Muy pronto'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.estado==='reservado'?'<span class="tag">Aplicado</span>':'<span class="tag ok">Disponible</span>'}</div>`).join('')}</div>`:''}
     ${hist.length?`<details class="small"><summary><b>Movimientos</b></summary><div class="hist">${hist.map(h=>`<div><span style="min-width:0">${esc(h.texto)}<span class="muted" style="display:block">${esc(fechaCorta(h.fecha))}</span></span><span class="num ${h.puntos>0?'mas':'muted'}" style="white-space:nowrap">${h.puntos>0?'+':'−'}${fmtPts(Math.abs(h.puntos))}</span></div>`).join('')}</div></details>`:''}
     <p class="small muted">${L.vencen?`Tus puntos vencen si pasan 12 meses sin consultas (${esc(fechaCorta(L.vencen))}). `:''}Los descuentos los paga Saly: tu médico recibe su precio completo. Las citas por el enlace propio del médico no suman puntos.</p></div>`}
 function contarPuntos(el,desde,hasta,ms=900){
@@ -1437,7 +1443,7 @@ function tarjetaSalyHTML(){const L=S.lealtad; if(!L||!L.activa) return '';
   if(L.modelo==='puntos') return puntosCardHTML();
   const n=Number(L.sellos)||0, niv=L.niveles||[], sig=niv.find(x=>x.nivel>n);
   const fechaCorta=t=>{const d=new Date(t);return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear()};
-  const cup=(L.cupones||[]).filter(u=>u.tipo==='consulta10'), tienda=(L.cupones||[]).filter(u=>u.tipo!=='consulta10');
+  const cup=(L.cupones||[]).filter(u=>/^consulta/.test(u.tipo)), tienda=(L.cupones||[]).filter(u=>!/^consulta/.test(u.tipo));
   return `<div class="card elev stack tarjeta-saly" id="tarjetaSaly"><div class="section-head"><h3>Tu tarjeta Saly</h3><span class="small muted">${Number(L.tarjeta)>1?'Tarjeta '+L.tarjeta+' · ':''}${n%1?n.toFixed(1):n} de 10 sellos</span></div>
     <p class="small muted">Ganas un sello por cada consulta que agendas en Saly y a la que asistes. Cada sello abre un beneficio.</p>
     <ol class="sellos" aria-label="Sellos de tu tarjeta">${niv.map(x=>{const on=n>=x.nivel, medio=!on&&n>=x.nivel-0.5;
@@ -2503,7 +2509,7 @@ function misEbooksHTML(){
   const d=S.miDoc, L=S.misEbooks||[], listo=d.verificado&&d.identidadOk!==false;
   const total=L.reduce((a,e)=>a+Number(e.ganado||0),0);
   return `<div class="card elev stack" id="misEbooks" style="gap:12px"><div class="section-head"><h3>Mis e-books</h3>${L.length?`<span class="small muted">${money(total.toFixed(0))} ganados</span>`:''}</div>
-    <p class="small muted">Publica tus guías en PDF y gana el <b>70%</b> de cada venta. Saly se encarga del cobro, la tienda y la entrega; tus ganancias entran a tu estado de cuenta cada mes.</p>
+    <p class="small muted">Publica tus guías en PDF y gana el <b>70%</b> del precio de cada venta, aunque el paciente use un descuento (ese lo paga Saly). Saly se encarga del cobro, la tienda y la entrega; tus ganancias entran a tu estado de cuenta cada mes.</p>
     ${L.map(e=>`<div class="row between wrap" style="gap:10px;align-items:flex-start"><span style="min-width:0;flex:1"><b>${esc(e.titulo)}</b><span class="small muted" style="display:block">${money(e.precio)} · ${e.ventas} venta(s) · ${money(Number(e.ganado||0).toFixed(0))} para ti</span>${e.nota?`<span class="small" style="display:block;color:var(--danger)">${esc(e.nota)}</span>`:''}</span>
       <span class="row" style="gap:6px;align-items:center"><span class="tag ${EST_EB[e.estado][1]}">${EST_EB[e.estado][0]}</span><button class="link small" data-act="ebEditar" data-v="${e.id}">Editar</button></span></div>`).join('')}
     ${listo?`<button class="btn btn-primary btn-sm" data-act="ebNuevo" style="align-self:flex-start">Subir un e-book</button>`:`<p class="small muted">${I.lock} Podrás publicar cuando tu cédula y tu identidad estén confirmadas.</p>`}
@@ -2637,7 +2643,7 @@ function docAgenda(a){return {id:a.doctor_id,dias:(a.dias||[]).map(Number),horas
 function cobroTxt(c){
   if(c.cubierta) return 'Membresía Saly: no se cobra';
   const n=Math.max(0,(c.precio||0)-(c.descuento||0)-(c.anticipo||0));
-  return `Cobrar ${money(n)}`+(c.anticipo?` (ya pagó ${money(c.anticipo)} de anticipo)`:'')+(c.descuento?` · 10% puntos Saly`:'');
+  return `Cobrar ${money(n)}`+(c.anticipo?` (ya pagó ${money(c.anticipo)} de anticipo)`:'')+(c.descuento?` · ${money(c.descuento)} de puntos Saly`:'');
 }
 function telLimpio(t){return String(t||'').replace(/[^\d+]/g,'')}
 function filaCitaRecep(c,a){
@@ -2861,7 +2867,7 @@ function bannerDoc(){const d=S.miDoc;
 }
 // Lo que el médico cobra en consultorio: precio − anticipo pagado en Saly − descuento Tarjeta Saly (ambos se los acredita Saly).
 function cobroConsultorio(c){const ds=Number(c.descuento)||0, an=c.anticipoEstado==='pagado'?Number(c.anticipo)||0:0;
-  return `${money(Math.max(0,c.precio-ds-an))} en consultorio${an?` (anticipo de ${money(an)} pagado en Saly)`:''}${ds?` · el paciente canjeó 10% con sus puntos Saly: Saly te acredita ${money(ds)}`:''}`}
+  return `${money(Math.max(0,c.precio-ds-an))} en consultorio${an?` (anticipo de ${money(an)} pagado en Saly)`:''}${ds?` · el paciente usó un descuento de sus puntos Saly: Saly te acredita ${money(ds)}`:''}`}
 function citaDocCard(c,modo){
   const dt=parseYmd(c.fecha); const [k,lbl,cls]=estadoCom(c);
   return `<article class="card elev cita">
@@ -2930,7 +2936,7 @@ function viewDocPagos(){
     <li><b>Revisión:</b> si marcas "no asistió" y el paciente confirma que sí fue, Saly lo revisa y te avisa antes de cobrar. Nada en revisión se cobra.</li>
     <li><b>Rechazo de tarjeta:</b> te avisamos y reintentamos en el siguiente cierre. Solo después de dos rechazos seguidos se pausa tu perfil.</li>
     <li><b>Membresía:</b> el paciente no te paga a ti; Saly te acredita el 90% y lo descuenta de tu cobro.</li>
-    ${S.flags&&S.flags.lealtad?'<li><b>Puntos Saly:</b> si el paciente canjea sus puntos por 10% de descuento, te paga 10% menos en consultorio y Saly te acredita esa diferencia completa en tu cierre.</li>':''}
+    ${S.flags&&S.flags.lealtad?'<li><b>Puntos Saly:</b> si el paciente canjea sus puntos por un descuento (por ejemplo $50), te paga eso menos en consultorio y Saly te acredita la diferencia completa en tu cierre.</li>':''}
   </ul><button class="link small" data-act="terminosMed" style="align-self:flex-start">Leer términos completos</button></div>`;
 }
 function miEnlace(d){return location.origin+location.pathname+'?m='+encodeURIComponent(d.id)}
@@ -3095,7 +3101,7 @@ function sheetDoctor(s){
   if(s.paso==='listo'){
     if(!s.sonó){s.sonó=true; setTimeout(tocarJingle,320)}
     return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok">${logoOkHTML()}<h2>¡Listo, tu cita está confirmada!</h2><p class="muted">${esc(fmtLarga(s.fecha))} a las ${esc(s.hora)}</p>${sonidoBtnHTML()}</div>
-      <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(10% con tus puntos Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>En consulta</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
+      <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(descuento de tus puntos Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>En consulta</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
       ${lealtadOn()&&s.citaId&&s.metodo!=='membresia'&&!s.descuento&&!s.reprogramar&&origenPara(d.id)!=='enlace_medico'&&cuponConsulta()?cuponBoxHTML(s.citaId,s.precioFinal||servDe(d,s.serv).p):''}
       ${puntosAvisoHTML(d,s)}
       ${calendarioHTML({doctorId:d.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,servicio:servDe(d,s.serv).n,folio:s.folio,min:servDe(d,s.serv).min})}
@@ -3418,7 +3424,7 @@ document.addEventListener('click',async e=>{
     case 'ptsCerrar': {const pop=document.querySelector('.pts-pop'); if(pop) pop.remove(); break}
     case 'canjear': {const pr=((S.lealtad&&S.lealtad.premios)||[]).find(x=>x.tipo===v); if(!pr) break;
       if(!confirmar2(t,`Toca de nuevo para canjear ${fmtPts(pr.puntos)} puntos por ${pr.titulo}.`)) break;
-      t.disabled=true; try{const r=await ST.canjear(v); S.lealtad={...r,_t:Date.now()}; render(true); pintaPuntos(); toast(`¡Listo! Canjeaste ${pr.titulo}.`+(v==='consulta10'?' Úsalo desde Mis citas.':''))}
+      t.disabled=true; try{const r=await ST.canjear(v); S.lealtad={...r,_t:Date.now()}; render(true); pintaPuntos(); toast(`¡Listo! Canjeaste ${pr.titulo}.`+(/^consulta/.test(v)?' Úsalo desde Mis citas.':''))}
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo canjear. Inténtalo de nuevo.'))} break}
     case 'usarCupon':{const u=cuponConsulta(); if(!u){toast(ERR_TXT.cupon_invalido);break}
       t.disabled=true; try{const c=await ST.usarCupon(v,u.id); if(S.sheet&&S.sheet.citaId===v) S.sheet.descuento=Number(c.descuento)||0;
