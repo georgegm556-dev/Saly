@@ -203,6 +203,21 @@ textarea.input{min-height:84px;resize:vertical}
 .chip.filtro-on{background:var(--brand);color:var(--on-brand);border-color:transparent;display:inline-flex;align-items:center;gap:6px}
 .chip.filtro-on svg{width:14px;height:14px}
 .quick-acts button[aria-pressed=true]{outline:2px solid var(--brand);outline-offset:-2px;background:var(--brand-soft)}
+/* Confirmación con el logo */
+.logo-ok{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.logo-ok svg{width:84px;height:84px;overflow:visible}
+.lo-globo{fill:var(--brand);transform-origin:30% 90%;transform-box:fill-box}
+.lo-check{fill:none;stroke:var(--on-brand);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:0}
+.logo-ok-onda{position:absolute;inset:6px;border-radius:28px;border:3px solid var(--brand);opacity:0}
+.sonido-btn{margin-top:-4px}
+@media (prefers-reduced-motion:no-preference){
+  .lo-globo{animation:loPop .5s cubic-bezier(.34,1.56,.64,1) both}
+  .lo-check{stroke-dashoffset:60;animation:loChk .34s .34s ease-out forwards}
+  .logo-ok-onda{animation:loOnda .9s .45s ease-out both}
+}
+@keyframes loPop{from{transform:scale(.3) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes loChk{to{stroke-dashoffset:0}}
+@keyframes loOnda{0%{opacity:.5;transform:scale(.85)}100%{opacity:0;transform:scale(1.45)}}
 /* Recepción */
 .recep-cita h3{margin:0;font-size:1.05rem}
 .recep-cita.cancelada{opacity:.6}
@@ -2641,6 +2656,33 @@ function sheetFrame(title,body,foot,back,cls){
     <div class="sheet-head">${back?`<button class="icon-btn" data-act="${back}" aria-label="Atrás">${I.back}</button>`:''}<h2>${esc(title)}</h2><button class="icon-btn" data-act="close" aria-label="Cerrar">${I.x}</button></div>
     <div class="sheet-body" id="sheetBody">${body}</div>${foot?`<div class="sheet-foot">${foot}</div>`:''}</div></div>`;
 }
+/* ---------- Confirmación con el logo: globo + palomita y el jingle de Saly ---------- */
+function logoOkHTML(){return `<div class="logo-ok" aria-hidden="true"><span class="logo-ok-onda"></span><svg viewBox="0 0 100 100"><path class="lo-globo" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="lo-check" points="31 44 44 57 69 32"/></svg></div>
+  <button class="link small sonido-btn" data-act="sonido" aria-pressed="${sonidoOn()}">${sonidoOn()?'Sonido activado':'Sonido desactivado'}</button>`}
+const sonidoOn=()=>lsGet('saly_sonido')!=='0';
+// Jingle original de Saly (~0.9 s), sintetizado en el navegador: "sa-ly" (dos notas que suben) y un brillo de confirmación.
+let _ac=null;
+function tocarJingle(){
+  if(!sonidoOn()) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    _ac=_ac||new AC(); if(_ac.state==='suspended') _ac.resume();
+    const ac=_ac, t0=ac.currentTime+0.02, master=ac.createGain(); master.gain.value=0.22;
+    const comp=ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+    // timbre de marimba suave: fundamental + armónico 4 que se apaga rápido
+    const nota=(f,t,dur,vol)=>{
+      [[1,1],[4,0.18],[2,0.12]].forEach(([m,v],i)=>{
+        const o=ac.createOscillator(), g=ac.createGain(); o.type=i===0?'sine':'triangle'; o.frequency.value=f*m;
+        const d=i===1?dur*0.25:dur; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol*v,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t+d+0.05)});
+    };
+    nota(659.25,t0,0.22,0.9);          // "sa"  (Mi)
+    nota(880.00,t0+0.13,0.30,1.0);     // "ly"  (La)
+    nota(1108.73,t0+0.34,0.55,0.55);   // brillo: Do#
+    nota(1318.51,t0+0.40,0.60,0.5);    //         Mi
+    nota(1760.00,t0+0.46,0.75,0.42);   //         La agudo
+  }catch(e){}
+}
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
@@ -2680,7 +2722,8 @@ function sheetAnticipo(s,d){
 function sheetDoctor(s){
   const d=docById(s.id); const c=calif(d.id);
   if(s.paso==='listo'){
-    return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok"><div class="ring">${I.check}</div><h2>¡Listo, tu cita está confirmada!</h2><p class="muted">${esc(fmtLarga(s.fecha))} a las ${esc(s.hora)}</p></div>
+    if(!s.sonó){s.sonó=true; setTimeout(tocarJingle,380)}
+    return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok">${logoOkHTML()}<h2>¡Listo, tu cita está confirmada!</h2><p class="muted">${esc(fmtLarga(s.fecha))} a las ${esc(s.hora)}</p></div>
       <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(10% Tarjeta Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>En consulta</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
       ${lealtadOn()&&s.citaId&&s.metodo!=='membresia'&&!s.descuento&&!s.reprogramar&&origenPara(d.id)!=='enlace_medico'&&cuponConsulta()?cuponBoxHTML(s.citaId,s.precioFinal||servDe(d,s.serv).p):''}
       ${calendarioHTML({doctorId:d.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,servicio:servDe(d,s.serv).n,folio:s.folio,min:servDe(d,s.serv).min})}
@@ -2912,6 +2955,7 @@ document.addEventListener('click',async e=>{
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
     case 'confirmar': confirmarCita(); break;
     case 'adminAbrir': abrirAdmin(false); break;
+    case 'sonido':{const on=!sonidoOn(); lsSet('saly_sonido',on?'1':'0'); t.setAttribute('aria-pressed',on); t.textContent=on?'Sonido activado':'Sonido desactivado'; if(on) tocarJingle(); break}
     case 'invCerrar': olvidarInvitacion(); S.invPanel=null; render(); break;
     case 'invCuenta': S.auth={modo:v,rol:'asistente',motivo:S.inv&&S.inv.valida?`Invitación de ${S.inv.medico}: ${v==='crear'?'crea tu cuenta':'entra'} para manejar su agenda.`:null}; S.pantalla='auth'; render(); break;
     case 'invAceptar':{const tk=S.invPanel; t.disabled=true; try{await AG.aceptarInv(tk); olvidarInvitacion(); S.invPanel=null; S.recep=null; if(S.rol!=='asistente') S.recepPanel=true; toast('Listo: ya puedes manejar la agenda.'); render(); cargarRecepcion(true)}
