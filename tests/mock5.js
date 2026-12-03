@@ -74,7 +74,7 @@ const rpcs={
    const PR=[['ebook10','10% en un e-book','En cualquier e-book escrito por los médicos de Saly. Lo paga Saly.',50,!!cfg('ebooks_venta_activa')],['consulta10','10% en tu próxima consulta','Hasta $150. Lo paga Saly: tu médico recibe su precio completo.',100,true],['membresia50','50% en un mes de membresía Plus','Muy pronto.',150,false]];
    const ult=ganadas[ganadas.length-1],dn=id=>(T.doctores.find(d=>d.id===id)||{}).nombre;
    const hist=ganadas.map(c=>({fecha:c.fecha+'T10:00:00Z',puntos:10,texto:'Consulta con '+dn(c.doctor_id)})).concat(mis.map(x=>({fecha:x.creado,puntos:-x.puntos,texto:'Canjeaste: '+x.titulo}))).sort((a,b)=>b.fecha.localeCompare(a.fecha));
-   return {activa:true,modelo:'puntos',puntos:ganados-gastados,ganados,por_consulta:10,monto_consulta:50,tope_consulta:150,pct_consulta:0.1,vencen:ult?new Date(Date.parse(ult.fecha)+365*864e5).toISOString():null,
+   return {activa:true,modelo:'puntos',puntos:ganados-gastados,ganados,por_consulta:10,pesos_por_punto:20,monto_consulta:50,tope_consulta:150,pct_consulta:0.1,vencen:ult?new Date(Date.parse(ult.fecha)+365*864e5).toISOString():null,
      ultimo:ult?{puntos:10,doctor:dn(ult.doctor_id),fecha:ult.fecha}:null,premios:PR.map(x=>({tipo:x[0],titulo:x[1],detalle:x[2],puntos:x[3],disponible:x[4]})),
      cupones:mis.filter(x=>['disponible','reservado'].includes(x.estado)),historial:hist}},
  medicos_destacados:()=>{const n=id=>new Set(T.citas.filter(c=>c.doctor_id===id&&c.origen==='enlace_medico'&&c.estado!=='cancelada'&&c.asistencia_medico==='asistio').map(c=>c.user_id)).size;

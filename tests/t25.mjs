@@ -50,6 +50,11 @@ out.tienda=await T(()=>[...document.querySelectorAll('h2')].map(h=>h.textContent
 await foto('eb-4-tienda');
 await p.click('[data-act=ebm]');await esc(600);
 await foto('eb-5-detalle');
+// Puntos por comprar e-books: si el lector no es el autor y los puntos están activos, se ve cuántos suma
+out.ptsAutor=await T(()=>!!document.querySelector('.sheet .pts-note')); ok(!out.ptsAutor,'el autor no debería ganar puntos con su propio e-book');
+out.pts=await T(()=>{const md=S.miDoc; S.flags.lealtad=true; S.miDoc=null; renderSheet(); const t=document.querySelector('.sheet .pts-note')?.textContent||''; S.flags.lealtad=false; S.miDoc=md; return t});
+ok(/te suma \d+ puntos Saly \(1 por cada \$20/.test(out.pts),'el e-book no dice cuántos puntos suma');
+await T(()=>{S.flags.lealtad=true; window.__md=S.miDoc; S.miDoc=null; renderSheet()}); await foto('eb-6-puntos'); await T(()=>{S.flags.lealtad=false; S.miDoc=window.__md; renderSheet()});
 await p.click('[data-act=ebmComprar]');await esc(700);
 out.comprado=await T(()=>!!document.querySelector('[data-act=ebmLeer]')); ok(out.comprado,'después de comprar no aparece "Leer"');
 const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}).catch(()=>null),p.click('[data-act=ebmLeer][data-v$="|descargar"]')]);

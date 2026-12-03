@@ -1,0 +1,13 @@
+--- 1 puntos por compra: $199 → 9, $49 → 2, regalo → 0
+c1 $199|9|E-book: Guía de la piel sana|ebook
+c2 $49|2
+c3 regalo|0
+--- 2 reembolso: tenía 10, se le quitan
+c4 antes|10
+c4 tras reembolso|0
+--- 3 el autor no gana puntos con su propio e-book
+sellos del autor por su e-book|0
+t
+tras abrir su tarjeta|0
+--- 4 abrir otra vez no duplica
+c1 otra vez|9

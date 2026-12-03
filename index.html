@@ -1450,11 +1450,11 @@ function puntosCardHTML(){const L=S.lealtad;
     <div class="pc-head">${moneda()}<div style="min-width:0;flex:1"><span class="small">Tus puntos Saly</span><b class="pc-num num" data-cuenta="${m.p}">${fmtPts(m.p)}</b>
       ${m.sig?`<span class="pc-bar" aria-hidden="true"><i style="width:${m.pct}%"></i></span><span class="small" style="display:block;margin-top:4px">Te faltan <b>${fmtPts(m.sig.puntos-m.p)}</b> para ${esc(m.sig.titulo)}</span>`:m.ya?'<span class="small" style="display:block;margin-top:4px"><b>¡Ya puedes canjear un premio!</b></span>':''}</div></div>
     ${caminoHTML(L)}
-    <div class="row between" style="gap:10px;align-items:center"><p class="small muted" style="flex:1;min-width:0">Ganas <b>${porConsulta()} puntos</b> por cada consulta que agendas en Saly y a la que asistes. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
+    <div class="row between" style="gap:10px;align-items:center"><p class="small muted" style="flex:1;min-width:0">Ganas <b>${porConsulta()} puntos</b> por cada consulta que agendas en Saly y a la que asistes${ebVentaOn()?`, y <b>1 punto por cada $${Number(L.pesos_por_punto)||20}</b> que pagas en e-books`:''}. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
     <h3 style="margin-top:2px">Canjea tus puntos</h3><div class="premios">${premios}</div>
     ${cups.length?`<h3>Tus premios</h3><div class="list cupones">${cups.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':/^consulta/.test(u.tipo)?'Úsalo en una cita agendada en Saly, desde Mis citas':/^ebook/.test(u.tipo)?'Se aplica solo al comprar un e-book':'Muy pronto'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.estado==='reservado'?'<span class="tag">Aplicado</span>':'<span class="tag ok">Disponible</span>'}</div>`).join('')}</div>`:''}
     ${hist.length?`<details class="small"><summary><b>Movimientos</b></summary><div class="hist">${hist.map(h=>`<div><span style="min-width:0">${esc(h.texto)}<span class="muted" style="display:block">${esc(fechaCorta(h.fecha))}</span></span><span class="num ${h.puntos>0?'mas':'muted'}" style="white-space:nowrap">${h.puntos>0?'+':'−'}${fmtPts(Math.abs(h.puntos))}</span></div>`).join('')}</div></details>`:''}
-    <p class="small muted">${L.vencen?`Tus puntos vencen si pasan 12 meses sin consultas (${esc(fechaCorta(L.vencen))}). `:''}Los descuentos los paga Saly: tu médico recibe su precio completo. Las citas por el enlace propio del médico no suman puntos.</p></div>`}
+    <p class="small muted">${L.vencen?`Tus puntos vencen si pasan 12 meses sin consultas ni compras (${esc(fechaCorta(L.vencen))}). `:''}Los descuentos los paga Saly: tu médico recibe su precio completo. Las citas por el enlace propio del médico no suman puntos.</p></div>`}
 function contarPuntos(el,desde,hasta,ms=900){
   if(!el) return; if(sinMovimiento()){el.textContent=fmtPts(hasta); return}
   const t0=performance.now(); const paso=t=>{const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3); el.textContent=fmtPts(Math.round(desde+(hasta-desde)*e)); if(k<1) requestAnimationFrame(paso)}; requestAnimationFrame(paso)}
@@ -1472,7 +1472,7 @@ function puntosGanados(n,L){
   const u=L.ultimo, w=document.createElement('div'); w.className='pts-pop'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','ptsT');
   w.innerHTML=`<div class="pts-card"><div class="pts-escena">${chispas}${moneda()}</div>
     <h2 id="ptsT">+<span class="num" id="ptsN">${sinMovimiento()?fmtPts(n):'0'}</span> puntos</h2>
-    <p class="muted">${u&&u.doctor&&n<=porConsulta()?`Por tu consulta con ${esc(u.doctor)}.`:'Por tus consultas en Saly.'} Ahora tienes <b>${fmtPts(ptsDe(L))}</b> puntos.</p>
+    <p class="muted">${u&&u.tipo==='ebook'&&n===u.puntos?`Por tu e-book${u.ebook?` «${esc(u.ebook)}»`:''}.`:u&&u.doctor&&u.tipo!=='ebook'&&n<=porConsulta()?`Por tu consulta con ${esc(u.doctor)}.`:'Por tu actividad en Saly.'} Ahora tienes <b>${fmtPts(ptsDe(L))}</b> puntos.</p>
     ${(()=>{const m=metaPuntos(L); return m.ya?`<p class="small"><b>¡Ya puedes canjear ${esc(m.ya.titulo)}!</b></p>`:m.sig?`<p class="small muted">Te faltan ${fmtPts(m.sig.puntos-m.p)} para ${esc(m.sig.titulo)}.</p>`:''})()}
     <button class="btn btn-primary btn-block" data-act="verPuntos">Ver mis puntos</button><button class="btn btn-ghost btn-block" data-act="ptsCerrar">Seguir</button></div>`;
   document.body.appendChild(w); w.querySelector('[data-act=verPuntos]').focus({preventScroll:true});
@@ -2486,6 +2486,9 @@ const EBM={
   async compras(){const {data,error}=await S.sb.rpc('mis_compras_ebook'); if(error) return []; return data||[]},
 };
 const ebVentaOn=()=>!!(S.flags&&S.flags.ebooksVenta)&&S.store&&S.store.modo==='supabase';
+// Puntos que da un e-book: 1 por cada $20 pagados (solo con puntos y venta activos, y si no es tuyo).
+const ptsEbook=(total,docId)=>{if(!(S.flags&&S.flags.lealtad)||!ebVentaOn()||(S.miDoc&&S.miDoc.id===docId)) return 0; const pp=Number(S.lealtad&&S.lealtad.pesos_por_punto)||20; return Math.floor((Number(total)||0)/pp)};
+const ptsEbookHTML=n=>n>0?`<span class="tag dest" style="white-space:nowrap">+${n} ${n===1?'punto':'puntos'} Saly</span>`:'';
 function cargarEbooksMed(forzar){
   if(!S.sb||(S._ebmCarga&&!forzar)) return; S._ebmCarga=true;
   Promise.all([EBM.publicos(),ST&&ST.uid?EBM.compras():Promise.resolve([])]).then(([l,c])=>{S.ebooksMed=l; S.misEbooksMed=new Set(c); if(['salud'].includes(S.tab)||S.sheet&&S.sheet.type==='doctor') {render(true); if(S.sheet) renderSheet()}})
@@ -2500,7 +2503,7 @@ function ebookMedCard(e){const c=catDe(e.tema); const mio=tengoEbm(e.id);
   return `<button class="eb-card" data-act="ebm" data-v="${e.id}">${portadaMed(e)}
     <span class="eb-info">${c?`<span class="tag" style="background:color-mix(in srgb,${c.c} 14%,transparent);color:${c.c}">${esc(c.n)}</span>`:''}
       <b class="eb-t">${esc(e.titulo)}</b><span class="small muted">${esc(e.autor)} · ${esc(e.especialidad||'')}</span>
-      <span class="eb-precio">${mio?'<span class="tag ok">Comprado</span>':`<b class="num">${money(e.precio)}</b>`}</span></span></button>`}
+      <span class="eb-precio">${mio?'<span class="tag ok">Comprado</span>':`<b class="num">${money(e.precio)}</b> ${ptsEbookHTML(ptsEbook(e.precio,e.doctor_id))}`}</span></span></button>`}
 function seccionEbooksMed(filtroCat){
   if(!S.sb) return '';
   if(S.ebooksMed===undefined){setTimeout(()=>cargarEbooksMed(),0); return ''}
@@ -2521,6 +2524,7 @@ function sheetEbookMed(s){
     <div class="card elev"><dl class="kv"><dt>Autor</dt><dd>${esc(e.autor)}</dd>${e.paginas?`<dt>Extensión</dt><dd>${e.paginas} páginas</dd>`:''}<dt>Cómo lo recibes</dt><dd>Lectura en la app y PDF</dd><dt>Revisado por</dt><dd>Equipo de Saly</dd></dl></div>
     ${mio?`<div class="note" style="background:var(--brand-soft)">${I.check}<span>Ya es tuyo. Tu copia lleva tu nombre: es para uso personal.</span></div>`:''}
     ${!mio&&p&&p.descuento>0?`<div class="note">${I.card}<span><s class="muted">${money(p.precio)}</s> <b>${money(p.total)}</b> · ${esc((p.motivo||'').replace(/de tu Tarjeta Saly/,'con tus puntos Saly'))}</span></div>`:''}
+    ${!mio&&ptsEbook(p&&p.total!==undefined?p.total:e.precio,e.doctor_id)>0?`<div class="note pts-note">${moneda()}<span>Esta compra te suma <b>${ptsEbook(p&&p.total!==undefined?p.total:e.precio,e.doctor_id)} puntos Saly</b> (1 por cada $${Number(S.lealtad&&S.lealtad.pesos_por_punto)||20} que pagas).</span></div>`:''}
     <p class="small muted">Contenido informativo escrito por un profesional verificado. No sustituye una consulta.</p>`;
   const foot=mio?`<button class="btn btn-ghost" data-act="ebmLeer" data-v="${e.id}|descargar">Descargar PDF</button><button class="btn btn-primary" style="flex:1" data-act="ebmLeer" data-v="${e.id}|leer">Leer</button>`
     :!ebVentaOn()?`<p class="small muted grow">Venta disponible pronto</p><b class="num price">${money(e.precio)}</b>`
