@@ -82,6 +82,9 @@ ok(/630/.test(out.total||'')&&out.sinOferta,'el total no se actualizó a $630');
 await foto('3-aplicado');
 await p.click('[data-act=verCitas]');await esc(600);
 out.pago=await T(()=>[...document.querySelectorAll('.cita dt')].find(x=>x.textContent==='Pago')?.nextElementSibling.textContent);
+out.avisoOpinar=await T(()=>[...document.querySelectorAll('.cita')].map(x=>x.innerText).find(t=>/podrás calificar/.test(t))||'');
+ok(/Después de tu consulta podrás calificar a Dra\. Ana López Ruiz/.test(out.avisoOpinar),'la cita próxima no avisa que podrá calificar después');
+await foto('7-cita-aviso-opinar');
 ok(/630/.test(out.pago||'')&&/puntos Saly/.test(out.pago||''),'Mis citas no muestra el precio con descuento');
 out.otraOferta=await T(()=>document.querySelectorAll('.cita .cupon-box').length);
 // Médico ve cuánto cobrar
