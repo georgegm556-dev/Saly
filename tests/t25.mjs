@@ -25,10 +25,15 @@ await T(()=>{const d=__T.doctores[0];d.verificado=true;d.tarjeta_ok=true;d.ident
 await p.goto('https://app.test/');await esc(1300);
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(900);
 out.card=await T(()=>!!document.querySelector('#misEbooks [data-act=ebNuevo]')); ok(out.card,'el médico no ve "Subir un e-book"');
+await p.locator('#misEbooks').scrollIntoViewIfNeeded();await foto('eb-0-vacio');
 await p.click('[data-act=ebNuevo]');await esc(400);
 await p.fill('#eb-titulo','Guía para dormir mejor');await p.fill('#eb-desc','Hábitos sencillos para dormir mejor, explicados por una médica, con plan de 14 días.');
 await p.fill('#eb-precio','149');await p.setInputFiles('#eb-pdf',pdfTmp);
+out.gana=await T(()=>document.getElementById('ebGana')?.textContent); ok(/\$104/.test(out.gana||''),'no muestra cuánto gana por venta ($104 de $149)');
+out.prev=await T(()=>document.getElementById('ebPrev')?.textContent); ok(/Guía para dormir mejor/.test(out.prev||''),'la vista previa no muestra el título');
+out.drop=await T(()=>document.getElementById('dropPdfT')?.textContent); ok(/\.pdf$/.test(out.drop||''),'no muestra el PDF elegido');
 await foto('eb-1-form');
+await p.evaluate(()=>document.getElementById('dropImg').scrollIntoView({block:'end'}));await foto('eb-1b-form-abajo');
 await p.click('[data-act=ebGuardar]');await esc(1200);
 out.estado=await T(()=>document.querySelector('#misEbooks .tag')?.textContent); ok(out.estado==='En revisión','el e-book no queda "En revisión"');
 await foto('eb-2-mis');

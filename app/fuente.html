@@ -392,6 +392,47 @@ textarea.input{min-height:84px;resize:vertical}
 .eb-info b{font-size:.92rem;line-height:1.25}
 .eb-precio{margin-top:2px}
 .pack-covers{display:flex;gap:8px}
+/* Mis e-books (médico) */
+.meb-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--brand-soft),color-mix(in srgb,var(--brand-soft) 40%,var(--surface)))}
+.meb-pila{position:relative;width:96px;height:118px;flex:none}
+.meb-pila .cover{position:absolute;width:74px;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.meb-pila .cover b{font-size:.62rem}.meb-pila .cover small,.meb-pila .cover .cover-marca{display:none}.meb-pila .cover .cover-tipo{font-size:.46rem}
+.meb-pila .cover:nth-child(1){left:0;top:12px;transform:rotate(-9deg)}
+.meb-pila .cover:nth-child(2){left:22px;top:6px;transform:rotate(4deg)}
+.meb-pila .cover:nth-child(3){left:12px;top:0;transform:rotate(-1deg)}
+.meb-hero h4{font-family:var(--f-display);font-size:1.15rem;line-height:1.2;margin:0}
+.meb-pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;counter-reset:paso}
+.meb-pasos div{display:grid;gap:4px;align-content:start;padding:10px;border-radius:12px;background:var(--surface-2);font-size:.8125rem;line-height:1.3}
+.meb-pasos div::before{counter-increment:paso;content:counter(paso);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:.75rem}
+.meb-gan{display:grid;justify-items:end;line-height:1.1}
+.meb-gan b{font-family:var(--f-display);font-size:1.5rem}
+.meb-item{display:flex;gap:12px;align-items:center;width:100%;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;cursor:pointer}
+.meb-item:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.meb-item .cover.mini{width:44px}
+.tag.warn{background:#FFE7D6;color:#8A3B00}
+/* Formulario del e-book */
+.ebf-prev{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--surface-2)}
+.ebf-prev .cover{width:104px}
+.ebf-prev .cover-img img{width:100%;height:100%;object-fit:cover}
+.ebf-sec{font-size:.8125rem;font-weight:700;color:var(--brand);margin:8px 0 -4px;padding-top:10px;border-top:1px solid var(--line)}
+.ebf-prev+.ebf-sec{border-top:0;padding-top:0}
+.ebf-temas{display:flex;flex-wrap:wrap;gap:8px}
+.ebf-temas label{cursor:pointer}
+.ebf-temas input{position:absolute;opacity:0;pointer-events:none}
+.ebf-temas span{display:inline-flex;padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:.875rem;font-weight:600;color:var(--ink)}
+.ebf-temas input:checked+span{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--c)}
+.ebf-temas input:focus-visible+span{outline:3px solid var(--brand);outline-offset:2px}
+.ebf-precio{position:relative}
+.ebf-precio::before{content:"$";position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600}
+.ebf-precio input{padding-left:28px}
+.ebf-gana{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);font-size:.875rem}
+.ebf-gana b{font-size:1.05rem}
+.drop{display:flex;gap:12px;align-items:center;padding:14px;border:1.5px dashed color-mix(in srgb,var(--brand) 45%,var(--line));border-radius:14px;background:var(--surface);cursor:pointer}
+.drop:hover,.drop:focus-within{border-style:solid;border-color:var(--brand)}
+.drop.lleno{border-style:solid;border-color:var(--brand);background:color-mix(in srgb,var(--brand-soft) 50%,var(--surface))}
+.drop-ic{width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.drop-ic svg{width:22px;height:22px}
+.drop b{display:block}
 .art{display:flex;align-items:center;gap:12px;text-align:left;width:100%;position:relative;overflow:hidden;padding-left:18px}
 .art-bar{position:absolute;left:0;top:0;bottom:0;width:5px}
 .indice{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;counter-reset:cap}
@@ -2556,32 +2597,66 @@ function misEbooksHTML(){
   if(!S.sb||!S.miDoc) return '';
   if(S.misEbooks===undefined&&!S.misEbooksErr){setTimeout(cargarMisEbooks,0)}
   if(S.misEbooksErr) return '';
-  const d=S.miDoc, L=S.misEbooks||[], listo=d.verificado&&d.identidadOk!==false;
-  const total=L.reduce((a,e)=>a+Number(e.ganado||0),0);
-  return `<div class="card elev stack" id="misEbooks" style="gap:12px"><div class="section-head"><h3>Mis e-books</h3>${L.length?`<span class="small muted">${money(total.toFixed(0))} ganados</span>`:''}</div>
-    <p class="small muted">Publica tus guías en PDF y gana el <b>70%</b> del precio de cada venta, aunque el paciente use un descuento (ese lo paga Saly). Saly se encarga del cobro, la tienda y la entrega; tus ganancias entran a tu estado de cuenta cada mes.</p>
-    ${L.map(e=>`<div class="row between wrap" style="gap:10px;align-items:flex-start"><span style="min-width:0;flex:1"><b>${esc(e.titulo)}</b><span class="small muted" style="display:block">${money(e.precio)} · ${e.ventas} venta(s) · ${money(Number(e.ganado||0).toFixed(0))} para ti</span>${e.nota?`<span class="small" style="display:block;color:var(--danger)">${esc(e.nota)}</span>`:''}</span>
-      <span class="row" style="gap:6px;align-items:center"><span class="tag ${EST_EB[e.estado][1]}">${EST_EB[e.estado][0]}</span><button class="link small" data-act="ebEditar" data-v="${e.id}">Editar</button></span></div>`).join('')}
-    ${listo?`<button class="btn btn-primary btn-sm" data-act="ebNuevo" style="align-self:flex-start">Subir un e-book</button>`:`<p class="small muted">${I.lock} Podrás publicar cuando tu cédula y tu identidad estén confirmadas.</p>`}
-  </div>`;
+  const d=S.miDoc, L=S.misEbooks||[], listo=d.verificado&&d.identidadOk!==false, autor=d.nombre||'';
+  const total=L.reduce((a,e)=>a+Number(e.ganado||0),0), ventas=L.reduce((a,e)=>a+Number(e.ventas||0),0);
+  const ejemplo=[{titulo:'Tu guía de alimentación',tema:'nutricion'},{titulo:'Programa de 8 semanas',tema:'fitness'},{titulo:'Guía para pacientes',tema:'clinica'}];
+  const cta=listo?`<button class="btn ${L.length?'btn-ghost':'btn-primary'} btn-block" data-act="ebNuevo">${L.length?'+ Crear otro e-book':'Crear mi e-book'}</button>`
+    :`<p class="small muted">${I.lock} Podrás publicar cuando tu cédula y tu identidad estén confirmadas.</p>`;
+  if(!L.length) return `<div class="card elev stack" id="misEbooks" style="gap:14px"><h3>Mis e-books</h3>
+    <div class="meb-hero"><div class="meb-pila" aria-hidden="true">${ejemplo.map(x=>portadaMed({...x,autor})).join('')}</div>
+      <div class="stack" style="gap:6px;min-width:0"><h4>Convierte lo que sabes en un e&#8209;book</h4><p class="small">Ganas el <b>70%</b> de cada venta. Saly cobra, lo vende y lo entrega.</p></div></div>
+    <div class="meb-pasos"><div><b>Súbelo</b><span class="muted">En PDF, de Word, Canva o Docs</span></div><div><b>Lo revisamos</b><span class="muted">En pocos días</span></div><div><b>Ganas</b><span class="muted">Cada mes, en tu estado de cuenta</span></div></div>
+    <p class="small muted">Ejemplo: a $149, con 20 ventas ganas <b>${money(Math.round(149*0.7*20))}</b>. Si el paciente usa un descuento, ese lo paga Saly.</p>
+    ${cta}</div>`;
+  return `<div class="card elev stack" id="misEbooks" style="gap:12px"><div class="row between" style="gap:12px;align-items:flex-start"><div style="min-width:0"><h3>Mis e-books</h3><p class="small muted">${L.length} ${L.length===1?'e-book':'e-books'} · ${ventas} ${ventas===1?'venta':'ventas'}</p></div>
+      <div class="meb-gan"><b class="num">${money(total.toFixed(0))}</b><span class="small muted">ganados</span></div></div>
+    <div class="stack" style="gap:8px">${L.map(e=>`<button class="meb-item" data-act="ebEditar" data-v="${e.id}" aria-label="Editar ${esc(e.titulo)}">${portadaMed({...e,autor},'mini')}
+      <span style="min-width:0;flex:1"><b style="display:block">${esc(e.titulo)}</b><span class="small muted">${money(e.precio)} · ${e.ventas} ${Number(e.ventas)===1?'venta':'ventas'} · ${money(Number(e.ganado||0).toFixed(0))} para ti</span>
+        ${e.nota?`<span class="small" style="display:block;color:var(--danger);margin-top:2px">${esc(e.nota)}</span>`:''}</span>
+      <span class="tag ${EST_EB[e.estado][1]}">${EST_EB[e.estado][0]}</span></button>`).join('')}</div>
+    <p class="small muted">Ganas el 70% del precio de cada venta, aunque el paciente use un descuento (ese lo paga Saly). Tus ganancias entran a tu estado de cuenta cada mes.</p>
+    ${cta}</div>`;
 }
 function sheetEbookForm(s){
   const e=s.id?(S.misEbooks||[]).find(x=>x.id===s.id):null; const v=k=>esc(s[k]!==undefined?s[k]:e?e[k]:'');
-  return sheetFrame(e?'Editar e-book':'Subir un e-book',`<form class="stack" id="ebForm" onsubmit="return false" style="gap:12px">
+  const tema=s.tema||(e&&e.tema)||SALUD_CATS[0].id, pdfIc=I.doc||'', imgIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
+  setTimeout(ebPrev,0);
+  return sheetFrame(e?'Editar e-book':'Crear mi e-book',`<form class="stack" id="ebForm" onsubmit="return false" oninput="ebPrev()" onchange="ebPrev()" style="gap:12px">
+    <div class="ebf-prev" id="ebPrev" aria-live="polite"></div>
+    <p class="ebf-sec">Tu e-book</p>
     <div class="field"><label for="eb-titulo">Título</label><input class="input" id="eb-titulo" maxlength="90" value="${v('titulo')}" placeholder="Ej. Guía para controlar el asma en niños"></div>
-    <div class="field"><label for="eb-desc">De qué trata</label><textarea class="input" id="eb-desc" rows="4" maxlength="900" placeholder="Para quién es, qué aprenderá y qué incluye.">${v('descripcion')}</textarea></div>
-    <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="eb-tema">Tema</label><select class="input" id="eb-tema">${SALUD_CATS.map(c=>`<option value="${c.id}" ${(s.tema||e&&e.tema)===c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select></div>
-      <div class="field" style="width:120px"><label for="eb-precio">Precio (MXN)</label><input class="input num" id="eb-precio" type="number" min="29" max="1999" step="1" value="${v('precio')||149}"></div></div>
-    <div class="field"><label for="eb-pags">Páginas (opcional)</label><input class="input num" id="eb-pags" type="number" min="1" max="2000" value="${v('paginas')}"></div>
-    <div class="field"><label for="eb-pdf">Tu e-book en PDF ${e?'(solo si quieres reemplazarlo)':''}</label><input class="input" id="eb-pdf" type="file" accept="application/pdf"><span class="small muted">Máximo 30 MB. Puedes hacerlo en Word, Canva o Google Docs y guardarlo como PDF.</span></div>
-    <div class="field"><label for="eb-portada">Portada (opcional)</label><input class="input" id="eb-portada" type="file" accept="image/jpeg,image/png,image/webp"><span class="small muted">Si no subes una, Saly le pone una portada con el diseño de la app.</span></div>
+    <div class="field"><label for="eb-desc">De qué trata</label><textarea class="input" id="eb-desc" rows="3" maxlength="900" placeholder="Para quién es, qué aprenderá y qué incluye.">${v('descripcion')}</textarea></div>
+    <div class="field"><span id="eb-tema-l" style="font-weight:600">Tema</span><div class="ebf-temas" role="radiogroup" aria-labelledby="eb-tema-l">${SALUD_CATS.map(c=>`<label style="--c:${c.c}"><input type="radio" name="eb-tema" value="${c.id}" ${tema===c.id?'checked':''}><span>${esc(c.n)}</span></label>`).join('')}</div></div>
+    <p class="ebf-sec">Precio</p>
+    <div class="row" style="gap:10px;align-items:flex-end"><div class="field" style="flex:1"><label for="eb-precio">Precio al público (MXN)</label><div class="ebf-precio"><input class="input num" id="eb-precio" type="number" min="29" max="1999" step="1" inputmode="numeric" value="${v('precio')||149}"></div></div>
+      <div class="field" style="width:112px"><label for="eb-pags">Páginas</label><input class="input num" id="eb-pags" type="number" min="1" max="2000" inputmode="numeric" placeholder="Opcional" value="${v('paginas')}"></div></div>
+    <div class="ebf-gana" id="ebGana"></div>
+    <p class="ebf-sec">Archivos</p>
+    <label class="drop" for="eb-pdf" id="dropPdf"><span class="drop-ic">${pdfIc}</span><span style="min-width:0;flex:1"><b id="dropPdfT">${e?'Reemplazar el PDF (opcional)':'Elige tu PDF'}</b><span class="small muted" id="dropPdfS">Máximo 30 MB. Hecho en Word, Canva o Google Docs y guardado como PDF.</span></span><input class="sr-only" id="eb-pdf" type="file" accept="application/pdf"></label>
+    <label class="drop" for="eb-portada" id="dropImg"><span class="drop-ic">${imgIc}</span><span style="min-width:0;flex:1"><b id="dropImgT">Portada (opcional)</b><span class="small muted" id="dropImgS">JPG o PNG, máximo 3 MB. Si no subes una, usamos la de arriba.</span></span><input class="sr-only" id="eb-portada" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <p class="small muted">Antes de publicarlo lo revisamos: que sea tuyo, que no prometa curas y que la información sea responsable. Cada copia vendida lleva el nombre del comprador.</p>
     <p class="err" id="eb-err" hidden></p>
   </form>`,`${e&&e.estado!=='retirado'?`<button class="btn btn-ghost" data-act="ebRetirar" data-v="${e.id}">Retirar</button>`:''}<button class="btn btn-primary" style="flex:1" data-act="ebGuardar">${e&&e.estado==='publicado'?'Guardar y enviar a revisión':'Enviar a revisión'}</button>`)}
+// Vista previa en vivo: portada, cómo se ve en la tienda y cuánto gana por venta.
+function ebPrev(){
+  const g=id=>document.getElementById(id), box=g('ebPrev'); if(!box) return;
+  const tit=(g('eb-titulo').value||'').trim()||'Título de tu e-book', tema=(document.querySelector('input[name=eb-tema]:checked')||{}).value||SALUD_CATS[0].id;
+  const precio=Math.round(Number(g('eb-precio').value)||0), ok=precio>=29&&precio<=1999, img=g('eb-portada').files[0], pdf=g('eb-pdf').files[0];
+  const s=S.sheet||{}; if(img){if(s._imgF!==img){if(s._imgU) URL.revokeObjectURL(s._imgU); s._imgU=URL.createObjectURL(img); s._imgF=img}} else if(s._imgU){URL.revokeObjectURL(s._imgU); s._imgU=null; s._imgF=null}
+  const e=s.id?(S.misEbooks||[]).find(x=>x.id===s.id):null, cat=SALUD_CATS.find(c=>c.id===tema);
+  const portada=s._imgU?`<div class="cover cover-img" aria-hidden="true"><img src="${s._imgU}" alt=""></div>`:portadaMed({titulo:tit,tema,autor:S.miDoc&&S.miDoc.nombre,portada_url:!img&&e?e.portada_url:null});
+  box.innerHTML=`${portada}<div class="stack" style="gap:4px;min-width:0"><span class="small muted">Así se verá en la tienda</span>
+    ${cat?`<span class="tag" style="align-self:flex-start;background:color-mix(in srgb,${cat.c} 14%,transparent);color:${cat.c}">${esc(cat.n)}</span>`:''}
+    <b style="line-height:1.25">${esc(tit)}</b><span class="small muted">${esc(S.miDoc&&S.miDoc.nombre||'')}</span><b class="num">${ok?money(precio):'—'}</b></div>`;
+  g('ebGana').innerHTML=ok?`<span>Ganas por cada venta (70%)</span><b class="num">${money(Math.round(precio*0.7))}</b>`:`<span>El precio va de $29 a $1,999.</span>`;
+  const kb=f=>f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(f.size/1024))+' KB';
+  g('dropPdf').classList.toggle('lleno',!!pdf); g('dropPdfT').textContent=pdf?pdf.name:(e?'Reemplazar el PDF (opcional)':'Elige tu PDF'); g('dropPdfS').textContent=pdf?`${kb(pdf)} · toca para cambiarlo`:'Máximo 30 MB. Hecho en Word, Canva o Google Docs y guardado como PDF.';
+  g('dropImg').classList.toggle('lleno',!!img); g('dropImgT').textContent=img?img.name:'Portada (opcional)'; g('dropImgS').textContent=img?`${kb(img)} · toca para cambiarla`:'JPG o PNG, máximo 3 MB. Si no subes una, usamos la de arriba.';
+}
 async function guardarEbook(btn){
   const s=S.sheet, e=s.id?(S.misEbooks||[]).find(x=>x.id===s.id):null, g=id=>document.getElementById(id);
   const err=m=>{const x=g('eb-err'); x.textContent=m; x.hidden=false; btn.disabled=false; btn.textContent=e&&e.estado==='publicado'?'Guardar y enviar a revisión':'Enviar a revisión'};
-  const titulo=g('eb-titulo').value.trim(), desc=g('eb-desc').value.trim(), tema=g('eb-tema').value, precio=Math.round(Number(g('eb-precio').value)), pags=g('eb-pags').value?Math.round(Number(g('eb-pags').value)):null;
+  const titulo=g('eb-titulo').value.trim(), desc=g('eb-desc').value.trim(), tema=(document.querySelector('input[name=eb-tema]:checked')||{}).value||SALUD_CATS[0].id, precio=Math.round(Number(g('eb-precio').value)), pags=g('eb-pags').value?Math.round(Number(g('eb-pags').value)):null;
   const pdf=g('eb-pdf').files[0], img=g('eb-portada').files[0];
   if(titulo.length<4) return err('Escribe un título (mínimo 4 letras).');
   if(desc.length<20) return err('Cuenta de qué trata (mínimo 20 letras).');
