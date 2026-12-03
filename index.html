@@ -1306,7 +1306,8 @@ function SupabaseStore(sb,user){
       if(error){if(['horario_ocupado','no_medico'].includes(error.message)||error.code==='42501') return false; throw error} return true},
     async release(key){const m=/_(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})$/.exec(key); if(!m) return;
       const {error}=await sb.rpc('liberar_bloqueo',{p_fecha:m[1],p_hora:m[2]+':'+m[3]}); await refetch('ocupados'); if(error) throw error},
-    async addResena(r){chk(await safe(x=>sb.from('resenas').insert(x),toSnake(r)));await refetch('resenas')},
+    // La fecha y el autor los pone el servidor: solo se mandan las columnas que el paciente puede escribir.
+    async addResena(r){const {fecha,...x}=r; chk(await safe(y=>sb.from('resenas').insert(y),toSnake(x)));await refetch('resenas')},
     async responder(id,texto){const d=chk(await sb.from('resenas').update({respuesta:texto,respondida:new Date().toISOString()}).eq('id',id).select('id'));if(!d||!d.length) throw {code:'no_medico'};await refetch('resenas')},
     async borrarTodo(){
       if(S.perfil&&S.perfil.stripeSubscriptionId){await llamarPagos({accion:'cancelar'})}
@@ -3589,7 +3590,7 @@ document.addEventListener('click',async e=>{
     case 'opinar': openSheet({type:'opinar',citaId:v,estrellas:0,texto:''}); break;
     case 'estrella': S.sheet.texto=$('#r-txt').value; S.sheet.estrellas=Number(v); renderSheet(); break;
     case 'cat': {const [k,n]=v.split('|'); S.sheet.texto=$('#r-txt').value; S.sheet[k]=Number(n); renderSheet(); break}
-    case 'publicarResena': {const s=S.sheet; const c=S.citas.find(x=>x.id===s.citaId); try{await ST.addResena({doctorId:c.doctorId,citaId:c.id,estrellas:s.estrellas,puntualidad:s.puntualidad||null,trato:s.trato||null,instalaciones:s.instalaciones||null,texto:$('#r-txt').value.trim().slice(0,400),fecha:hoy()}); closeSheet(); toast('¡Gracias! Tu opinión ya está publicada.')}catch(err){toast('No se pudo publicar. Inténtalo de nuevo.')} break}
+    case 'publicarResena': {const s=S.sheet; const c=S.citas.find(x=>x.id===s.citaId); try{await ST.addResena({doctorId:c.doctorId,citaId:c.id,estrellas:s.estrellas,puntualidad:s.puntualidad||null,trato:s.trato||null,instalaciones:s.instalaciones||null,texto:$('#r-txt').value.trim().slice(0,400),fecha:hoy()}); closeSheet(); toast('¡Gracias! Tu opinión ya está publicada.')}catch(err){console.error('publicarResena',err); toast('No se pudo publicar. Inténtalo de nuevo.')} break}
     case 'plan': if(!ventaOn()){toast('Las membresías abrirán pronto.');break} if(!pedirCuenta('Crea tu cuenta para activar tu membresía.',{tab:'membresia',sheet:{type:'plan',plan:v}}))break; openSheet({type:'plan',plan:v}); break;
     case 'portalPago': try{t.disabled=true;const r=await llamarPagos({accion:'portal'});if(r.url) location.href=r.url}catch(err){toast(err.message)}finally{t.disabled=false} break;
     case 'activarPlan': if(conStripe()){const sh=S.sheet;sh.busy=true;sh.error='';renderSheet();

@@ -10,7 +10,9 @@ function Q(t){let filters=[],op='select',payload=null,single=false,maybe=false;
  insert(p){op='insert';payload=p;return q},upsert(p){op='upsert';payload=p;return q},update(p){op='update';payload=p;return q},delete(){op='delete';return q},
  then(res,rej){try{res(run())}catch(e){rej(e)}}};
  function run(){const m=r=>filters.every(f=>f(r));let out;
-  if(op==='insert'){const p={...payload};if(t!=='perfiles'&&!p.id)p.id=Math.random().toString(36).slice(2);if(T[t].some(r=>r.id===p.id))return{error:{code:'23505',message:'dup'}};if(t!=='perfiles')p.user_id=sess.user.id;if(t==='doctores'){p.verificado=false;p.tarjeta_ok=false;p.suspendido=false}T[t].push(p);out={data:single?{id:p.id}:[p],error:null}}
+  if(op==='insert'){const p={...payload};
+   // Igual que el servidor real: en reseñas solo se pueden escribir estas columnas (actualización 7).
+   if(t==='resenas'){const ok=['doctor_id','cita_id','estrellas','texto','puntualidad','trato','instalaciones'];const mala=Object.keys(p).find(k=>!ok.includes(k));if(mala)return{data:null,error:{code:'42501',message:'permission denied for table resenas ('+mala+')'}}}if(t!=='perfiles'&&!p.id)p.id=Math.random().toString(36).slice(2);if(T[t].some(r=>r.id===p.id))return{error:{code:'23505',message:'dup'}};if(t!=='perfiles')p.user_id=sess.user.id;if(t==='doctores'){p.verificado=false;p.tarjeta_ok=false;p.suspendido=false}T[t].push(p);out={data:single?{id:p.id}:[p],error:null}}
   else if(op==='upsert'){const i=T[t].findIndex(r=>r.id===payload.id);if(i>=0)T[t][i]={...T[t][i],...payload};else T[t].push({...payload});out={data:null,error:null}}
   else if(op==='update'){T[t].filter(m).forEach(r=>Object.assign(r,payload));out={data:[],error:null}}
   else if(op==='delete'){T[t]=T[t].filter(r=>!m(r));out={data:null,error:null}}
