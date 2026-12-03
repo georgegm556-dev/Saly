@@ -716,7 +716,7 @@ svg.chev{width:18px;height:18px;flex:none;color:var(--muted)}
   .filtros-lado .chip{font-size:.84rem;padding:6px 11px}
   .filtros-lado .filters{flex-wrap:wrap;overflow:visible}
   .filtros-lado .filters select{flex:1 1 100%;width:100%;border-radius:12px}
-  #results{display:flex;flex-direction:column;gap:16px}
+  #results{display:flex;flex-direction:column;gap:16px;align-items:stretch}
   #results .doc{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:28px;padding:22px}
   #results .doc-hit{grid-column:1;grid-row:1}
   #results .doc .fav-btn{top:22px;right:calc(22px + 400px + 28px)}
@@ -873,6 +873,69 @@ nav button[aria-current="page"] .nav-ic svg{animation:pop .35s var(--ease-pop)}
 .brand .logo-full{height:30px;width:auto!important}
 :root[data-theme="dark"] .logo-full{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 259 96%22%3E%3Cpath d=%22M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z%22 fill=%22%235FD3C6%22/%3E%3Cpolyline points=%2231 44 44 57 69 32%22 fill=%22none%22 stroke=%22%230E2A30%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cg transform=%22translate%28101.54 67%29 scale%280.082%29%22 fill=%22%23ffffff%22%3E%3Cpath d=%22M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z%22/%3E%3C/g%3E%3C/svg%3E")}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-full{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 259 96%22%3E%3Cpath d=%22M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z%22 fill=%22%235FD3C6%22/%3E%3Cpolyline points=%2231 44 44 57 69 32%22 fill=%22none%22 stroke=%22%230E2A30%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cg transform=%22translate%28101.54 67%29 scale%280.082%29%22 fill=%22%23ffffff%22%3E%3Cpath d=%22M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z%22/%3E%3C/g%3E%3C/svg%3E")}}
+/* ===== Revisión de detalle (dic 2026) ===== */
+:root{--orange:#8A3B00;--orange-soft:#FFE7D6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--orange:#F6A869;--orange-soft:#3A2414}}
+:root[data-theme="dark"]{--orange:#F6A869;--orange-soft:#3A2414}
+.tag.warn{background:var(--orange-soft);color:var(--orange)}
+.rate button{color:color-mix(in srgb,var(--muted) 38%,var(--surface))}
+.stack>.tag,.eb-info>.tag{align-self:flex-start}
+.section-head>:last-child:not(:first-child){flex:none;white-space:nowrap}
+.pack .row>.tag{flex:none;white-space:nowrap}
+/* Sellos de confianza: en celular, lista compacta */
+@media (max-width:560px){
+  .trust{grid-template-columns:1fr;gap:0;padding:2px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+  .trust div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:1px;align-items:start;padding:11px 0;border:0;border-radius:0;background:none;font-size:.8rem}
+  .trust div+div{border-top:1px solid var(--line)}
+  .trust div>.trust-ic{grid-row:span 2;width:34px;height:34px;border-radius:10px}
+  .trust .trust-ic svg{width:18px;height:18px}
+}
+/* Guardar cambios a la mano mientras el médico edita su perfil */
+#dForm.sucio>button[type=submit]{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 10px 26px color-mix(in srgb,var(--brand) 35%,transparent)}
+/* Contraseña: ver u ocultar */
+.pass-box{position:relative}
+.pass-box .input{padding-right:50px}
+.pass-ver{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:38px;border:0;border-radius:10px;background:none;color:var(--muted);display:grid;place-items:center}
+.pass-ver svg{width:20px;height:20px}
+.pass-ver:hover{color:var(--ink)}
+/* Reprogramar: tu horario actual */
+.slot.actual{text-decoration:none;opacity:1;border:1.5px dashed var(--brand);background:var(--brand-soft);color:var(--brand-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:4px 0;cursor:default}
+.slot.actual small{font-size:.62rem;font-weight:600;opacity:.85}
+/* Plegable (Cómo se calcula) */
+.plegable>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}
+.plegable>summary::-webkit-details-marker{display:none}
+.plegable>summary>span{flex:1;min-width:0}
+.plegable>summary>svg.chev{transform:rotate(90deg);transition:transform .2s ease}
+.plegable[open]>summary>svg.chev{transform:rotate(-90deg)}
+.plegable .t{font-family:var(--f-display);font-weight:700;font-size:1rem;display:block;letter-spacing:-.01em}
+/* E-book recomendado dentro de un artículo: fila compacta */
+.eb-fila{display:flex;gap:12px;align-items:center;text-align:left;width:100%}
+.eb-fila .cover.mini{width:56px}
+.eb-fila .cover.mini b{font-size:.5rem}
+/* Vista previa de la portada en el formulario del e-book */
+.ebf-prev .cover b{font-size:.86rem}
+.ebf-prev .cover small{font-size:.6rem}
+/* Perfiles de demostración: aviso compacto */
+.demo-nota{flex-wrap:nowrap}
+.demo-nota>span{flex:1;min-width:0}
+.demo-nota>.btn{flex:none}
+/* Estado de cuenta: los montos nunca se parten ni se salen de la tarjeta */
+.kv-num{grid-template-columns:minmax(0,1fr) auto}
+.kv-num dd{white-space:nowrap}
+/* Cita: acciones y cómo llegar */
+.llegar{display:inline-flex;align-items:center;gap:4px;margin-top:6px;text-decoration:none;font-weight:600}
+.llegar svg{width:15px;height:15px}
+.cita-acc{display:flex;gap:8px;flex-wrap:wrap}
+.cita-acc>.btn{flex:1 1 auto;white-space:nowrap}
+/* Botón de sonido en la confirmación */
+.pts-card:focus{outline:none}
+.sonido-btn{display:inline-flex;align-items:center;gap:6px;margin-top:2px}
+.sonido-btn svg{width:16px;height:16px;flex:none}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  .nav .nav-ic:has(.badge-dot){margin-right:6px}
+  main[data-vista="medico"]>*{max-width:900px}
+  #dForm.sucio>button[type=submit]{bottom:20px}
+}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -1072,7 +1135,7 @@ const PROVEEDORES = [
   {id:'lab-cent', nombre:'Laboratorio Clínico Central', tipo:'Laboratorio', zona:'Condesa', km:2.2, horario:'Lun a dom · 6:30 a 14:00', servicios:['Perfil de lípidos','Glucosa y HbA1c','Prueba de embarazo','Perfil hormonal'], rango:'$150 – $1,800'}
 ];
 const PLANES = {
-  individual:{nombre:'Plus', precio:149, cupo:1, miembros:1, beneficios:['1 consulta de orientación al mes con médico general, por videollamada','Agenda preferente: reserva con especialistas hasta 60 días antes (sin membresía, 14)','Credencial digital con QR que el consultorio o laboratorio puede verificar','20% de descuento en todos los e-books','Descuentos en laboratorios e imagen']},
+  individual:{nombre:'Plus', precio:149, cupo:1, miembros:1, beneficios:['1 consulta de orientación al mes con médico general, por videollamada','Agenda preferente: reserva con especialistas hasta 60 días antes (sin membresía son 14)','Credencial digital con QR que el consultorio o laboratorio puede verificar','20% de descuento en todos los e-books','Descuentos en laboratorios e imagen']},
   familiar:{nombre:'Familiar', precio:399, cupo:2, miembros:4, beneficios:['Hasta 4 miembros','2 consultas de orientación al mes, compartidas','Agenda preferente: reserva hasta 60 días antes','Credencial digital con QR, con los miembros de tu familia','20% de descuento en todos los e-books','Descuentos en laboratorios e imagen']}
 };
 // Prueba de precio del plan Plus: cada persona ve siempre el mismo precio (grupo A $149, grupo B $199).
@@ -1086,7 +1149,7 @@ const PARENTESCOS = ['Cónyuge','Hijo/a','Madre/Padre','Hermano/a','Otro'];
 /* ============ Utilidades ============ */
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = n=>'$'+Number(n).toLocaleString('es-MX');
+const money = n=>{const v=Number(n); return '$'+v.toLocaleString('es-MX',Number.isFinite(v)&&!Number.isInteger(Math.round(v*100)/100)?{minimumFractionDigits:2,maximumFractionDigits:2}:undefined)};
 const pad = n=>String(n).padStart(2,'0');
 const ymd = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseYmd = s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -1492,7 +1555,7 @@ function puntosCardHTML(){const L=S.lealtad;
     <div class="pc-head">${moneda()}<div style="min-width:0;flex:1"><span class="small">Tus puntos Saly</span><b class="pc-num num" data-cuenta="${m.p}">${fmtPts(m.p)}</b>
       ${m.sig?`<span class="pc-bar" aria-hidden="true"><i style="width:${m.pct}%"></i></span><span class="small" style="display:block;margin-top:4px">Te faltan <b>${fmtPts(m.sig.puntos-m.p)}</b> para ${esc(m.sig.titulo)}</span>`:m.ya?'<span class="small" style="display:block;margin-top:4px"><b>¡Ya puedes canjear un premio!</b></span>':''}</div></div>
     ${caminoHTML(L)}
-    <div class="row between" style="gap:10px;align-items:center"><p class="small muted" style="flex:1;min-width:0">Ganas <b>${porConsulta()} puntos</b> por cada consulta que agendas en Saly y a la que asistes${ebVentaOn()?`, y <b>1 punto por cada $${Number(L.pesos_por_punto)||20}</b> que pagas en e-books`:''}. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
+    <div class="row wrap" style="gap:8px 12px;align-items:center"><p class="small muted" style="flex:1 1 250px;min-width:0">Ganas <b>${porConsulta()} puntos</b> por cada consulta que agendas en Saly y a la que asistes${ebVentaOn()?`, y <b>1 punto por cada $${Number(L.pesos_por_punto)||20}</b> que pagas en e-books`:''}. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
     <h3 style="margin-top:2px">Canjea tus puntos</h3><div class="premios">${premios}</div>
     ${cups.length?`<h3>Tus premios</h3><div class="list cupones">${cups.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':/^consulta/.test(u.tipo)?'Úsalo en una cita agendada en Saly, desde Mis citas':/^ebook/.test(u.tipo)?'Se aplica solo al comprar un e-book':'Muy pronto'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.estado==='reservado'?'<span class="tag">Aplicado</span>':'<span class="tag ok">Disponible</span>'}</div>`).join('')}</div>`:''}
     ${hist.length?`<details class="small"><summary><b>Movimientos</b></summary><div class="hist">${hist.map(h=>`<div><span style="min-width:0">${esc(h.texto)}<span class="muted" style="display:block">${esc(fechaCorta(h.fecha))}</span></span><span class="num ${h.puntos>0?'mas':'muted'}" style="white-space:nowrap">${h.puntos>0?'+':'−'}${fmtPts(Math.abs(h.puntos))}</span></div>`).join('')}</div></details>`:''}
@@ -1512,12 +1575,12 @@ function puntosGanados(n,L){
   const cols=['#F4B740','#FFD86B','var(--brand)','#FF7A8A','#7C6CF2'];
   const chispas=Array.from({length:14},(_,i)=>`<i class="pts-chispa" style="--a:${i*26}deg;--d:${58+(i*23%30)}px;--r:${(i*71%200)-100}deg;--c:${cols[i%5]};--t:${(i%4)*30}ms"></i>`).join('');
   const u=L.ultimo, w=document.createElement('div'); w.className='pts-pop'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','ptsT');
-  w.innerHTML=`<div class="pts-card"><div class="pts-escena">${chispas}${moneda()}</div>
+  w.innerHTML=`<div class="pts-card" tabindex="-1"><div class="pts-escena">${chispas}${moneda()}</div>
     <h2 id="ptsT">+<span class="num" id="ptsN">${sinMovimiento()?fmtPts(n):'0'}</span> puntos</h2>
     <p class="muted">${u&&u.tipo==='ebook'&&n===u.puntos?`Por tu e-book${u.ebook?` «${esc(u.ebook)}»`:''}.`:u&&u.doctor&&u.tipo!=='ebook'&&n<=porConsulta()?`Por tu consulta con ${esc(u.doctor)}.`:'Por tu actividad en Saly.'} Ahora tienes <b>${fmtPts(ptsDe(L))}</b> puntos.</p>
     ${(()=>{const m=metaPuntos(L); return m.ya?`<p class="small"><b>¡Ya puedes canjear ${esc(m.ya.titulo)}!</b></p>`:m.sig?`<p class="small muted">Te faltan ${fmtPts(m.sig.puntos-m.p)} para ${esc(m.sig.titulo)}.</p>`:''})()}
     <button class="btn btn-primary btn-block" data-act="verPuntos">Ver mis puntos</button><button class="btn btn-ghost btn-block" data-act="ptsCerrar">Seguir</button></div>`;
-  document.body.appendChild(w); w.querySelector('[data-act=verPuntos]').focus({preventScroll:true});
+  document.body.appendChild(w); w.querySelector('.pts-card').focus({preventScroll:true});
   setTimeout(()=>{tocarMoneda(); contarPuntos(document.getElementById('ptsN'),0,n,800)},sinMovimiento()?0:550);
   w.addEventListener('click',e=>{if(e.target===w) w.remove()});
 }
@@ -1676,6 +1739,7 @@ function animaSiCambia(soft){const k=(S.rol||'')+'|'+(S.pantalla||'')+'|'+S.tab;
 function render(soft){
   if(!S.ready) return;
   const v=$('#view'); renderCuentaBtn(); renderPie();
+  v.dataset.vista=S.rol==='medico'&&S.miDoc&&!S.adminPanel?'medico':'';
   revisarAdmin();
   if(S.adminPanel&&S.admin){$('#nav').hidden=true; v.innerHTML=viewAdmin(); if(!soft) window.scrollTo(0,0); return}
   if(S.invPanel&&S.pantalla!=='auth'){$('#nav').hidden=true; v.innerHTML=viewInvitacion(); return}
@@ -1740,7 +1804,7 @@ function viewAuth(){
         <label class="rol ${a.rol==='medico'?'on':''}"><input type="radio" name="rol" value="medico" ${a.rol==='medico'?'checked':''}><span class="li-ic">${I.steth}</span><b>Soy médico</b><small>Recibo pacientes · sin mensualidad</small></label>
       </div></div>`:''}
       ${a.modo!=='nueva'?`<div class="field"><label for="a-mail">Correo electrónico</label><input class="input" id="a-mail" type="email" autocomplete="email" value="${esc(a.email||'')}" required></div>`:''}
-      ${a.modo!=='olvide'?`<div class="field"><label for="a-pass">${a.modo==='entrar'?'Tu contraseña de Saly':a.modo==='crear'?'Crea una contraseña para Saly':'Tu nueva contraseña de Saly'}</label><input class="input" id="a-pass" type="password" autocomplete="${a.modo==='entrar'?'current-password':'new-password'}" minlength="8" required${a.modo!=='crear'?'':' aria-describedby="a-pass-ayuda"'}>${a.modo!=='crear'?'':'<p class="small muted" id="a-pass-ayuda">Inventa una nueva, de al menos 8 caracteres. No es la contraseña de tu correo.</p>'}</div>`:''}
+      ${a.modo!=='olvide'?`<div class="field"><label for="a-pass">${a.modo==='entrar'?'Tu contraseña de Saly':a.modo==='crear'?'Crea una contraseña para Saly':'Tu nueva contraseña de Saly'}</label><div class="pass-box"><input class="input" id="a-pass" type="password" autocomplete="${a.modo==='entrar'?'current-password':'new-password'}" minlength="8" required${a.modo!=='crear'?'':' aria-describedby="a-pass-ayuda"'}><button type="button" class="pass-ver" data-act="verPass" aria-label="Mostrar contraseña" aria-pressed="false">${OJO.ver}</button></div>${a.modo!=='crear'?'':'<p class="small muted" id="a-pass-ayuda">Inventa una nueva, de al menos 8 caracteres. No es la contraseña de tu correo.</p>'}</div>`:''}
       <p class="err" id="a-err" ${a.err?'':'hidden'}>${esc(a.err||'')}</p>
       <button class="btn btn-primary btn-block" type="submit" ${a.busy?'disabled':''}>${a.busy?'Un momento…':t[1]}</button>
       ${a.modo==='entrar'?`<button type="button" class="link small" data-act="authModo" data-v="olvide">Olvidé mi contraseña</button>`:''}
@@ -1798,7 +1862,7 @@ function trustHTML(){
 /* ---------- Descubrir ---------- */
 // Orientación por síntoma: sugiere la especialidad, no diagnostica.
 const SINTOMAS=[
-  [/ortoped|traumatolog|fractura|hueso|esguince|torc|tobillo|rodilla|columna|lumbalgia|espalda baja|hombro|ligamento|menisco/,'Ortopedia y Traumatología'],
+  [/ortoped|traumatolog|fractura|hueso|esguince|torc|tobillo|rodilla|columna|lumbalgia|espalda|hombro|ligamento|menisco/,'Ortopedia y Traumatología'],
   [/ortodon|brackets|frenos|alineadores|dientes chuecos/,'Ortodoncia'],
   [/medico familiar|medicina familiar/,'Medicina Familiar'],
   [/botox|acido hialuronico|rellenos|estetic|rejuvenec/,'Medicina Estética'],
@@ -1818,7 +1882,7 @@ const SINTOMAS=[
   [/varices|venas|arañitas|aranitas|piernas hinchadas|circulacion/,'Angiología'],
   [/alergia|alergico|alergica|estornudo|urticaria|rinitis/,'Alergología'],
   [/artritis|articulacion|reuma|lupus|gota/,'Reumatología'],
-  [/rehabilitacion|lesion|esguince|contractura|fisio/,'Fisioterapia'],
+  [/rehabilitacion|lesion|esguince|contractura|fisio|cuello|torticolis/,'Fisioterapia'],
   [/adulto mayor|abuelo|abuela|demencia|alzheimer/,'Geriatría'],
   [/cancer|tumor|bolita|quimio/,'Oncología'],
   [/pecho|palpitacion|presion alta|hipertension|corazon|taquicardia|arritmia/,'Cardiología'],
@@ -1828,10 +1892,19 @@ const SINTOMAS=[
   [/diente|muela|encia|caries|dental|brackets|ortodonc|limpieza dental/,'Odontología'],
   [/ansiedad|depresi|triste|estres|insomnio|no duermo|panico|terapia|duelo|autoestima/,'Psicología'],
   [/bajar de peso|subir de peso|dieta|obesidad|nutrici|alimentacion|colesterol|triglicer/,'Nutrición'],
-  [/gripa|gripe|tos|fiebre|garganta|resfriado|dolor de cabeza|cansancio|chequeo|estomago|diarrea|infeccion|diabetes|azucar|presion|mareo|vomito/,'Medicina General']
+  [/\bojos?\b|\bvision\b|veo borroso|ver borroso|vista borrosa|conjuntivitis|catarata|glaucoma|carnosidad|orzuelo|lagrimeo/,'Oftalmología'],
+  [/\boidos?\b|\bnariz\b|sinusitis|amigdal|anginas|ronquera|afonia|vertigo|ronquido|\bronco\b|tabique/,'Otorrinolaringología'],
+  [/orinar|\borina\b|prostata|vejiga|vias urinarias|infeccion urinaria|ereccion|erectil|testicul|vasectomia/,'Urología'],
+  [/gastritis|reflujo|agruras|acidez|colitis|estrenimiento|inflamacion abdominal|higado|hepatitis|ulcera|endoscop|colonoscop/,'Gastroenterología'],
+  [/tiroides|hormona|resistencia a la insulina|prediabetes|osteoporosis/,'Endocrinología'],
+  [/migrana|convulsi|epilepsi|hormigueo|adormec|entumi|temblor|parkinson|esclerosis|neuropatia|perdida de memoria|dolor de cabeza (fuerte|frecuente|diario|cronico)/,'Neurología'],
+  [/bipolar|esquizofren|psiquiatr|antidepresivo|ataques? de panico|\btoc\b|obsesivo|tdah|deficit de atencion|adiccion|alcoholismo/,'Psiquiatría'],
+  [/\bvih\b|\bsida\b|infecciones recurrentes|tuberculosis|dengue|infectolog/,'Infectología'],
+  [/gripa|gripe|tos|fiebre|garganta|resfriado|cabeza|cansancio|chequeo|estomago|diarrea|infeccion|diabetes|azucar|presion|mareo|vomito|me siento mal|malestar/,'Medicina General']
 ];
 const URGENTE=/(dolor|duele|opresion|aprieta)\b.{0,30}\bpecho|falta de aire|me falta el aire|no puedo respirar|me desmaye|desmayo|convulsi|sangrado abundante|paralisis|cara chueca|no puedo hablar/;
 const CRISIS=/suicid|quitarme la vida|quiero morir|hacerme dano|lastimarme/;
+const OJO={ver:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',ocultar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 4.2-5.1"/><path d="M9.9 4.2A9.6 9.6 0 0 1 12 4c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="m2 2 20 20"/></svg>'};
 const sinAcentos=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function espPorSintoma(q){const t=sinAcentos(q).trim(); if(t.length<3) return [];
   const porNombre=t.length>=5?ESP_LISTA.filter(e=>{const r=sinAcentos(e).replace(/ y .*/,''); const ps=r.split(' '); const raiz=(ps[ps.length-1]==='general'?ps[0]:ps[ps.length-1]).slice(0,6); return raiz.length>=5&&t.split(/\s+/).some(w=>w.length>=5&&(w.startsWith(raiz)||raiz.startsWith(w.slice(0,6))))}):[];
@@ -1867,7 +1940,7 @@ function filtrarDoctores(){
 function proximosLibres(doc,n){const out=[];for(const f of proximosDias(diasAgenda())){for(const h of libresDe(doc,f)){out.push({fecha:f,hora:h});if(out.length>=n) return out}}return out}
 // En la app real (con base de datos) los perfiles de ejemplo no se pueden reservar: se avisa antes de elegir horario.
 const demoBloq=d=>!d.db&&S.store&&S.store.modo==='supabase';
-function demoNota(d){return `<div class="demo-nota"><span class="small"><b>Perfil de demostración.</b> Datos y horarios ficticios: no se puede reservar.</span><button class="btn btn-ghost btn-sm" data-act="doctor" data-v="${d.id}">Explorar ejemplo</button></div>`}
+function demoNota(d){return `<div class="demo-nota"><span class="small"><b>Perfil de ejemplo</b> · no se puede reservar</span><button class="btn btn-ghost btn-sm" data-act="doctor" data-v="${d.id}">Ver ejemplo</button></div>`}
 function docCard(d){
   const c=calif(d.id), libres=proximosLibres(d,4);
   const fav=(S.perfil.favoritos||[]).includes(d.id);
@@ -1882,7 +1955,7 @@ function docCard(d){
         <span class="doc-meta">${c?`<span><span class="stars">★ ${c.prom.toFixed(1)}</span> (${c.n})</span>`:''}<span>${esc(d.zona)}${d.km?` · ${d.km} km`:''}</span><span class="price num">${esc(servPrincipal(d).n)} · ${money(servPrincipal(d).p)}</span></span>
       </div>
     </div>
-    <div class="row wrap" style="gap:6px">${!demoBloq(d)&&libres.length&&libres[0].fecha===hoy()?'<span class="tag hoy"><i class="pulso" aria-hidden="true"></i>Disponible hoy</span>':''}${!d.db?'<span class="tag warn">Perfil de demostración</span>':''}${d.modos.includes('Videoconsulta')?`<span class="tag blue">${I.video} Videoconsulta</span>`:''}${d.seguros.slice(0,3).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
+    <div class="row wrap" style="gap:6px">${!demoBloq(d)&&libres.length&&libres[0].fecha===hoy()?'<span class="tag hoy"><i class="pulso" aria-hidden="true"></i>Disponible hoy</span>':''}${!d.db&&!demoBloq(d)?'<span class="tag warn">Perfil de demostración</span>':''}${d.modos.includes('Videoconsulta')?`<span class="tag blue">${I.video} Videoconsulta</span>`:''}${d.seguros.slice(0,3).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
     </button>
     ${demoBloq(d)?`<div class="doc-cal">${demoNota(d)}</div>`:docCalHTML(d)}
     <div class="doc-foot">${demoBloq(d)?demoNota(d):libres.length?`<span class="small muted">Próximos horarios</span><div class="quick">${libres.map(x=>`<button class="qslot num" data-act="rapido" data-v="${d.id}|${x.fecha}|${x.hora}"><small>${esc(relDia(x.fecha))}</small>${x.hora}</button>`).join('')}<button class="qslot more" data-act="doctor" data-v="${d.id}">Más<small>horarios</small></button></div>`:'<span class="small muted">Sin horarios en las próximas 2 semanas</span>'}</div>
@@ -1901,7 +1974,17 @@ function filtroModoHTML(){if(!S.f.modo) return '';
 function resultsHTML(){
   const r=filtrarDoctores(); const pre=avisoSintomas();
   if(!r.length&&S.f.esp&&S.f.esp!=='Todas'&&!allDocs().some(d=>!d.oculto&&d.esp===S.f.esp)) return pre+`<div class="card empty">${I.search}<h3>Muy pronto: ${esc(S.f.esp)}</h3><p class="muted small">Estamos sumando especialistas verificados en tu zona. Mientras tanto, un médico general puede orientarte y, si hace falta, canalizarte.</p><button class="btn btn-soft btn-sm" data-act="esp" data-v="Medicina General">Ver médicos generales</button></div>`;
-  if(!r.length) return pre+filtroModoHTML()+`<div class="card empty">${I.search}<h3>No encontramos profesionales con esos filtros</h3><p class="muted small">${S.f.fav&&!(S.perfil.favoritos||[]).length?'Aún no guardas favoritos. Toca el corazón en la tarjeta de un médico.':'Prueba con otra especialidad, otro día o quita algún filtro.'}</p><button class="btn btn-soft btn-sm" data-act="limpiar">Quitar filtros</button></div>`;
+  if(!r.length){
+    const t=S.f.q.trim(), sug=t?espPorSintoma(t):[], filtros=(S.f.esp&&S.f.esp!=='Todas')||S.f.seguro||S.f.modo||S.f.disp||S.f.precio||S.f.fav;
+    let h,p,b;
+    if(S.f.fav&&!(S.perfil.favoritos||[]).length){h='Aún no tienes favoritos';p='Toca el corazón en la tarjeta de un médico para guardarlo aquí.';b='<button class="btn btn-soft btn-sm" data-act="limpiar">Ver todos los médicos</button>'}
+    else if(S.f.disp==='hoy'){h='Ya no quedan horarios para hoy';p='Hay más opciones en los próximos días.';b='<button class="btn btn-soft btn-sm" data-act="disp" data-v="semana">Ver esta semana</button>'}
+    else if(t&&!filtros){h=sug.length?`Todavía no hay especialistas en ${sug.map(esc).join(' ni ')}`:`No encontramos “${esc(t)}”`;
+      p=sug.length?'Un médico general puede orientarte y, si hace falta, canalizarte con el especialista.':'Prueba con la especialidad o el nombre del médico. Si no sabes a quién acudir, un médico general te orienta.';
+      b='<button class="btn btn-soft btn-sm" data-act="verGenerales">Ver médicos generales</button><button class="btn btn-ghost btn-sm" data-act="limpiar">Borrar búsqueda</button>'}
+    else {h='No encontramos profesionales con esos filtros';p='Prueba con otra especialidad, otro día o quita algún filtro.';b='<button class="btn btn-soft btn-sm" data-act="limpiar">Quitar filtros</button>'}
+    return pre+filtroModoHTML()+`<div class="card empty">${I.search}<h3>${h}</h3><p class="muted small">${p}</p><div class="row wrap" style="gap:8px;justify-content:center">${b}</div></div>`;
+  }
   return pre+filtroModoHTML()+`<p class="muted small num">${r.length} ${r.length===1?'profesional disponible':'profesionales disponibles'}</p>`+r.map(docCard).join('');
 }
 /* ---------- Firma visual ---------- */
@@ -1970,7 +2053,7 @@ addEventListener('popstate',()=>{if(S._subPush&&SUBPAG.includes(S.tab)){S._subPu
 function viewServicios(){
   const tipos=['Todos','Laboratorio','Imagen diagnóstica','Hospital'];
   const t=S.sv.q.trim().toLowerCase();
-  const r=PROVEEDORES.filter(p=>(S.sv.tipo==='Todos'||p.tipo===S.sv.tipo)&&(!t||(p.nombre+' '+p.servicios.join(' ')+' '+p.zona).toLowerCase().includes(t)));
+  const r=PROVEEDORES.filter(p=>(S.sv.tipo==='Todos'||p.tipo===S.sv.tipo)&&(!t||(p.nombre+' '+p.servicios.join(' ')+' '+p.zona).toLowerCase().includes(t))).sort((a,b)=>(a.km??99)-(b.km??99));
   const miembro=!!S.perfil.plan;
   return `${volverHTML()}<section class="stack" style="gap:6px"><h1>Laboratorios y estudios</h1><p class="muted">Laboratorios, imagen y hospitales cerca de ti.</p></section>
   ${!ventaOn()?`<div class="note">${I.info}<span>Directorio informativo: precios aproximados publicados por cada lugar. Confirma costos y disponibilidad directamente con ellos.</span></div>`:miembro?`<div class="note">${I.info}<span>Como miembro tienes <b>15% de descuento</b>. Muestra tu credencial digital al llegar.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left">${I.info}<span>Con una membresía obtienes 15% de descuento en estudios. <b style="color:var(--blue)">Ver planes</b></span></button>`}
@@ -2033,11 +2116,10 @@ function citaCard(c){
   const puedeOpinar=!futura&&c.estado!=='cancelada'&&!yaOpino&&c.asistenciaMedico!=='no_asistio'&&atendida(c);   // misma regla que el servidor
   return `<article class="card elev cita">
     <div class="cita-when"><div class="cal"><span>${MESES[dt.getMonth()]}</span><b class="num">${dt.getDate()}</b></div>
-      <div style="min-width:0;flex:1"><h3>${esc(d.nombre)}</h3><p class="small muted">${esc(d.esp)}</p><p class="small"><b class="num">${esc(DIAS[dt.getDay()])} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p></div>
-      <span class="tag ${cls}">${lbl}</span></div>
+      <div style="min-width:0;flex:1"><h3>${esc(d.nombre)}</h3><p class="small muted">${esc(d.esp)}</p><p class="small"><b class="num">${esc(DIAS[dt.getDay()])} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><span class="tag ${cls}" style="margin-top:6px">${lbl}</span></div></div>
     <dl class="kv small">
       ${c.servicio?`<dt>Servicio</dt><dd>${esc(c.servicio)}</dd>`:''}<dt>Paciente</dt><dd>${esc(c.paciente)}</dd>
-      <dt>${c.modalidad==='Videoconsulta'?'Acceso':'Dirección'}</dt><dd>${c.modalidad==='Videoconsulta'?VIDEO_TXT:esc(d.dir?lugarCompleto(d):'')}</dd>
+      ${futura?`<dt>${c.modalidad==='Videoconsulta'?'Acceso':'Dirección'}</dt><dd>${c.modalidad==='Videoconsulta'?VIDEO_TXT:esc(d.dir?lugarCompleto(d):'')}${c.modalidad!=='Videoconsulta'&&d.dir?`<br><a class="link small llegar" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent([d.hospital,d.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">${I.pin} Cómo llegar</a>`:''}</dd>`:''}
       <dt>Pago</dt><dd>${pagoTxt(c)}</dd>
       <dt>Folio</dt><dd class="num">${esc(c.folio)}</dd>
     </dl>
@@ -2047,8 +2129,9 @@ function citaCard(c){
       ${c.estado!=='cancelada'?`<p class="small muted">${I.star.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')} Después de tu consulta podrás calificar a ${esc(d.nombre||'tu médico')} aquí.</p>`:''}
       ${S.store.modo!=='supabase'?`<button class="link small" data-act="simular" data-v="${c.id}" style="align-self:flex-start">Demo: marcar como atendida</button>`:''}`:
     (S.store.modo==='supabase'&&c.estado==='confirmada'&&!c.asistenciaPaciente&&citaTime(c)<=Date.now()&&Date.now()-citaTime(c)<7*864e5)?`<div class="card" style="background:var(--surface-2);border:0"><p class="small"><b>¿Asististe a esta consulta?</b> Nos ayuda a mantener la calidad del directorio.</p><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|asistio">Sí asistí</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|no_asistio">No asistí</button></div></div>`:
-    puedeOpinar?`<button class="btn btn-soft btn-sm" data-act="opinar" data-v="${c.id}">${I.star} Calificar consulta</button>`:
-    yaOpino?`<span class="small muted">Gracias, tu opinión ya está publicada.</span>`:''}
+    (()=>{const otra=docById(c.doctorId)&&!d.oculto&&!demoBloq(d);
+      const bts=(puedeOpinar?`<button class="btn btn-soft btn-sm" data-act="opinar" data-v="${c.id}">${I.star} Calificar</button>`:'')+(otra?`<button class="btn btn-ghost btn-sm" data-act="doctor" data-v="${esc(d.id)}">${I.cal} Agendar de nuevo</button>`:'');
+      return (yaOpino?'<span class="small muted">Gracias, tu opinión ya está publicada.</span>':'')+(bts?`<div class="cita-acc">${bts}</div>`:'')})()}
   </article>`;
 }
 function viewCitas(){
@@ -2152,7 +2235,7 @@ function viewPerfil(){
   if(esInvitado()){const sb=S.store.modo==='supabase';
     return `<section class="stack" style="gap:6px"><h1>Tu cuenta</h1><p class="muted">Explora sin cuenta. Entra cuando quieras agendar, guardar favoritos o activar tu membresía.</p></section>
     <div class="card elev stack"><button class="btn btn-primary btn-block" data-act="entrar">${sb?'Iniciar sesión':'Crear mi perfil'}</button>${sb?'<button class="btn btn-ghost btn-block" data-act="crearCuenta" data-v="paciente">Crear cuenta de paciente</button>':''}</div>
-    ${sb?`<div class="card elev row" style="gap:12px"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><div style="flex:1;min-width:0"><b>¿Eres médico?</b><p class="small muted">Recibe pacientes sin mensualidad. Solo 10% + IVA por consulta atendida.</p></div><button class="btn btn-soft btn-sm" data-act="crearCuenta" data-v="medico">Registrarme</button></div>`:`<div class="card elev list"><button data-act="portal"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>Portal médico</b><span class="small muted" style="display:block">Vista de demostración del lado del médico</span></span>${I.chev}</button></div>`}
+    ${sb?`<div class="card elev list"><button data-act="crearCuenta" data-v="medico"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>¿Eres médico? Regístrate</b><span class="small muted" style="display:block">Recibe pacientes sin mensualidad. Solo 10% + IVA por consulta atendida.</span></span>${I.chev}</button></div>`:`<div class="card elev list"><button data-act="portal"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>Portal médico</b><span class="small muted" style="display:block">Vista de demostración del lado del médico</span></span>${I.chev}</button></div>`}
     <div class="card elev list"><button data-act="aviso"><span class="li-ic">${I.shield}</span><span class="grow"><b>Privacidad y seguridad</b><span class="small muted" style="display:block">Aviso de privacidad y cómo protegemos tus datos</span></span>${I.chev}</button></div>`}
   const P=S.perfil; const ini=(P.nombre||'?').split(' ').map(x=>x[0]).slice(0,2).join('');
   return `<section class="row" style="gap:14px"><div class="avatar lg" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}</div><div style="min-width:0"><h1>${esc(P.nombre)}</h1><p class="muted small">${esc(P.email||P.telefono||'Completa tus datos de contacto')}</p>${P.plan?`<span class="tag ok" style="margin-top:4px">${esc(PLANES[P.plan].nombre)}</span>`:''}</div></section>
@@ -2162,16 +2245,16 @@ function viewPerfil(){
   <div class="perfil-grid"><div class="card elev list">
     <button data-act="editarPerfil"><span class="li-ic">${I.user}</span><span class="grow"><b>Mis datos</b><span class="small muted" style="display:block">Nombre, teléfono y correo</span></span>${I.chev}</button>
     <button data-act="seguros"><span class="li-ic">${I.umbrella}</span><span class="grow"><b>Mis seguros</b><span class="small muted" style="display:block">${P.seguros&&P.seguros.length?esc(P.seguros.join(', ')):'Agrega tu aseguradora'}</span></span>${I.chev}</button>
-    <button data-act="notif"><span class="li-ic">${I.bell}</span><span class="grow"><b>Notificaciones</b><span class="small muted" style="display:block">Recordatorios de citas</span></span>${I.chev}</button>
+    <button data-act="notif"><span class="li-ic">${I.bell}</span><span class="grow"><b>Notificaciones y sonidos</b><span class="small muted" style="display:block">Recordatorios de citas y sonidos</span></span>${I.chev}</button>
     <button data-act="tab" data-v="membresia"><span class="li-ic">${I.card}</span><span class="grow"><b>Membresía</b><span class="small muted" style="display:block">${P.plan?esc(PLANES[P.plan].nombre):'Sin plan activo'}</span></span>${I.chev}</button>
   </div>
   <div class="card elev list">
     <button data-act="aviso"><span class="li-ic">${I.shield}</span><span class="grow"><b>Privacidad y seguridad</b><span class="small muted" style="display:block">Aviso de privacidad y cómo protegemos tus datos</span></span>${I.chev}</button>
     <button data-act="borrar"><span class="li-ic" style="background:var(--danger-soft);color:var(--danger)">${I.trash}</span><span class="grow"><b>Eliminar mis datos</b><span class="small muted" style="display:block">Borra tu perfil, citas y membresía</span></span>${I.chev}</button>
   </div>
-  <div class="card elev list">
+  ${S.store.modo==='supabase'?'':`<div class="card elev list">
     <button data-act="portal"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>Portal médico</b><span class="small muted" style="display:block">¿Eres profesional de la salud? Gestiona tu agenda</span></span>${I.chev}</button>
-  </div></div>
+  </div>`}</div>
   ${S.store.modo==='supabase'?`<button class="btn btn-ghost btn-block" data-act="logout">Cerrar sesión</button>`:''}
   <p class="small muted">${S.store.modo==='supabase'?'Tu cuenta está protegida con contraseña y tus datos viajan cifrados. Nadie más puede ver tu perfil ni tus citas.':S.store.modo==='nube'?'Tus datos se sincronizan de forma privada con tu cuenta: nadie más puede ver tu perfil ni tus citas.':'Tus datos se guardan solo en este dispositivo.'}</p>`;
 }
@@ -2330,15 +2413,17 @@ function portada(e,cls=''){const c=catDe(e.cat).c;
 function ebookCard(e){const c=catDe(e.cat); const mio=tengo(e.id);
   return `<button class="eb-card" data-act="ebook" data-v="${e.id}">${portada(e)}
     <span class="eb-info"><span class="tag" style="background:color-mix(in srgb,${c.c} 14%,transparent);color:${c.c}">${esc(c.n)}</span>
-    <b>${esc(e.t)}</b><span class="small muted">${esc(TIPOS_EBOOK[e.tipo].n)} · ${e.pags} pág.</span>
+    <b>${esc(e.t)}</b><span class="small muted">${esc(TIPOS_EBOOK[e.tipo].n)} · ${e.pags}&nbsp;pág.</span>
     <span class="eb-precio">${mio?'<span class="tag ok">Comprado</span>':`${esMiembro()?`<s class="small muted">${money(e.precio)}</s> `:''}<b class="num">${money(precioFinal(e.precio))}</b>`}</span></span></button>`}
+function ebookFila(e){const c=catDe(e.cat); const mio=tengo(e.id);
+  return `<button class="card elev eb-fila" data-act="ebook" data-v="${e.id}">${portada(e,'mini')}<span class="stack" style="gap:2px;flex:1;min-width:0"><span class="small" style="color:${c.c};font-weight:600">${esc(c.n)}</span><b>${esc(e.t)}</b><span class="small muted">${esc(TIPOS_EBOOK[e.tipo].n)} · ${e.pags}&nbsp;pág. · ${mio?'Ya es tuyo':money(precioFinal(e.precio))}</span></span>${I.chev}</button>`}
 function filtrarSalud(){const {cat,target,q}=S.sal; const t=(q||'').trim().toLowerCase();
   const ok=x=>(cat==='todo'||x.cat===cat)&&(!t||(x.t+' '+(x.st||'')+' '+(x.desc||x.r||'')+' '+(x.target||[]).join(' ')).toLowerCase().includes(t));
   return {ebooks:EBOOKS.filter(e=>ok(e)&&(!target||e.target.includes(target))), arts:ARTICULOS.filter(a=>ok(a)&&!target)}}
 function viewSalud(){
   S.sal=S.sal||{cat:'todo',target:'',q:''}; const {ebooks,arts}=filtrarSalud(); const packs=S.sal.cat==='todo'&&!S.sal.target&&!S.sal.q;
   return `<section class="hero salud-hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p>Aprende a cuidarte</p><h1>Bienestar</h1><p>Artículos gratis, guías y programas para comer mejor, moverte más y sentirte bien.</p></div>
-    <div class="search" style="position:relative">${I.search}<input class="input" id="salq" type="search" placeholder="Ej. diabetes, ansiedad, rutina en casa" value="${esc(S.sal.q)}" aria-label="Buscar en salud y nutrición"></div></section>
+    <div class="search" style="position:relative">${I.search}<input class="input" id="salq" type="search" placeholder="Ej. diabetes, ansiedad, sueño" value="${esc(S.sal.q)}" aria-label="Buscar en salud y nutrición"></div></section>
   <div class="chips" role="group" aria-label="Tema"><button class="chip" data-act="salcat" data-v="todo" aria-pressed="${S.sal.cat==='todo'}">Todo</button>${SALUD_CATS.map(c=>`<button class="chip" data-act="salcat" data-v="${c.id}" aria-pressed="${S.sal.cat===c.id}">${esc(c.n)}</button>`).join('')}</div>
   <div class="filters"><select class="input ${S.sal.target?'on':''}" id="sal-target" aria-label="Para quién"><option value="">Para todos</option>${SALUD_TARGETS.map(x=>`<option ${S.sal.target===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
   ${!ventaOn()?'':esMiembro()?`<div class="note" style="background:var(--brand-soft)">${I.card.replace('<svg','<svg style="color:var(--brand)"')}<span>Como miembro tienes <b>${DESC_MIEMBRO*100}% de descuento</b> en todos los e-books y programas.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left;width:100%">${I.info}<span>Con una membresía tienes <b>${DESC_MIEMBRO*100}% de descuento</b> en todos los e-books. <b style="color:var(--blue)">Ver planes</b></span></button>`}
@@ -2348,7 +2433,7 @@ function viewSalud(){
   ${packs?`<section class="stack"><h2>Paquetes</h2><div class="pack-grid">${PACKS.map(pk=>{const items=pk.ids.map(ebookDe);const suma=items.reduce((a,e)=>a+e.precio,0);const todos=items.every(e=>tengo(e.id));
     return `<article class="card elev stack pack"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><h3>${esc(pk.t)}</h3><p class="small muted">${items.map(e=>esc(e.t)).join(' · ')}</p></div><span class="tag ok">Ahorras ${money(suma-pk.precio)}</span></div>
       <div class="pack-covers">${items.map(e=>portada(e,'mini')).join('')}</div>
-      <div class="row between"><span><s class="small muted num">${money(suma)}</s> <b class="num price">${money(precioFinal(pk.precio))}</b></span>${todos?'<span class="tag ok">Ya los tienes</span>':`<button class="btn btn-primary btn-sm" data-act="comprar" data-v="${pk.ids.join(',')}|${pk.id}">Comprar paquete</button>`}</div></article>`}).join('')}</div></section>`:''}
+      <div class="row between"><span><s class="small muted num">${money(suma)}</s> <b class="num price">${money(precioFinal(pk.precio))}</b></span>${todos?'<span class="tag ok">Ya los tienes</span>':S.store&&S.store.modo==='supabase'?'<span class="tag">Venta pronto</span>':`<button class="btn btn-primary btn-sm" data-act="comprar" data-v="${pk.ids.join(',')}|${pk.id}">Comprar paquete</button>`}</div></article>`}).join('')}</div></section>`:''}
   ${arts.length?`<section class="stack"><div class="section-head"><h2>Artículos gratis</h2><span class="small muted">${arts.length} artículos</span></div><div class="art-grid">
     ${arts.map(a=>{const c=catDe(a.cat);return `<button class="card elev art" data-act="articulo" data-v="${a.id}"><span class="art-bar" style="background:${c.c}"></span><span class="stack" style="gap:4px;min-width:0"><span class="small" style="color:${c.c};font-weight:600">${esc(c.n)} · ${a.min} min de lectura</span><b>${esc(a.t)}</b><span class="small muted">${esc(a.r)}</span></span>${I.chev}</button>`}).join('')}</div></section>`:''}
   <p class="small muted">La información de esta sección es general y no sustituye la consulta con un profesional de la salud.</p>`;
@@ -2362,7 +2447,7 @@ function sheetEbook(s){
       <h2>${esc(e.t)}</h2><p class="muted">${esc(e.st)}</p>
       <div class="row wrap" style="gap:6px">${e.target.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div></section>
     <p>${esc(e.desc)}</p>
-    <div class="card elev"><dl class="kv"><dt>Formato</dt><dd>${esc(TIPOS_EBOOK[e.tipo].n)}</dd><dt>Extensión</dt><dd>${e.pags} páginas</dd><dt>Cómo lo recibes</dt><dd>Lectura en la app y PDF</dd><dt>Autoría</dt><dd>Especialista certificado (por confirmar)</dd></dl></div>
+    <div class="card elev"><dl class="kv"><dt>Formato</dt><dd>${esc(TIPOS_EBOOK[e.tipo].n)}</dd><dt>Extensión</dt><dd>${e.pags} páginas</dd><dt>Cómo lo recibes</dt><dd>Lectura en la app y PDF</dd><dt>Autoría</dt><dd>Especialista con cédula · por anunciar</dd></dl></div>
     <section class="stack" style="gap:8px"><h3>Contenido</h3><ol class="indice">${e.indice.map(x=>`<li class="${libres.has(x)||mio?'':'lock'}"><span>${esc(x)}</span>${libres.has(x)?'<span class="tag ok">Gratis</span>':mio?'':I.lock}</li>`).join('')}</ol></section>
     <section class="lector stack">${e.preview.map(([h,t])=>`<article><h3>${esc(h)}</h3>${md(t)}</article>`).join('')}
       ${mio?resto.map(h=>`<article><h3>${esc(h)}</h3><p class="muted"><i>Capítulo en desarrollo. Estará disponible aquí y en tu PDF en cuanto se publique la versión final del e-book.</i></p></article>`).join(''):
@@ -2372,7 +2457,7 @@ function sheetEbook(s){
     </section>
     <p class="small muted">Contenido de muestra: el e-book final será escrito y revisado por un especialista con cédula profesional. No sustituye la consulta médica.</p>`,
     mio?`<button class="btn btn-primary btn-block" data-act="pdf" data-v="${e.id}">${I.doc} Descargar PDF</button>`:
-    `<div class="grow"><span class="small muted">Vista previa gratis · ${nPrev} de ${e.indice.length} capítulos</span><div class="price num">${money(precioFinal(e.precio))}</div></div><button class="btn btn-primary" data-act="comprar" data-v="${e.id}">Comprar</button>`);
+    `<div class="grow"><span class="small muted">Vista previa gratis · ${nPrev} de ${e.indice.length} capítulos</span><div class="price num">${money(precioFinal(e.precio))}</div></div>${S.store&&S.store.modo==='supabase'?'<button class="btn btn-ghost" disabled>Venta pronto</button>':`<button class="btn btn-primary" data-act="comprar" data-v="${e.id}">Comprar</button>`}`);
 }
 function sheetCompra(s){
   const items=s.ids.map(ebookDe).filter(Boolean).filter(e=>!tengo(e.id)); const pk=s.pack&&PACKS.find(p=>p.id===s.pack);
@@ -2389,7 +2474,7 @@ function sheetArticulo(s){
     <div class="lector">${md(a.body)}</div>
     <p class="small muted">Información general. No sustituye la consulta con un profesional de la salud.</p>
     <button class="card elev row" data-act="verEsp" data-v="${esc(a.esp)}" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${I.steth}</span><span style="flex:1;min-width:0"><b>¿Quieres atención personalizada?</b><span class="small muted" style="display:block">Agenda con un especialista en ${esc(a.esp)}</span></span>${I.chev}</button>
-    ${e?`<section class="stack" style="gap:8px"><h3>Profundiza en el tema</h3>${ebookCard(e)}</section>`:''}`,'');
+    ${e?`<section class="stack" style="gap:8px"><h3>Profundiza en el tema</h3>${ebookFila(e)}</section>`:''}`,'');
 }
 async function descargarPDF(id){
   const e=ebookDe(id); if(!e||!tengo(id)) return;
@@ -2441,7 +2526,7 @@ function docFormHTML(d,nuevo){
       <div class="field"><label for="d-nombre">Nombre como lo verán los pacientes</label><input class="input" id="d-nombre" value="${esc(d.nombre||'')}" placeholder="Dra. Ana López Ruiz" ${nuevo?'':'disabled'}></div>
       <div class="field"><label for="d-ced">Cédula profesional</label><input class="input" id="d-ced" inputmode="numeric" maxlength="10" value="${esc(d.cedula||'')}" ${nuevo?'':'disabled'}><span class="small muted">La verificamos en el Registro Nacional de Profesionistas de la SEP antes de publicar tu perfil.${nuevo?'':' Para cambiar nombre o cédula escríbenos.'}</span></div>
       <div class="field"><label for="d-esp">Especialidad</label><select class="input" id="d-esp">${espOpts.map(x=>`<option ${x===d.especialidad?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
-      <div class="row wrap" style="gap:10px"><div class="field" style="flex:2;min-width:180px"><label for="d-uni">Universidad</label><input class="input" id="d-uni" value="${esc(d.universidad||'')}"></div>
+      <div class="row wrap" style="gap:10px;align-items:flex-end"><div class="field" style="flex:2;min-width:180px"><label for="d-uni">Universidad</label><input class="input" id="d-uni" value="${esc(d.universidad||'')}"></div>
       <div class="field" style="flex:1;min-width:110px"><label for="d-exp">Años de experiencia</label><input class="input" id="d-exp" inputmode="numeric" maxlength="2" value="${esc(d.experiencia??'')}"></div></div>
       <div class="field"><label for="d-tel">Teléfono del consultorio <span class="muted">(no se publica)</span></label><input class="input" id="d-tel" inputmode="tel" value="${esc(d.telefono||'')}" placeholder="10 dígitos"></div>
       <div class="field"><label for="d-bio">Presentación</label><textarea class="input" id="d-bio" maxlength="600" placeholder="Qué atiendes y cómo trabajas con tus pacientes">${esc(d.bio||'')}</textarea></div>
@@ -2453,14 +2538,14 @@ function docFormHTML(d,nuevo){
         ${(d.fotoUrl&&!S.foto?.quitar)||S.foto?.preview?'<button type="button" class="link small" data-act="fotoQuitar" style="align-self:flex-start;color:var(--danger)">Quitar foto</button>':''}
         <span class="small muted">Una foto profesional, de frente y con buena luz. Se recorta en cuadrado.</span></div></div>
       <div class="field"><label for="d-web">Página web <span class="muted">(opcional)</span></label><input class="input" id="d-web" inputmode="url" value="${esc(d.web||'')}" placeholder="www.miconsultorio.com"></div>
-      <div class="redes-ed">${REDES.map(([k,l,dom])=>`<div class="field"><label for="d-red-${k}">${l}</label><input class="input" id="d-red-${k}" value="${esc(handleDe((d.redes||{})[k],dom))}" placeholder="@usuario o enlace"></div>`).join('')}</div>
+      <div class="redes-ed">${REDES.map(([k,l,dom])=>`<div class="field"><label for="d-red-${k}">${l}</label><input class="input" id="d-red-${k}" value="${esc(handleDe((d.redes||{})[k],dom))}" placeholder="@usuario"></div>`).join('')}</div>
     </div>
     <div class="card elev stack"><h3>Consultorio</h3>
       <div class="field"><label for="d-hosp">Hospital o torre médica <span class="muted">(opcional)</span></label><input class="input" id="d-hosp" value="${esc(d.hospital||'')}" placeholder="Ej. Hospital Santa Elena" list="hosp-sug"><datalist id="hosp-sug">${[...new Set(allDocs().map(x=>x.hospital).filter(Boolean))].map(h=>`<option value="${esc(h)}">`).join('')}</datalist><span class="small muted">Déjalo vacío si tienes consultorio particular.</span></div>
       <div class="field"><label for="d-cons">Consultorio</label><input class="input" id="d-cons" value="${esc(d.consultorio||'')}" placeholder="Ej. Consultorio 504, Torre B, piso 5"></div>
       <div class="field"><label for="d-zona">Colonia</label><input class="input" id="d-zona" value="${esc(d.zona||'')}" placeholder="Roma Norte"></div>
       <div class="field"><label for="d-dir">Dirección completa</label><input class="input" id="d-dir" value="${esc(d.direccion||'')}" placeholder="Calle, número, colonia, ciudad"></div>
-      <div class="field"><span class="label">Modalidades</span><div class="row wrap" style="gap:8px">${['Presencial','Videoconsulta'].map(m=>`<label class="opt" style="flex:1;min-width:140px"><input type="checkbox" name="d-modo" value="${m}" ${(d.modos||['Presencial']).includes(m)?'checked':''}><b>${m==='Presencial'?'En consultorio':'Videoconsulta'}</b></label>`).join('')}</div></div>
+      <div class="field"><span class="label">Modalidades</span><div class="row wrap" style="gap:8px">${['Presencial','Videoconsulta'].map(m=>`<label class="opt" style="flex:1;min-width:180px;align-items:center"><input type="checkbox" name="d-modo" value="${m}" ${(d.modos||['Presencial']).includes(m)?'checked':''}><b>${m==='Presencial'?'En consultorio':'Videoconsulta'}</b></label>`).join('')}</div></div>
       <div class="field"><span class="label">Aseguradoras que aceptas</span><div class="row wrap" style="gap:6px">${SEGUROS.map(x=>`<label class="chip-check"><input type="checkbox" name="d-seg" value="${esc(x)}" ${(d.seguros||[]).includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>
     </div>
     <div class="card elev stack"><h3>Horario</h3>
@@ -2481,7 +2566,7 @@ function docFormHTML(d,nuevo){
   </form>`;
 }
 function servRow(x,i){return `<div class="serv-ed" data-i="${i}"><input class="input" name="sv-n" placeholder="${i===0?'Primera consulta':'Ej. Consulta de seguimiento'}" value="${esc(x.n||'')}" aria-label="Nombre del servicio">
-  <div class="row" style="gap:8px"><input class="input" name="sv-p" inputmode="numeric" placeholder="Precio" value="${esc(x.p||'')}" aria-label="Precio en pesos" style="flex:1">
+  <div class="row" style="gap:8px"><div class="ebf-precio" style="flex:1;min-width:0"><input class="input" name="sv-p" inputmode="numeric" placeholder="Precio" value="${esc(x.p||'')}" aria-label="Precio en pesos"></div>
   <select class="input" name="sv-min" aria-label="Duración" style="flex:1">${[15,20,30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===(x.min||30)?'selected':''}>${m} min</option>`).join('')}</select>
   ${i>0?`<button type="button" class="icon-btn" data-act="servDel" data-v="${i}" aria-label="Quitar servicio">${I.trash}</button>`:''}</div>
   <label class="small row" style="gap:6px"><input type="checkbox" name="sv-mem" ${x.mem!==false?'checked':''} style="accent-color:var(--brand)"> Acepta membresía</label></div>`}
@@ -2613,7 +2698,7 @@ function misEbooksHTML(){
   const total=L.reduce((a,e)=>a+Number(e.ganado||0),0), ventas=L.reduce((a,e)=>a+Number(e.ventas||0),0);
   const ejemplo=[{titulo:'Tu guía de alimentación',tema:'nutricion'},{titulo:'Programa de 8 semanas',tema:'fitness'},{titulo:'Guía para pacientes',tema:'clinica'}];
   const cta=listo?`<button class="btn ${L.length?'btn-ghost':'btn-primary'} btn-block" data-act="ebNuevo">${L.length?'+ Crear otro e-book':'Crear mi e-book'}</button>`
-    :`<p class="small muted">${I.lock} Podrás publicar cuando tu cédula y tu identidad estén confirmadas.</p>`;
+    :`<div class="note">${I.lock}<span>Podrás publicar en cuanto confirmemos tu cédula y tu identidad.</span></div>`;
   if(!L.length) return `<div class="card elev stack" id="misEbooks" style="gap:14px"><h3>Mis e-books</h3>
     <div class="meb-hero"><div class="meb-pila" aria-hidden="true">${ejemplo.map(x=>portadaMed({...x,autor})).join('')}</div>
       <div class="stack" style="gap:6px;min-width:0"><h4>Convierte lo que sabes en un e&#8209;book</h4><p class="small">Ganas el <b>70%</b> de cada venta. Saly cobra, lo vende y lo entrega.</p></div></div>
@@ -3004,7 +3089,7 @@ function bannerDoc(){const d=S.miDoc;
 }
 // Lo que el médico cobra en consultorio: precio − anticipo pagado en Saly − descuento Tarjeta Saly (ambos se los acredita Saly).
 function cobroConsultorio(c){const ds=Number(c.descuento)||0, an=c.anticipoEstado==='pagado'?Number(c.anticipo)||0:0;
-  return `${money(Math.max(0,c.precio-ds-an))} en consultorio${an?` (anticipo de ${money(an)} pagado en Saly)`:''}${ds?` · el paciente usó un descuento de sus puntos Saly: Saly te acredita ${money(ds)}`:''}`}
+  return `${money(Math.max(0,c.precio-ds-an))}${c.modalidad==='Videoconsulta'?' · te paga directo':' en consultorio'}${an?` (anticipo de ${money(an)} pagado en Saly)`:''}${ds?` · el paciente usó un descuento de sus puntos Saly: Saly te acredita ${money(ds)}`:''}`}
 function citaDocCard(c,modo){
   const dt=parseYmd(c.fecha); const [k,lbl,cls]=estadoCom(c);
   return `<article class="card elev cita">
@@ -3029,7 +3114,7 @@ function viewDocAgenda(){
   <section class="stack"><div class="section-head"><h2>Próximas citas</h2><button class="link small" data-act="docHorarios">Bloquear horarios</button></div>
     ${prox.length?`<div class="lista-citas stack">${prox.map(c=>citaDocCard(c,'proxima')).join('')}</div>`:`<div class="card empty">${I.cal}<h3>Aún no tienes citas próximas</h3><p class="small muted">${d.verificado&&d.tarjetaOk?'Cuando un paciente agende contigo, aparecerá aquí al instante.':'Completa los pasos de arriba para aparecer en el directorio.'}</p></div>`}</section>
   ${hist.length?`<section class="stack"><h2>Historial</h2><div class="lista-citas stack">${hist.map(c=>citaDocCard(c,'hist')).join('')}</div></section>`:''}
-  <button class="btn btn-ghost btn-block" data-act="docHorarios">${I.star} Ver y responder opiniones</button>`;
+  ${(()=>{const n=S.resenas.filter(r=>r.doctorId===d.id&&!r.respuesta).length; return `<button class="btn btn-ghost btn-block" data-act="docOpiniones">${I.star} Ver opiniones${n?` <span class="tag ok" style="white-space:nowrap">${n} por responder</span>`:''}</button>`})()}`;
 }
 function rangoMes(off){const n=new Date();const a=new Date(n.getFullYear(),n.getMonth()+off,1),b=new Date(n.getFullYear(),n.getMonth()+off+1,0);return [ymd(a),ymd(b),MESES_L[a.getMonth()]+' '+a.getFullYear()]}
 async function cargarVentasEb(off){const [a,b]=rangoMes(off); try{const {data}=await S.sb.rpc('mis_ventas_ebook',{p_desde:a,p_hasta:b}); S.ventasEb={off,filas:data||[]}}catch(e){S.ventasEb={off,filas:[]}} if(S.tab==='pagosmed') render(true)}
@@ -3047,7 +3132,7 @@ function viewDocPagos(){
     <button class="btn ${d.tarjetaOk?'btn-ghost':'btn-primary'} btn-sm" data-act="docTarjeta">${I.card} ${d.tarjetaOk?'Cambiar tarjeta':'Registrar tarjeta'}</button></div>
   <div class="seg" role="group"><button data-act="cuentaMes" data-v="0" aria-pressed="${off===0}">Este mes</button><button data-act="cuentaMes" data-v="-1" aria-pressed="${off===-1}">Mes pasado</button></div>
   <div class="card elev stack"><div class="section-head"><h3 style="text-transform:capitalize">${esc(nombreMes)}</h3>${cu.cargando?'<span class="small muted">Cargando…</span>':''}</div>
-    ${cu.error?'<p class="err">No se pudo cargar tu estado de cuenta.</p>':`<dl class="kv">
+    ${cu.error?'<p class="err">No se pudo cargar tu estado de cuenta.</p>':`<dl class="kv kv-num">
       <dt>Consultas atendidas</dt><dd class="num">${n('cobrable')}</dd>
       ${n('paciente_propio')?`<dt>De tus pacientes (0%)</dt><dd class="num">${n('paciente_propio')}</dd>`:''}
       <dt>Comisión 10% (pagadas en consultorio)</dt><dd class="num">${money(com.toFixed(2))}</dd>
@@ -3062,7 +3147,7 @@ function viewDocPagos(){
     ${f.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th class="r">Comisión</th></tr></thead><tbody>${f.map(x=>`<tr><td class="num">${esc(fmtCorta(x.fecha))} ${esc(x.hora)}</td><td>${esc(x.paciente)}${x.cubierta?' <span class="tag ok">Membresía</span>':''}${Number(x.descuento)?' <span class="tag">Tarjeta Saly</span>':''}</td><td>${esc(ESTADO_TXT[x.estado]||x.estado)}</td><td class="r num">${Number(x.comision)?money(Number(x.comision).toFixed(2)):Number(x.credito)?'+'+money(Number(x.credito).toFixed(2)):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Sin consultas en este mes.</p>'}`}
   </div>
   ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${c.consultas} consultas${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor (transferencia pendiente)',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span></div>`).join('')}</div></div>`:''}
-  <div class="card stack"><h3>Cómo se calcula</h3><ul class="reglas">
+  <details class="card plegable"><summary><span><span class="t">Cómo se calcula</span><span class="small muted" style="display:block">10% + IVA solo por consulta atendida · tus pacientes 0% · cobro el día 10</span></span>${I.chev}</summary><div class="stack" style="gap:10px;margin-top:12px"><ul class="reglas">
     <li><b>Atendida:</b> pagas 10% + IVA del precio del servicio que quedó registrado al reservar, solo por pacientes que te encontraron en la app.</li>
     <li><b>Tus pacientes:</b> si reservan con tu enlace o tu QR, la comisión es 0%.</li>
     <li><b>Anticipo:</b> si el paciente pagó un anticipo en la app, te lo acreditamos en el cierre; él te paga el resto en consultorio.</li>
@@ -3074,7 +3159,7 @@ function viewDocPagos(){
     <li><b>Rechazo de tarjeta:</b> te avisamos y reintentamos en el siguiente cierre. Solo después de dos rechazos seguidos se pausa tu perfil.</li>
     <li><b>Membresía:</b> el paciente no te paga a ti; Saly te acredita el 90% y lo descuenta de tu cobro.</li>
     ${S.flags&&S.flags.lealtad?'<li><b>Puntos Saly:</b> si el paciente canjea sus puntos por un descuento (10% de la consulta, hasta $150), te paga eso menos en consultorio y Saly te acredita la diferencia completa en tu cierre.</li>':''}
-  </ul><button class="link small" data-act="terminosMed" style="align-self:flex-start">Leer términos completos</button></div>`;
+  </ul><button class="link small" data-act="terminosMed" style="align-self:flex-start">Leer términos completos</button></div></details>`;
 }
 function miEnlace(d){return location.origin+location.pathname+'?m='+encodeURIComponent(d.id)}
 function enlaceCardHTML(d){const u=miEnlace(d); const pub=d.verificado&&d.tarjetaOk&&!d.suspendido;
@@ -3156,7 +3241,9 @@ function logoOkHTML(){
     return `<i class="lo-conf lo-${f}" style="--a:${ang}deg;--d:${dist}px;--r:${rot}deg;--c:${cols[i%5]};--t:${(i%4)*25}ms"></i>`}).join('');
   return `<div class="logo-ok" aria-hidden="true"><span class="lo-glow"></span><span class="logo-ok-onda"></span><span class="logo-ok-onda o2"></span>${piezas}
     <svg viewBox="0 0 100 100"><g class="lo-salto"><path class="lo-globo" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="lo-check" points="31 44 44 57 69 32"/><path class="lo-brillo" d="M26 22 Q30 18 36 18"/></g></svg></div>`}
-const sonidoBtnHTML=()=>`<button class="link small sonido-btn" data-act="sonido" aria-pressed="${sonidoOn()}">${sonidoOn()?'Sonido activado':'Sonido desactivado'}</button>`;
+const SONIDO_IC={on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>'};
+const sonidoTxt=on=>on?`${SONIDO_IC.off}<span>Silenciar sonidos</span>`:`${SONIDO_IC.on}<span>Activar sonidos</span>`;
+const sonidoBtnHTML=()=>`<button class="link small sonido-btn" data-act="sonido">${sonidoTxt(sonidoOn())}</button>`;
 const sonidoOn=()=>lsGet('saly_sonido')!=='0';
 // Jingle original de Saly (~0.9 s), sintetizado en el navegador: "sa-ly" (dos notas que suben) y un brillo de confirmación.
 let _ac=null;
@@ -3214,7 +3301,8 @@ function refreshSheetSlots(){
 function slotsHTML(d,s){
   const hs=horasDe(d,s.fecha);
   if(!hs.length) return `<p class="muted small">No hay consulta este día. Elige otra fecha.</p>`;
-  return `<div class="slots">${hs.map(h=>{const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`}).join('')}</div>`;
+  const vieja=s.reprogramar&&S.citas.find(c=>c.id===s.reprogramar);
+  return `<div class="slots">${hs.map(h=>{if(vieja&&vieja.fecha===s.fecha&&vieja.hora===h) return `<button class="slot num actual" disabled aria-label="${h}, tu horario actual">${h}<small>actual</small></button>`; const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`}).join('')}</div>`;
 }
 function pasos(n){const t=['Horario','Confirmar','Listo'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
 // Colegas (registrados y visibles) que recomiendan a este médico.
@@ -3234,12 +3322,20 @@ function sheetAnticipo(s,d){
     ${s.error?`<p class="err">${esc(s.error)}</p>`:''}`,
     `<button class="btn btn-ghost grow" data-act="verCitas">Pagar desde Mis citas</button><button class="btn btn-primary grow" data-act="pagarAnticipo" data-v="${esc(s.citaId)}">Pagar anticipo de ${money(s.anticipo)}</button>`);
 }
+function agendaHTML(d,s,dias){
+  return `<section class="stack card elev" id="agenda"><h3>${s.reprogramar?'Nuevo día y hora':'Agenda tu cita'}</h3>
+      ${d.modos.length>1?`<div class="seg">${d.modos.map(m=>`<button data-act="modo" data-v="${m}" aria-pressed="${s.modo===m}">${m==='Videoconsulta'?'Videoconsulta':'En consultorio'}</button>`).join('')}</div>`:`<span class="small muted">Solo ${d.modos[0]==='Presencial'?'en consultorio':'videoconsulta'}</span>`}
+      <div class="days" role="group" aria-label="Fecha">${dias.map(f=>{const dt=parseYmd(f);const n=libresDe(d,f).length;return `<button class="day" data-act="fecha" data-v="${f}" aria-pressed="${s.fecha===f}" ${horasDe(d,f).length?'':'disabled'}><span>${f===hoy()?'hoy':dt.getDate()===1?MESES[dt.getMonth()]:DIAS[dt.getDay()]}</span><b class="num">${dt.getDate()}</b><small>${horasDe(d,f).length?(n?n+' lib.':'lleno'):'—'}</small></button>`}).join('')}</div>
+      ${s.reprogramar?'':esMiembro()?`<p class="small muted">${I.check} Agenda preferente: ves hasta ${diasAgenda()} días.</p>`:`<p class="small muted">¿Buscas una fecha más lejana? Con la membresía reservas hasta 60 días antes. <button class="link small" data-act="tab" data-v="membresia">Ver membresía</button></p>`}
+      <div id="slotBox">${slotsHTML(d,s)}</div>
+    </section>`;
+}
 function sheetDoctor(s){
   const d=docById(s.id); const c=calif(d.id);
   if(s.paso==='listo'){
     if(!s.sonó){s.sonó=true; setTimeout(tocarJingle,320)}
     return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok">${logoOkHTML()}<h2>¡Listo, tu cita está confirmada!</h2><p class="muted">${esc(fmtLarga(s.fecha))} a las ${esc(s.hora)}</p>${sonidoBtnHTML()}</div>
-      <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(descuento de tus puntos Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>En consulta</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
+      <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(descuento de tus puntos Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>${s.modo==='Videoconsulta'?'Directo al profesional':'En consultorio'}</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
       ${lealtadOn()&&s.citaId&&s.metodo!=='membresia'&&!s.descuento&&!s.reprogramar&&origenPara(d.id)!=='enlace_medico'&&cuponConsulta()?cuponBoxHTML(s.citaId,s.precioFinal||servDe(d,s.serv).p):''}
       ${puntosAvisoHTML(d,s)}
       ${calendarioHTML({doctorId:d.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,servicio:servDe(d,s.serv).n,folio:s.folio,min:servDe(d,s.serv).min})}
@@ -3266,6 +3362,12 @@ function sheetDoctor(s){
       `<div class="grow"><span class="small muted">Total</span><div class="price num">${s.metodo==='membresia'?'$0':money(sv.p)}</div></div><button class="btn btn-primary" data-act="confirmar" ${s.busy?'disabled':''}>${s.busy?'Confirmando…':(s.reprogramar?'Confirmar cambio':'Confirmar cita')}</button>`,'atrasDoc');
   }
   const dias=proximosDias(diasAgenda());
+  const pieElegir=`<div class="grow"><span class="small muted">${s.hora?esc(relDia(s.fecha))+' · '+esc(s.hora):'Elige un horario'}</span><div class="price num" id="docPrice">${money(servDe(d,s.serv).p)}</div></div><button class="btn btn-primary" id="ctaDoc" data-act="continuar" ${s.hora?'':'disabled'}>Continuar</button>`;
+  if(s.reprogramar&&!demoBloq(d)){const vieja=S.citas.find(x=>x.id===s.reprogramar);
+    return sheetFrame('Elige un nuevo horario',`<div class="card elev row" style="gap:12px">${avatar(d,'sm')}<div style="min-width:0;flex:1"><b>${esc(d.nombre)}</b><span class="small muted" style="display:block">${esc(servDe(d,s.serv).n)} · ${money(servDe(d,s.serv).p)}</span></div></div>
+      ${vieja?`<div class="note">${I.cal}<span>Tu cita actual es el <b>${esc(fmtLarga(vieja.fecha))} a las ${esc(vieja.hora)}</b>. No cambia hasta que confirmes el nuevo horario.</span></div>`:''}
+      ${agendaHTML(d,s,dias)}`,pieElegir);
+  }
   const res=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
     <section class="row" style="gap:14px;align-items:flex-start">${avatar(d,'lg')}<div class="stack" style="gap:4px;min-width:0">
@@ -3285,12 +3387,7 @@ function sheetDoctor(s){
     </section>
     <div class="row" style="align-items:flex-start;gap:8px">${I.pin.replace('<svg','<svg style="width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)"')}<span class="small">${d.hospital?`<b>${esc(d.hospital)}</b><br>`:''}${d.consultorio?`${esc(d.consultorio)}<br>`:''}${esc(d.dir)}${d.km?` · ${d.km} km`:''}</span></div>
     ${d.seguros.length?`<div class="row wrap" style="gap:6px"><span class="small muted">Acepta:</span>${d.seguros.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'<p class="small muted">No trabaja con aseguradoras.</p>'}
-    </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="close">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:`<section class="stack card elev" id="agenda"><h3>Agenda tu cita</h3>
-      ${d.modos.length>1?`<div class="seg">${d.modos.map(m=>`<button data-act="modo" data-v="${m}" aria-pressed="${s.modo===m}">${m==='Videoconsulta'?'Videoconsulta':'En consultorio'}</button>`).join('')}</div>`:`<span class="small muted">Solo ${d.modos[0]==='Presencial'?'en consultorio':'videoconsulta'}</span>`}
-      <div class="days" role="group" aria-label="Fecha">${dias.map(f=>{const dt=parseYmd(f);const n=libresDe(d,f).length;return `<button class="day" data-act="fecha" data-v="${f}" aria-pressed="${s.fecha===f}" ${horasDe(d,f).length?'':'disabled'}><span>${f===hoy()?'hoy':dt.getDate()===1?MESES[dt.getMonth()]:DIAS[dt.getDay()]}</span><b class="num">${dt.getDate()}</b><small>${horasDe(d,f).length?(n?n+' lib.':'lleno'):'—'}</small></button>`}).join('')}</div>
-      ${esMiembro()?`<p class="small muted">${I.check} Agenda preferente: ves hasta ${diasAgenda()} días.</p>`:`<p class="small muted">¿Buscas una fecha más lejana? Con la membresía reservas hasta 60 días antes. <button class="link small" data-act="tab" data-v="membresia">Ver membresía</button></p>`}
-      <div id="slotBox">${slotsHTML(d,s)}</div>
-    </section>`}</aside>
+    </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="close">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:agendaHTML(d,s,dias)}</aside>
     <div class="pf-b"><section class="stack" style="gap:0"><div class="section-head"><h3>Opiniones de pacientes</h3><span class="small muted">Solo con cita atendida</span></div>
       ${res.length?`<div class="rev-sum"><div class="rev-big"><b class="num">${c.prom.toFixed(1)}</b>${estrellas(Math.round(c.prom))}<span class="small muted">${c.n} ${c.n===1?'opinión':'opiniones'}</span></div><div class="rev-bars">${califCats(d.id).map(x=>`<div class="rev-bar"><span class="small">${x.l}</span><span class="bar"><i style="width:${x.prom?x.prom/5*100:0}%"></i></span><span class="small num">${x.prom?x.prom.toFixed(1):'—'}</span></div>`).join('')}</div></div>`+res.slice(0,8).map(r=>`<div class="review"><div class="row between">${estrellas(r.estrellas)}<span class="small muted">${esc(r.fecha?fmtCorta(r.fecha):'')}</span></div>${CATS.some(([k])=>r[k])?`<span class="small muted">${CATS.filter(([k])=>r[k]).map(([k,l])=>`${l} ${r[k]}/5`).join(' · ')}</span>`:''}${r.texto?`<p class="small">${esc(r.texto)}</p>`:''}<span class="small muted">${I.verified.replace('<svg','<svg style="width:13px;height:13px;color:var(--blue);vertical-align:-2px"')} Paciente verificado</span>${r.respuesta?`<div class="reply"><b class="small">Respuesta de ${esc(d.nombre)}</b><p class="small">${esc(r.respuesta)}</p></div>`:''}</div>`).join(''):`<p class="small muted" style="padding-top:8px">Todavía no hay opiniones. Las opiniones solo se publican después de una consulta atendida.</p>`}
       ${(()=>{const mias=(S.citas||[]).filter(x=>x.doctorId===d.id&&x.estado!=='cancelada'); if(!mias.length||s.vista) return '';
@@ -3300,7 +3397,7 @@ function sheetDoctor(s){
     </section>
     ${d.db&&S.sb?(S.ebooksMed===undefined?(setTimeout(()=>cargarEbooksMed(),0),''):ebooksDelDoctorHTML(d)):''}
     ${d.db&&!s.vista&&S.sb?`<p class="small muted reportar-links"><button class="link small" data-act="reporte" data-v="soy_yo">¿Eres ${esc(d.nombre)}? Avísanos</button> · <button class="link small" data-act="reporte" data-v="no_es_el">Reportar este perfil</button></p>`:''}</div></div>`,
-    s.vista?`<p class="small muted grow">Así ven tu perfil los pacientes.</p><button class="btn btn-primary" data-act="close">Cerrar</button>`:demoBloq(d)?`<p class="small muted grow">Perfil de demostración · no se puede reservar</p><button class="btn btn-ghost" data-act="close">Cerrar</button>`:`<div class="grow"><span class="small muted">${s.hora?esc(relDia(s.fecha))+' · '+esc(s.hora):'Elige un horario'}</span><div class="price num" id="docPrice">${money(servDe(d,s.serv).p)}</div></div><button class="btn btn-primary" id="ctaDoc" data-act="continuar" ${s.hora?'':'disabled'}>Continuar</button>`,null,'doc-sheet');
+    s.vista?`<p class="small muted grow">Así ven tu perfil los pacientes.</p><button class="btn btn-primary" data-act="close">Cerrar</button>`:demoBloq(d)?`<p class="small muted grow">Perfil de demostración · no se puede reservar</p><button class="btn btn-ghost" data-act="close">Cerrar</button>`:pieElegir,null,'doc-sheet');
 }
 function sheetPlan(s){
   const p=PLANES[s.plan];
@@ -3323,7 +3420,7 @@ function sheetPerfil(){
   const P=S.perfil;
   return sheetFrame('Mis datos',`<form id="pForm" class="stack" novalidate>
     <div class="field"><label for="p-nom">Nombre completo</label><input class="input" id="p-nom" value="${esc(P.nombre)}" autocomplete="name"></div>
-    <div class="field"><label for="p-tel">Teléfono celular</label><input class="input" id="p-tel" value="${esc(P.telefono||'')}" inputmode="tel" autocomplete="tel"></div>
+    <div class="field"><label for="p-tel">Teléfono celular</label><input class="input" id="p-tel" value="${esc(P.telefono||'')}" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
     <div class="field"><label for="p-mail">Correo electrónico</label><input class="input" id="p-mail" type="email" value="${esc(P.email||'')}" autocomplete="email"></div>
     <p class="err" id="p-err" hidden></p></form>`,
     `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="guardarPerfil">Guardar</button>`);
@@ -3337,7 +3434,7 @@ function sheetSeguros(){
 function sheetNotif(){
   const n=S.perfil.notif||{recordatorios:true,promos:false};
   const t=(id,lbl,sub,on)=>`<div class="row between card"><div style="min-width:0"><b>${lbl}</b><p class="small muted">${sub}</p></div><label class="toggle"><input type="checkbox" id="${id}" ${on?'checked':''} aria-label="${lbl}"><span></span></label></div>`;
-  return sheetFrame('Notificaciones',`${t('n-rec','Recordatorios de citas','Te avisaremos cuando activemos los recordatorios por mensaje',n.recordatorios!==false)}${t('n-pro','Novedades y promociones','Descuentos en estudios y nuevos médicos',!!n.promos)}`,
+  return sheetFrame('Notificaciones y sonidos',`${t('n-rec','Recordatorios de citas','Te avisaremos cuando activemos los recordatorios por mensaje',n.recordatorios!==false)}${t('n-pro','Novedades y promociones','Descuentos en estudios y nuevos médicos',!!n.promos)}${t('n-son','Sonidos de la app','Al confirmar una cita y al ganar puntos',sonidoOn())}`,
     `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="guardarNotif">Guardar</button>`);
 }
 function sheetAviso(){
@@ -3353,7 +3450,7 @@ function sheetAviso(){
 }
 function sheetBorrar(){
   return sheetFrame('Eliminar mis datos',`<div class="confirm-box"><p><b>Se borrarán tu perfil y tu membresía, y se cancelarán tus citas próximas.</b></p><p class="small">Las consultas ya atendidas se conservan sin tu nombre como comprobante para el médico. Esta acción no se puede deshacer.</p></div>`,
-    `<button class="btn btn-ghost grow" data-act="close">Conservar mis datos</button><button class="btn btn-danger grow" data-act="borrarSi">Eliminar todo</button>`);
+    `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-danger grow" data-act="borrarSi">Eliminar todo</button>`);
 }
 function sheetOpinar(s){
   const c=S.citas.find(x=>x.id===s.citaId); const d=docById(c.doctorId);
@@ -3380,7 +3477,7 @@ function portalBody(s){
     <div class="stats"><div class="card stat"><span class="small muted">Citas 7 días</span><b class="num">${res}</b></div><div class="card stat"><span class="small muted">Ocupación</span><b class="num">${total?Math.round(res/total*100):0}%</b></div><div class="card stat"><span class="small muted">Calificación</span><b class="num">${c?c.prom.toFixed(1):'—'}</b></div></div>
     <p class="small muted">Toca un horario disponible para bloquearlo (vacaciones, cirugía, comida). Toca uno bloqueado para liberarlo.</p>
     ${blocks}
-    <section class="stack" style="gap:8px"><h3>Opiniones de tus pacientes</h3>${(()=>{const rs=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+    <section class="stack" style="gap:8px;scroll-margin-top:8px" id="opiniones"><h3>Opiniones de tus pacientes</h3>${(()=>{const rs=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
       if(!rs.length) return '<p class="small muted">Aún no tienes opiniones. Aparecen aquí cuando un paciente califica su consulta.</p>';
       return rs.map(r=>`<div class="card stack" style="gap:6px"><div class="row between">${estrellas(r.estrellas)}<span class="small muted">${esc(r.fecha?fmtCorta(r.fecha):'')}</span></div>${r.texto?`<p class="small">${esc(r.texto)}</p>`:''}
         ${r.respuesta?`<div class="reply"><b class="small">Tu respuesta</b><p class="small">${esc(r.respuesta)}</p></div>`:`<textarea class="input" id="rsp-${r.id}" maxlength="600" placeholder="Agradece o aclara algo, con respeto y sin datos del paciente."></textarea><button class="btn btn-soft btn-sm" data-act="responder" data-v="${r.id}">Publicar respuesta</button>`}</div>`).join('')})()}</section>
@@ -3461,6 +3558,8 @@ document.addEventListener('click',async e=>{
       S.f.modo='Videoconsulta'; if(S.tab!=='descubrir') S.tab='descubrir'; render(); $('#results')&&$('#results').scrollIntoView({behavior:'smooth',block:'start'}); toast('Mostrando médicos con videoconsulta. Toca de nuevo para quitar el filtro.'); break;
     case 'quitarModo': S.f.modo=''; render(); break;
     case 'limpiar': S.f={q:'',esp:'Todas',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
+    case 'verPass': {const i=$('#a-pass'); if(!i) break; const ver=i.type==='password'; i.type=ver?'text':'password'; t.setAttribute('aria-pressed',ver); t.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); t.innerHTML=ver?OJO.ocultar:OJO.ver; break}
+    case 'verGenerales': S.f={q:'',esp:'Medicina General',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'disp': S.f.disp=S.f.disp===v?'':v; render(true); break;
     case 'favFiltro': if(!pedirCuenta('Crea tu cuenta para guardar y ver tus médicos favoritos.',null))break; S.f.fav=!S.f.fav; render(true); break;
     case 'fav': {if(!pedirCuenta('Crea tu cuenta para guardar a tus médicos favoritos.',{fav:v}))break; const favs=new Set(S.perfil.favoritos||[]); const on=!favs.has(v); on?favs.add(v):favs.delete(v);
@@ -3502,7 +3601,7 @@ document.addEventListener('click',async e=>{
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo enviar el aviso.'))} break}
     case 'repResolver':{const nota=(document.getElementById('rr-'+v)||{}).value||''; t.disabled=true;
       try{await AG.rpc('admin_resolver_reporte',{p_id:Number(v),p_nota:nota}); S.adminRep=await AG.rpc('admin_reportes',{p_todos:false}); render(true); toast('Reporte resuelto.')}catch(err){t.disabled=false; toast(errTxt(err,'No se pudo resolver.'))} break}
-    case 'sonido':{const on=!sonidoOn(); lsSet('saly_sonido',on?'1':'0'); t.setAttribute('aria-pressed',on); t.textContent=on?'Sonido activado':'Sonido desactivado'; if(on) tocarJingle(); break}
+    case 'sonido':{const on=!sonidoOn(); lsSet('saly_sonido',on?'1':'0'); t.innerHTML=sonidoTxt(on); if(on) tocarJingle(); break}
     case 'invCerrar': olvidarInvitacion(); S.invPanel=null; render(); break;
     case 'invCuenta': S.auth={modo:v,rol:'asistente',motivo:S.inv&&S.inv.valida?`Invitación de ${S.inv.medico}: ${v==='crear'?'crea tu cuenta':'entra'} para manejar su agenda.`:null}; S.pantalla='auth'; render(); break;
     case 'invAceptar':{const tk=S.invPanel; t.disabled=true; try{await AG.aceptarInv(tk); olvidarInvitacion(); S.invPanel=null; S.recep=null; if(S.rol!=='asistente') S.recepPanel=true; toast('Listo: ya puedes manejar la agenda.'); render(); cargarRecepcion(true)}
@@ -3619,7 +3718,7 @@ document.addEventListener('click',async e=>{
     case 'seguros': openSheet({type:'seguros'}); break;
     case 'guardarSeguros': {const sel=[...document.querySelectorAll('input[name="seg"]:checked')].map(i=>i.value); try{await ST.savePerfil({...S.perfil,seguros:sel});closeSheet();toast('Seguros actualizados.')}catch(err){} break}
     case 'notif': openSheet({type:'notif'}); break;
-    case 'guardarNotif': try{await ST.savePerfil({...S.perfil,notif:{recordatorios:$('#n-rec').checked,promos:$('#n-pro').checked}});closeSheet();toast('Preferencias guardadas.')}catch(err){} break;
+    case 'guardarNotif': try{if($('#n-son')) lsSet('saly_sonido',$('#n-son').checked?'1':'0'); await ST.savePerfil({...S.perfil,notif:{recordatorios:$('#n-rec').checked,promos:$('#n-pro').checked}});closeSheet();toast('Preferencias guardadas.')}catch(err){} break;
     case 'aviso': e.preventDefault(); openSheet({type:'aviso'}); break;
     case 'borrar': openSheet({type:'borrar'}); break;
     case 'borrarSi': try{await ST.borrarTodo(); closeSheet(); S.tab='descubrir'; toast('Tus datos se eliminaron.')}catch(err){toast('No se pudieron eliminar todos los datos. Inténtalo de nuevo.')} break;
@@ -3636,6 +3735,7 @@ document.addEventListener('click',async e=>{
     case 'docCancelNo': S.docCancel=null; render(true); break;
     case 'docCancelSi': S.docCancel=null; try{await ST.cancelarPorMedico(v); toast('Cita cancelada. El horario quedó libre.')}catch(err){toast('Esta cita ya no se puede cancelar.')} break;
     case 'docHorarios': openSheet({type:'portal',docId:S.miDoc.id}); break;
+    case 'docOpiniones': openSheet({type:'portal',docId:S.miDoc.id}); setTimeout(()=>document.getElementById('opiniones')?.scrollIntoView({block:'start'}),60); break;
     case 'docVista': openSheet({type:'doctor',id:S.miDoc.id,serv:(servPrincipal(S.miDoc)||{}).id||'s0',paso:'elegir',fecha:hoy(),hora:null,modo:(S.miDoc.modos||['Presencial'])[0],vista:true}); break;
     case 'docTarjeta': try{t.disabled=true;const r=await llamarPagos({accion:'tarjeta_medico'});if(r.url) location.href=r.url}catch(err){toast(err.message)}finally{t.disabled=false} break;
     case 'cuentaMes': S.cuentaOff=Number(v); render(true); break;
@@ -3649,8 +3749,8 @@ document.addEventListener('click',async e=>{
     case 'comprar': {if(S.store&&S.store.modo==='supabase'){toast('La venta de e-books abrirá cuando el contenido esté terminado y revisado.');break} const [ids,pack]=v.split('|'); const sh={type:'compra',ids:ids.split(','),pack:pack||null}; if(!pedirCuenta('Crea tu cuenta para comprar y guardar tus e-books.',{tab:'salud',sheet:sh}))break; openSheet(sh); break}
     case 'pagarEbooks': {const ids=v.split(',').filter(Boolean); guardarCompras(ids); toast(ids.length>1?'¡Listo! Tus e-books ya están desbloqueados.':'¡Listo! Tu e-book ya está desbloqueado.'); openSheet({type:'ebook',id:ids[0]}); render(true); break}
     case 'pdf': descargarPDF(v); break;
-    case 'servAdd': {const box=$('#servEd'); const i=box.children.length; if(i>=8){toast('Máximo 8 servicios.');break} box.insertAdjacentHTML('beforeend',servRow({n:'',p:'',min:30,mem:true},i)); break}
-    case 'servDel': {const r=document.querySelector(`.serv-ed[data-i="${v}"]`); r&&r.remove(); break}
+    case 'servAdd': {const box=$('#servEd'); const i=box.children.length; if(i>=8){toast('Máximo 8 servicios.');break} box.insertAdjacentHTML('beforeend',servRow({n:'',p:'',min:30,mem:true},i)); $('#dForm')?.classList.add('sucio'); break}
+    case 'servDel': {const r=document.querySelector(`.serv-ed[data-i="${v}"]`); r&&r.remove(); $('#dForm')?.classList.add('sucio'); break}
     case 'portal': openSheet({type:'portal',docId:allDocs()[0].id}); break;
     case 'bloquear': case 'desbloquear': {const [f,h]=v.split('|'); const key=slotKey(S.sheet.docId,f,h);
       try{ if(a==='bloquear'){const ok=await ST.claim(key,{doctorId:S.sheet.docId,fecha:f,hora:h,tipo:'bloqueo',creada:new Date().toISOString()}); if(!ok) toast(S.store.modo==='supabase'?'Solo el médico vinculado a esta agenda puede bloquear horarios.':'Ese horario ya no está disponible.')} else await ST.release(key)}catch(err){toast('No se pudo actualizar la agenda.')} break}
@@ -3662,6 +3762,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='sq'){S.sv.q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#sq');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}
   if(e.target.id==='b-mot'&&S.sheet) S.sheet.motivo=e.target.value;
   if(e.target.id==='r-txt'&&S.sheet) S.sheet.texto=e.target.value;
+  const df=e.target.closest&&e.target.closest('#dForm'); if(df) df.classList.add('sucio');
 });
 document.addEventListener('change',e=>{
   const id=e.target.id;
@@ -3691,7 +3792,7 @@ document.addEventListener('submit',async e=>{
     try{ if(S.foto&&S.foto.blob){try{d.fotoUrl=await ST.subirFoto(S.foto.blob)}catch(er){toast('No se pudo subir la foto. Se guardó lo demás.')}} else if(S.foto&&S.foto.quitar){d.fotoUrl=null;ST.borrarFoto()}
          S.foto=null;
          if(nuevo){await ST.saveDoctor({...d,id:slugDoc(d.nombre),terminosAceptados:new Date().toISOString(),color:['#0B7D91','#2E6DA4','#6B5B95','#2A6F7A','#5B7A3A','#9C4D7A'][Math.floor(Math.random()*6)]},true); window.scrollTo(0,0); toast('¡Perfil creado! Ahora registra tu tarjeta.')}
-         else {await ST.saveDoctor({...d,id:S.miDoc.id},false); toast('Cambios guardados.')} }
+         else {await ST.saveDoctor({...d,id:S.miDoc.id},false); e.target.classList.remove('sucio'); toast('Cambios guardados.')} }
     catch(err){const m=$('#d-err');
       if(err&&err.code==='23505'&&/cedula/.test((err.message||'')+(err.details||''))){m.innerHTML='<b>Esta cédula ya tiene un perfil en Saly.</b> Si es tuya, avísanos: lo revisamos y, si alguien la usó sin permiso, pausamos ese perfil. <button type="button" class="btn btn-primary btn-sm" data-act="reclamarCedula" style="margin-top:8px">Es mi cédula, avísenle a Saly</button>'}
       else m.textContent=err&&err.code==='23505'?'Ya existe un perfil de médico con esta cuenta.':'No se pudo guardar. Revisa tus datos e inténtalo de nuevo.';
@@ -3709,6 +3810,7 @@ document.addEventListener('submit',async e=>{
   catch(err){fail('No se pudo crear tu perfil. Revisa tu conexión e inténtalo de nuevo.')}
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.querySelector('.pts-pop')){document.querySelector('.pts-pop').remove();return}
   if(e.key==='Escape'&&S.sheet){closeSheet();return}
   if(e.key==='Tab'&&S.sheet){const sh=document.querySelector('.sheet'); if(!sh) return;
     const f=[...sh.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
