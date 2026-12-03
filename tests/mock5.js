@@ -71,7 +71,7 @@ const rpcs={
  mi_lealtad:()=>{const u=sess.user.id;const cfg=k=>(T.config_plataforma.find(x=>x.clave===k)||{}).valor;if(!cfg('lealtad_activa'))return{activa:false};
    const ganadas=T.citas.filter(c=>c.user_id===u&&c.origen!=='enlace_medico'&&c.estado!=='cancelada'&&est(c)==='cobrable').sort((a,b)=>a.fecha.localeCompare(b.fecha));
    T.cupones=T.cupones||[];const mis=T.cupones.filter(x=>x.user_id===u);const ganados=ganadas.length*10,gastados=mis.reduce((a,x)=>a+(x.puntos||0),0);
-   const PR=[['ebook10','10% en un e-book','En cualquier e-book escrito por los médicos de Saly. Lo paga Saly.',50,!!cfg('ebooks_venta_activa')],['consulta10','10% en tu próxima consulta','Hasta $150. Lo paga Saly: tu médico recibe su precio completo.',100,true],['membresia25','25% en un mes de membresía Plus','Muy pronto.',100,false]];
+   const PR=[['ebook10','10% en un e-book','En cualquier e-book escrito por los médicos de Saly. Lo paga Saly.',50,!!cfg('ebooks_venta_activa')],['consulta10','10% en tu próxima consulta','Hasta $150. Lo paga Saly: tu médico recibe su precio completo.',100,true],['membresia50','50% en un mes de membresía Plus','Muy pronto.',150,false]];
    const ult=ganadas[ganadas.length-1],dn=id=>(T.doctores.find(d=>d.id===id)||{}).nombre;
    const hist=ganadas.map(c=>({fecha:c.fecha+'T10:00:00Z',puntos:10,texto:'Consulta con '+dn(c.doctor_id)})).concat(mis.map(x=>({fecha:x.creado,puntos:-x.puntos,texto:'Canjeaste: '+x.titulo}))).sort((a,b)=>b.fecha.localeCompare(a.fecha));
    return {activa:true,modelo:'puntos',puntos:ganados-gastados,ganados,por_consulta:10,monto_consulta:50,tope_consulta:150,pct_consulta:0.1,vencen:ult?new Date(Date.parse(ult.fecha)+365*864e5).toISOString():null,

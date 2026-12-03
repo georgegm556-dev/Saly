@@ -1441,7 +1441,7 @@ async function cargaDestacado(){if(S._destBusy||!ST||!ST.miDestacado||(S.miDest&
 function puntosCardHTML(){const L=S.lealtad;
   const m=metaPuntos(L), cups=(L.cupones||[]);
   const fechaCorta=t=>{const d=new Date(t);return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear()};
-  const premios=(L.premios||[]).slice().sort((a,b)=>(b.disponible-a.disponible)||(a.puntos-b.puntos)).map(x=>{const puede=x.disponible&&m.p>=x.puntos;
+  const premios=(L.premios||[]).slice().sort((a,b)=>a.puntos-b.puntos).map(x=>{const puede=x.disponible&&m.p>=x.puntos;
     return `<div class="premio ${puede?'puede':''} ${x.disponible?'':'pronto'}"><span class="premio-c">${fmtPts(x.puntos)}<small>puntos</small></span>
       <span class="grow" style="min-width:0;flex:1"><b>${esc(x.titulo)}</b><span class="small muted" style="display:block">${esc(x.detalle||'')}</span></span>
       ${!x.disponible?'<span class="tag">Pronto</span>':puede?`<button class="btn btn-primary btn-sm" data-act="canjear" data-v="${esc(x.tipo)}">Canjear</button>`:`<span class="small muted" style="white-space:nowrap">Faltan ${fmtPts(x.puntos-m.p)}</span>`}</div>`}).join('');
