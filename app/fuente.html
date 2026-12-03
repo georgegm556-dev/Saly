@@ -827,7 +827,10 @@ nav button[aria-current="page"] .nav-ic svg{animation:pop .35s var(--ease-pop)}
   #results .doc:hover,.plan:hover,.quick-acts button:hover,.recom-list button:hover{transform:none}
 }
 /* ===== Firma visual: título que rota, disponible hoy, especialidades con ícono ===== */
-.hero h1 .rota{display:block;width:max-content;max-width:100%;color:#fff;background:linear-gradient(transparent 64%,rgba(255,213,107,.5) 64%,rgba(255,213,107,.5) 92%,transparent 92%);padding-inline:2px;transition:opacity .26s ease,transform .26s ease}
+.hero h1 .rota{--c:#FFD56B;display:block;width:max-content;max-width:100%;color:#fff;position:relative;z-index:0;padding-inline:3px;transition:opacity .26s ease,transform .26s ease}
+.hero h1 .rota::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.36em;border-radius:.18em;background:color-mix(in srgb,var(--c) 62%,#fff);opacity:.95;z-index:-1;transform-origin:left center;transition:background-color .35s ease}
+.hero h1 .rota.entra::after{animation:marca .5s var(--ease-out) .08s both}
+@keyframes marca{from{transform:scaleX(0)}}
 .hero h1 .rota.sale{opacity:0;transform:translateY(-10px)}
 .hero h1 .rota.entra{animation:aparece .42s var(--ease-out) both}
 .tag.hoy{background:color-mix(in srgb,#22B566 15%,var(--surface));color:color-mix(in srgb,#22B566 70%,var(--ink));gap:6px}
@@ -848,7 +851,7 @@ nav button[aria-current="page"] .nav-ic svg{animation:pop .35s var(--ease-pop)}
 .chips.esp-row{flex-wrap:nowrap;overflow-x:auto}
 @media (min-width:1100px){.filtros-lado .chips.esp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px;overflow:visible}
 .filtros-lado .chip.esp-chip{width:auto}}
-@media (prefers-reduced-motion:reduce){.pulso::after,.hero h1 .rota.entra{animation:none}.hero h1 .rota{transition:none}}
+@media (prefers-reduced-motion:reduce){.pulso::after,.hero h1 .rota.entra,.hero h1 .rota.entra::after{animation:none}.hero h1 .rota{transition:none}}
 .volver{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--brand);font-weight:600;font-size:.95rem;padding:8px 12px 8px 6px;margin:-4px 0 2px -6px;min-height:44px;border-radius:12px;cursor:pointer;transition:background-color .2s ease,transform .14s ease}
 .volver svg{width:20px;height:20px}
 .volver:hover{background:var(--brand-soft)}.volver:active{transform:scale(.96)}
@@ -1905,9 +1908,12 @@ function resultsHTML(){
   return pre+filtroModoHTML()+`<p class="muted small num">${r.length} ${r.length===1?'profesional disponible':'profesionales disponibles'}</p>`+r.map(docCard).join('');
 }
 /* ---------- Firma visual ---------- */
-const ROTA=['un médico general','una pediatra','un dermatólogo','una psicóloga','un dentista','una ginecóloga','una nutrióloga','un cardiólogo'];
+// Cada especialidad se subraya con el color de su ícono (los mismos de la fila de especialidades).
+const ROTA_ESP=[['un médico general','Medicina General'],['una pediatra','Pediatría'],['un dermatólogo','Dermatología'],['una psicóloga','Psicología'],['un dentista','Odontología'],['una ginecóloga','Ginecología'],['una nutrióloga','Nutrición'],['un cardiólogo','Cardiología']];
+const ROTA=ROTA_ESP.map(x=>x[0]);
+const rotaColor=i=>{const e=ROTA_ESP[i]; return (e&&ESP_IC[e[1]]&&ESP_IC[e[1]][0])||'#FFD56B'};
 function rotaHero(){const el=document.getElementById('rota'); if(!el||document.hidden||sinMovimiento()||S.sheet||S._rotaPausa>Date.now()) return; const q=document.getElementById('q'); if(q&&(document.activeElement===q||q.value)) return;
-  el.classList.add('sale'); setTimeout(()=>{S._rota=((S._rota||0)+1)%ROTA.length; el.textContent=ROTA[S._rota]; el.classList.remove('sale'); el.classList.add('entra'); setTimeout(()=>el.classList.remove('entra'),450)},270)}
+  el.classList.add('sale'); setTimeout(()=>{S._rota=((S._rota||0)+1)%ROTA.length; el.textContent=ROTA[S._rota]; el.style.setProperty('--c',rotaColor(S._rota)); el.classList.remove('sale'); el.classList.add('entra'); setTimeout(()=>el.classList.remove('entra'),450)},270)}
 setInterval(rotaHero,2600);
 ['pointerdown','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,()=>{S._rotaPausa=Date.now()+8000},{passive:true}));
 // Íconos: Phosphor Icons (MIT); pulmones, riñón, estómago, venas y listón dibujados en el mismo estilo.
@@ -1925,7 +1931,7 @@ function espRowHTML(){
 function viewDescubrir(){
   const n=esInvitado()?'':(S.perfil.nombre||'').split(' ')[0];
   const prox=citasProximas()[0];
-  return `<section class="hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p>Hola${n?', '+esc(n):''}</p><h1 aria-label="Agenda tu cita con tu especialista">Agenda tu cita con <span class="rota" id="rota" aria-hidden="true">${sinMovimiento()?'tu especialista':ROTA[S._rota||0]}</span></h1><p class="hero-sub">Encuentra a tu especialista, compara precios y opiniones, y agenda en minutos.</p></div>
+  return `<section class="hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p>Hola${n?', '+esc(n):''}</p><h1 aria-label="Agenda tu cita con tu especialista">Agenda tu cita con <span class="rota" id="rota" aria-hidden="true" style="--c:${sinMovimiento()?'#FFD56B':rotaColor(S._rota||0)}">${sinMovimiento()?'tu especialista':ROTA[S._rota||0]}</span></h1><p class="hero-sub">Encuentra a tu especialista, compara precios y opiniones, y agenda en minutos.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="q" type="search" placeholder="Síntoma, especialidad o nombre" value="${esc(S.f.q)}" aria-label="Buscar profesional"></div>
     <ul class="hero-side" aria-label="Por qué Saly"><li>${I.verified}<span><b>Cédula verificada</b>Revisamos cada cédula ante la SEP</span></li><li>${I.cal}<span><b>Agenda en 1 minuto</b>Horarios reales, sin llamadas</span></li><li>${I.lock}<span><b>Datos protegidos</b>Tus citas solo las ven tú y tu médico</span></li></ul></section>
   ${prox?`<button class="card row" data-act="tab" data-v="citas" style="text-align:left;background:var(--brand-soft);border-color:transparent">
