@@ -1,0 +1,7 @@
+--- 1 socia con 60 puntos no puede canjear el e-book (debe fallar)
+ERROR:  ya_tienes_descuento
+puntos siguen|60
+--- 2 sin membresía sí puede
+canjea|10
+--- 3 premio de membresía
+Con membresía: $75 menos en tu siguiente cobro. Sin ella: tu primer mes de Plus a mitad de precio.

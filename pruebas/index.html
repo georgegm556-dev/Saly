@@ -1508,7 +1508,9 @@ function monedaSVG(){const g='mg'+(++_mon);
 const moneda=(cls='')=>`<span class="moneda ${cls}">${monedaSVG()}</span>`;
 const ptsDe=L=>Number(L&&L.puntos)||0;
 const porConsulta=()=>Number(S.lealtad&&S.lealtad.por_consulta)||100;
-const premiosDisp=L=>(L&&L.premios||[]).filter(x=>x.disponible).sort((a,b)=>a.puntos-b.puntos);
+// Con membresía ya hay 20% en e-books (no se suman): ese premio no cuenta como meta.
+const yaTieneEbook=x=>/^ebook/.test(x.tipo)&&typeof esMiembro==='function'&&esMiembro();
+const premiosDisp=L=>(L&&L.premios||[]).filter(x=>x.disponible&&!yaTieneEbook(x)).sort((a,b)=>a.puntos-b.puntos);
 function metaPuntos(L){const p=ptsDe(L), pr=premiosDisp(L);
   const ya=pr.filter(x=>x.puntos<=p).pop(), sig=pr.find(x=>x.puntos>p);
   return {p,ya,sig,pct:sig?Math.round(p/sig.puntos*100):100}}
@@ -1571,10 +1573,10 @@ async function cargaDestacado(){if(S._destBusy||!ST||!ST.miDestacado||(S.miDest&
 function puntosCardHTML(){const L=S.lealtad;
   const m=metaPuntos(L), cups=(L.cupones||[]);
   const fechaCorta=t=>{const d=new Date(t);return d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear()};
-  const premios=(L.premios||[]).slice().sort((a,b)=>a.puntos-b.puntos).map(x=>{const puede=x.disponible&&m.p>=x.puntos;
-    return `<div class="premio ${puede?'puede':''} ${x.disponible?'':'pronto'}"><span class="premio-c">${fmtPts(x.puntos)}<small>puntos</small></span>
-      <span class="grow" style="min-width:0;flex:1"><b>${esc(x.titulo)}</b><span class="small muted" style="display:block">${esc(x.detalle||'')}</span></span>
-      ${!x.disponible?'<span class="tag">Pronto</span>':puede?`<button class="btn btn-primary btn-sm" data-act="canjear" data-v="${esc(x.tipo)}">Canjear</button>`:`<span class="small muted" style="white-space:nowrap">Faltan ${fmtPts(x.puntos-m.p)}</span>`}</div>`}).join('');
+  const premios=(L.premios||[]).slice().sort((a,b)=>a.puntos-b.puntos).map(x=>{const ya=yaTieneEbook(x), puede=x.disponible&&!ya&&m.p>=x.puntos;
+    return `<div class="premio ${puede?'puede':''} ${x.disponible&&!ya?'':'pronto'}"><span class="premio-c">${fmtPts(x.puntos)}<small>puntos</small></span>
+      <span class="grow" style="min-width:0;flex:1"><b>${esc(x.titulo)}</b><span class="small muted" style="display:block">${ya?'Tu membresía ya te da 20% en todos los e-books.':esc(x.detalle||'')}</span></span>
+      ${ya?'<span class="tag ok">Ya lo tienes</span>':!x.disponible?'<span class="tag">Pronto</span>':puede?`<button class="btn btn-primary btn-sm" data-act="canjear" data-v="${esc(x.tipo)}">Canjear</button>`:`<span class="small muted" style="white-space:nowrap">Faltan ${fmtPts(x.puntos-m.p)}</span>`}</div>`}).join('');
   const hist=(L.historial||[]);
   return `<div class="card elev stack puntos-card" id="tarjetaSaly">
     <div class="pc-head">${moneda()}<div style="min-width:0;flex:1"><span class="small">Tus puntos Saly</span><b class="pc-num num" data-cuenta="${m.p}">${fmtPts(m.p)}</b>
