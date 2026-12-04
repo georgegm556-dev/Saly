@@ -1,0 +1,33 @@
+--- 1 perfil incompleto: dice qué falta
+faltan|["nombre", "telefono", "nacimiento", "foto"]
+--- 2 el paciente no puede marcarse verificado él mismo (debe fallar)
+ERROR:  permission denied for table perfiles
+--- 3 foto de otra cuenta y fecha futura (deben fallar)
+ERROR:  foto_invalida
+ERROR:  fecha_invalida
+--- 4 datos completos pero sin subir la foto: falta foto
+faltan|["foto"]
+--- 5 se verifica y gana 10 puntos; la segunda vez ya no
+verifica|{"faltan": [], "puntos": 10, "verificado": true}
+otra vez|0
+puntos|10|Verificaste tu perfil|verificacion|10
+--- 6 citas: la suya lleva foto; la de un familiar solo la insignia; la del consultorio nada
+T22A|t|cccccccc-0000-0000-0000-000000000001/perfil.jpg
+T22B|t|-
+T22C|f|-
+--- 7 quién ve la foto: el médico de la cita sí, otro médico no, otro paciente no
+dr-uno|t
+agenda dr-uno|Lucía Pérez Gómez=true/cccccccc-0000-0000-0000-000000000001/perfil.jpg ; Lucía Pérez Gómez=false/- ; Mateo Pérez=true/-
+dr-dos|f
+otro paciente|f
+--- 8 borra su foto: pierde la insignia (y sus citas próximas), conserva los puntos
+verificado_en|f
+puntos|10
+T22A|f|-
+T22B|f|-
+--- 9 vuelve a subirla: se verifica otra vez sin puntos extra
+reverifica|true|0|10
+T22A|t|cccccccc-0000-0000-0000-000000000001/perfil.jpg
+--- 10 con la lealtad apagada se verifica pero no suma puntos
+sin lealtad|{"faltan": [], "puntos": 0, "verificado": true}
+sellos de verificación de V|0

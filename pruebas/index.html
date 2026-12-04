@@ -919,6 +919,26 @@ nav button[aria-current="page"] .nav-ic svg{animation:pop .35s var(--ease-pop)}
 .demo-nota{flex-wrap:nowrap}
 .demo-nota>span{flex:1;min-width:0}
 .demo-nota>.btn{flex:none}
+/* Perfil verificado del paciente */
+.verif-card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1.5px solid color-mix(in srgb,var(--brand) 35%,var(--line))}
+.verif-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+.verif-ic svg{width:22px;height:22px}
+.verif-pasos{display:flex;gap:5px;margin-top:8px}
+.verif-pasos i{width:22px;height:5px;border-radius:3px;background:var(--line)}
+.verif-pasos i.on{background:var(--brand)}
+.verif-pts{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:6px 8px;border-radius:14px;background:#FFF3D6;color:#8A5A00;font-family:var(--f-display);font-weight:800;font-size:1.15rem;line-height:1}
+.verif-pts small{font-size:.6rem;font-weight:700;letter-spacing:.02em;margin-top:2px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .verif-pts{background:#3A2E12;color:#F6C35A}}
+:root[data-theme="dark"] .verif-pts{background:#3A2E12;color:#F6C35A}
+.verif-tag{display:inline-flex;align-items:center;gap:4px;border:0;cursor:pointer}
+.verif-tag svg{width:13px;height:13px}
+.verif-nota{width:100%;text-align:left;cursor:pointer;align-items:center}
+.verif-nota>span{flex:1;min-width:0}
+.pac-nom{display:flex;align-items:center;gap:8px;min-width:0}
+.pac-nom h3{min-width:0}
+.pac-foto{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;border:1.5px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.pac-verif{display:inline-flex;align-items:center;gap:3px;font-size:.7rem;font-weight:700;color:var(--brand-ink);background:var(--brand-soft);padding:2px 8px 2px 6px;border-radius:999px;white-space:nowrap}
+.pac-verif svg{width:11px;height:11px}
 /* Estado de cuenta: los montos nunca se parten ni se salen de la tarjeta */
 .kv-num{grid-template-columns:minmax(0,1fr) auto}
 .kv-num dd{white-space:nowrap}
@@ -1340,13 +1360,17 @@ function SupabaseStore(sb,user){
     async adminVerificar(doc,paso,res,evid,nota){const {data,error}=await sb.rpc('admin_verificar',{p_doctor:doc,p_paso:paso,p_resultado:res,p_evidencia:evid,p_nota:nota||null});if(error) throw error;return data},
     async adminDocUrl(path){const {data,error}=await sb.storage.from('documentos-medicos').createSignedUrl(path,300);if(error) throw error;return data.signedUrl},
     async lealtad(){const {data,error}=await sb.rpc('mi_lealtad');return error?null:data},
+    // Perfil verificado del paciente (actualización 22): la foto va a una carpeta privada.
+    async subirFotoPaciente(blob){const path=me+'/perfil.jpg';const {error}=await sb.storage.from('fotos-pacientes').upload(path,blob,{contentType:'image/jpeg',upsert:true,cacheControl:'60'});if(error) throw error;return path},
+    async urlsFotosPac(paths){const {data,error}=await sb.storage.from('fotos-pacientes').createSignedUrls(paths,3600);if(error) return {};const o={};(data||[]).forEach(x=>{if(x&&x.signedUrl&&x.path) o[x.path]=x.signedUrl});return o},
+    async verificarPerfil(){const {data,error}=await sb.rpc('verificar_mi_perfil');if(error) throw error;return data},
     async miDestacado(){const {data,error}=await sb.rpc('mi_destacado');if(error){if(['PGRST202','42883'].includes(error.code)) return null;throw error}return data},
     async canjear(tipo){const {data,error}=await sb.rpc('canjear_puntos',{p_tipo:tipo});if(error) throw error;return data},
     async usarCupon(cita,cupon){const {data,error}=await sb.rpc('usar_cupon',{p_cita:cita,p_cupon:cupon});await refetch('citas');if(error) throw error;return toCamel(data)},
     async cobros(){return chk(await sb.from('cobros_medicos').select('*').order('periodo_inicio',{ascending:false})).map(toCamel)},
     go(){ch.subscribe()}, stop(){try{sb.removeChannel(ch)}catch(e){} for(const k in L) L[k]=[]},
     onPerfil:on('perfil'), onCitas:on('citas'), onOcupados:on('ocupados'), onResenas:on('resenas'),
-    async savePerfil(p){const x={id:me,...toSnake(p)};for(const k of ['plan','socio','renovacion','plan_estado','stripe_customer_id','stripe_subscription_id','credencial'])delete x[k];chk(await safe(y=>sb.from('perfiles').upsert(y),x));await refetch('perfil')},
+    async savePerfil(p){const x={id:me,...toSnake(p)};for(const k of ['plan','socio','renovacion','plan_estado','stripe_customer_id','stripe_subscription_id','credencial','verificado_en'])delete x[k];chk(await safe(y=>sb.from('perfiles').upsert(y),x));await refetch('perfil')},
     refresh:k=>refetch(k),
     async listaEspera(x){const {error}=await sb.from('lista_espera').insert(x); if(error&&error.code!=='23505') throw error},
     async miEspera(){const {data,error}=await sb.from('lista_espera').select('plan').eq('user_id',me).maybeSingle(); return error?null:(data?data.plan:null)},
@@ -1375,6 +1399,7 @@ function SupabaseStore(sb,user){
     async borrarTodo(){
       if(S.perfil&&S.perfil.stripeSubscriptionId){await llamarPagos({accion:'cancelar'})}
       // Cancela las citas futuras, conserva anonimizadas las pasadas (evidencia para conciliación) y borra el perfil.
+      try{await sb.storage.from('fotos-pacientes').remove([me+'/perfil.jpg'])}catch(e){}
       chk(await sb.rpc('borrar_mis_datos'));
       await Promise.all(['ocupados','citas','perfil'].map(refetch));
     }
@@ -1556,6 +1581,7 @@ function puntosCardHTML(){const L=S.lealtad;
       ${m.sig?`<span class="pc-bar" aria-hidden="true"><i style="width:${m.pct}%"></i></span><span class="small" style="display:block;margin-top:4px">Te faltan <b>${fmtPts(m.sig.puntos-m.p)}</b> para ${esc(m.sig.titulo)}</span>`:m.ya?'<span class="small" style="display:block;margin-top:4px"><b>¡Ya puedes canjear un premio!</b></span>':''}</div></div>
     ${caminoHTML(L)}
     <div class="row wrap" style="gap:8px 12px;align-items:center"><p class="small muted" style="flex:1 1 250px;min-width:0">Ganas <b>${porConsulta()} puntos</b> por cada consulta que agendas en Saly y a la que asistes${ebVentaOn()?`, y <b>1 punto por cada $${Number(L.pesos_por_punto)||20}</b> que pagas en e-books`:''}. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
+    ${verifOn()&&!verificado()?`<button class="note verif-nota" data-act="verificar">${I.shield}<span>Verifica tu perfil y gana <b>${ptsVerif()} puntos</b> de una vez.</span>${I.chev}</button>`:''}
     <h3 style="margin-top:2px">Canjea tus puntos</h3><div class="premios">${premios}</div>
     ${cups.length?`<h3>Tus premios</h3><div class="list cupones">${cups.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':/^consulta/.test(u.tipo)?'Úsalo en una cita agendada en Saly, desde Mis citas':/^ebook/.test(u.tipo)?'Se aplica solo al comprar un e-book':'Muy pronto'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.estado==='reservado'?'<span class="tag">Aplicado</span>':'<span class="tag ok">Disponible</span>'}</div>`).join('')}</div>`:''}
     ${hist.length?`<details class="small"><summary><b>Movimientos</b></summary><div class="hist">${hist.map(h=>`<div><span style="min-width:0">${esc(h.texto)}<span class="muted" style="display:block">${esc(fechaCorta(h.fecha))}</span></span><span class="num ${h.puntos>0?'mas':'muted'}" style="white-space:nowrap">${h.puntos>0?'+':'−'}${fmtPts(Math.abs(h.puntos))}</span></div>`).join('')}</div></details>`:''}
@@ -1577,13 +1603,50 @@ function puntosGanados(n,L){
   const u=L.ultimo, w=document.createElement('div'); w.className='pts-pop'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','ptsT');
   w.innerHTML=`<div class="pts-card" tabindex="-1"><div class="pts-escena">${chispas}${moneda()}</div>
     <h2 id="ptsT">+<span class="num" id="ptsN">${sinMovimiento()?fmtPts(n):'0'}</span> puntos</h2>
-    <p class="muted">${u&&u.tipo==='ebook'&&n===u.puntos?`Por tu e-book${u.ebook?` «${esc(u.ebook)}»`:''}.`:u&&u.doctor&&u.tipo!=='ebook'&&n<=porConsulta()?`Por tu consulta con ${esc(u.doctor)}.`:'Por tu actividad en Saly.'} Ahora tienes <b>${fmtPts(ptsDe(L))}</b> puntos.</p>
+    <p class="muted">${u&&u.tipo==='verificacion'&&n===u.puntos?'Por verificar tu perfil.':u&&u.tipo==='ebook'&&n===u.puntos?`Por tu e-book${u.ebook?` «${esc(u.ebook)}»`:''}.`:u&&u.doctor&&u.tipo!=='ebook'&&n<=porConsulta()?`Por tu consulta con ${esc(u.doctor)}.`:'Por tu actividad en Saly.'} Ahora tienes <b>${fmtPts(ptsDe(L))}</b> puntos.</p>
     ${(()=>{const m=metaPuntos(L); return m.ya?`<p class="small"><b>¡Ya puedes canjear ${esc(m.ya.titulo)}!</b></p>`:m.sig?`<p class="small muted">Te faltan ${fmtPts(m.sig.puntos-m.p)} para ${esc(m.sig.titulo)}.</p>`:''})()}
     <button class="btn btn-primary btn-block" data-act="verPuntos">Ver mis puntos</button><button class="btn btn-ghost btn-block" data-act="ptsCerrar">Seguir</button></div>`;
   document.body.appendChild(w); w.querySelector('.pts-card').focus({preventScroll:true});
   setTimeout(()=>{tocarMoneda(); contarPuntos(document.getElementById('ptsN'),0,n,800)},sinMovimiento()?0:550);
   w.addEventListener('click',e=>{if(e.target===w) w.remove()});
 }
+/* ===== Perfil verificado del paciente (actualización 22) ===== */
+const verifOn=()=>!!(S.store&&S.store.modo==='supabase'&&S.perfil&&('verificadoEn' in S.perfil)&&ST&&ST.verificarPerfil);
+const verificado=()=>verifOn()&&!!S.perfil.verificadoEn;
+const ptsVerif=()=>Number(S.lealtad&&S.lealtad.por_verificacion)||10;
+// URL temporal (firmada) de una foto de la carpeta privada; se piden juntas y se guardan 50 minutos.
+function fotoPac(path){
+  if(!path||!ST||!ST.urlsFotosPac) return '';
+  const C=S.fotosPac||(S.fotosPac={}), f=C[path];
+  if(f&&Date.now()-f.t<50*6e4) return f.url;
+  const P=S._fotoPend||(S._fotoPend=new Set());
+  if(!P.has(path)){P.add(path); clearTimeout(S._fotoTm); S._fotoTm=setTimeout(async()=>{const ps=[...P]; P.clear(); let o={}; try{o=await ST.urlsFotosPac(ps)}catch(e){}
+    const t=Date.now(); ps.forEach(p=>C[p]={url:o[p]||'',t}); if(ps.some(p=>o[p])) render(true)},40)}
+  return f?f.url:'';
+}
+const miFoto=()=>S.miFotoPrev||(S.perfil&&S.perfil.fotoPath?fotoPac(S.perfil.fotoPath):'');
+function verifCardHTML(){
+  if(!verifOn()||verificado()) return '';
+  const P=S.perfil, hechos=[/\S+\s+\S+/.test(P.nombre||''),/^\d{10}$/.test(P.telefono||''),!!P.nacimiento,!!P.fotoPath];
+  return `<button class="card elev verif-card" data-act="verificar"><span class="verif-ic">${I.shield}</span>
+    <span class="grow" style="min-width:0"><b>Verifica tu perfil</b><span class="small muted" style="display:block">Tu foto y tu fecha de nacimiento. Así tus médicos saben que eres tú desde que agendas.</span>
+      <span class="verif-pasos" aria-label="${hechos.filter(Boolean).length} de 4 datos listos">${hechos.map(x=>`<i class="${x?'on':''}"></i>`).join('')}</span></span>
+    ${lealtadOn()?`<span class="verif-pts">+${ptsVerif()}<small>puntos</small></span>`:I.chev}</button>`;
+}
+function sheetVerificar(s){
+  const P=S.perfil, prev=(s.foto&&s.foto.preview)||miFoto(), ini=iniciales(P.nombre);
+  return sheetFrame('Verifica tu perfil',`<p class="muted small">Es opcional y toma un minuto. Con tu perfil verificado, tu médico y su recepción saben que eres tú desde que agendas${lealtadOn()?`, y ganas <b>${ptsVerif()} puntos Saly</b>`:''}.</p>
+    <div class="foto-ed"><div class="avatar xl" id="vFotoPrev" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}${prev?`<img src="${esc(prev)}" alt="Tu foto">`:''}</div>
+      <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="v-foto" style="cursor:pointer;align-self:flex-start">${I.user} ${prev?'Cambiar foto':'Subir foto'}</label><input type="file" id="v-foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+        <span class="small muted">Tú, de frente y con buena luz. Sin lentes oscuros ni filtros.</span></div></div>
+    <div class="field"><label for="v-nom">Nombre completo</label><input class="input" id="v-nom" value="${esc(P.nombre||'')}" autocomplete="name" placeholder="Nombre y apellidos"></div>
+    <div class="field"><label for="v-tel">Celular</label><input class="input" id="v-tel" value="${esc(P.telefono||'')}" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
+    <div class="field"><label for="v-nac">Fecha de nacimiento</label><input class="input" id="v-nac" type="date" value="${esc(P.nacimiento||'')}" min="1900-01-01" max="${hoy()}" autocomplete="bday"></div>
+    <div class="note">${I.shield}<span>Tu foto y tu fecha de nacimiento solo las ven los médicos con los que agendas y su recepción. No son públicas y no te pedimos INE.</span></div>`,
+    `<button class="btn btn-ghost" data-act="close">Ahora no</button><button class="btn btn-primary grow" data-act="guardarVerif">Verificar mi perfil</button>`);
+}
+const pacVerifHTML=c=>(c.pacienteVerificado||c.verificado)?`<span class="pac-verif" title="El paciente verificó su perfil en Saly">${I.check}Verificado</span>`:'';
+function pacFotoHTML(c){const p=c.pacienteFoto||c.foto; const u=p&&fotoPac(p); return u?`<img class="pac-foto" src="${esc(u)}" alt="Foto de ${esc(c.paciente)}" onerror="this.remove()">`:''}
 function puntosAvisoHTML(d,s){
   if(!lealtadOn()||s.reprogramar||origenPara(d.id)==='enlace_medico') return '';
   const L=S.lealtad, ok=L&&L.activa&&L.modelo==='puntos';
@@ -2238,7 +2301,9 @@ function viewPerfil(){
     ${sb?`<div class="card elev list"><button data-act="crearCuenta" data-v="medico"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>¿Eres médico? Regístrate</b><span class="small muted" style="display:block">Recibe pacientes sin mensualidad. Solo 10% + IVA por consulta atendida.</span></span>${I.chev}</button></div>`:`<div class="card elev list"><button data-act="portal"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>Portal médico</b><span class="small muted" style="display:block">Vista de demostración del lado del médico</span></span>${I.chev}</button></div>`}
     <div class="card elev list"><button data-act="aviso"><span class="li-ic">${I.shield}</span><span class="grow"><b>Privacidad y seguridad</b><span class="small muted" style="display:block">Aviso de privacidad y cómo protegemos tus datos</span></span>${I.chev}</button></div>`}
   const P=S.perfil; const ini=(P.nombre||'?').split(' ').map(x=>x[0]).slice(0,2).join('');
-  return `<section class="row" style="gap:14px"><div class="avatar lg" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}</div><div style="min-width:0"><h1>${esc(P.nombre)}</h1><p class="muted small">${esc(P.email||P.telefono||'Completa tus datos de contacto')}</p>${P.plan?`<span class="tag ok" style="margin-top:4px">${esc(PLANES[P.plan].nombre)}</span>`:''}</div></section>
+  const mf=miFoto();
+  return `<section class="row" style="gap:14px"><div class="avatar lg" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}${mf?`<img src="${esc(mf)}" alt="" onerror="this.remove()">`:''}</div><div style="min-width:0"><h1>${esc(P.nombre)}</h1><p class="muted small">${esc(P.email||P.telefono||'Completa tus datos de contacto')}</p>${verificado()||P.plan?`<div class="row wrap" style="gap:6px;margin-top:6px">${verificado()?`<button class="tag ok verif-tag" data-act="verificar" aria-label="Perfil verificado. Ver o cambiar tus datos de verificación">${I.check} Perfil verificado</button>`:''}${P.plan?`<span class="tag ok">${esc(PLANES[P.plan].nombre)}</span>`:''}</div>`:''}</div></section>
+  ${verifCardHTML()}
   ${adminEntradaHTML()}
   ${S.sb&&S.agendasPaciente&&S.agendasPaciente.length?`<button class="card elev row" data-act="rcAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.cal}</span><span class="grow"><b>Agenda del consultorio</b><span class="small muted" style="display:block">${esc(S.agendasPaciente.map(a=>a.nombre).join(', '))}</span></span>${I.chev||''}</button>`:''}
   ${lealtadOn()?(setTimeout(()=>cargarLealtad(),0),tarjetaSalyHTML()):''}
@@ -2877,8 +2942,8 @@ function filaCitaRecep(c,a){
   const tel=telLimpio(c.contacto), wa=tel?(tel.length===10?'52'+tel:tel.replace(/^\+/,'')):'';
   return `<article class="card recep-cita ${canc?'cancelada':''}" id="rc-${esc(c.id)}">
     <div class="row" style="gap:12px;align-items:flex-start"><b class="num recep-hora">${esc(horaCita(c))}</b>
-      <div class="grow" style="min-width:0"><h3>${esc(c.paciente)}</h3><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.modalidad==='Videoconsulta'?'Videoconsulta':'En consultorio'}</p>
-        <div class="row wrap" style="gap:6px;margin-top:6px">${origen}${canc?'<span class="tag warn">Cancelada</span>':llego}</div>
+      <div class="grow" style="min-width:0"><div class="pac-nom">${pacFotoHTML(c)}<h3>${esc(c.paciente)}</h3></div><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.modalidad==='Videoconsulta'?'Videoconsulta':'En consultorio'}</p>
+        <div class="row wrap" style="gap:6px;margin-top:6px">${origen}${pacVerifHTML(c)}${canc?'<span class="tag warn">Cancelada</span>':llego}</div>
         ${!canc?`<p class="small" style="margin-top:6px">${esc(cobroTxt(c))}</p>`:''}
         ${c.motivo?`<p class="small muted">Motivo: ${esc(c.motivo)}</p>`:''}
         ${tel?`<p class="small"><a class="link" href="tel:${esc(tel)}">${esc(c.contacto)}</a> · <a class="link" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></p>`:''}
@@ -3094,7 +3159,7 @@ function citaDocCard(c,modo){
   const dt=parseYmd(c.fecha); const [k,lbl,cls]=estadoCom(c);
   return `<article class="card elev cita">
     <div class="cita-when"><div class="cal"><span>${MESES[dt.getMonth()]}</span><b class="num">${dt.getDate()}</b></div>
-      <div style="min-width:0;flex:1"><div class="row between wrap" style="gap:6px;align-items:flex-start"><h3>${esc(c.paciente)}</h3><span class="${cls}">${lbl}</span></div><p class="small"><b class="num">${esc(relDia(c.fecha))} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.cubierta?'Membresía Saly':cobroConsultorio(c)}</p></div></div>
+      <div style="min-width:0;flex:1"><div class="pac-nom">${pacFotoHTML(c)}<h3>${esc(c.paciente)}</h3></div><div class="row wrap" style="gap:6px;margin:4px 0 2px">${pacVerifHTML(c)}<span class="${cls}">${lbl}</span></div><p class="small"><b class="num">${esc(relDia(c.fecha))} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.cubierta?'Membresía Saly':cobroConsultorio(c)}</p></div></div>
     ${c.motivo?`<p class="small"><b>Motivo:</b> ${esc(c.motivo)}</p>`:''}
     ${modo==='confirmar'?`<p class="small muted">¿El paciente asistió? Tienes 72 horas para marcarlo. Si no marcas nada, la consulta cuenta como atendida.</p><div class="row"><button class="btn btn-primary btn-sm" style="flex:1" data-act="docAsis" data-v="${c.id}|asistio">${I.check} Asistió</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="docAsis" data-v="${c.id}|no_asistio">No asistió</button></div>`:''}
     ${modo==='proxima'?(S.docCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> Avisaremos al paciente y el horario quedará libre. Las cancelaciones frecuentes afectan tu calificación.</p><div class="row"><button class="btn btn-danger btn-sm" data-act="docCancelSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="docCancelNo">No</button></div></div>`:`<button class="link small" style="align-self:flex-start;color:var(--danger)" data-act="docCancel" data-v="${c.id}">Cancelar cita</button>`):''}
@@ -3283,7 +3348,7 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo}[s.type];
+  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -3445,6 +3510,7 @@ function sheetAviso(){
     <h3>Quién los ve</h3><p>Tu perfil es privado. Cada cita la ven tú y el médico con quien la reservas: tu nombre o el del familiar, el servicio, la fecha y el motivo si lo escribes, para poder atenderte. El personal autorizado de Saly solo accede para soporte o revisión de un caso, y queda registro.</p>
     <h3>Lo que no hacemos</h3><p>Saly agenda citas; no es un expediente clínico. No pedimos historia clínica para reservar y el motivo es opcional. No enviamos tu motivo de consulta a herramientas de publicidad.</p>
     <h3>Tus derechos (ARCO)</h3><p>Puedes acceder, rectificar, cancelar u oponerte al uso de tus datos. Desde Perfil puedes editar tu información o eliminarla. Las consultas ya atendidas se conservan sin tu nombre porque sirven de comprobante para el médico.</p>
+    <h3>Perfil verificado (opcional)</h3><p>Si decides verificar tu perfil, guardamos tu fecha de nacimiento y una foto tuya en una carpeta privada. Solo los ven los médicos con los que agendas y su recepción, para reconocerte el día de tu cita. Puedes cambiarlas o quitarlas cuando quieras; si quitas la foto, tu perfil deja de estar verificado. No pedimos identificación oficial.</p>
     <h3>Opiniones</h3><p>Solo pueden opinar pacientes cuya asistencia quedó registrada por el médico o por el propio paciente, y su nombre no se muestra.</p>
   </div>`, `<button class="btn btn-primary btn-block" data-act="close">Entendido</button>`);
 }
@@ -3710,6 +3776,23 @@ document.addEventListener('click',async e=>{
       const P={...S.perfil,miembros:[...(S.perfil.miembros||[]),{nombre:n,parentesco:p,edad:ed}]}; try{await ST.savePerfil(P);closeSheet();toast(n+' se agregó a tu plan.')}catch(err){toast('No se pudo guardar.')} break}
     case 'quitarMiembro': {const P={...S.perfil,miembros:(S.perfil.miembros||[]).filter((_,i)=>i!==Number(v))}; try{await ST.savePerfil(P);toast('Miembro eliminado del plan.')}catch(err){} break}
     case 'editarPerfil': openSheet({type:'perfil'}); break;
+    case 'verificar': if(verifOn()) openSheet({type:'verificar'}); break;
+    case 'guardarVerif': {const s=S.sheet; if(!s||s.type!=='verificar') break;
+      const nom=$('#v-nom').value.trim().replace(/\s+/g,' '), tel=$('#v-tel').value.replace(/\D/g,''), nac=$('#v-nac').value;
+      const mal=(m,id)=>{toast(m); if(id) $(id)?.focus()};
+      if(!s.foto&&!S.perfil.fotoPath){mal('Sube una foto tuya.');break}
+      if(!/\S+\s+\S+/.test(nom)){mal('Escribe tu nombre y al menos un apellido.','#v-nom');break}
+      if(!/^\d{10}$/.test(tel)){mal('Escribe tu celular a 10 dígitos.','#v-tel');break}
+      if(!nac||nac<'1900-01-01'||nac>hoy()){mal('Revisa tu fecha de nacimiento.','#v-nac');break}
+      t.disabled=true; t.textContent='Verificando…';
+      try{let path=S.perfil.fotoPath;
+        if(s.foto){path=await ST.subirFotoPaciente(s.foto.blob); S.miFotoPrev=s.foto.preview; if(S.fotosPac) delete S.fotosPac[path]}
+        await ST.savePerfil({...S.perfil,nombre:nom,telefono:tel,nacimiento:nac,fotoPath:path});
+        const r=await ST.verificarPerfil(); await ST.refresh('perfil');
+        if(r&&r.verificado){closeSheet(); toast(r.puntos>0?'¡Listo! Tu perfil está verificado.':'Tu perfil está verificado.'); if(r.puntos>0&&lealtadOn()) cargarLealtad(true); render(true)}
+        else{const N={nombre:'tu nombre completo',telefono:'tu celular',nacimiento:'tu fecha de nacimiento',foto:'tu foto'}; toast('Falta '+((r&&r.faltan)||[]).map(x=>N[x]||x).join(', ')+'.'); t.disabled=false; t.textContent='Verificar mi perfil'}
+      }catch(err){toast(errTxt(err,'No se pudo verificar. Revisa tu conexión e inténtalo de nuevo.')); t.disabled=false; t.textContent='Verificar mi perfil'}
+      break}
     case 'guardarPerfil': {const n=$('#p-nom').value.trim(), tel=$('#p-tel').value.replace(/\D/g,''), m=$('#p-mail').value.trim(), er=$('#p-err');
       if(n.length<3){er.textContent='Escribe tu nombre completo.';er.hidden=false;return}
       if(tel&&tel.length!==10){er.textContent='El teléfono debe tener 10 dígitos.';er.hidden=false;return}
@@ -3780,6 +3863,8 @@ document.addEventListener('change',e=>{
     if(f.size>5*1024*1024){toast('El archivo pesa más de 5 MB.');return}
     if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type)){toast('Sube un PDF o una imagen JPG, PNG o WEBP.');return}
     toast('Subiendo…'); ST.subirDocumento(tipo,f).then(()=>{toast('Documento enviado. Lo revisamos y te avisamos.');S.verif=undefined;cargarVerif()}).catch(()=>toast('No se pudo subir. Inténtalo de nuevo.'))}
+  if(id==='v-foto'){const f=e.target.files&&e.target.files[0]; if(!f||!S.sheet) return; prepararFoto(f).then(r=>{if(!S.sheet||S.sheet.type!=='verificar') return; S.sheet.foto=r; const pv=$('#vFotoPrev'); if(pv){pv.querySelector('img')?.remove(); const im=document.createElement('img'); im.src=r.preview; im.alt='Tu foto'; pv.appendChild(im)}
+      const lb=document.querySelector('label[for="v-foto"]'); if(lb) lb.innerHTML=`${I.user} Cambiar foto`}).catch(er=>toast(er.message)); e.target.value=''}
   if(id==='d-foto'){const f=e.target.files&&e.target.files[0]; if(!f) return; prepararFoto(f).then(r=>{S.foto=r;const pv=$('#fotoPrev');if(pv){pv.querySelector('img')?.remove();const im=document.createElement('img');im.src=r.preview;im.alt='Tu foto de perfil';pv.appendChild(im)}toast('Foto lista. Se guardará al guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
   if(e.target.name==='rol'){document.querySelectorAll('.rol').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));if(S.auth)S.auth.rol=e.target.value}
   if(e.target.name==='serv'&&S.sheet){S.sheet.serv=e.target.value;document.querySelectorAll('.serv').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));const pp=$('#docPrice');if(pp)pp.textContent=money(servDe(docById(S.sheet.id),S.sheet.serv).p)}
