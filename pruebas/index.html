@@ -14,6 +14,11 @@
 function fija(){h.setAttribute('data-disp',mq('(min-width:1100px) and (hover:hover) and (pointer:fine)')?'pc':mq('(min-width:768px) and (min-height:560px)')?'tablet':'movil')}
 fija();addEventListener('resize',fija);addEventListener('orientationchange',fija)})();
 </script>
+<script>
+/* Apariencia elegida por la persona: "claro", "oscuro" o automático (sigue al teléfono). */
+(function(){var t=null;try{t=localStorage.getItem('saly_tema')}catch(e){}
+if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',t==='claro'?'light':'dark')})();
+</script>
 <link rel="icon" href="../iconos/favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/svg+xml" href="../iconos/favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="../iconos/favicon-32.png?v=2">
@@ -919,6 +924,10 @@ nav button[aria-current="page"] .nav-ic svg{animation:pop .35s var(--ease-pop)}
 .demo-nota{flex-wrap:nowrap}
 .demo-nota>span{flex:1;min-width:0}
 .demo-nota>.btn{flex:none}
+:root[data-theme="light"]{color-scheme:light}
+html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease,stroke .35s ease!important}
+.tema-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+.tema-seg button svg{width:17px;height:17px;flex:none}
 /* Perfil verificado del paciente */
 .verif-card{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1.5px solid color-mix(in srgb,var(--brand) 35%,var(--line))}
 .verif-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
@@ -2198,6 +2207,20 @@ const ESP_CORTO={'Medicina Familiar':'Med. Familiar','Medicina Estética':'Med. 
 const CHISPAS=Array.from({length:8},(_,i)=>`<i class="chispa" style="--a:${i*45}deg"></i>`).join('');
 const ilus=(svg)=>`${CHISPAS}<svg class="ilus" viewBox="0 0 64 64" aria-hidden="true">${svg}</svg>`;
 // Al tocar un ícono: se aplasta, salen chispitas y el dibujo hace su gesto (no se ve si el teléfono pide reducir movimiento).
+const TEMA_IC={auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 6.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>',
+  claro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  oscuro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>'};
+const temaElegido=()=>{const t=lsGet('saly_tema'); return t==='claro'||t==='oscuro'?t:'auto'};
+const temaOscuro=()=>{const t=temaElegido(); return t==='oscuro'||(t==='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))};
+function aplicarTema(){const t=temaElegido(), h=document.documentElement;
+  if(t==='auto') h.removeAttribute('data-theme'); else h.setAttribute('data-theme',t==='claro'?'light':'dark');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',temaOscuro()?'#0B1517':'#0E7C8C')}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(temaElegido()==='auto') aplicarTema()})}catch(e){}
+aplicarTema();
+function temaCardHTML(){const t=temaElegido();
+  const op=(k,n)=>`<button type="button" data-act="tema" data-v="${k}" role="radio" aria-checked="${t===k}" aria-pressed="${t===k}">${TEMA_IC[k]}<span>${n}</span></button>`;
+  return `<div class="card elev stack" style="gap:10px"><div><b>Apariencia</b><span class="small muted" style="display:block">Automático sigue el modo de tu teléfono.</span></div>
+    <div class="seg tema-seg" role="radiogroup" aria-label="Apariencia">${op('auto','Automático')}${op('claro','Claro')}${op('oscuro','Oscuro')}</div></div>`}
 function tapIcono(b){if(!b||sinMovimiento()) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} clearTimeout(b._tapT); b._tapT=setTimeout(()=>b.classList.remove('tap'),1150)}
 function espChip(e){const [c,ic]=ESP_IC[e]||ESP_IC_OTRA;
   return `<button class="chip esp-chip" style="--c:${c}" data-act="esp" data-v="${esc(e)}" aria-pressed="${S.f.esp===e}" aria-label="${esc(e)}"><span class="esp-ic">${ilus(ic)}</span><span>${esc(ESP_CORTO[e]||e)}</span></button>`}
@@ -2435,6 +2458,7 @@ function viewPerfil(){
     return `<section class="stack" style="gap:6px"><h1>Tu cuenta</h1><p class="muted">Explora sin cuenta. Entra cuando quieras agendar, guardar favoritos o activar tu membresía.</p></section>
     <div class="card elev stack"><button class="btn btn-primary btn-block" data-act="entrar">${sb?'Iniciar sesión':'Crear mi perfil'}</button>${sb?'<button class="btn btn-ghost btn-block" data-act="crearCuenta" data-v="paciente">Crear cuenta de paciente</button>':''}</div>
     ${sb?`<div class="card elev list"><button data-act="crearCuenta" data-v="medico"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>¿Eres médico? Regístrate</b><span class="small muted" style="display:block">Recibe pacientes sin mensualidad. Solo 10% + IVA por consulta atendida.</span></span>${I.chev}</button></div>`:`<div class="card elev list"><button data-act="portal"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>Portal médico</b><span class="small muted" style="display:block">Vista de demostración del lado del médico</span></span>${I.chev}</button></div>`}
+    ${temaCardHTML()}
     <div class="card elev list"><button data-act="aviso"><span class="li-ic">${I.shield}</span><span class="grow"><b>Privacidad y seguridad</b><span class="small muted" style="display:block">Aviso de privacidad y cómo protegemos tus datos</span></span>${I.chev}</button></div>`}
   const P=S.perfil; const ini=(P.nombre||'?').split(' ').map(x=>x[0]).slice(0,2).join('');
   const mf=miFoto();
@@ -2456,6 +2480,7 @@ function viewPerfil(){
   ${S.store.modo==='supabase'?'':`<div class="card elev list">
     <button data-act="portal"><span class="li-ic" style="background:var(--blue-soft);color:var(--blue)">${I.steth}</span><span class="grow"><b>Portal médico</b><span class="small muted" style="display:block">¿Eres profesional de la salud? Gestiona tu agenda</span></span>${I.chev}</button>
   </div>`}</div>
+  ${temaCardHTML()}
   ${S.store.modo==='supabase'?`<button class="btn btn-ghost btn-block" data-act="logout">Cerrar sesión</button>`:''}
   <p class="small muted">${S.store.modo==='supabase'?'Tu cuenta está protegida con contraseña y tus datos viajan cifrados. Nadie más puede ver tu perfil ni tus citas.':S.store.modo==='nube'?'Tus datos se sincronizan de forma privada con tu cuenta: nadie más puede ver tu perfil ni tus citas.':'Tus datos se guardan solo en este dispositivo.'}</p>`;
 }
@@ -3408,6 +3433,7 @@ function viewDocPerfil(){
   ${agenciaHTML()}
   <button class="btn btn-ghost btn-block" data-act="docVista">Ver mi perfil como paciente</button>
   ${docFormHTML(d,false)}
+  ${temaCardHTML()}
   <button class="btn btn-ghost btn-block" data-act="logout">Cerrar sesión</button>`;
 }
 function sheetTerminosMed(){
@@ -3913,6 +3939,9 @@ document.addEventListener('click',async e=>{
       const P={...S.perfil,miembros:[...(S.perfil.miembros||[]),{nombre:n,parentesco:p,edad:ed}]}; try{await ST.savePerfil(P);closeSheet();toast(n+' se agregó a tu plan.')}catch(err){toast('No se pudo guardar.')} break}
     case 'quitarMiembro': {const P={...S.perfil,miembros:(S.perfil.miembros||[]).filter((_,i)=>i!==Number(v))}; try{await ST.savePerfil(P);toast('Miembro eliminado del plan.')}catch(err){} break}
     case 'editarPerfil': openSheet({type:'perfil'}); break;
+    case 'tema': {if(!['auto','claro','oscuro'].includes(v)) break; lsSet('saly_tema',v); const h=document.documentElement;
+      if(!sinMovimiento()){h.classList.add('cambia-tema'); clearTimeout(S._temaT); S._temaT=setTimeout(()=>h.classList.remove('cambia-tema'),450)}
+      aplicarTema(); document.querySelectorAll('[data-act="tema"]').forEach(b=>{const on=b.dataset.v===v; b.setAttribute('aria-pressed',on); b.setAttribute('aria-checked',on)}); break}
     case 'verificar': if(verifOn()) openSheet({type:'verificar'}); break;
     case 'guardarVerif': {const s=S.sheet; if(!s||s.type!=='verificar') break;
       const nom=$('#v-nom').value.trim().replace(/\s+/g,' '), tel=$('#v-tel').value.replace(/\D/g,''), nac=$('#v-nac').value;
