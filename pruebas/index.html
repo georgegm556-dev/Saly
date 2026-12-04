@@ -35,7 +35,7 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&display=swap">
 <style>
 /* Layout: una sola columna tipo app móvil (máx. 560px), banda de bienvenida con el cian de la marca, navegación inferior y hojas deslizables para detalle y reserva.
    Paleta tomada del logo original: cian #2FB1C6 y gris #81878A; el cian oscuro se usa en botones para que el texto blanco sea legible. */
@@ -46,8 +46,8 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
   --blue:#2563C9; --blue-soft:#E5EEFB; --warn:#9A5B07; --warn-soft:#FDF1DC; --danger:#B42318; --danger-soft:#FDECEA;
   --shadow:0 1px 2px rgba(7,91,106,.06),0 8px 24px rgba(7,91,106,.08);
   --scrim:rgba(6,22,26,.45);
-  --f-display:"Poppins",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-body:"Onest",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --r-s:10px; --r-m:14px; --r-l:22px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -71,7 +71,8 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
 html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
-h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.015em;font-optical-sizing:auto}
+h1{letter-spacing:-.025em}
 h1{font-size:1.55rem;line-height:1.2}
 h2{font-size:1.2rem;line-height:1.25}
 h3{font-size:1rem;line-height:1.3}
@@ -3403,7 +3404,7 @@ function dibujaQRMed(){const box=$('#qrMed'); if(!box||box.dataset.ok) return; c
 function descargarQR(){const src=document.querySelector('#qrMed canvas'); if(!src){toast('El QR aún no está listo.');return}
   const W=420,H=500,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d');
   x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.drawImage(src,50,40,320,320); x.fillStyle='#0B1311'; x.textAlign='center';
-  x.font='700 24px system-ui,sans-serif'; x.fillText('Agenda tu cita conmigo',W/2,405); x.font='18px system-ui,sans-serif'; x.fillStyle='#4A5A57'; x.fillText(String(S.miDoc.nombre||'').slice(0,40),W/2,440); x.fillText('Escanea con la cámara de tu celular',W/2,470);
+  x.font='700 24px "Bricolage Grotesque",system-ui,sans-serif'; x.fillText('Agenda tu cita conmigo',W/2,405); x.font='18px Figtree,system-ui,sans-serif'; x.fillStyle='#4A5A57'; x.fillText(String(S.miDoc.nombre||'').slice(0,40),W/2,440); x.fillText('Escanea con la cámara de tu celular',W/2,470);
   const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='qr-mi-consultorio.png'; document.body.appendChild(a); a.click(); a.remove()}
 function recomEditorHTML(d){const sel=(d.recomendados||[]).filter(id=>docById(id)); const ops=allDocs().filter(x=>x.db&&!x.oculto&&x.id!==d.id&&!sel.includes(x.id));
   const por=recomiendanA(d.id);
