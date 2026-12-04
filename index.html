@@ -501,6 +501,7 @@ svg.chev{width:18px;height:18px;flex:none;color:var(--muted)}
 .doc-name svg{width:16px;height:16px;color:var(--blue);flex:none}
 .doc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.84rem;color:var(--muted)}
 .doc-foot{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.doc-meta .price{color:var(--ink)}
 .price{font-weight:700;font-size:1rem}
 .stars{color:#E2A100;font-weight:700}
 .next{font-size:.82rem;color:var(--brand-ink);font-weight:600}
@@ -1049,6 +1050,31 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 @keyframes icVoltea{0%{transform:perspective(200px) rotateY(0)}100%{transform:perspective(200px) rotateY(360deg)}}
 @keyframes icEq{0%,100%{transform:scaleY(1)}40%{transform:scaleY(.45)}75%{transform:scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){.tap .esp-ic,.tap .qa-ic,.tap .chispa,.tap [class*="an-"]{animation:none!important}}
+/* ===== Ilustraciones ===== */
+.ilus-av{overflow:hidden;align-items:end}
+.ilus-av .retrato{width:100%;height:100%;display:block}
+.hero.con-ilus>.stack{padding-right:90px}
+.hero.con-ilus>.search{z-index:1}
+.hero-ilus{position:absolute;right:0;top:20px;width:108px;height:auto;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
+.salud-hero .hero-ilus{width:88px;top:4px}
+.hi-saluda{transform-box:view-box;transform-origin:94px 104px;animation:hiSaluda 1.6s ease-in-out .5s 2}
+.hi-flota{animation:hiFlota 3.6s ease-in-out infinite}
+.hi-brilla{transform-box:fill-box;transform-origin:center;animation:hiBrilla 2.8s ease-in-out infinite}
+.hi-guino{transform-box:fill-box;transform-origin:center;animation:hiGuino 5s ease-in-out 1.8s infinite}
+.hi-salta{transform-box:fill-box;transform-origin:50% 100%;animation:hiSalta 1s cubic-bezier(.34,1.56,.64,1) .4s 1 both}
+.hi-hoja{transform-box:fill-box;transform-origin:0 100%;animation:hiHoja 3s ease-in-out infinite}
+@keyframes hiSaluda{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-12deg)}80%{transform:rotate(6deg)}}
+@keyframes hiFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes hiBrilla{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.6) rotate(45deg);opacity:.6}}
+@keyframes hiGuino{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes hiSalta{0%{transform:translateY(0)}40%{transform:translateY(-8px) scale(.97,1.04)}70%{transform:translateY(1px) scale(1.03,.97)}100%{transform:none}}
+@keyframes hiHoja{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){.hero:has(.hero-side) .hero-ilus{display:none}.hero:has(.hero-side)>.stack{padding-right:0}.salud-hero .hero-ilus{width:120px;right:28px;top:50%;transform:translateY(-50%)}}
+@media (prefers-reduced-motion:reduce){.hero-ilus *{animation:none!important}}
+.foto-nudge .avatar svg{width:24px;height:24px}
+.card.resalta{box-shadow:0 0 0 3px var(--brand);transition:box-shadow .3s}
+.qslot.ej{opacity:.7;cursor:default;border-style:dashed}
+#results .doc-cal .demo-nota{width:100%}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -1336,7 +1362,56 @@ const I = {
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
 };
 const heart = on=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg>`;
+/* ===== Ilustraciones: retratos de los médicos de ejemplo, saludo e ilustración de la portada ===== */
+const hashTxt=s=>{let h=0; for(const ch of String(s)) h=(h*31+ch.charCodeAt(0))>>>0; return h};
+function retrato(d,c){
+  const h=hashTxt(d.id||d.nombre), nom=String(d.nombre||''), pila=(nom.replace(/^((Dra?|Psic|Lic|L\.?N|Mtr[oa]|Enf)\.?\s+)+/i,'').split(' ')[0]||'').toLowerCase();
+  const mujer=/^(Dra|Mtra)\b/i.test(nom)||(!/^(Dr|Mtro)\b/i.test(nom)&&/a$/.test(pila)&&!['luca','joshua','nicola','andrea'].includes(pila)), mayor=(d.exp||0)>=20;
+  const piel=['#F6D3B5','#EDBB94','#D9A074','#B07A52','#8A5A3C'][h%5];
+  const pelo=mayor?'#9A9AA3':['#2B2420','#4A3426','#6B4A2F','#1E1E24','#7A4E2D'][(h>>3)%5];
+  const est=(h>>6)%3, lentes=(h>>9)%3===0, ink='#2B2420';
+  const atras=mujer?(est===0?`<path fill="${pelo}" d="M17 36C15 18 24 10 32 10C40 10 49 18 47 36L49 52H15Z"/>`:est===2?`<path fill="${pelo}" d="M16.5 41C14.5 18 24 11 32 11C40 11 49.5 18 47.5 41Q40 43.5 32 42Q24 43.5 16.5 41Z"/>`:''):'';
+  const frente=mujer?`<path fill="${pelo}" d="M21 27C20 16 26 12 32 12C39 12 44 17 43 27C40 21 35 18 30 19C26 20 23 23 21 27Z"/>${est===1?`<circle fill="${pelo}" cx="32" cy="9.5" r="5"/>`:''}`
+     :(est===1?`<path fill="${pelo}" d="M21 27C19 15 26 11 33 11C40 11 45 16 43 26C41 21 36 18 29 18C26 19 23 22 21 27Z"/>`:`<path fill="${pelo}" d="M21 26C20 15 26 12 32 12C39 12 44 16 43 26C41 20 37 18 32 18C27 18 23 20 21 26Z"/>`);
+  const barba=!mujer&&est===2?`<path fill="${pelo}" d="M21.5 29C22 40 28 42.5 32 42.5C36 42.5 42 40 42.5 29C40.5 35 36.5 37.5 32 37.5C27.5 37.5 23.5 35 21.5 29Z"/>`:'';
+  const len=lentes?`<g fill="none" stroke="${ink}" stroke-width="1.2"><circle cx="27.5" cy="28" r="3.6"/><circle cx="36.5" cy="28" r="3.6"/><path d="M31.1 28h1.8"/></g>`:'';
+  return `<svg class="retrato" viewBox="0 0 64 64" aria-hidden="true">${atras}<rect x="28" y="35" width="8" height="10" rx="3" fill="${piel}"/>
+    <path d="M8 64C8 50 18 44 32 44C46 44 56 50 56 64Z" fill="#fff"/><path d="M27 44.5L32 53L37 44.5Z" fill="${c}" opacity=".55"/><path d="M27 44.5L29.5 64M37 44.5L34.5 64" stroke="#DCE6E8" stroke-width="1"/>
+    ${/Psicolog|Nutrici|Psiquiatr/.test(d.esp||'')?'':`<path d="M25.5 45.5C25 54 39 54 38.5 45.5" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><circle cx="38.5" cy="53" r="2" fill="#FFC94D"/>`}
+    <circle cx="21" cy="28.5" r="2.6" fill="${piel}"/><circle cx="43" cy="28.5" r="2.6" fill="${piel}"/><ellipse cx="32" cy="27.5" rx="11" ry="12.5" fill="${piel}"/>${barba}${frente}
+    <circle cx="27.5" cy="28.5" r="1.5" fill="${ink}"/><circle cx="36.5" cy="28.5" r="1.5" fill="${ink}"/><circle cx="24.5" cy="32.5" r="2" fill="#FF8FA8" opacity=".45"/><circle cx="39.5" cy="32.5" r="2" fill="#FF8FA8" opacity=".45"/>
+    <path d="M28.5 33.5q3.5 3 7 0" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>${len}</svg>`;
+}
+const saludo=()=>{const h=new Date().getHours(); return h>=5&&h<12?'Buenos días':h>=12&&h<19?'Buenas tardes':'Buenas noches'};
+function heroIlus(){
+  return `<svg class="hero-ilus" viewBox="0 0 120 132" aria-hidden="true">
+    <g class="hi-flota"><path d="M101 18c-5-3.4-7-6-7-8.4a3.6 3.6 0 0 1 7-1a3.6 3.6 0 0 1 7 1c0 2.4-2 5-7 8.4z" fill="#FF9DB2"/></g>
+    <path class="hi-brilla" d="M14 30l1.6 4.2 4.2 1.6-4.2 1.6L14 41.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#FFD56B"/>
+    <rect x="52" y="76" width="16" height="14" rx="5" fill="#EDBB94"/>
+    <path d="M18 132C18 100 36 86 60 86C84 86 102 100 102 132Z" fill="#fff"/>
+    <path d="M51 87L60 104L69 87Z" fill="#8EDDE9"/><path d="M51 87L56 132M69 87L64 132" stroke="#D6E3E6" stroke-width="1.6"/>
+    <path d="M47 90C46 106 74 106 73 90" fill="none" stroke="#0B7D91" stroke-width="3" stroke-linecap="round"/><circle cx="73" cy="104" r="4" fill="#FFC94D" stroke="#0B7D91" stroke-width="2"/>
+    <g class="hi-saluda"><path d="M94 104L106 72" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="107" cy="66" r="7.5" fill="#EDBB94"/></g>
+    <circle cx="37" cy="58" r="4.5" fill="#EDBB94"/><circle cx="83" cy="58" r="4.5" fill="#EDBB94"/><ellipse cx="60" cy="56" rx="22" ry="24" fill="#EDBB94"/>
+    <path d="M37 54C35 34 48 27 61 28C76 29 86 39 83 55C80 45 72 40 62 40C52 40 42 45 37 54Z" fill="#2B2420"/>
+    <circle cx="51.5" cy="58" r="2.6" fill="#2B2420"/><circle class="hi-guino" cx="68.5" cy="58" r="2.6" fill="#2B2420"/>
+    <circle cx="46" cy="66" r="3.6" fill="#FF8FA8" opacity=".5"/><circle cx="74" cy="66" r="3.6" fill="#FF8FA8" opacity=".5"/>
+    <path d="M53 67q7 6 14 0" fill="none" stroke="#2B2420" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+}
+function saludIlus(){
+  return `<svg class="hero-ilus" viewBox="0 0 120 132" aria-hidden="true">
+    <path class="hi-brilla" d="M104 26l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#FFD56B"/>
+    <g class="hi-flota"><path d="M20 40c-5-3.4-7-6-7-8.4a3.6 3.6 0 0 1 7-1a3.6 3.6 0 0 1 7 1c0 2.4-2 5-7 8.4z" fill="#FF9DB2"/></g>
+    <g class="hi-salta"><path d="M60 46C50 37 26 39 26 66C26 92 42 112 54 112C57 112 58 110 60 110C62 110 63 112 66 112C78 112 94 92 94 66C94 39 70 37 60 46Z" fill="#7BC96F"/>
+    <path d="M60 46C60 37 62 31 67 26" fill="none" stroke="#5A3A22" stroke-width="3.4" stroke-linecap="round"/>
+    <path class="hi-hoja" d="M65 34C67 21 80 18 87 22C83 32 74 36 65 34Z" fill="#B9E89A"/>
+    <path d="M36 64q0-11 9-15" fill="none" stroke="#C9F0B5" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="51" cy="76" r="3" fill="#24331F"/><circle class="hi-guino" cx="69" cy="76" r="3" fill="#24331F"/>
+    <circle cx="45" cy="85" r="4" fill="#FF8FA8" opacity=".55"/><circle cx="75" cy="85" r="4" fill="#FF8FA8" opacity=".55"/>
+    <path d="M53 86q7 6.5 14 0" fill="none" stroke="#24331F" stroke-width="2.8" stroke-linecap="round"/></g></svg>`;
+}
 const avatar = (d,cls='')=>{let c=d.color||'#0B7D91'; try{if(ESP_IC[d.esp]) c=ESP_IC[d.esp][0]}catch(e){} const foto=d.db&&d.foto;
+  if(!d.db&&!foto) return `<div class="avatar ilus-av ${cls}" style="background:color-mix(in srgb,${c} 15%,var(--surface));color:${c}" aria-hidden="true">${retrato(d,c)}</div>`;
   return `<div class="avatar ${cls}" style="background:color-mix(in srgb,${c} 15%,var(--surface));color:${c}" aria-hidden="true">${esc(d.ini)}${foto?`<img src="${esc(d.foto)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`};
 
 /* ============ Almacenamiento: nube (db) o local ============ */
@@ -2115,16 +2190,17 @@ function docCard(d){
     </div>
     <div class="row wrap" style="gap:6px">${!demoBloq(d)&&libres.length&&libres[0].fecha===hoy()?'<span class="tag hoy"><i class="pulso" aria-hidden="true"></i>Disponible hoy</span>':''}${!d.db&&!demoBloq(d)?'<span class="tag warn">Perfil de demostración</span>':''}${d.modos.includes('Videoconsulta')?`<span class="tag blue">${I.video} Videoconsulta</span>`:''}${d.seguros.slice(0,3).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
     </button>
-    ${demoBloq(d)?`<div class="doc-cal">${demoNota(d)}</div>`:docCalHTML(d)}
-    <div class="doc-foot">${demoBloq(d)?demoNota(d):libres.length?`<span class="small muted">Próximos horarios</span><div class="quick">${libres.map(x=>`<button class="qslot num" data-act="rapido" data-v="${d.id}|${x.fecha}|${x.hora}"><small>${esc(relDia(x.fecha))}</small>${x.hora}</button>`).join('')}<button class="qslot more" data-act="doctor" data-v="${d.id}">Más<small>horarios</small></button></div>`:'<span class="small muted">Sin horarios en las próximas 2 semanas</span>'}</div>
+    ${docCalHTML(d,demoBloq(d))}
+    <div class="doc-foot">${demoBloq(d)?(libres.length?`<span class="small muted">Horarios de ejemplo</span><div class="quick">${libres.map(x=>`<span class="qslot num ej"><small>${esc(relDia(x.fecha))}</small>${x.hora}</span>`).join('')}</div>`:'')+demoNota(d):libres.length?`<span class="small muted">Próximos horarios</span><div class="quick">${libres.map(x=>`<button class="qslot num" data-act="rapido" data-v="${d.id}|${x.fecha}|${x.hora}"><small>${esc(relDia(x.fecha))}</small>${x.hora}</button>`).join('')}<button class="qslot more" data-act="doctor" data-v="${d.id}">Más<small>horarios</small></button></div>`:'<span class="small muted">Sin horarios en las próximas 2 semanas</span>'}</div>
   </article>`;
 }
 function insigniasHTML(d){return (d.db&&d.identidadOk===false?`<span class="tag" title="Su cédula ya fue verificada en la SEP; falta confirmar su identidad en una llamada con Saly.">${I.info} Identidad por confirmar</span>`:'')+(d.espOk?`<span class="tag blue">${I.verified} Especialidad verificada</span>`:'')+(d.consejoOk?`<span class="tag blue">${I.shield} Certificado por su consejo</span>`:'')+(d.consultorioOk?`<span class="tag blue">${I.pin} Consultorio verificado</span>`:'')}
-function docCalHTML(d){
+function docCalHTML(d,ej){
   const dias=proximosDias(diasAgenda()).map(f=>({f,h:libresDe(d,f)})).filter(x=>x.h.length).slice(0,3);
+  const sl=(f,h)=>ej?`<span class="qslot num ej">${h}</span>`:`<button class="qslot num" data-act="rapido" data-v="${d.id}|${f}|${h}">${h}</button>`;
   if(!dias.length) return `<div class="doc-cal"><p class="small muted">Sin horarios en las próximas 2 semanas</p><button class="btn btn-soft btn-sm" data-act="doctor" data-v="${d.id}">Ver perfil</button></div>`;
-  return `<div class="doc-cal" aria-label="Horarios disponibles"><div class="doc-cal-g">${dias.map(x=>{const dt=parseYmd(x.f);return `<div class="doc-cal-d"><span class="doc-cal-h"><b>${x.f===hoy()?'Hoy':relDia(x.f)==='Mañana'?'Mañana':cap(DIAS[dt.getDay()])}</b><small class="num">${dt.getDate()} ${MESES[dt.getMonth()]}</small></span>${x.h.slice(0,4).map(h=>`<button class="qslot num" data-act="rapido" data-v="${d.id}|${x.f}|${h}">${h}</button>`).join('')}${x.h.length>4?`<span class="small muted num">+${x.h.length-4} más</span>`:''}</div>`}).join('')}</div>
-    <button class="link small" data-act="doctor" data-v="${d.id}">Ver todos los horarios</button></div>`;
+  return `<div class="doc-cal" aria-label="Horarios disponibles"><div class="doc-cal-g">${dias.map(x=>{const dt=parseYmd(x.f);return `<div class="doc-cal-d"><span class="doc-cal-h"><b>${x.f===hoy()?'Hoy':relDia(x.f)==='Mañana'?'Mañana':cap(DIAS[dt.getDay()])}</b><small class="num">${dt.getDate()} ${MESES[dt.getMonth()]}</small></span>${x.h.slice(0,4).map(h=>sl(x.f,h)).join('')}${x.h.length>4?`<span class="small muted num">+${x.h.length-4} más</span>`:''}</div>`}).join('')}</div>
+    ${ej?demoNota(d):`<button class="link small" data-act="doctor" data-v="${d.id}">Ver todos los horarios</button>`}</div>`;
 }
 // Filtro de modalidad visible y fácil de quitar (antes, al tocar "En línea" no había cómo regresar).
 function filtroModoHTML(){if(!S.f.modo) return '';
@@ -2235,7 +2311,7 @@ function espRowHTML(){
 function viewDescubrir(){
   const n=esInvitado()?'':(S.perfil.nombre||'').split(' ')[0];
   const prox=citasProximas()[0];
-  return `<section class="hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p>Hola${n?', '+esc(n):''}</p><h1 aria-label="Agenda tu cita con tu especialista">Agenda tu cita con <span class="rota" id="rota" aria-hidden="true" style="--c:${sinMovimiento()?'#FFD56B':rotaColor(S._rota||0)}">${sinMovimiento()?'tu especialista':ROTA[S._rota||0]}</span></h1><p class="hero-sub">Encuentra a tu especialista, compara precios y opiniones, y agenda en minutos.</p></div>
+  return `<section class="hero con-ilus">${heroIlus()}<div class="stack" style="gap:4px;position:relative"><p class="saludo">${saludo()}${n?', '+esc(n):''}</p><h1 aria-label="Agenda tu cita con tu especialista">Agenda tu cita con <span class="rota" id="rota" aria-hidden="true" style="--c:${sinMovimiento()?'#FFD56B':rotaColor(S._rota||0)}">${sinMovimiento()?'tu especialista':ROTA[S._rota||0]}</span></h1><p class="hero-sub">Encuentra a tu especialista, compara precios y opiniones, y agenda en minutos.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="q" type="search" placeholder="Síntoma, especialidad o nombre" value="${esc(S.f.q)}" aria-label="Buscar profesional"></div>
     <ul class="hero-side" aria-label="Por qué Saly"><li>${I.verified}<span><b>Cédula verificada</b>Revisamos cada cédula ante la SEP</span></li><li>${I.cal}<span><b>Agenda en 1 minuto</b>Horarios reales, sin llamadas</span></li><li>${I.lock}<span><b>Datos protegidos</b>Tus citas solo las ven tú y tu médico</span></li></ul></section>
   ${prox?`<button class="card row" data-act="tab" data-v="citas" style="text-align:left;background:var(--brand-soft);border-color:transparent">
@@ -2650,7 +2726,7 @@ function filtrarSalud(){const {cat,target,q}=S.sal; const t=(q||'').trim().toLow
   return {ebooks:EBOOKS.filter(e=>ok(e)&&(!target||e.target.includes(target))), arts:ARTICULOS.filter(a=>ok(a)&&!target)}}
 function viewSalud(){
   S.sal=S.sal||{cat:'todo',target:'',q:''}; const {ebooks,arts}=filtrarSalud(); const packs=S.sal.cat==='todo'&&!S.sal.target&&!S.sal.q;
-  return `<section class="hero salud-hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p>Aprende a cuidarte</p><h1>Bienestar</h1><p>Artículos gratis, guías y programas para comer mejor, moverte más y sentirte bien.</p></div>
+  return `<section class="hero salud-hero con-ilus">${saludIlus()}<div class="stack" style="gap:4px;position:relative"><p>Aprende a cuidarte</p><h1>Bienestar</h1><p>Artículos gratis, guías y programas para comer mejor, moverte más y sentirte bien.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="salq" type="search" placeholder="Ej. diabetes, ansiedad, sueño" value="${esc(S.sal.q)}" aria-label="Buscar en salud y nutrición"></div></section>
   <div class="chips" role="group" aria-label="Tema"><button class="chip" data-act="salcat" data-v="todo" aria-pressed="${S.sal.cat==='todo'}">Todo</button>${SALUD_CATS.map(c=>`<button class="chip" data-act="salcat" data-v="${c.id}" aria-pressed="${S.sal.cat===c.id}">${esc(c.n)}</button>`).join('')}</div>
   <div class="filters"><select class="input ${S.sal.target?'on':''}" id="sal-target" aria-label="Para quién"><option value="">Para todos</option>${SALUD_TARGETS.map(x=>`<option ${S.sal.target===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
@@ -3334,8 +3410,9 @@ function viewDocAgenda(){
   const conf=docPorConfirmar();
   const hist=todas.filter(c=>!prox.includes(c)&&!conf.includes(c)).sort((a,b)=>inicioCita(b)-inicioCita(a)).slice(0,12);
   const hoyN=prox.filter(c=>c.fecha===hoy()).length;
-  return `<section class="stack" style="gap:6px"><p class="muted">Hola</p><h1>${esc(d.nombre)}</h1></section>
+  return `<section class="stack" style="gap:6px"><p class="muted">${saludo()}</p><h1>${esc(d.nombre)}</h1></section>
   ${bannerDoc()}
+  ${!d.fotoUrl?`<button class="card elev row foto-nudge" data-act="irFoto" style="gap:14px;text-align:left;width:100%"><span class="avatar" style="background:var(--brand-soft);color:var(--brand)">${I.user}</span><span class="grow" style="min-width:0"><b>Agrega tu foto de perfil</b><span class="small muted" style="display:block">Los pacientes eligen más a quien le ven la cara. También la necesitas para salir en el carrusel de destacados.</span></span>${I.chev}</button>`:''}
   <div class="stats"><div class="card stat"><span class="small muted">Hoy</span><b class="num">${hoyN}</b></div><div class="card stat"><span class="small muted">Próximas</span><b class="num">${prox.length}</b></div><div class="card stat"><span class="small muted">Por marcar</span><b class="num">${conf.length}</b></div></div>
   ${conf.length?`<section class="stack"><h2>Marca la asistencia</h2><div class="lista-citas stack">${conf.map(c=>citaDocCard(c,'confirmar')).join('')}</div></section>`:''}
   ${S.sb?`<button class="card row" data-act="rcAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.cal}</span><span class="grow"><b>Recepción</b><span class="small muted" style="display:block">Citas del día, llegadas y pacientes de teléfono o mostrador</span></span>${I.chev||''}</button>`:''}
@@ -3795,6 +3872,7 @@ document.addEventListener('click',async e=>{
     case 'quitarModo': S.f.modo=''; render(); break;
     case 'limpiar': S.f={q:'',esp:'Todas',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'verPass': {const i=$('#a-pass'); if(!i) break; const ver=i.type==='password'; i.type=ver?'text':'password'; t.setAttribute('aria-pressed',ver); t.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); t.innerHTML=ver?OJO.ocultar:OJO.ver; break}
+    case 'irFoto': {const b=document.querySelector('[data-act="tab"][data-v="perfilmed"]'); if(b) b.click(); setTimeout(()=>{const f=$('#fotoPrev'); if(f){f.scrollIntoView({block:'center',behavior:sinMovimiento()?'auto':'smooth'}); f.closest('.card')?.classList.add('resalta'); setTimeout(()=>f.closest('.card')?.classList.remove('resalta'),1800)}},350); break}
     case 'verGenerales': S.f={q:'',esp:'Medicina General',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'disp': S.f.disp=S.f.disp===v?'':v; render(true); break;
     case 'favFiltro': if(!pedirCuenta('Crea tu cuenta para guardar y ver tus médicos favoritos.',null))break; S.f.fav=!S.f.fav; render(true); break;

@@ -20,7 +20,7 @@ await p.goto('https://app.test/');await esc(900);
 await foto('1-inicio-demo');
 
 // --- B: demo reconocible desde la tarjeta
-out.demoTarjeta=await T(()=>{const d=document.querySelector('#results .doc');return {nota:!!d.querySelector('.demo-nota'),horarios:d.querySelectorAll('.qslot').length,tag:d.querySelector('.tag.warn')?.textContent}});
+out.demoTarjeta=await T(()=>{const d=document.querySelector('#results .doc');return {nota:!!d.querySelector('.demo-nota'),horarios:d.querySelectorAll('button.qslot,[data-act=rapido]').length,tag:d.querySelector('.tag.warn')?.textContent}});
 ok(out.demoTarjeta.nota&&out.demoTarjeta.horarios===0,'la tarjeta demo no se reconoce o deja elegir horario');
 
 // --- Médico real con certificado barato primero y consulta después
