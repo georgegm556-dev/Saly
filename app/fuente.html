@@ -1050,29 +1050,6 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 @keyframes icVoltea{0%{transform:perspective(200px) rotateY(0)}100%{transform:perspective(200px) rotateY(360deg)}}
 @keyframes icEq{0%,100%{transform:scaleY(1)}40%{transform:scaleY(.45)}75%{transform:scaleY(1.15)}}
 @media (prefers-reduced-motion:reduce){.tap .esp-ic,.tap .qa-ic,.tap .chispa,.tap [class*="an-"]{animation:none!important}}
-/* ===== Ilustraciones ===== */
-.ilus-av{overflow:hidden;align-items:end}
-.ilus-av .retrato{width:100%;height:100%;display:block}
-.hero.con-ilus>.stack{padding-right:90px}
-.hero.con-ilus>.search{z-index:1}
-.hero-ilus{position:absolute;right:0;top:20px;width:108px;height:auto;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
-.salud-hero .hero-ilus{width:88px;top:4px}
-.hi-saluda{transform-box:view-box;transform-origin:94px 104px;animation:hiSaluda 1.6s ease-in-out .5s 2}
-.hi-flota{animation:hiFlota 3.6s ease-in-out infinite}
-.hi-brilla{transform-box:fill-box;transform-origin:center;animation:hiBrilla 2.8s ease-in-out infinite}
-.hi-guino{transform-box:fill-box;transform-origin:center;animation:hiGuino 5s ease-in-out 1.8s infinite}
-.hi-salta{transform-box:fill-box;transform-origin:50% 100%;animation:hiSalta 1s cubic-bezier(.34,1.56,.64,1) .4s 1 both}
-.hi-hoja{transform-box:fill-box;transform-origin:0 100%;animation:hiHoja 3s ease-in-out infinite}
-@keyframes hiSaluda{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-12deg)}80%{transform:rotate(6deg)}}
-@keyframes hiFlota{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes hiBrilla{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.6) rotate(45deg);opacity:.6}}
-@keyframes hiGuino{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes hiSalta{0%{transform:translateY(0)}40%{transform:translateY(-8px) scale(.97,1.04)}70%{transform:translateY(1px) scale(1.03,.97)}100%{transform:none}}
-@keyframes hiHoja{0%,100%{transform:rotate(0)}50%{transform:rotate(-10deg)}}
-@media (min-width:1100px) and (hover:hover) and (pointer:fine){.hero:has(.hero-side) .hero-ilus{display:none}.hero:has(.hero-side)>.stack{padding-right:0}.salud-hero .hero-ilus{width:120px;right:28px;top:50%;transform:translateY(-50%)}}
-@media (prefers-reduced-motion:reduce){.hero-ilus *{animation:none!important}}
-.foto-nudge .avatar svg{width:24px;height:24px}
-.card.resalta{box-shadow:0 0 0 3px var(--brand);transition:box-shadow .3s}
 .qslot.ej{opacity:.7;cursor:default;border-style:dashed}
 #results .doc-cal .demo-nota{width:100%}
 </style>
@@ -1362,56 +1339,9 @@ const I = {
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
 };
 const heart = on=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/></svg>`;
-/* ===== Ilustraciones: retratos de los médicos de ejemplo, saludo e ilustración de la portada ===== */
-const hashTxt=s=>{let h=0; for(const ch of String(s)) h=(h*31+ch.charCodeAt(0))>>>0; return h};
-function retrato(d,c){
-  const h=hashTxt(d.id||d.nombre), nom=String(d.nombre||''), pila=(nom.replace(/^((Dra?|Psic|Lic|L\.?N|Mtr[oa]|Enf)\.?\s+)+/i,'').split(' ')[0]||'').toLowerCase();
-  const mujer=/^(Dra|Mtra)\b/i.test(nom)||(!/^(Dr|Mtro)\b/i.test(nom)&&/a$/.test(pila)&&!['luca','joshua','nicola','andrea'].includes(pila)), mayor=(d.exp||0)>=20;
-  const piel=['#F6D3B5','#EDBB94','#D9A074','#B07A52','#8A5A3C'][h%5];
-  const pelo=mayor?'#9A9AA3':['#2B2420','#4A3426','#6B4A2F','#1E1E24','#7A4E2D'][(h>>3)%5];
-  const est=(h>>6)%3, lentes=(h>>9)%3===0, ink='#2B2420';
-  const atras=mujer?(est===0?`<path fill="${pelo}" d="M17 36C15 18 24 10 32 10C40 10 49 18 47 36L49 52H15Z"/>`:est===2?`<path fill="${pelo}" d="M16.5 41C14.5 18 24 11 32 11C40 11 49.5 18 47.5 41Q40 43.5 32 42Q24 43.5 16.5 41Z"/>`:''):'';
-  const frente=mujer?`<path fill="${pelo}" d="M21 27C20 16 26 12 32 12C39 12 44 17 43 27C40 21 35 18 30 19C26 20 23 23 21 27Z"/>${est===1?`<circle fill="${pelo}" cx="32" cy="9.5" r="5"/>`:''}`
-     :(est===1?`<path fill="${pelo}" d="M21 27C19 15 26 11 33 11C40 11 45 16 43 26C41 21 36 18 29 18C26 19 23 22 21 27Z"/>`:`<path fill="${pelo}" d="M21 26C20 15 26 12 32 12C39 12 44 16 43 26C41 20 37 18 32 18C27 18 23 20 21 26Z"/>`);
-  const barba=!mujer&&est===2?`<path fill="${pelo}" d="M21.5 29C22 40 28 42.5 32 42.5C36 42.5 42 40 42.5 29C40.5 35 36.5 37.5 32 37.5C27.5 37.5 23.5 35 21.5 29Z"/>`:'';
-  const len=lentes?`<g fill="none" stroke="${ink}" stroke-width="1.2"><circle cx="27.5" cy="28" r="3.6"/><circle cx="36.5" cy="28" r="3.6"/><path d="M31.1 28h1.8"/></g>`:'';
-  return `<svg class="retrato" viewBox="0 0 64 64" aria-hidden="true">${atras}<rect x="28" y="35" width="8" height="10" rx="3" fill="${piel}"/>
-    <path d="M8 64C8 50 18 44 32 44C46 44 56 50 56 64Z" fill="#fff"/><path d="M27 44.5L32 53L37 44.5Z" fill="${c}" opacity=".55"/><path d="M27 44.5L29.5 64M37 44.5L34.5 64" stroke="#DCE6E8" stroke-width="1"/>
-    ${/Psicolog|Nutrici|Psiquiatr/.test(d.esp||'')?'':`<path d="M25.5 45.5C25 54 39 54 38.5 45.5" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><circle cx="38.5" cy="53" r="2" fill="#FFC94D"/>`}
-    <circle cx="21" cy="28.5" r="2.6" fill="${piel}"/><circle cx="43" cy="28.5" r="2.6" fill="${piel}"/><ellipse cx="32" cy="27.5" rx="11" ry="12.5" fill="${piel}"/>${barba}${frente}
-    <circle cx="27.5" cy="28.5" r="1.5" fill="${ink}"/><circle cx="36.5" cy="28.5" r="1.5" fill="${ink}"/><circle cx="24.5" cy="32.5" r="2" fill="#FF8FA8" opacity=".45"/><circle cx="39.5" cy="32.5" r="2" fill="#FF8FA8" opacity=".45"/>
-    <path d="M28.5 33.5q3.5 3 7 0" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>${len}</svg>`;
-}
+/* Saludo según la hora */
 const saludo=()=>{const h=new Date().getHours(); return h>=5&&h<12?'Buenos días':h>=12&&h<19?'Buenas tardes':'Buenas noches'};
-function heroIlus(){
-  return `<svg class="hero-ilus" viewBox="0 0 120 132" aria-hidden="true">
-    <g class="hi-flota"><path d="M101 18c-5-3.4-7-6-7-8.4a3.6 3.6 0 0 1 7-1a3.6 3.6 0 0 1 7 1c0 2.4-2 5-7 8.4z" fill="#FF9DB2"/></g>
-    <path class="hi-brilla" d="M14 30l1.6 4.2 4.2 1.6-4.2 1.6L14 41.6l-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#FFD56B"/>
-    <rect x="52" y="76" width="16" height="14" rx="5" fill="#EDBB94"/>
-    <path d="M18 132C18 100 36 86 60 86C84 86 102 100 102 132Z" fill="#fff"/>
-    <path d="M51 87L60 104L69 87Z" fill="#8EDDE9"/><path d="M51 87L56 132M69 87L64 132" stroke="#D6E3E6" stroke-width="1.6"/>
-    <path d="M47 90C46 106 74 106 73 90" fill="none" stroke="#0B7D91" stroke-width="3" stroke-linecap="round"/><circle cx="73" cy="104" r="4" fill="#FFC94D" stroke="#0B7D91" stroke-width="2"/>
-    <g class="hi-saluda"><path d="M94 104L106 72" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="107" cy="66" r="7.5" fill="#EDBB94"/></g>
-    <circle cx="37" cy="58" r="4.5" fill="#EDBB94"/><circle cx="83" cy="58" r="4.5" fill="#EDBB94"/><ellipse cx="60" cy="56" rx="22" ry="24" fill="#EDBB94"/>
-    <path d="M37 54C35 34 48 27 61 28C76 29 86 39 83 55C80 45 72 40 62 40C52 40 42 45 37 54Z" fill="#2B2420"/>
-    <circle cx="51.5" cy="58" r="2.6" fill="#2B2420"/><circle class="hi-guino" cx="68.5" cy="58" r="2.6" fill="#2B2420"/>
-    <circle cx="46" cy="66" r="3.6" fill="#FF8FA8" opacity=".5"/><circle cx="74" cy="66" r="3.6" fill="#FF8FA8" opacity=".5"/>
-    <path d="M53 67q7 6 14 0" fill="none" stroke="#2B2420" stroke-width="2.6" stroke-linecap="round"/></svg>`;
-}
-function saludIlus(){
-  return `<svg class="hero-ilus" viewBox="0 0 120 132" aria-hidden="true">
-    <path class="hi-brilla" d="M104 26l1.6 4.2 4.2 1.6-4.2 1.6-1.6 4.2-1.6-4.2-4.2-1.6 4.2-1.6z" fill="#FFD56B"/>
-    <g class="hi-flota"><path d="M20 40c-5-3.4-7-6-7-8.4a3.6 3.6 0 0 1 7-1a3.6 3.6 0 0 1 7 1c0 2.4-2 5-7 8.4z" fill="#FF9DB2"/></g>
-    <g class="hi-salta"><path d="M60 46C50 37 26 39 26 66C26 92 42 112 54 112C57 112 58 110 60 110C62 110 63 112 66 112C78 112 94 92 94 66C94 39 70 37 60 46Z" fill="#7BC96F"/>
-    <path d="M60 46C60 37 62 31 67 26" fill="none" stroke="#5A3A22" stroke-width="3.4" stroke-linecap="round"/>
-    <path class="hi-hoja" d="M65 34C67 21 80 18 87 22C83 32 74 36 65 34Z" fill="#B9E89A"/>
-    <path d="M36 64q0-11 9-15" fill="none" stroke="#C9F0B5" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="51" cy="76" r="3" fill="#24331F"/><circle class="hi-guino" cx="69" cy="76" r="3" fill="#24331F"/>
-    <circle cx="45" cy="85" r="4" fill="#FF8FA8" opacity=".55"/><circle cx="75" cy="85" r="4" fill="#FF8FA8" opacity=".55"/>
-    <path d="M53 86q7 6.5 14 0" fill="none" stroke="#24331F" stroke-width="2.8" stroke-linecap="round"/></g></svg>`;
-}
 const avatar = (d,cls='')=>{let c=d.color||'#0B7D91'; try{if(ESP_IC[d.esp]) c=ESP_IC[d.esp][0]}catch(e){} const foto=d.db&&d.foto;
-  if(!d.db&&!foto) return `<div class="avatar ilus-av ${cls}" style="background:color-mix(in srgb,${c} 15%,var(--surface));color:${c}" aria-hidden="true">${retrato(d,c)}</div>`;
   return `<div class="avatar ${cls}" style="background:color-mix(in srgb,${c} 15%,var(--surface));color:${c}" aria-hidden="true">${esc(d.ini)}${foto?`<img src="${esc(d.foto)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`};
 
 /* ============ Almacenamiento: nube (db) o local ============ */
@@ -2311,7 +2241,7 @@ function espRowHTML(){
 function viewDescubrir(){
   const n=esInvitado()?'':(S.perfil.nombre||'').split(' ')[0];
   const prox=citasProximas()[0];
-  return `<section class="hero con-ilus">${heroIlus()}<div class="stack" style="gap:4px;position:relative"><p class="saludo">${saludo()}${n?', '+esc(n):''}</p><h1 aria-label="Agenda tu cita con tu especialista">Agenda tu cita con <span class="rota" id="rota" aria-hidden="true" style="--c:${sinMovimiento()?'#FFD56B':rotaColor(S._rota||0)}">${sinMovimiento()?'tu especialista':ROTA[S._rota||0]}</span></h1><p class="hero-sub">Encuentra a tu especialista, compara precios y opiniones, y agenda en minutos.</p></div>
+  return `<section class="hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p class="saludo">${saludo()}${n?', '+esc(n):''}</p><h1 aria-label="Agenda tu cita con tu especialista">Agenda tu cita con <span class="rota" id="rota" aria-hidden="true" style="--c:${sinMovimiento()?'#FFD56B':rotaColor(S._rota||0)}">${sinMovimiento()?'tu especialista':ROTA[S._rota||0]}</span></h1><p class="hero-sub">Encuentra a tu especialista, compara precios y opiniones, y agenda en minutos.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="q" type="search" placeholder="Síntoma, especialidad o nombre" value="${esc(S.f.q)}" aria-label="Buscar profesional"></div>
     <ul class="hero-side" aria-label="Por qué Saly"><li>${I.verified}<span><b>Cédula verificada</b>Revisamos cada cédula ante la SEP</span></li><li>${I.cal}<span><b>Agenda en 1 minuto</b>Horarios reales, sin llamadas</span></li><li>${I.lock}<span><b>Datos protegidos</b>Tus citas solo las ven tú y tu médico</span></li></ul></section>
   ${prox?`<button class="card row" data-act="tab" data-v="citas" style="text-align:left;background:var(--brand-soft);border-color:transparent">
@@ -2726,7 +2656,7 @@ function filtrarSalud(){const {cat,target,q}=S.sal; const t=(q||'').trim().toLow
   return {ebooks:EBOOKS.filter(e=>ok(e)&&(!target||e.target.includes(target))), arts:ARTICULOS.filter(a=>ok(a)&&!target)}}
 function viewSalud(){
   S.sal=S.sal||{cat:'todo',target:'',q:''}; const {ebooks,arts}=filtrarSalud(); const packs=S.sal.cat==='todo'&&!S.sal.target&&!S.sal.q;
-  return `<section class="hero salud-hero con-ilus">${saludIlus()}<div class="stack" style="gap:4px;position:relative"><p>Aprende a cuidarte</p><h1>Bienestar</h1><p>Artículos gratis, guías y programas para comer mejor, moverte más y sentirte bien.</p></div>
+  return `<section class="hero salud-hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p>Aprende a cuidarte</p><h1>Bienestar</h1><p>Artículos gratis, guías y programas para comer mejor, moverte más y sentirte bien.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="salq" type="search" placeholder="Ej. diabetes, ansiedad, sueño" value="${esc(S.sal.q)}" aria-label="Buscar en salud y nutrición"></div></section>
   <div class="chips" role="group" aria-label="Tema"><button class="chip" data-act="salcat" data-v="todo" aria-pressed="${S.sal.cat==='todo'}">Todo</button>${SALUD_CATS.map(c=>`<button class="chip" data-act="salcat" data-v="${c.id}" aria-pressed="${S.sal.cat===c.id}">${esc(c.n)}</button>`).join('')}</div>
   <div class="filters"><select class="input ${S.sal.target?'on':''}" id="sal-target" aria-label="Para quién"><option value="">Para todos</option>${SALUD_TARGETS.map(x=>`<option ${S.sal.target===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
