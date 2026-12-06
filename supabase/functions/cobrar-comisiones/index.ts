@@ -137,8 +137,10 @@ async function procesar(doctorId: string, desde: string, hasta: string) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
-  const secreto = Deno.env.get("CRON_SECRET");
-  if (!secreto || secreto.length < 24 || req.headers.get("x-cron-secret") !== secreto) return json({ error: "No autorizado" }, 401);
+  // Acepta el secreto propio (CRON_SECRET) o el del programador de Saly (CRON_SECRETO, el mismo del calendario).
+  const secreto = Deno.env.get("CRON_SECRET") || Deno.env.get("CRON_SECRETO");
+  const recibido = req.headers.get("x-cron-secret") ?? req.headers.get("x-saly-cron");
+  if (!secreto || secreto.length < 24 || recibido !== secreto) return json({ error: "No autorizado" }, 401);
 
   let body: { desde?: string; hasta?: string } = {};
   try { body = await req.json(); } catch { /* sin cuerpo: mes anterior */ }
