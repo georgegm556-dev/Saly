@@ -1254,7 +1254,7 @@ function mapDoc(r){const serv=(r.servicios&&r.servicios.length)?r.servicios:[{id
     foto:r.fotoUrl||null,web:r.web||null,redes:r.redes||{},
     identidadOk:r.identidadOk!==false,espOk:!!r.espVerificada,consejoOk:!!r.consejoVerificado,consultorioOk:!!r.consultorioVerificado,recomendados:Array.isArray(r.recomendados)?r.recomendados:[],
     destacado:!!r.destacado,destOrden:r.destacadoOrden??-1,
-    oculto:!(r.verificado&&r.tarjetaOk&&!r.suspendido)}}
+    oculto:!(r.verificado&&(r.tarjetaOk||!(typeof S!=='undefined'&&S.flags&&S.flags.tarjetaReq))&&!r.suspendido)}}
 const SEGUROS = ['GNP','AXA','MetLife','Seguros Monterrey','Bupa'];
 const PROVEEDORES = [
   {id:'lab-si', nombre:'Laboratorio Salud Integral', tipo:'Laboratorio', zona:'Roma Norte', km:1.5, horario:'Lun a sáb · 7:00 a 15:00', servicios:['Química sanguínea','Perfil tiroideo','Hemograma completo','Examen general de orina'], rango:'$180 – $1,200'},
@@ -1556,7 +1556,7 @@ async function leerFlags(sb){
   const {data,error}=await sb.from('config_plataforma').select('clave,valor');
   if(error) return {cobertura:false,venta:false,anticipo:false};   // sin la actualización 7: apagado por seguridad
   const v=k=>(data.find(x=>x.clave===k)||{}).valor===true; const num=(k,d)=>{const x=Number((data.find(y=>y.clave===k)||{}).valor);return x>0?x:d};
-  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),ebooksVenta:v('ebooks_venta_activa')}}
+  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),ebooksVenta:v('ebooks_venta_activa'),tarjetaReq:v('tarjeta_requerida')}}
 function GuestStore(sb){
   const L={ocupados:[],resenas:[],doctores:[]};
   const fetchers={
@@ -1605,6 +1605,9 @@ const S = {
 };
 const coberturaOn=()=>!!(S.flags&&S.flags.cobertura);
 const ventaOn=()=>!!(S.flags&&S.flags.venta);
+/* Tarjeta para comisiones: solo se pide para aparecer cuando está encendida en config_plataforma (tarjeta_requerida). */
+const tarjetaReq=()=>!!(S.flags&&S.flags.tarjetaReq);
+const tarjetaCumple=d=>!!(d.tarjetaOk||!tarjetaReq());
 const anticipoOn=()=>!!(S.flags&&S.flags.anticipo)&&S.store&&S.store.modo==='supabase';
 const montoAnticipo=()=>(S.flags&&S.flags.montoAnticipo)||200;
 /* Tarjeta Saly: 1 sello por consulta agendada en Saly y atendida; 10 sellos por tarjeta; vencen a los 12 meses.
@@ -3361,21 +3364,21 @@ function viewAdmin(){
 function bannerDoc(){const d=S.miDoc;
   if(d.suspendido) return `<div class="confirm-box"><p class="small"><b>Tu perfil está pausado.</b> No pudimos cobrar la comisión del mes. Actualiza tu tarjeta para volver a aparecer en el directorio.</p><button class="btn btn-danger btn-sm" data-act="docTarjeta">Actualizar tarjeta</button></div>`;
   if(ST.misVerificaciones&&S.verif===undefined) cargarVerif();
-  const listo=d.verificado&&d.tarjetaOk;
+  const listo=d.verificado&&tarjetaCumple(d);
   if(listo) return `<div class="note" style="background:var(--brand-soft)">${I.check.replace('<svg','<svg style="color:var(--brand)"')}<span><b>Tu perfil está visible</b> en el directorio y los pacientes ya pueden agendar contigo.${d.identidadOk===false?` Falta un paso: te contactaremos${d.telefono?` al <b class="num">${esc(d.telefono)}</b>`:''} para una llamada de 5 minutos y confirmar tu identidad. Mientras, tu perfil dice "Identidad por confirmar".`:''}</span></div>${opcionalesHTML(d)}`;
   const conPasos=!!ST.misVerificaciones&&Array.isArray(S.verif);
   const ced=conPasos?estadoPaso('cedula_sep'):(d.verificado?'aprobado':'pendiente');
   const ide=conPasos?estadoPaso('identidad'):(d.verificado?'aprobado':'pendiente');
   const tel=d.telefono?` al <b class="num">${esc(d.telefono)}</b>`:'';
-  const hechos=1+(ced==='aprobado')+(ide==='aprobado')+(d.tarjetaOk?1:0);
+  const pideT=tarjetaReq(), total=pideT?4:3; const hechos=1+(ced==='aprobado')+(ide==='aprobado')+(pideT&&d.tarjetaOk?1:0);
   return `<div class="card elev stack">
-    <div><h3>Tu perfil está listo · falta poco para publicarlo</h3><p class="small muted">Apareces en cuanto revisemos tu cédula y registres tu tarjeta; normalmente en menos de 24 horas hábiles. Mientras, puedes ajustar tu agenda, servicios y precios.</p></div>
-    <div class="verif-barra" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${hechos}" aria-label="Avance para publicar tu perfil"><span style="width:${hechos*25}%"></span></div>
+    <div><h3>Tu perfil está listo · falta poco para publicarlo</h3><p class="small muted">Apareces en cuanto revisemos tu cédula${pideT?' y registres tu tarjeta':''}; normalmente en menos de 24 horas hábiles. Mientras, puedes ajustar tu agenda, servicios y precios.</p></div>
+    <div class="verif-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${hechos}" aria-label="Avance para publicar tu perfil"><span style="width:${Math.round(hechos/total*100)}%"></span></div>
     ${d.verificacionNota?`<div class="note">${I.info}<span>${esc(d.verificacionNota)}</span></div>`:''}
     ${filaPaso('aprobado','1. Perfil completo','')}
     ${filaPaso(ced,'2. Cédula profesional',`La revisamos en el Registro Nacional de Profesionistas de la SEP con tu número <b class="num">${esc(d.cedula)}</b>. No tienes que subir nada.`)}
     ${filaPaso(ide,'3. Llamada de bienvenida · 5 min',`Te contactamos${tel} o por correo para una videollamada corta: confirmamos tu identidad con tu INE y te ayudamos con horarios y precios. Puedes aparecer antes de la llamada, con la etiqueta "Identidad por confirmar".`)}
-    ${filaPaso(d.tarjetaOk?'aprobado':'pendiente','4. Tarjeta para tu comisión','Solo se cobra el 10% + IVA de las consultas atendidas, una vez al mes. Hoy no se cobra nada.',d.tarjetaOk?'':`<button class="btn btn-primary btn-sm" style="align-self:flex-start" data-act="docTarjeta">${I.card} Registrar tarjeta</button>`)}
+    ${!pideT?'':filaPaso(d.tarjetaOk?'aprobado':'pendiente','4. Tarjeta para tu comisión','Solo se cobra el 10% + IVA de las consultas atendidas, una vez al mes. Hoy no se cobra nada.',d.tarjetaOk?'':`<button class="btn btn-primary btn-sm" style="align-self:flex-start" data-act="docTarjeta">${I.card} Registrar tarjeta</button>`)}
   </div>${opcionalesHTML(d)}`;
 }
 // Lo que el médico cobra en consultorio: precio − anticipo pagado en Saly − descuento Tarjeta Saly (ambos se los acredita Saly).
@@ -3424,9 +3427,9 @@ function viewDocPagos(){
   const veb=(S.ventasEb&&S.ventasEb.off===off?S.ventasEb.filas:[]).reduce((a,x)=>a+Number(x.para_ti||0),0); const neto=com+iva-cred-ant-dsc-veb;
   const n=e=>f.filter(x=>x.estado===e).length;
   return `<section class="stack" style="gap:6px"><h1>Pagos</h1><p class="muted">Sin mensualidad. 10% + IVA por consulta atendida que llega por la app. Tus propios pacientes: 0%.</p></section>
-  <div class="card elev stack"><div class="row between"><h3>Tarjeta para comisiones</h3>${d.tarjetaOk&&!d.suspendido?'<span class="tag ok">Registrada</span>':'<span class="tag warn">Pendiente</span>'}</div>
+  ${!tarjetaReq()&&!d.tarjetaOk&&!d.suspendido?'':`<div class="card elev stack"><div class="row between"><h3>Tarjeta para comisiones</h3>${d.tarjetaOk&&!d.suspendido?'<span class="tag ok">Registrada</span>':'<span class="tag warn">Pendiente</span>'}</div>
     <p class="small muted">${d.tarjetaOk?'Cada mes, el día 10, se cobra aquí la comisión de las consultas atendidas del mes anterior. Recibirás el recibo por correo.':'Regístrala para aparecer en el directorio. No se cobra nada al registrarla.'}</p>
-    <button class="btn ${d.tarjetaOk?'btn-ghost':'btn-primary'} btn-sm" data-act="docTarjeta">${I.card} ${d.tarjetaOk?'Cambiar tarjeta':'Registrar tarjeta'}</button></div>
+    <button class="btn ${d.tarjetaOk?'btn-ghost':'btn-primary'} btn-sm" data-act="docTarjeta">${I.card} ${d.tarjetaOk?'Cambiar tarjeta':'Registrar tarjeta'}</button></div>`}
   <div class="seg" role="group"><button data-act="cuentaMes" data-v="0" aria-pressed="${off===0}">Este mes</button><button data-act="cuentaMes" data-v="-1" aria-pressed="${off===-1}">Mes pasado</button></div>
   <div class="card elev stack"><div class="section-head"><h3 style="text-transform:capitalize">${esc(nombreMes)}</h3>${cu.cargando?'<span class="small muted">Cargando…</span>':''}</div>
     ${cu.error?'<p class="err">No se pudo cargar tu estado de cuenta.</p>':`<dl class="kv kv-num">
@@ -3459,7 +3462,7 @@ function viewDocPagos(){
   </ul><button class="link small" data-act="terminosMed" style="align-self:flex-start">Leer términos completos</button></div></details>`;
 }
 function miEnlace(d){return location.origin+location.pathname+'?m='+encodeURIComponent(d.id)}
-function enlaceCardHTML(d){const u=miEnlace(d); const pub=d.verificado&&d.tarjetaOk&&!d.suspendido;
+function enlaceCardHTML(d){const u=miEnlace(d); const pub=d.verificado&&tarjetaCumple(d)&&!d.suspendido;
   return `<div class="card elev stack" id="enlaceCard"><div class="section-head"><h3>Tu enlace para pacientes</h3><span class="tag ok">0% de comisión</span></div>
     <p class="small muted">Compártelo por WhatsApp, en tus redes o imprime el QR para tu consultorio. Los pacientes que reserven con él son tuyos: no pagas comisión por ellos.</p>
     <div class="enlace-box"><code>${esc(u)}</code></div>
