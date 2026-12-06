@@ -1052,6 +1052,18 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 @media (prefers-reduced-motion:reduce){.tap .esp-ic,.tap .qa-ic,.tap .chispa,.tap [class*="an-"]{animation:none!important}}
 .qslot.ej{opacity:.7;cursor:default;border-style:dashed}
 #results .doc-cal .demo-nota{width:100%}
+.mas-sedes{color:var(--brand-ink)}
+.sedes-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.sede-it{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;font-size:.92rem;line-height:1.35}
+.sede-it+.sede-it{border-top:1px solid var(--line)}
+.sede-it>svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)}
+.sede-it .sede-hor{display:block;margin-top:4px;color:var(--brand-ink);font-weight:600}
+.slot-sede{display:flex;flex-direction:column;gap:8px}
+.slot-sede+.slot-sede{margin-top:14px}
+.slot-sede>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.slot-sede>span svg,.sede-cita svg{width:15px;height:15px;flex:none;color:var(--brand)}
+.sede-cita{display:flex;align-items:center;gap:5px;color:var(--brand-ink);font-weight:600}
+.sede-ed{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px dashed var(--line);border-radius:14px;background:var(--surface-2)}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -1110,6 +1122,7 @@ const DOCTORES = [
   {id:'alejandro-mendez', nombre:'Dr. Alejandro Méndez', ini:'AM', color:'#2E6DA4', esp:'Cardiología', cedula:'7330981', uni:'IPN, Escuela Superior de Medicina', exp:16,
    zona:'Condesa', dir:'Av. Ámsterdam 245, Condesa, CDMX', km:2.4, precio:950, seguros:['MetLife','AXA'], modos:['Presencial','Videoconsulta'],
    idiomas:['Español'], dias:[1,2,4,5], horas:['10:00','11:30','13:00','16:00','17:30','19:00'],
+   sedesExtra:[{id:'c1',hospital:'Hospital Ángeles del Valle',consultorio:'Consultorio 318',direccion:'Av. Insurgentes Sur 1012, Del Valle, CDMX',zona:'Del Valle',dias:[3,6],horas:['09:00','10:30','12:00']}],
    bio:'Evaluación cardiovascular, hipertensión, electrocardiograma en consultorio y prevención de riesgo cardíaco.'},
   {id:'valeria-torres', nombre:'Dra. Valeria Torres', ini:'VT', color:'#9C4D7A', esp:'Dermatología', cedula:'9102774', uni:'Universidad La Salle', exp:9,
    zona:'Polanco', dir:'Av. Presidente Masaryk 310, Polanco, CDMX', km:3.1, precio:800, seguros:['GNP','Seguros Monterrey'], modos:['Presencial'],
@@ -1237,7 +1250,7 @@ function iniciales(n){return String(n||'?').replace(/^(Dra?\.|Psic\.|L\.N\.|Mtr[
 function mapDoc(r){const serv=(r.servicios&&r.servicios.length)?r.servicios:[{id:'s0',n:'Consulta',p:500,min:30,mem:true}];
   return {id:r.id,db:true,nombre:r.nombre,ini:iniciales(r.nombre),color:r.color||'#0B7D91',esp:ESP_ALIAS[r.especialidad]||r.especialidad,cedula:r.cedula,uni:r.universidad||'—',exp:r.experiencia||0,
     zona:r.zona,dir:r.direccion,hospital:r.hospital||null,consultorio:r.consultorio||null,km:null,seguros:r.seguros||[],modos:r.modos&&r.modos.length?r.modos:['Presencial'],idiomas:r.idiomas&&r.idiomas.length?r.idiomas:['Español'],
-    dias:r.dias||[],horas:r.horas||[],bio:r.bio||'',servicios:serv,pad:r.padecimientos||[],precio:serv[0].p,
+    dias:r.dias||[],horas:r.horas||[],sedesExtra:Array.isArray(r.sedes)?r.sedes:[],bio:r.bio||'',servicios:serv,pad:r.padecimientos||[],precio:serv[0].p,
     foto:r.fotoUrl||null,web:r.web||null,redes:r.redes||{},
     identidadOk:r.identidadOk!==false,espOk:!!r.espVerificada,consejoOk:!!r.consejoVerificado,consultorioOk:!!r.consultorioVerificado,recomendados:Array.isArray(r.recomendados)?r.recomendados:[],
     destacado:!!r.destacado,destOrden:r.destacadoOrden??-1,
@@ -1285,10 +1298,25 @@ const docById = id=>allDocs().find(d=>d.id===id);
 // Agenda preferente: socios reservan hasta 60 días antes; sin membresía, 14 (el servidor aplica la misma regla).
 const diasAgenda=()=>{const f=S.flags||{};return esMiembro()?(f.diasSocio||60):(f.diasGeneral||14)};
 function proximosDias(n){const out=[];const d=new Date();for(let i=0;i<n;i++){out.push(ymd(d));d.setDate(d.getDate()+1)}return out}
+/* Consultorios: el principal (columnas de siempre) y hasta 3 más, cada uno con sus días y horas. */
+function sedesDe(d){
+  const p={id:'p',hospital:d.hospital||null,consultorio:d.consultorio||null,dir:d.dir||'',zona:d.zona||'',dias:(d.dias||[]).map(Number),horas:d.horas||[]};
+  return [p,...(d.sedesExtra||[]).map((x,i)=>({id:x.id||'c'+(i+1),hospital:x.hospital||null,consultorio:x.consultorio||null,dir:x.direccion||x.dir||'',zona:x.zona||'',dias:(x.dias||[]).map(Number),horas:x.horas||[]}))];
+}
+const multiSede=d=>!!(d&&d.sedesExtra&&d.sedesExtra.length);
+function sedeEn(d,fecha,hora){const dow=parseYmd(fecha).getDay(), l=sedesDe(d); return l.find(s=>s.dias.includes(dow)&&s.horas.includes(hora))||l[0]}
+const sedeTxt=s=>[s.hospital,s.consultorio].filter(Boolean).join(' · ');
+const sedeLugar=s=>[sedeTxt(s),s.dir].filter(Boolean).join(', ');
+const lugarCita=(c,d)=>c.lugar||(d?sedeLugar(sedeEn(d,c.fecha,c.hora)):'');
+const mapsUrl=t=>`https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(t)}`;
+function diasTxt(dias){const o=[1,2,3,4,5,6,0].filter(n=>dias.includes(n)); if(o.join()==='1,2,3,4,5') return 'Lun a vie'; if(o.join()==='1,2,3,4,5,6') return 'Lun a sáb'; return o.map(n=>cap(DIAS[n])).join(', ')}
+function horasTxt(hs){if(!hs.length) return ''; const s=[...hs].sort((a,b)=>minutos(a)-minutos(b)); if(s.length===1) return s[0]; const f=minutos(s[s.length-1])+(minutos(s[1])-minutos(s[0])); return `${s[0]} a ${pad(Math.floor(f/60)%24)}:${pad(f%60)}`}
 function horasDe(doc,fecha){
-  const d=parseYmd(fecha); if(!doc.dias.includes(d.getDay())) return [];
-  if(fecha===hoy()){const now=new Date();const lim=now.getHours()*60+now.getMinutes()+60;return doc.horas.filter(h=>minutos(h)>lim)}
-  return doc.horas;
+  const dow=parseYmd(fecha).getDay(); let hs=[];
+  for(const s of sedesDe(doc)) if(s.dias.includes(dow)) hs=hs.concat(s.horas);
+  hs=[...new Set(hs)].sort((a,b)=>minutos(a)-minutos(b));
+  if(fecha===hoy()){const now=new Date();const lim=now.getHours()*60+now.getMinutes()+60;return hs.filter(h=>minutos(h)>lim)}
+  return hs;
 }
 function libre(doc,fecha,hora){
   if(S.ocupados.has(slotKey(doc.id,fecha,hora))) return false;
@@ -1508,7 +1536,7 @@ function SupabaseStore(sb,user){
 // Directorio: primero con insignias (actualización 8); si la base no las tiene, con las columnas de antes.
 async function leerDoctores(sb){
   const colsBase='id,nombre,especialidad,cedula,universidad,experiencia,zona,direccion,modos,seguros,idiomas,dias,horas,bio,servicios,padecimientos,color,verificado,suspendido,tarjeta_ok,foto_url,web,redes,hospital,consultorio';
-  for(const cols of [colsBase+',esp_verificada,consejo_verificado,consultorio_verificado,recomendados,identidad_ok',colsBase+',esp_verificada,consejo_verificado,consultorio_verificado,recomendados',colsBase+',esp_verificada,consejo_verificado,consultorio_verificado',colsBase,'id,nombre,especialidad,cedula,universidad,experiencia,zona,direccion,modos,seguros,idiomas,dias,horas,bio,servicios,padecimientos,color,verificado,suspendido,tarjeta_ok']){
+  for(const cols of [colsBase+',esp_verificada,consejo_verificado,consultorio_verificado,recomendados,identidad_ok,sedes',colsBase+',esp_verificada,consejo_verificado,consultorio_verificado,recomendados,identidad_ok',colsBase+',esp_verificada,consejo_verificado,consultorio_verificado,recomendados',colsBase+',esp_verificada,consejo_verificado,consultorio_verificado',colsBase,'id,nombre,especialidad,cedula,universidad,experiencia,zona,direccion,modos,seguros,idiomas,dias,horas,bio,servicios,padecimientos,color,verificado,suspendido,tarjeta_ok']){
     const r=await sb.from('doctores').select(cols);
     if(!r.error){try{const dd=await sb.rpc('medicos_destacados'); const ids=(!dd.error&&Array.isArray(dd.data))?dd.data:[];
       r.data.forEach(x=>{const i=ids.indexOf(x.id); x.destacado=i>=0; x.destacado_orden=i})}catch(e){} return r.data}
@@ -2089,7 +2117,7 @@ function filtrarDoctores(){
   const {q,esp,seguro,modo,orden,disp,precio,fav}=S.f; const t=q.trim().toLowerCase(); const favs=S.perfil.favoritos||[];
   const semana=proximosDias(7); const porSint=espPorSintoma(q);
   let r=allDocs().filter(d=>!d.oculto).filter(d=>(esp==='Todas'||d.esp===esp)&&(!seguro||d.seguros.includes(seguro))&&(!modo||d.modos.includes(modo))
-    &&(!t||(d.nombre+' '+d.esp+' '+d.zona+' '+(d.hospital||'')+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).toLowerCase().includes(t)||porSint.includes(d.esp))
+    &&(!t||(d.nombre+' '+d.esp+' '+d.zona+' '+(d.hospital||'')+' '+(d.sedesExtra||[]).map(x=>(x.zona||'')+' '+(x.hospital||'')).join(' ')+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).toLowerCase().includes(t)||porSint.includes(d.esp))
     &&(!precio||d.precio<=Number(precio))&&(!fav||favs.includes(d.id))
     &&(disp!=='hoy'||libresDe(d,hoy()).length>0)&&(disp!=='semana'||semana.some(f=>libresDe(d,f).length>0)));
   const p=d=>{const x=proxima(d);return x?citaTime({fecha:x.fecha,hora:x.hora}):Infinity};
@@ -2114,7 +2142,7 @@ function docCard(d){
       <div class="doc-main">
         <span class="doc-name">${esc(d.nombre)} ${d.db&&d.verificado!==false?`<span title="Cédula verificada">${I.verified}</span>`:''}</span>
         ${d.destacado?`<span class="tag dest" style="justify-self:start;width:max-content">${I.star||'★'} Destacado</span>`:''}<span class="muted small">${esc(d.esp)}${d.exp?` · ${d.exp} años de experiencia`:''}</span>
-        ${sede(d)?`<span class="sede small">${I.hosp}<span>${esc(sede(d))}</span></span>`:''}
+        ${sede(d)?`<span class="sede small">${I.hosp}<span>${esc(sede(d))}</span></span>`:''}${multiSede(d)?`<span class="sede small mas-sedes">${I.pin}<span>+${d.sedesExtra.length} consultorio${d.sedesExtra.length>1?'s':''} más: ${esc([...new Set(d.sedesExtra.map(x=>x.zona).filter(Boolean))].join(', '))}</span></span>`:''}
         <span class="doc-meta">${c?`<span><span class="stars">★ ${c.prom.toFixed(1)}</span> (${c.n})</span>`:''}<span>${esc(d.zona)}${d.km?` · ${d.km} km`:''}</span><span class="price num">${esc(servPrincipal(d).n)} · ${money(servPrincipal(d).p)}</span></span>
       </div>
     </div>
@@ -2349,7 +2377,8 @@ function citaCard(c){
       <div style="min-width:0;flex:1"><h3>${esc(d.nombre)}</h3><p class="small muted">${esc(d.esp)}</p><p class="small"><b class="num">${esc(DIAS[dt.getDay()])} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><span class="tag ${cls}" style="margin-top:6px">${lbl}</span></div></div>
     <dl class="kv small">
       ${c.servicio?`<dt>Servicio</dt><dd>${esc(c.servicio)}</dd>`:''}<dt>Paciente</dt><dd>${esc(c.paciente)}</dd>
-      ${futura?`<dt>${c.modalidad==='Videoconsulta'?'Acceso':'Dirección'}</dt><dd>${c.modalidad==='Videoconsulta'?VIDEO_TXT:esc(d.dir?lugarCompleto(d):'')}${c.modalidad!=='Videoconsulta'&&d.dir?`<br><a class="link small llegar" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent([d.hospital,d.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">${I.pin} Cómo llegar</a>`:''}</dd>`:''}
+      ${futura?(()=>{const lg=c.modalidad==='Videoconsulta'?'':lugarCita(c,d), sx=c.modalidad==='Videoconsulta'?null:sedeEn(d,c.fecha,c.hora);
+        return `<dt>${c.modalidad==='Videoconsulta'?'Acceso':'Dirección'}</dt><dd>${c.modalidad==='Videoconsulta'?VIDEO_TXT:esc(lg)}${lg?`<br><a class="link small llegar" href="${mapsUrl(c.lugar?c.lugar:[sx.hospital,sx.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">${I.pin} Cómo llegar</a>`:''}</dd>`})():''}
       <dt>Pago</dt><dd>${pagoTxt(c)}</dd>
       <dt>Folio</dt><dd class="num">${esc(c.folio)}</dd>
     </dl>
@@ -2782,13 +2811,18 @@ function docFormHTML(d,nuevo){
       <div class="field"><span class="label">Modalidades</span><div class="row wrap" style="gap:8px">${['Presencial','Videoconsulta'].map(m=>`<label class="opt" style="flex:1;min-width:180px;align-items:center"><input type="checkbox" name="d-modo" value="${m}" ${(d.modos||['Presencial']).includes(m)?'checked':''}><b>${m==='Presencial'?'En consultorio':'Videoconsulta'}</b></label>`).join('')}</div></div>
       <div class="field"><span class="label">Aseguradoras que aceptas</span><div class="row wrap" style="gap:6px">${SEGUROS.map(x=>`<label class="chip-check"><input type="checkbox" name="d-seg" value="${esc(x)}" ${(d.seguros||[]).includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>
     </div>
-    <div class="card elev stack"><h3>Horario</h3>
+    <div class="card elev stack"><h3>Horario${(d.sedes||[]).length?' del consultorio principal':''}</h3>
       <div class="field"><span class="label">Días de consulta</span><div class="row wrap" style="gap:6px">${[1,2,3,4,5,6,0].map(n=>`<label class="chip-check"><input type="checkbox" name="d-dia" value="${n}" ${dias.includes(n)?'checked':''}><span style="text-transform:capitalize">${DIAS[n]}</span></label>`).join('')}</div></div>
       <div class="row wrap" style="gap:10px">
         <div class="field" style="flex:1;min-width:100px"><label for="d-ini">Desde</label><input class="input" id="d-ini" type="time" value="${ini}" step="900"></div>
         <div class="field" style="flex:1;min-width:100px"><label for="d-fin">Hasta</label><input class="input" id="d-fin" type="time" value="${fin}" step="900"></div>
         <div class="field" style="flex:1;min-width:110px"><label for="d-dur">Cada cita</label><select class="input" id="d-dur">${[20,30,40,45,50,60].map(m=>`<option value="${m}" ${m===dur?'selected':''}>${m} min</option>`).join('')}</select></div>
       </div>
+    </div>
+    <div class="card elev stack" id="sedesCard"><div class="section-head"><h3>Otros consultorios</h3></div>
+      <p class="small muted" style="margin-top:-4px">¿Das consulta en más de un lugar? Agrega cada consultorio con sus días y su horario. El paciente elige dónde al agendar.</p>
+      <div class="stack" id="sedesEd" style="gap:12px">${(d.sedes||[]).map((x,i)=>sedeRow(x,i,dur)).join('')}</div>
+      <button type="button" class="btn btn-soft btn-sm" data-act="sedeAdd" style="align-self:flex-start" ${(d.sedes||[]).length>=3?'hidden':''}>+ Agregar otro consultorio</button>
     </div>
     <div class="card elev stack"><div class="section-head"><h3>Servicios y precios</h3>${nuevo?'':'<button type="button" class="link small" data-act="servAdd">+ Agregar servicio</button>'}</div>
       <div class="stack" id="servEd" style="gap:10px">${(d.servicios&&d.servicios.length?d.servicios:[{id:'s0',n:'',p:'',min:30,mem:true}]).map((x,i)=>servRow(x,i)).join('')}</div>
@@ -2799,6 +2833,16 @@ function docFormHTML(d,nuevo){
     <button class="btn btn-primary btn-block" type="submit">${nuevo?'Crear mi perfil de médico':'Guardar cambios'}</button>
   </form>`;
 }
+function sedeRow(x,i,dur){const k=x.id||('n'+Date.now().toString(36)+i); const hs=x.horas||[]; dur=dur||30;
+  const ini=hs[0]||'16:00', fin=hs.length?pad(Math.floor((minutos(hs[hs.length-1])+dur)/60))+':'+pad((minutos(hs[hs.length-1])+dur)%60):'19:00';
+  return `<div class="sede-ed" data-k="${esc(k)}" data-id="${esc(x.id||'')}"><div class="row between" style="align-items:center"><b class="sede-num">Consultorio ${i+2}</b><button type="button" class="icon-btn" data-act="sedeDel" data-v="${esc(k)}" aria-label="Quitar este consultorio">${I.trash}</button></div>
+    <div class="field"><label>Hospital o torre médica <span class="muted">(opcional)</span></label><input class="input" name="sd-hosp" value="${esc(x.hospital||'')}" list="hosp-sug" placeholder="Ej. Torre Médica Sur"></div>
+    <div class="field"><label>Consultorio</label><input class="input" name="sd-cons" value="${esc(x.consultorio||'')}" placeholder="Ej. Consultorio 402"></div>
+    <div class="field"><label>Colonia</label><input class="input" name="sd-zona" value="${esc(x.zona||'')}" placeholder="Coyoacán"></div>
+    <div class="field"><label>Dirección completa</label><input class="input" name="sd-dir" value="${esc(x.direccion||x.dir||'')}" placeholder="Calle, número, colonia, ciudad"></div>
+    <div class="field"><span class="label">Días en este consultorio</span><div class="row wrap" style="gap:6px">${[1,2,3,4,5,6,0].map(n=>`<label class="chip-check"><input type="checkbox" name="sd-dia-${esc(k)}" value="${n}" ${(x.dias||[]).map(Number).includes(n)?'checked':''}><span style="text-transform:capitalize">${DIAS[n]}</span></label>`).join('')}</div></div>
+    <div class="row wrap" style="gap:10px"><div class="field" style="flex:1;min-width:100px"><label>Desde</label><input class="input" name="sd-ini" type="time" value="${ini}" step="900"></div><div class="field" style="flex:1;min-width:100px"><label>Hasta</label><input class="input" name="sd-fin" type="time" value="${fin}" step="900"></div></div>
+  </div>`}
 function servRow(x,i){return `<div class="serv-ed" data-i="${i}"><input class="input" name="sv-n" placeholder="${i===0?'Primera consulta':'Ej. Consulta de seguimiento'}" value="${esc(x.n||'')}" aria-label="Nombre del servicio">
   <div class="row" style="gap:8px"><div class="ebf-precio" style="flex:1;min-width:0"><input class="input" name="sv-p" inputmode="numeric" placeholder="Precio" value="${esc(x.p||'')}" aria-label="Precio en pesos"></div>
   <select class="input" name="sv-min" aria-label="Duración" style="flex:1">${[15,20,30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===(x.min||30)?'selected':''}>${m} min</option>`).join('')}</select>
@@ -2815,6 +2859,19 @@ function leerDocForm(nuevo){
   const modos=[...document.querySelectorAll('input[name="d-modo"]:checked')].map(i=>i.value); if(!modos.length) return err('Elige al menos una modalidad.');
   const dias=[...document.querySelectorAll('input[name="d-dia"]:checked')].map(i=>Number(i.value)); if(!dias.length) return err('Elige al menos un día de consulta.');
   const dur=Number(v('d-dur')); const horas=horasDesde(v('d-ini')||'09:00',v('d-fin')||'14:00',dur); if(!horas.length) return err('Revisa tu horario: la hora de fin debe ser posterior a la de inicio.');
+  // Otros consultorios: cada uno con sus datos, días y horario, sin cruzarse con los demás.
+  const rangos=[{n:1,dias,a:minutos(v('d-ini')||'09:00'),b:minutos(v('d-fin')||'14:00')}], sedes=[];
+  const filas=[...document.querySelectorAll('.sede-ed')];
+  for(let i=0;i<filas.length;i++){const r=filas[i], q=n=>(r.querySelector(`[name="${n}"]`)||{}).value?.trim()||'', num=i+2;
+    const sd={hospital:q('sd-hosp').slice(0,120)||null,consultorio:q('sd-cons').slice(0,120),zona:q('sd-zona').slice(0,60),direccion:q('sd-dir').slice(0,200),
+      dias:[...r.querySelectorAll(`input[name="sd-dia-${CSS.escape(r.dataset.k)}"]:checked`)].map(x=>Number(x.value)),horas:horasDesde(q('sd-ini')||'16:00',q('sd-fin')||'19:00',dur)};
+    if(r.dataset.id) sd.id=r.dataset.id;
+    if(!sd.consultorio||sd.zona.length<2||sd.direccion.length<5) return err(`Al consultorio ${num} le falta el consultorio, la colonia o la dirección.`);
+    if(!sd.dias.length) return err(`Elige qué días atiendes en el consultorio ${num}.`);
+    if(!sd.horas.length) return err(`Revisa el horario del consultorio ${num}: la hora de fin debe ser posterior a la de inicio.`);
+    const ra={n:num,dias:sd.dias,a:minutos(q('sd-ini')||'16:00'),b:minutos(q('sd-fin')||'19:00')};
+    for(const o of rangos){const dc=o.dias.filter(x=>ra.dias.includes(x)); if(dc.length&&ra.a<o.b&&o.a<ra.b) return err(`El consultorio ${num} se cruza con el ${o.n} los ${DIAS[dc[0]]}. Cada horario debe estar en un solo consultorio.`)}
+    rangos.push(ra); sedes.push(sd)}
   const servicios=[...document.querySelectorAll('.serv-ed')].map((r,i)=>({id:'s'+i,n:r.querySelector('[name=sv-n]').value.trim(),p:Number(r.querySelector('[name=sv-p]').value.replace(/\D/g,'')),min:Number(r.querySelector('[name=sv-min]').value),mem:r.querySelector('[name=sv-mem]').checked})).filter(x=>x.n||x.p);
   if(!servicios.length||servicios.some(x=>x.n.length<3||!(x.p>=100&&x.p<=50000))) return err('Cada servicio necesita nombre y un precio entre $100 y $50,000.');
   if(nuevo&&!$('#d-terms').checked) return err('Para continuar, acepta los términos para médicos.');
@@ -2822,7 +2879,7 @@ function leerDocForm(nuevo){
   const web=normWeb(v('d-web')); if(web===null) return err('Revisa tu página web. Ejemplo: www.miconsultorio.com');
   const redes={}; for(const [k,l,dom] of REDES){const r=normRed(v('d-red-'+k),dom); if(r===null) return err(`Revisa tu ${l}: escribe tu usuario (por ejemplo @dra.ana) o el enlace completo.`); if(r) redes[k]=r}
   return {hospital:v('d-hosp').slice(0,120)||null,consultorio:v('d-cons').slice(0,120),web:web||null,redes,nombre,cedula:ced,especialidad:v('d-esp'),universidad:v('d-uni')||null,experiencia:Number.isFinite(ex)&&v('d-exp')!==''?ex:null,telefono:tel||null,zona:v('d-zona'),direccion:v('d-dir'),
-    modos,seguros:[...document.querySelectorAll('input[name="d-seg"]:checked')].map(i=>i.value),dias,horas,bio:v('d-bio')||null,servicios,
+    modos,seguros:[...document.querySelectorAll('input[name="d-seg"]:checked')].map(i=>i.value),dias,horas,sedes,bio:v('d-bio')||null,servicios,
     padecimientos:v('d-pad').split(',').map(x=>x.trim()).filter(Boolean).slice(0,15)};
 }
 function viewDocOnboarding(){
@@ -3095,7 +3152,7 @@ async function cargarRecepcion(forzar){
 function agendaActual(){const R=S.recep; return R&&R.agendas&&R.agendas.find(a=>a.doctor_id===R.doc)||null}
 const puedeManejar=a=>a&&a.permiso!=='ver';
 // Doctor "para agendar": mismos campos que usa el buscador (días, horas, servicios).
-function docAgenda(a){return {id:a.doctor_id,dias:(a.dias||[]).map(Number),horas:a.horas||[],servicios:a.servicios||[],modos:a.modos||['Presencial']}}
+function docAgenda(a){return {id:a.doctor_id,dias:(a.dias||[]).map(Number),horas:a.horas||[],sedesExtra:Array.isArray(a.sedes)?a.sedes:[],hospital:a.hospital||null,consultorio:a.consultorio||null,dir:a.direccion||'',zona:a.zona||'',servicios:a.servicios||[],modos:a.modos||['Presencial']}}
 function cobroTxt(c){
   if(c.cubierta) return 'Membresía Saly: no se cobra';
   const n=Math.max(0,(c.precio||0)-(c.descuento||0)-(c.anticipo||0));
@@ -3111,7 +3168,7 @@ function filaCitaRecep(c,a){
   const tel=telLimpio(c.contacto), wa=tel?(tel.length===10?'52'+tel:tel.replace(/^\+/,'')):'';
   return `<article class="card recep-cita ${canc?'cancelada':''}" id="rc-${esc(c.id)}">
     <div class="row" style="gap:12px;align-items:flex-start"><b class="num recep-hora">${esc(horaCita(c))}</b>
-      <div class="grow" style="min-width:0"><div class="pac-nom">${pacFotoHTML(c)}<h3>${esc(c.paciente)}</h3></div><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.modalidad==='Videoconsulta'?'Videoconsulta':'En consultorio'}</p>
+      <div class="grow" style="min-width:0"><div class="pac-nom">${pacFotoHTML(c)}<h3>${esc(c.paciente)}</h3></div>${sedeCitaHTML(c)}<p class="small muted">${esc(c.servicio||'Consulta')} · ${c.modalidad==='Videoconsulta'?'Videoconsulta':'En consultorio'}</p>
         <div class="row wrap" style="gap:6px;margin-top:6px">${origen}${pacVerifHTML(c)}${canc?'<span class="tag warn">Cancelada</span>':llego}</div>
         ${!canc?`<p class="small" style="margin-top:6px">${esc(cobroTxt(c))}</p>`:''}
         ${c.motivo?`<p class="small muted">Motivo: ${esc(c.motivo)}</p>`:''}
@@ -3324,11 +3381,16 @@ function bannerDoc(){const d=S.miDoc;
 // Lo que el médico cobra en consultorio: precio − anticipo pagado en Saly − descuento Tarjeta Saly (ambos se los acredita Saly).
 function cobroConsultorio(c){const ds=Number(c.descuento)||0, an=c.anticipoEstado==='pagado'?Number(c.anticipo)||0:0;
   return `${money(Math.max(0,c.precio-ds-an))}${c.modalidad==='Videoconsulta'?' · te paga directo':' en consultorio'}${an?` (anticipo de ${money(an)} pagado en Saly)`:''}${ds?` · el paciente usó un descuento de sus puntos Saly: Saly te acredita ${money(ds)}`:''}`}
+// Solo si el médico tiene más de un consultorio: en cuál es la cita.
+function sedeCitaHTML(c){if(c.modalidad==='Videoconsulta') return '';
+  const a=(typeof agendaActual==='function'&&S.recep)?agendaActual():null, d=(S.miDoc&&S.miDoc.id===c.doctorId)?mapDoc(S.miDoc):a&&a.doctor_id===c.doctorId?docAgenda(a):docById(c.doctorId);
+  if(!d||!multiSede(d)) return ''; const x=sedeEn(d,c.fecha,c.hora);
+  return `<p class="small sede-cita">${I.pin}<span>${esc(sedeTxt(x)||x.zona)}</span></p>`}
 function citaDocCard(c,modo){
   const dt=parseYmd(c.fecha); const [k,lbl,cls]=estadoCom(c);
   return `<article class="card elev cita">
     <div class="cita-when"><div class="cal"><span>${MESES[dt.getMonth()]}</span><b class="num">${dt.getDate()}</b></div>
-      <div style="min-width:0;flex:1"><div class="pac-nom">${pacFotoHTML(c)}<h3>${esc(c.paciente)}</h3></div><div class="row wrap" style="gap:6px;margin:4px 0 2px">${pacVerifHTML(c)}<span class="${cls}">${lbl}</span></div><p class="small"><b class="num">${esc(relDia(c.fecha))} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><p class="small muted">${esc(c.servicio||'Consulta')} · ${c.cubierta?'Membresía Saly':cobroConsultorio(c)}</p></div></div>
+      <div style="min-width:0;flex:1"><div class="pac-nom">${pacFotoHTML(c)}<h3>${esc(c.paciente)}</h3></div><div class="row wrap" style="gap:6px;margin:4px 0 2px">${pacVerifHTML(c)}<span class="${cls}">${lbl}</span></div><p class="small"><b class="num">${esc(relDia(c.fecha))} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p>${sedeCitaHTML(c)}<p class="small muted">${esc(c.servicio||'Consulta')} · ${c.cubierta?'Membresía Saly':cobroConsultorio(c)}</p></div></div>
     ${c.motivo?`<p class="small"><b>Motivo:</b> ${esc(c.motivo)}</p>`:''}
     ${modo==='confirmar'?`<p class="small muted">¿El paciente asistió? Tienes 72 horas para marcarlo. Si no marcas nada, la consulta cuenta como atendida.</p><div class="row"><button class="btn btn-primary btn-sm" style="flex:1" data-act="docAsis" data-v="${c.id}|asistio">${I.check} Asistió</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="docAsis" data-v="${c.id}|no_asistio">No asistió</button></div>`:''}
     ${modo==='proxima'?(S.docCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> Avisaremos al paciente y el horario quedará libre. Las cancelaciones frecuentes afectan tu calificación.</p><div class="row"><button class="btn btn-danger btn-sm" data-act="docCancelSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="docCancelNo">No</button></div></div>`:`<button class="link small" style="align-self:flex-start;color:var(--danger)" data-act="docCancel" data-v="${c.id}">Cancelar cita</button>`):''}
@@ -3538,6 +3600,9 @@ function slotsHTML(d,s){
   const hs=horasDe(d,s.fecha);
   if(!hs.length) return `<p class="muted small">No hay consulta este día. Elige otra fecha.</p>`;
   const vieja=s.reprogramar&&S.citas.find(c=>c.id===s.reprogramar);
+  const btn=h=>{if(vieja&&vieja.fecha===s.fecha&&vieja.hora===h) return `<button class="slot num actual" disabled aria-label="${h}, tu horario actual">${h}<small>actual</small></button>`; const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`};
+  if(multiSede(d)&&s.modo!=='Videoconsulta'){const g=new Map(); for(const h of hs){const x=sedeEn(d,s.fecha,h); if(!g.has(x.id)) g.set(x.id,{x,hs:[]}); g.get(x.id).hs.push(h)}
+    return [...g.values()].map(({x,hs})=>`<div class="slot-sede"><span class="small">${I.pin}<b>${esc(sedeTxt(x)||x.zona)}</b>${x.zona?` · ${esc(x.zona)}`:''}</span><div class="slots">${hs.map(btn).join('')}</div></div>`).join('')}
   return `<div class="slots">${hs.map(h=>{if(vieja&&vieja.fecha===s.fecha&&vieja.hora===h) return `<button class="slot num actual" disabled aria-label="${h}, tu horario actual">${h}<small>actual</small></button>`; const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`}).join('')}</div>`;
 }
 function pasos(n){const t=['Horario','Confirmar','Listo'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
@@ -3584,7 +3649,7 @@ function sheetDoctor(s){
     const pacientes=[P.nombre,...(P.plan==='familiar'?(P.miembros||[]).map(m=>m.nombre):[])];
     return sheetFrame('Confirma tu cita',`${pasos(2)}
       <div class="card elev row">${avatar(d,'sm')}<div style="min-width:0;flex:1"><b>${esc(d.nombre)}</b><p class="small muted">${esc(d.esp)}</p></div></div>
-      <div class="card elev"><dl class="kv"><dt>Servicio</dt><dd>${esc(sv.n)}</dd><dt>Fecha</dt><dd>${esc(cap(fmtLarga(s.fecha)))}</dd><dt>Hora</dt><dd class="num">${esc(s.hora)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>${s.modo==='Videoconsulta'?'Acceso':'Lugar'}</dt><dd>${s.modo==='Videoconsulta'?VIDEO_TXT:esc(lugarCompleto(d))}</dd></dl></div>
+      <div class="card elev"><dl class="kv"><dt>Servicio</dt><dd>${esc(sv.n)}</dd><dt>Fecha</dt><dd>${esc(cap(fmtLarga(s.fecha)))}</dd><dt>Hora</dt><dd class="num">${esc(s.hora)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>${s.modo==='Videoconsulta'?'Acceso':'Lugar'}</dt><dd>${s.modo==='Videoconsulta'?VIDEO_TXT:esc(sedeLugar(sedeEn(d,s.fecha,s.hora)))}</dd></dl></div>
       <div class="field"><label for="b-pac">¿Quién es el paciente?</label><select class="input" id="b-pac">${pacientes.map(p=>`<option ${s.paciente===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
       <div class="field"><label for="b-mot">Motivo de la consulta <span class="muted">(opcional)</span></label><textarea class="input" id="b-mot" maxlength="300" placeholder="Ej. revisión anual, dolor de cabeza frecuente">${esc(s.motivo||'')}</textarea><span class="small muted">Solo lo verá tu médico.</span></div>
       <div class="field"><span class="label">Forma de pago</span>
@@ -3621,7 +3686,8 @@ function sheetDoctor(s){
     <section class="stack" style="gap:8px"><div class="section-head"><h3>Servicios y precios</h3><span class="small muted">Elige uno para agendar</span></div>
       <div class="serv-list" role="radiogroup" aria-label="Servicio">${d.servicios.map(x=>`<label class="serv ${s.serv===x.id?'on':''}"><input type="radio" name="serv" value="${x.id}" ${s.serv===x.id?'checked':''}><span class="grow"><b>${esc(x.n)}</b><span class="small muted" style="display:block">${x.min} min${x.mem&&coberturaOn()?' · incluida en membresía':''}</span></span><span class="price num">${money(x.p)}</span></label>`).join('')}</div>
     </section>
-    <div class="row" style="align-items:flex-start;gap:8px">${I.pin.replace('<svg','<svg style="width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)"')}<span class="small">${d.hospital?`<b>${esc(d.hospital)}</b><br>`:''}${d.consultorio?`${esc(d.consultorio)}<br>`:''}${esc(d.dir)}${d.km?` · ${d.km} km`:''}</span></div>
+    ${multiSede(d)?`<section class="stack" style="gap:8px"><h3>Dónde atiende</h3><div class="sedes-list">${sedesDe(d).map(x=>`<div class="sede-it">${I.pin}<span class="grow" style="min-width:0">${x.hospital?`<b>${esc(x.hospital)}</b><br>`:''}${x.consultorio?`${x.hospital?'':'<b>'}${esc(x.consultorio)}${x.hospital?'':'</b>'}<br>`:''}<span class="small muted">${esc(x.dir)}</span><span class="small sede-hor">${esc(diasTxt(x.dias))} · ${esc(horasTxt(x.horas))}</span></span><a class="link small" href="${mapsUrl([x.hospital,x.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Mapa</a></div>`).join('')}</div></section>`
+    :`<div class="row" style="align-items:flex-start;gap:8px">${I.pin.replace('<svg','<svg style="width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)"')}<span class="small">${d.hospital?`<b>${esc(d.hospital)}</b><br>`:''}${d.consultorio?`${esc(d.consultorio)}<br>`:''}${esc(d.dir)}${d.km?` · ${d.km} km`:''}</span></div>`}
     ${d.seguros.length?`<div class="row wrap" style="gap:6px"><span class="small muted">Acepta:</span>${d.seguros.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'<p class="small muted">No trabaja con aseguradoras.</p>'}
     </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="close">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:agendaHTML(d,s,dias)}</aside>
     <div class="pf-b"><section class="stack" style="gap:0"><div class="section-head"><h3>Opiniones de pacientes</h3><span class="small muted">Solo con cita atendida</span></div>
@@ -3726,7 +3792,7 @@ function sheetPortal(s){return sheetFrame(S.rol==='medico'?'Horarios y opiniones
 function toast(msg){const r=$('#toastRoot');r.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>r.innerHTML='',2800)}
 function calFechas(c){const [H,M]=c.hora.split(':').map(Number);const st=parseYmd(c.fecha);st.setHours(H,M,0,0);const en=new Date(st.getTime()+(c.min||30)*60000);
   const f=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;return [f(st),f(en)]}
-function calTexto(c){const d=docById(c.doctorId);return {titulo:`Cita con ${d.nombre} · Saly`,detalle:`${c.servicio||d.esp} · ${c.modalidad}. Folio ${c.folio||''}. ${c.modalidad==='Videoconsulta'?'El profesional te enviará el enlace de la videollamada.':'Llega 10 minutos antes.'}`,lugar:c.modalidad==='Videoconsulta'?'Videoconsulta (el profesional te envía el enlace)':lugarCompleto(d)}}
+function calTexto(c){const d=docById(c.doctorId);return {titulo:`Cita con ${d.nombre} · Saly`,detalle:`${c.servicio||d.esp} · ${c.modalidad}. Folio ${c.folio||''}. ${c.modalidad==='Videoconsulta'?'El profesional te enviará el enlace de la videollamada.':'Llega 10 minutos antes.'}`,lugar:c.modalidad==='Videoconsulta'?'Videoconsulta (el profesional te envía el enlace)':lugarCita(c,d)}}
 function calendarioHTML(c){
   const [a,b]=calFechas(c); const t=calTexto(c);
   const g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.titulo)+'&dates='+a+'/'+b+'&ctz=America/Mexico_City&details='+encodeURIComponent(t.detalle)+'&location='+encodeURIComponent(t.lugar);
@@ -3803,6 +3869,11 @@ document.addEventListener('click',async e=>{
     case 'limpiar': S.f={q:'',esp:'Todas',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'verPass': {const i=$('#a-pass'); if(!i) break; const ver=i.type==='password'; i.type=ver?'text':'password'; t.setAttribute('aria-pressed',ver); t.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); t.innerHTML=ver?OJO.ocultar:OJO.ver; break}
     case 'irFoto': {const b=document.querySelector('[data-act="tab"][data-v="perfilmed"]'); if(b) b.click(); setTimeout(()=>{const f=$('#fotoPrev'); if(f){f.scrollIntoView({block:'center',behavior:sinMovimiento()?'auto':'smooth'}); f.closest('.card')?.classList.add('resalta'); setTimeout(()=>f.closest('.card')?.classList.remove('resalta'),1800)}},350); break}
+    case 'sedeAdd': {const box=$('#sedesEd'); if(!box) break; const n=box.querySelectorAll('.sede-ed').length; if(n>=3) break;
+      box.insertAdjacentHTML('beforeend',sedeRow({},n,Number(($('#d-dur')||{}).value)||30)); if(n+1>=3) t.hidden=true; $('#dForm')?.classList.add('sucio');
+      box.lastElementChild.querySelector('[name=sd-cons]')?.focus(); break}
+    case 'sedeDel': {const r=document.querySelector(`.sede-ed[data-k="${CSS.escape(v)}"]`); if(r) r.remove(); document.querySelectorAll('.sede-ed .sede-num').forEach((b,i)=>b.textContent='Consultorio '+(i+2));
+      const ad=document.querySelector('[data-act="sedeAdd"]'); if(ad) ad.hidden=false; $('#dForm')?.classList.add('sucio'); break}
     case 'verGenerales': S.f={q:'',esp:'Medicina General',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'disp': S.f.disp=S.f.disp===v?'':v; render(true); break;
     case 'favFiltro': if(!pedirCuenta('Crea tu cuenta para guardar y ver tus médicos favoritos.',null))break; S.f.fav=!S.f.fav; render(true); break;

@@ -1,0 +1,22 @@
+33333333-3333-3333-3333-333333333333
+--- 1 el médico agrega un segundo consultorio (lun y mié por la tarde)
+sedes|1|c1|["16:00", "16:30"]
+--- 2 se cruza con el horario principal (debe fallar)
+ERROR:  sedes_se_cruzan
+--- 3 dos consultorios extra que se cruzan entre sí (debe fallar)
+ERROR:  sedes_se_cruzan
+--- 4 más de 4 consultorios (debe fallar) y uno incompleto (debe fallar)
+ERROR:  sedes_demasiadas
+ERROR:  sede_incompleta
+sigue igual|1|Consultorio 402
+--- 5 el paciente agenda en cada consultorio: cada cita guarda su lugar
+11111111-1111-1111-1111-111111111111
+principal|Hospital Uno · Consultorio 1, Calle Uno 100, Roma|p
+segundo|Torre Médica Sur · Consultorio 402, Av. Sur 200, Coyoacán|c1
+video|(sin lugar)|c1
+--- 6 un horario que no está en ningún consultorio (debe fallar)
+ERROR:  fuera_de_agenda
+--- 7 la recepción ve el lugar de cada cita
+33333333-3333-3333-3333-333333333333
+agenda|09:00 Hospital Uno · Consultorio 1, Calle Uno 100, Roma ; 16:00 video ; 16:30 Torre Médica Sur · Consultorio 402, Av. Sur 200, Coyoacán
+mis_agendas|1
