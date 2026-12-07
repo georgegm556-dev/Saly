@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
   if (!data) return json({ ok: true, omitido: true });
 
   const app = (Deno.env.get("APP_URL") ?? "").replace(/\/?$/, "/");
-  const enlace = `${app}?admin=medicos&m=${encodeURIComponent(String(data.id))}`;
+  const enlace = `${app}?admin=medicos&rev=${encodeURIComponent(String(data.id))}`;
   const nombre = esc(String(data.nombre ?? "Sin nombre"));
   const esp = esc(String(data.especialidad ?? ""));
   const zona = esc(String(data.zona ?? ""));
