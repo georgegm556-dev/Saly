@@ -1064,6 +1064,12 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 .slot-sede>span svg,.sede-cita svg{width:15px;height:15px;flex:none;color:var(--brand)}
 .sede-cita{display:flex;align-items:center;gap:5px;color:var(--brand-ink);font-weight:600}
 .sede-ed{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px dashed var(--line);border-radius:14px;background:var(--surface-2)}
+.pend-num{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--danger,#D64545);color:#fff;font-weight:700;font-size:.8rem;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.admin-pend{background:var(--brand-soft);border-color:transparent}
+.admin-pend .li-ic{background:var(--surface);color:var(--brand)}
+.sep-rapido{padding:12px;border-radius:12px;background:var(--brand-soft)}
+.admin-doc.resalta{box-shadow:0 0 0 3px var(--brand)}
+.bienvenida-doc{border:2px solid var(--brand)}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -2275,6 +2281,7 @@ function viewDescubrir(){
   return `<section class="hero"><span class="logo-wm" aria-hidden="true"></span><div class="stack" style="gap:4px;position:relative"><p class="saludo">${saludo()}${n?', '+esc(n):''}</p><h1 aria-label="Agenda tu cita con tu especialista">Agenda tu cita con <span class="rota" id="rota" aria-hidden="true" style="--c:${sinMovimiento()?'#FFD56B':rotaColor(S._rota||0)}">${sinMovimiento()?'tu especialista':ROTA[S._rota||0]}</span></h1><p class="hero-sub">Encuentra a tu especialista, compara precios y opiniones, y agenda en minutos.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="q" type="search" placeholder="Síntoma, especialidad o nombre" value="${esc(S.f.q)}" aria-label="Buscar profesional"></div>
     <ul class="hero-side" aria-label="Por qué Saly"><li>${I.verified}<span><b>Cédula verificada</b>Revisamos cada cédula ante la SEP</span></li><li>${I.cal}<span><b>Agenda en 1 minuto</b>Horarios reales, sin llamadas</span></li><li>${I.lock}<span><b>Datos protegidos</b>Tus citas solo las ven tú y tu médico</span></li></ul></section>
+  <div id="adminPendSlot" style="display:contents">${adminPendHTML()}</div>
   ${prox?`<button class="card row" data-act="tab" data-v="citas" style="text-align:left;background:var(--brand-soft);border-color:transparent">
       <div class="li-ic" style="background:var(--surface)">${I.cal}</div>
       <div class="grow" style="min-width:0;flex:1"><b>Tu próxima cita: ${relDia(prox.fecha)}, ${prox.hora}</b><p class="small muted">${esc(docById(prox.doctorId)?.nombre)} · ${esc(prox.modalidad)}</p></div>${I.chev}</button>`:''}
@@ -3305,16 +3312,24 @@ function revisarAdmin(){
   const uid=(S.store&&S.store.uid)||null; if(S.adminUid!==uid){S.adminUid=uid; S.admin=undefined; S.adminPanel=false; S.adminData=null}
   if(S.admin!==undefined||!S.store||S.store.modo!=='supabase'||!ST||!ST.esAdmin||!ST.uid) return;
   S.admin=null; ST.esAdmin().then(ok=>{S.admin=ok;
+    if(ok) contarPendAdmin();
     if(ok&&new URLSearchParams(location.search).get('admin')==='medicos'){abrirAdmin(); return}
     if(ok) render(true)}).catch(()=>{S.admin=false});
 }
+// Cuántos médicos esperan revisión de cédula (para el globito del equipo Saly).
+const pendCedula=L=>(L||[]).filter(x=>x.cedula_sep!=='aprobado'&&x.cedula_sep!=='rechazado');
+async function contarPendAdmin(){try{const L=await ST.adminMedicos(false); S.adminPend=pendCedula(L).length; const sl=document.getElementById('adminPendSlot'); if(sl) sl.innerHTML=adminPendHTML(); else render(true)}catch(e){}}
+function adminPendHTML(){if(!S.admin||!S.adminPend) return '';
+  return `<button class="card row admin-pend" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${I.shield}</span><span class="grow" style="min-width:0"><b>${S.adminPend===1?'1 médico espera':S.adminPend+' médicos esperan'} tu revisión</b><span class="small muted" style="display:block">Revisa su cédula en la SEP y apruébalo con un toque.</span></span><span class="pend-num num">${S.adminPend}</span></button>`}
 function adminEntradaHTML(){if(!S.admin) return '';
-  return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos</b><span class="small muted" style="display:block">Aprueba cédulas e identidades · solo equipo Saly</span></span>${I.chev||''}</button>`}
+  return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos</b><span class="small muted" style="display:block">Aprueba cédulas e identidades · solo equipo Saly</span></span>${S.adminPend?`<span class="pend-num num" aria-label="${S.adminPend} por revisar">${S.adminPend}</span>`:''}${I.chev||''}</button>`}
 async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.adminData=null; S.adminErr=null; render();
-  try{S.adminData=await ST.adminMedicos(S.adminTodos)}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')}
+  try{S.adminData=await ST.adminMedicos(S.adminTodos); if(!S.adminTodos) S.adminPend=pendCedula(S.adminData).length}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')}
   try{S.adminRep=await AG.rpc('admin_reportes',{p_todos:false})}catch(e){S.adminRep=null}
   try{S.adminEb=await AG.rpc('admin_ebooks',{p_todos:false})}catch(e){S.adminEb=null}
-  if(S.adminPanel) render(true)}
+  if(S.adminPanel) render(true);
+  // Desde el correo: ?admin=medicos&rev=<id> lleva directo a ese médico.
+  const m=new URLSearchParams(location.search).get('rev'); if(m&&S.adminPanel){S.adminResalta=m; render(true); setTimeout(()=>{const c=document.getElementById('adm-'+m); if(c) c.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})},80)}}
 const PASOS_ADMIN={cedula_sep:'Cédula (SEP)',identidad:'Identidad (llamada con INE)',especialidad:'Especialidad',consejo:'Certificación del consejo',consultorio:'Consultorio'};
 const EVID_DEF={cedula_sep:'SEP: ',get identidad(){const d=new Date();return `Llamé al consultorio (número público de Google Maps/Doctoralia) el ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} y confirmaron que se registró`},especialidad:'Cédula de especialidad: ',consejo:'Certificado del consejo vigente: ',consultorio:'Comprobante/placa coincide con la dirección'};
 function telMx(t){const d=String(t||'').replace(/\D/g,'');return d.length===10?'52'+d:d}
@@ -3323,14 +3338,17 @@ function viewAdmin(){
   const card=x=>{const pend=x.cedula_sep!=='aprobado'?'cedula_sep':x.identidad!=='aprobado'?'identidad':'especialidad';
     const nom=String(x.nombre||'').replace(/^(dra?\.?\s+)/i,''), saludo=/^dra\b/i.test(x.nombre||'')?'Dra.':'Dr.';
     const wa=x.telefono?`https://wa.me/${telMx(x.telefono)}?text=${encodeURIComponent(`Hola ${saludo} ${nom.split(' ')[0]}, soy del equipo de Saly. ¡Gracias por registrarte! ${x.cedula_sep==='aprobado'?'Tu cédula ya está verificada.':'Estamos revisando tu cédula.'} Para confirmar tu identidad necesitamos una videollamada de 5 minutos (con tu INE a la mano). ¿Qué día y hora te acomoda?`)}`:'';
-    return `<article class="card elev stack admin-doc" id="adm-${esc(x.id)}">
+    return `<article class="card elev stack admin-doc${S.adminResalta===x.id?' resalta':''}" id="adm-${esc(x.id)}">
       <div class="row between wrap" style="gap:8px;align-items:flex-start"><div style="min-width:0"><h3>${esc(x.nombre)}</h3><p class="small muted">${esc(x.especialidad||'')}${x.zona?' · '+esc(x.zona):''} · se registró ${esc(relDia((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date(x.creado))).toLowerCase())}</p></div>
         ${x.publicado?'<span class="tag ok">Visible en Saly</span>':'<span class="tag">No visible aún</span>'}</div>
       <div class="row wrap" style="gap:6px">${chip(x.cedula_sep,'Cédula')}${chip(x.identidad,'Identidad')}<span class="tag ${x.tarjeta_ok?'ok':''}">Tarjeta: ${x.tarjeta_ok?'registrada':'pendiente'}</span>${x.suspendido?'<span class="tag warn">Pausado</span>':''}</div>
-      <dl class="kv"><dt>Cédula</dt><dd><b class="num">${esc(x.cedula||'')}</b> <button class="link small" data-act="adminCopiar" data-v="${esc(x.cedula||'')}">Copiar</button> · <a class="link small" href="https://www.cedulaprofesional.sep.gob.mx/cedula/presidencia/indexAvanzada.action" target="_blank" rel="noopener">Buscar en la SEP</a><br><span class="small muted">¿La SEP no abre?</span> <a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('site:doctoralia.com.mx "'+(x.cedula||'')+'"')}" target="_blank" rel="noopener">Buscar su cédula en Doctoralia</a></dd>
+      <dl class="kv"><dt>Cédula</dt><dd><b class="num">${esc(x.cedula||'')}</b> <button class="link small" data-act="adminCopiar" data-v="${esc(x.cedula||'')}">Copiar</button> · <a class="link small" href="https://cedulaprofesional.sep.gob.mx/" target="_blank" rel="noopener">Buscar en la SEP</a><br><span class="small muted">¿La SEP no abre?</span> <a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('site:doctoralia.com.mx "'+(x.cedula||'')+'"')}" target="_blank" rel="noopener">Buscar su cédula en Doctoralia</a></dd>
         ${x.universidad?`<dt>Escuela (dice él)</dt><dd>${esc(x.universidad)}</dd>`:''}
         ${x.telefono?`<dt>Teléfono</dt><dd><a class="link" href="tel:${esc(x.telefono)}">${esc(x.telefono)}</a> · <a class="link" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></dd>`:''}
         ${x.email?`<dt>Correo</dt><dd><a class="link" href="mailto:${esc(x.email)}">${esc(x.email)}</a></dd>`:''}</dl>
+      ${x.cedula_sep!=='aprobado'&&x.cedula?`<div class="sep-rapido stack" style="gap:8px"><p class="small"><b>Revisión rápida:</b> copia la cédula, búscala en la SEP y revisa que salga a nombre de <b>${esc(nom)}</b> como médico.</p>
+        <div class="row wrap" style="gap:8px"><button class="btn btn-soft btn-sm" data-act="adminSepAbrir" data-v="${esc(x.cedula)}">${I.search} Copiar y abrir la SEP</button><button class="btn btn-primary btn-sm" data-act="adminSepOk" data-v="${esc(x.id)}">${I.check} Coincide con la SEP</button></div></div>`:''}
+      ${x.publicado&&x.telefono?`<a class="btn btn-soft btn-sm" style="align-self:flex-start" href="${esc(`https://wa.me/${telMx(x.telefono)}?text=${encodeURIComponent(`Hola ${saludo} ${nom.split(' ')[0]}, soy del equipo de Saly. ¡Ya apareces en Saly y los pacientes pueden agendar contigo! 🎉\n\nDos cosas que ayudan mucho:\n1. Sube tu foto de perfil (Mi perfil → Foto).\n2. Comparte tu enlace con tus pacientes; las citas que lleguen por ahí no pagan comisión:\n${location.origin+location.pathname}?m=${x.id}`)}`)}" target="_blank" rel="noopener">${I.chat||''} Darle la bienvenida por WhatsApp</a>`:''}
       <div class="note" style="flex-direction:column;align-items:stretch;gap:6px">${I.shield}<span class="small"><b>Para confirmar su identidad, usa un número que él no te dio.</b> Busca el teléfono de su consultorio u hospital y pregunta ahí si se registró en Saly. Quien copia datos de una receta puede poner su propio celular, pero no contesta en el consultorio.</span>
         <span class="row wrap" style="gap:8px"><a class="link small" href="https://www.google.com/maps/search/${encodeURIComponent(x.nombre+' '+(x.especialidad||'')+' '+(x.zona||''))}" target="_blank" rel="noopener">Buscar en Google Maps</a><a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('"'+String(x.nombre||'').replace(/^(dra?\.?\s+)/i,'')+'" '+(x.especialidad||'')+' teléfono consultorio')}" target="_blank" rel="noopener">Buscar en Google</a><a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('site:doctoralia.com.mx "'+String(x.nombre||'').replace(/^(dra?\.?\s+)/i,'')+'"')}" target="_blank" rel="noopener">Buscar en Doctoralia</a></span></div>
       ${(x.documentos||[]).length?`<div class="stack" style="gap:4px"><b class="small">Documentos que subió</b>${x.documentos.map(o=>`<button class="link small" style="text-align:left" data-act="adminDoc" data-v="${esc(o.nombre)}">${esc(String(o.nombre).split('/').pop())}</button>`).join('')}</div>`:''}
@@ -3399,6 +3417,12 @@ function citaDocCard(c,modo){
     ${modo==='proxima'?(S.docCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> Avisaremos al paciente y el horario quedará libre. Las cancelaciones frecuentes afectan tu calificación.</p><div class="row"><button class="btn btn-danger btn-sm" data-act="docCancelSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="docCancelNo">No</button></div></div>`:`<button class="link small" style="align-self:flex-start;color:var(--danger)" data-act="docCancel" data-v="${c.id}">Cancelar cita</button>`):''}
   </article>`;
 }
+function bienvenidaDocHTML(d){
+  if(!(d.verificado&&tarjetaCumple(d)&&!d.suspendido)||lsGet('saly_bienv_'+d.id)) return '';
+  return `<div class="card elev stack bienvenida-doc" style="gap:10px"><div><h2>¡Ya apareces en Saly! 🎉</h2><p class="small muted">Revisamos tu cédula y tu perfil ya está en el directorio. Los pacientes pueden agendar contigo desde hoy.</p></div>
+    <div class="stack" style="gap:8px">${!d.fotoUrl?`<button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="irFoto">${I.user} Sube tu foto de perfil</button>`:''}
+    <button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="copiarEnlace">Copia tu enlace para tus pacientes (0% de comisión)</button></div>
+    <button class="link small" style="align-self:flex-start" data-act="bienvOk">Entendido</button></div>`}
 function viewDocAgenda(){
   const d=S.miDoc; const todas=S.citasDoc||[]; const now=Date.now();
   const prox=todas.filter(c=>c.estado==='confirmada'&&inicioCita(c)>now).sort((a,b)=>inicioCita(a)-inicioCita(b));
@@ -3406,6 +3430,8 @@ function viewDocAgenda(){
   const hist=todas.filter(c=>!prox.includes(c)&&!conf.includes(c)).sort((a,b)=>inicioCita(b)-inicioCita(a)).slice(0,12);
   const hoyN=prox.filter(c=>c.fecha===hoy()).length;
   return `<section class="stack" style="gap:6px"><p class="muted">${saludo()}</p><h1>${esc(d.nombre)}</h1></section>
+  ${adminPendHTML()}
+  ${bienvenidaDocHTML(d)}
   ${bannerDoc()}
   ${!d.fotoUrl?`<button class="card elev row foto-nudge" data-act="irFoto" style="gap:14px;text-align:left;width:100%"><span class="avatar" style="background:var(--brand-soft);color:var(--brand)">${I.user}</span><span class="grow" style="min-width:0"><b>Agrega tu foto de perfil</b><span class="small muted" style="display:block">Los pacientes eligen más a quien le ven la cara. También la necesitas para salir en el carrusel de destacados.</span></span>${I.chev}</button>`:''}
   <div class="stats"><div class="card stat"><span class="small muted">Hoy</span><b class="num">${hoyN}</b></div><div class="card stat"><span class="small muted">Próximas</span><b class="num">${prox.length}</b></div><div class="card stat"><span class="small muted">Por marcar</span><b class="num">${conf.length}</b></div></div>
@@ -3871,6 +3897,7 @@ document.addEventListener('click',async e=>{
     case 'quitarModo': S.f.modo=''; render(); break;
     case 'limpiar': S.f={q:'',esp:'Todas',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'verPass': {const i=$('#a-pass'); if(!i) break; const ver=i.type==='password'; i.type=ver?'text':'password'; t.setAttribute('aria-pressed',ver); t.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); t.innerHTML=ver?OJO.ocultar:OJO.ver; break}
+    case 'bienvOk': lsSet('saly_bienv_'+S.miDoc.id,'1'); render(true); break;
     case 'irFoto': {const b=document.querySelector('[data-act="tab"][data-v="perfilmed"]'); if(b) b.click(); setTimeout(()=>{const f=$('#fotoPrev'); if(f){f.scrollIntoView({block:'center',behavior:sinMovimiento()?'auto':'smooth'}); f.closest('.card')?.classList.add('resalta'); setTimeout(()=>f.closest('.card')?.classList.remove('resalta'),1800)}},350); break}
     case 'sedeAdd': {const box=$('#sedesEd'); if(!box) break; const n=box.querySelectorAll('.sede-ed').length; if(n>=3) break;
       box.insertAdjacentHTML('beforeend',sedeRow({},n,Number(($('#d-dur')||{}).value)||30)); if(n+1>=3) t.hidden=true; $('#dForm')?.classList.add('sucio');
@@ -3969,6 +3996,11 @@ document.addEventListener('click',async e=>{
       try{await AG.guardarExterno(S.miDoc.id,''); await cargarEquipo(true); ST.refresh&&ST.refresh('ocupados'); toast('Calendario desconectado.')}catch(err){toast(errTxt(err,'No se pudo desconectar.'))} break}
     case 'adminCerrar': S.adminPanel=false; if(new URLSearchParams(location.search).get('admin')) history.replaceState(null,'',location.pathname); render(); break;
     case 'adminFiltro': abrirAdmin(v==='1'); break;
+    case 'adminSepAbrir': {try{await navigator.clipboard.writeText(v); toast('Cédula copiada: pégala en la SEP.')}catch(err){toast('Cédula: '+v)} window.open('https://cedulaprofesional.sep.gob.mx/','_blank','noopener'); break}
+    case 'adminSepOk': {const x=(S.adminData||[]).find(o=>o.id===v); if(!x) break; const f=new Date();
+      const evid=`SEP: cédula ${x.cedula} a nombre de ${String(x.nombre||'').replace(/^(dra?\.?\s+)/i,'')}, revisada el ${f.getDate()}/${f.getMonth()+1}/${f.getFullYear()}`;
+      t.disabled=true; try{await ST.adminVerificar(x.id,'cedula_sep','aprobado',evid,''); toast(`Listo: ${x.nombre} ya aparece en Saly.`); S.adminData=await ST.adminMedicos(S.adminTodos); if(!S.adminTodos) S.adminPend=pendCedula(S.adminData).length; render(true)}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo guardar. Inténtalo de nuevo.'))} break}
     case 'adminCopiar': try{await navigator.clipboard.writeText(v); toast('Cédula copiada.')}catch(e){toast('Cédula: '+v)} break;
     case 'adminDoc':{const w=window.open('about:blank','_blank'); try{const u=await ST.adminDocUrl(v); if(w) w.location=u; else location.href=u}catch(err){if(w) w.close(); toast('No se pudo abrir el documento.')} break}
     case 'adminVerif':{const [doc,res]=v.split('|'); const f=document.querySelector(`.admin-form[data-doc="${CSS.escape(doc)}"]`); if(!f) break;

@@ -1,0 +1,72 @@
+// Revisión rápida: globito de pendientes, enlace directo al médico, "Coincide con la SEP" en un toque, bienvenida por WhatsApp y en la app.
+// Uso: node tests/t32.mjs app/fuente.html
+import {chromium} from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import fs from 'fs';
+import path from 'path';
+const AQUI=path.dirname(new URL(import.meta.url).pathname);
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
+const out={};const errs=[];const fallos=[];const ok=(c,m)=>{if(!c) fallos.push(m)};
+const ANCHO=Number(process.env.ANCHO||390), CAP=process.env.CAPTURAS, TEMA=process.env.TEMA||'light';
+const ctx=await b.newContext({viewport:{width:ANCHO,height:844},colorScheme:TEMA,deviceScaleFactor:CAP?2:1});
+const p=await ctx.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.message));
+await p.route('**/supabase.js',r=>r.fulfill({body:fs.readFileSync(AQUI+'/mock5.js','utf8'),contentType:'text/javascript'}));
+const src=fs.readFileSync(process.argv[2],'utf8').replace(/SUPABASE_URL: '[^']*'/,"SUPABASE_URL: 'https://example.supabase.co'").replace(/SUPABASE_ANON_KEY: '[^']*'/,"SUPABASE_ANON_KEY: 'x'");
+await p.route('https://app.test/**',r=>r.fulfill({body:src,contentType:'text/html'}));
+const T=(f,a)=>p.evaluate(f,a); const esc=ms=>p.waitForTimeout(ms);
+const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await esc(400); await p.screenshot({path:`${CAP}/${ANCHO}-${TEMA}-${n}.png`})};
+await p.goto('https://app.test/');await esc(1300);
+// médico se registra (no verificado, con tarjeta)
+await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
+out.labelPass=await T(()=>document.querySelector('label[for=a-pass]').textContent);
+ok(/Crea una contraseña/.test(out.labelPass),'la etiqueta de contraseña no dice "Crea una contraseña"');
+await p.fill('#a-mail','manuel@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(700);
+await p.fill('#d-nombre','Dr. Manuel Prueba Alcantar');await p.fill('#d-ced','6926208');await p.selectOption('#d-esp','Alergología');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 2');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','800');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
+await T(()=>{__T.doctores[0].tarjeta_ok=true;__save()});
+await p.click('[data-act=tab][data-v=perfilmed]');await esc(400);
+out.medicoSinPanel=await T(()=>!document.querySelector('[data-act=adminAbrir]'));
+ok(out.medicoSinPanel,'un médico normal ve el panel');
+await p.click('[data-act=logout]');await esc(500);
+// paciente admin
+await p.goto('https://app.test/');await esc(1300);
+await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.fill('#a-mail','arumi@saly.mx');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
+await p.fill('#o-nombre','Arumi');await p.check('#o-aviso');await p.click('#onbForm button[type=submit]');await esc(500);
+out.antes=await T(()=>{S.tab='descubrir';render();return allDocs().filter(d=>d.db&&!d.oculto).length});
+await T(()=>{__T.admins=[__T.perfiles[0].id];__save()});
+await p.goto('https://app.test/');await esc(1600);
+out.globito=await T(()=>document.querySelector('.admin-pend')?.innerText.replace(/\s+/g,' '));
+ok(/1 médico espera tu revisión/.test(out.globito||''),'en Inicio no aparece "1 médico espera tu revisión": '+out.globito);
+await foto('1-globito');
+// desde el correo: directo al médico
+const id=await T(()=>__T.doctores[0].id);
+await p.goto('https://app.test/?admin=medicos&rev='+id);await esc(1600);
+out.resaltado=await T(i=>document.getElementById('adm-'+i)?.classList.contains('resalta'),id);
+ok(out.resaltado,'el enlace del correo no resalta al médico');
+out.rapido=await T(()=>document.querySelector('.sep-rapido')?.innerText.replace(/\s+/g,' '));
+ok(/Manuel Prueba Alcantar/.test(out.rapido||''),'no aparece la revisión rápida con el nombre');
+await foto('2-revision-rapida');
+await p.click('[data-act=adminSepOk]');await esc(800);
+out.evid=await T(()=>(__T.verifs||[]).map(v=>v.paso+':'+v.resultado+':'+v.evidencia));
+ok(out.evid.some(v=>/^cedula_sep:aprobado:SEP: cédula 6926208 a nombre de Manuel Prueba Alcantar/.test(v)),'"Coincide con la SEP" no aprobó la cédula con evidencia: '+JSON.stringify(out.evid));
+out.bienvWa=await T(()=>[...document.querySelectorAll('.admin-doc a')].find(a=>/bienvenida/i.test(a.textContent))?.href);
+ok(/wa\.me\/52.*Ya%20apareces%20en%20Saly/.test(out.bienvWa||''),'falta el WhatsApp de bienvenida: '+out.bienvWa);
+out.pendTras=await T(()=>S.adminPend);
+ok(out.pendTras===0,'el globito no baja a 0 tras aprobar: '+out.pendTras);
+await foto('3-aprobado');
+await p.click('[data-act=adminCerrar]');await esc(400);
+out.sinGlobito=await T(()=>!document.querySelector('.admin-pend'));
+ok(out.sinGlobito,'el globito sigue tras aprobar');
+await p.click('[data-act=logout]').catch(async()=>{await T(()=>S.sb.auth.signOut())});await esc(600);
+// el médico ve su bienvenida una sola vez
+await p.goto('https://app.test/');await esc(1300);
+await p.click('#cuentaBtn');await esc(200);await p.fill('#a-mail','manuel@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(1200);
+out.bienv=await T(()=>document.querySelector('.bienvenida-doc')?.innerText.replace(/\s+/g,' '));
+ok(/Ya apareces en Saly/.test(out.bienv||''),'el médico no ve la bienvenida: '+out.bienv);
+await foto('4-bienvenida');
+await p.click('[data-act=bienvOk]');await esc(300);
+await p.goto('https://app.test/');await esc(1300);
+out.bienv2=await T(()=>!!document.querySelector('.bienvenida-doc'));
+ok(!out.bienv2,'la bienvenida vuelve a salir después de "Entendido"');
+console.log(JSON.stringify(out,null,1));console.log('errores:',errs);console.log(fallos.length?'FALLOS:\n- '+fallos.join('\n- '):'TODO BIEN');
+await b.close();
