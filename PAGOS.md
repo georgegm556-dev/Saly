@@ -1,5 +1,12 @@
 # Health Digital · Cómo activar los pagos con Stripe
 
+> **Estado (6 dic 2026):** Stripe ya está conectado en **modo de prueba**.
+> - Cuenta de Stripe "Saly" (acct_1Ujrq1G9kfyyMKuW); webhook "Saly" con los 8 eventos y API 2025-02-24.acacia; portal de clientes guardado.
+> - En Supabase están publicadas `pagos`, `stripe-webhook` y `cobrar-comisiones` (Verify JWT apagado), con los secretos `STRIPE_SECRET_KEY` (clave restringida "Saly - Supabase"), `STRIPE_WEBHOOK_SECRET` y `SITE_URL`.
+> - El cobro mensual (`cobro-comisiones-medicos`, día 10 a las 16:00 UTC) usa el secreto `CRON_SECRETO` del programador de calendarios; ya no hace falta `CRON_SECRET`.
+> - La tarjeta **no** se pide para aparecer mientras `tarjeta_requerida` esté en false (actualización 25). Al pasar a modo real: `update config_plataforma set valor = 'true' where clave = 'tarjeta_requerida';`
+> - Pendiente: productos y precios de las membresías (`PRICE_INDIVIDUAL`, `PRICE_FAMILIAR`) y el paso a cobros reales (Paso 10).
+
 > **Importante (actualización 7):** las membresías están **apagadas** hasta tener convenios y tarifas con médicos (ver SEGURIDAD.md). Puedes configurar Stripe y probar el cobro de comisiones a médicos, pero la venta de membresías no se activa hasta que corras en SQL Editor:
 > `update config_plataforma set valor = 'true' where clave in ('venta_membresias', 'cobertura_membresia');`
 > Hazlo solo después de validar la economía de los planes.
