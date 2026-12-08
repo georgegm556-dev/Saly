@@ -1382,6 +1382,31 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 .pend{border-top:3px solid var(--sol-soft);padding-top:12px}
 .bar i{background:var(--brand)}
 .ag-side>section{border-color:var(--line)}
+/* ===== Ilustraciones de Saly ===== */
+:root{--il-trazo:#173C3A;--il-fondo:#EAF4EF;--il-menta:#D7EBE1;--il-durazno:#F2D6C8;--il-papel:#FFFFFF;--il-turq:#087F79;--il-cielo:#087F79;--il-pelo:#173C3A;--il-pelo2:#6E3A22;--il-mejilla:#E79A84;--il-piel1:#E8B898;--il-piel2:#B97A56}
+:root[data-theme="dark"]{--il-trazo:#0B1513;--il-fondo:#21473B;--il-menta:#3E7564;--il-durazno:#C48D74;--il-papel:#DCE6E1;--il-turq:#4CC2B8;--il-cielo:#1E5C55;--il-pelo:#0B1513;--il-pelo2:#4A2614;--il-mejilla:#D0826C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--il-trazo:#0B1513;--il-fondo:#21473B;--il-menta:#3E7564;--il-durazno:#C48D74;--il-papel:#DCE6E1;--il-turq:#4CC2B8;--il-cielo:#1E5C55;--il-pelo:#0B1513;--il-pelo2:#4A2614;--il-mejilla:#D0826C}}
+.ilus{display:block;overflow:visible}
+/* Inicio: solo en pantallas anchas; en el teléfono no suma altura */
+.ilus-hero{display:none}
+@media (min-width:900px){
+  .hero.inicio-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,29vw,390px);grid-template-areas:"t i" "s i" "c i";column-gap:36px;row-gap:16px;align-items:end;overflow:hidden}
+  .inicio-hero>.stack{grid-area:t;align-self:start}.inicio-hero>.search{grid-area:s}.inicio-hero>.confianza{grid-area:c}
+  .ilus-hero{display:block;grid-area:i;width:100%;height:auto;margin-bottom:-26px;align-self:end}}
+/* Bienestar: motivo dentro de la portada, sin tapar el título */
+/* el motivo ocupa solo el espacio libre entre la etiqueta y el título: nunca los tapa */
+.cv-motivo{position:relative;z-index:0;flex:1 1 0;min-height:0;display:flex;justify-content:flex-end;align-items:center;margin:2px -2px 4px 0;pointer-events:none}
+.cv-motivo .ilus{height:100%;width:auto;max-width:72%;max-height:100%}
+.cover.con-motivo b{margin-top:0}
+.cv-2.con-motivo .cv-motivo{order:1;--il-fondo:transparent;align-items:flex-end;margin:4px -4px 0 0}
+.cv-2.con-motivo .cover-marca,.cv-2.con-motivo .cv-autor{order:2;margin-top:0}
+
+.cover.con-motivo{container-type:inline-size}
+@container (max-width:130px){.cv-motivo{display:none}.con-motivo b{margin-top:auto}.cv-2.con-motivo b{margin-top:8px}.cv-2.con-motivo .cover-marca{margin-top:auto}}
+.cover.mini .cv-motivo{display:none}
+.cover.mini.con-motivo b{margin-top:auto}
+/* Estados vacíos */
+.empty .ilus-vacio{width:150px;height:auto;color:inherit;margin-bottom:2px}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -2497,14 +2522,14 @@ function resultsHTML(){
   if(!r.length&&S.f.esp&&S.f.esp!=='Todas'&&!allDocs().some(d=>!d.oculto&&d.esp===S.f.esp)) return pre+`<div class="card empty">${I.search}<h3>Muy pronto: ${esc(S.f.esp)}</h3><p class="muted small">Estamos sumando especialistas verificados en tu zona. Mientras tanto, un médico general puede orientarte y, si hace falta, canalizarte.</p><button class="btn btn-soft btn-sm" data-act="esp" data-v="Medicina General">Ver médicos generales</button></div>`;
   if(!r.length){
     const t=S.f.q.trim(), sug=t?espPorSintoma(t):[], filtros=(S.f.esp&&S.f.esp!=='Todas')||S.f.seguro||S.f.modo||S.f.disp||S.f.precio||S.f.fav;
-    let h,p,b;
-    if(S.f.fav&&!(S.perfil.favoritos||[]).length){h='Aún no tienes favoritos';p='Toca el corazón en la tarjeta de un médico para guardarlo aquí.';b='<button class="btn btn-soft btn-sm" data-act="limpiar">Ver todos los médicos</button>'}
+    let h,p,b,ic=I.search;
+    if(S.f.fav&&!(S.perfil.favoritos||[]).length){ic=ilus('vacioFav','ilus-vacio');h='Aún no tienes favoritos';p='Toca el corazón en la tarjeta de un médico para guardarlo aquí.';b='<button class="btn btn-soft btn-sm" data-act="limpiar">Ver todos los médicos</button>'}
     else if(S.f.disp==='hoy'){h='Ya no quedan horarios para hoy';p='Hay más opciones en los próximos días.';b='<button class="btn btn-soft btn-sm" data-act="disp" data-v="semana">Ver esta semana</button>'}
     else if(t&&!filtros){h=sug.length?`Todavía no hay especialistas en ${sug.map(esc).join(' ni ')}`:`No encontramos “${esc(t)}”`;
       p=sug.length?'Un médico general puede orientarte y, si hace falta, canalizarte con el especialista.':'Prueba con la especialidad o el nombre del médico. Si no sabes a quién acudir, un médico general te orienta.';
       b='<button class="btn btn-soft btn-sm" data-act="verGenerales">Ver médicos generales</button><button class="btn btn-ghost btn-sm" data-act="limpiar">Borrar búsqueda</button>'}
     else {h='No encontramos profesionales con esos filtros';p='Prueba con otra especialidad, otro día o quita algún filtro.';b='<button class="btn btn-soft btn-sm" data-act="limpiar">Quitar filtros</button>'}
-    return pre+filtroModoHTML()+`<div class="card empty">${I.search}<h3>${h}</h3><p class="muted small">${p}</p><div class="row wrap" style="gap:8px;justify-content:center">${b}</div></div>`;
+    return pre+filtroModoHTML()+`<div class="card empty">${ic}<h3>${h}</h3><p class="muted small">${p}</p><div class="row wrap" style="gap:8px;justify-content:center">${b}</div></div>`;
   }
   return pre+filtroModoHTML()+`<p class="muted small num">${r.length} ${r.length===1?'profesional disponible':'profesionales disponibles'}</p>`+r.map(docCard).join('');
 }
@@ -2602,7 +2627,7 @@ function viewDescubrir(){
   const prox=citasProximas()[0];
   return `<section class="hero inicio-hero"><div class="stack" style="gap:6px"><h1>Encuentra a tu médico y agenda tu cita</h1><p class="hero-lema">Reserva en línea, sin llamadas.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="q" type="search" placeholder="Síntoma, especialidad o nombre" value="${esc(S.f.q)}" aria-label="Buscar profesional"></div>
-    <ul class="confianza" aria-label="Por qué Saly"><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li>${I.cal}<span>Horarios reales</span></li><li>${I.lock}<span>Tus datos, protegidos</span></li></ul></section>
+    <ul class="confianza" aria-label="Por qué Saly"><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li>${I.cal}<span>Horarios reales</span></li><li>${I.lock}<span>Tus datos, protegidos</span></li></ul>${ilus('inicio','ilus-hero')}</section>
   <div id="adminPendSlot" style="display:contents">${adminPendHTML()}</div>
   ${prox?`<button class="card row" data-act="tab" data-v="citas" style="text-align:left;background:var(--brand-soft);border-color:transparent">
       <div class="li-ic" style="background:var(--surface)">${I.cal}</div>
@@ -2736,7 +2761,7 @@ function viewCitas(){
   return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Consulta, reprograma o cancela tus reservas.</p></section>
   ${calificarAvisoHTML()}
   <div class="seg" role="group"><button data-act="citastab" data-v="proximas" aria-pressed="${S.citasTab==='proximas'}">Próximas</button><button data-act="citastab" data-v="historial" aria-pressed="${S.citasTab==='historial'}">Historial</button></div>
-  <div class="stack lista-citas">${list.length?list.map(citaCard).join(''):`<div class="card empty">${I.cal}<h3>${S.citasTab==='proximas'?'Aún no tienes citas próximas':'Tu historial está vacío'}</h3><p class="muted small">Reserva con un profesional para comenzar.</p><button class="btn btn-primary btn-sm" data-act="tab" data-v="descubrir">Buscar profesional</button></div>`}</div>
+  <div class="stack lista-citas">${list.length?list.map(citaCard).join(''):`<div class="card empty">${S.citasTab==='proximas'?ilus('vacioCitas','ilus-vacio'):I.cal}<h3>${S.citasTab==='proximas'?'Aún no tienes citas próximas':'Tu historial está vacío'}</h3><p class="muted small">Reserva con un profesional para comenzar.</p><button class="btn btn-primary btn-sm" data-act="tab" data-v="descubrir">Buscar profesional</button></div>`}</div>
   <p class="small muted">Sin anticipo, puedes cancelar o cambiar sin costo hasta la hora de tu cita. Si pagaste anticipo, cada cita muestra su fecha límite para devolverlo.</p>`;
 }
 
@@ -3005,10 +3030,16 @@ function md(t){
     if(L.every(l=>/^\d+\. /.test(l))) return `<ol>${L.map(l=>`<li>${fmt(l.replace(/^\d+\. /,''))}</li>`).join('')}</ol>`;
     return `<p>${L.map(fmt).join('<br>')}</p>`}).join('');
 }
+// Ilustraciones de Saly: archivos SVG en /ilustraciones (fuente en herramientas/ilustraciones).
+// Se insertan con <use> para que tomen los colores del tema (variables --il-*), también en modo oscuro.
+const ILUS_BASE=/\/pruebas\//.test(location.pathname)?'../ilustraciones/':'ilustraciones/';
+const ILUS={inicio:['inicio-conversacion','0 0 480 360'],nutricion:['bienestar-nutricion','0 0 160 160'],sueno:['bienestar-sueno','0 0 160 160'],movimiento:['bienestar-movimiento','0 0 160 160'],vacioCitas:['vacio-citas','0 0 160 120'],vacioFav:['vacio-favoritos','0 0 160 120']};
+function ilus(k,cls,alt){const x=ILUS[k]; if(!x) return ''; return `<svg class="ilus ${cls||''}" viewBox="${x[1]}" ${alt?`role="img" aria-label="${esc(alt)}"`:'aria-hidden="true" focusable="false"'}><use href="${ILUS_BASE}${x[0]}.svg#ilus"/></svg>`}
+const MOTIVO_EBOOK={'plato-saludable':'nutricion','duerme-mejor':'sueno','fitness-total-12':'movimiento'};
 // Portadas: una familia editorial con 5 composiciones (menta, durazno, marfil, petróleo y columnas).
 // La composición sale del identificador, así dos portadas vecinas no se ven iguales con solo otro título.
 const cvVar=id=>{const i=EBOOKS.findIndex(x=>x.id===id); if(i>=0) return i%5+1; let h=0; for(const ch of String(id||'')) h=(h*31+ch.charCodeAt(0))>>>0; return h%5+1};
-function portadaHTML(o,cls){return `<div class="cover cv-${cvVar(o.id||o.t)} ${cls||''}" aria-hidden="true"><span class="cv-forma"></span><span class="cover-tipo">${esc(o.tipo)}</span><b>${esc(o.t)}</b>${o.st?`<small>${esc(o.st)}</small>`:''}${o.autor?`<span class="cv-autor">${esc(o.autor)}</span>`:`<span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span>`}</div>`}
+function portadaHTML(o,cls){const m=MOTIVO_EBOOK[o.id]; return `<div class="cover cv-${cvVar(o.id||o.t)} ${m?'con-motivo':''} ${cls||''}" aria-hidden="true"><span class="cv-forma"></span><span class="cover-tipo">${esc(o.tipo)}</span>${m?`<span class="cv-motivo">${ilus(m)}</span>`:''}<b>${esc(o.t)}</b>${o.st?`<small>${esc(o.st)}</small>`:''}${o.autor?`<span class="cv-autor">${esc(o.autor)}</span>`:`<span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span>`}</div>`}
 function portada(e,cls=''){return portadaHTML({id:e.id,tipo:TIPOS_EBOOK[e.tipo].n,t:e.t,st:e.st},cls)}
 function ebookCard(e){const c=catDe(e.cat); const mio=tengo(e.id);
   return `<button class="eb-card" data-act="ebook" data-v="${e.id}">${portada(e)}
