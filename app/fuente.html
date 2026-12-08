@@ -1148,11 +1148,67 @@ h1,h2,h3{font-weight:700;letter-spacing:-.01em}
 .pago-reglas{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:0;font-size:.88rem}
 .pago-reglas dt{color:var(--muted);font-weight:600}
 .pago-reglas dd{margin:0}
+/* Accesos rápidos: filas en el teléfono (sin cortes de palabra), mosaico en pantallas anchas */
+.quick-acts{display:flex;flex-direction:column;gap:0;max-width:none;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);overflow:hidden}
+.quick-acts button,.quick-acts button.prox{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:0;align-items:center;align-content:center;text-align:left;width:100%;min-height:58px;padding:9px 14px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;outline-offset:-2px}
+.quick-acts button:first-child{border-top:0}
+.quick-acts button>.qa-ic,.quick-acts button>span.li-ic{grid-column:1;grid-row:1/3;width:36px;height:36px;margin:0}
+.quick-acts button b{grid-column:2;grid-row:1;margin:0;font-size:.95rem;line-height:1.25;overflow-wrap:normal;word-break:normal;hyphens:none}
+.quick-acts button small,.quick-acts button.prox small{grid-column:2;grid-row:2;display:block;font-size:.8rem;line-height:1.3;color:var(--muted);font-weight:500}
+.quick-acts button[data-act=tab]:not(.prox)::after{content:"";grid-column:3;grid-row:1/3;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+.quick-acts button[aria-pressed=true]{background:var(--brand-soft);outline:0}
+.quick-acts button[aria-pressed=true] small{color:var(--brand-ink)}
+@media (min-width:700px){
+  .quick-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:0;background:none;overflow:visible;border-radius:0}
+  .quick-acts button,.quick-acts button.prox,.quick-acts button:first-child{border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);padding:14px 16px;min-height:72px}
+  .quick-acts button.prox{border-style:dashed;background:none}
+  .quick-acts button[aria-pressed=true]{background:var(--brand-soft);outline:2px solid var(--brand);outline-offset:-2px}}
 /* Membresía aún no disponible: se dice, no se insinúa */
-.quick-acts button.prox{background:none;border-style:dashed}
-.quick-acts button.prox small{display:block;font-weight:600;color:var(--muted)}
 .quick-acts button.prox .qa-ic{background:var(--surface-2);color:var(--muted)}
-@media (max-width:420px){.quick-acts button.prox small{font-size:.7rem}}
+/* ===== Fotos y video del perfil ===== */
+.conoceme{display:flex;flex-direction:column;gap:10px}
+.video-poster{position:relative;display:flex;align-items:flex-end;gap:12px;width:100%;min-height:190px;border:0;border-radius:var(--r-m);background:var(--deep);color:#fff;padding:16px;text-align:left;cursor:pointer;font:inherit}
+.video-poster .vp-k{position:absolute;left:16px;top:14px;font-family:var(--f-display);font-weight:600;font-size:.82rem;color:#BFE3E8}
+.video-poster .vp-play{width:52px;height:52px;border-radius:50%;background:#fff;color:#07414B;display:grid;place-items:center;flex:none}
+.video-poster .vp-t{font-family:var(--f-display);font-weight:600;font-size:1.05rem;line-height:1.25}
+.video-poster .vp-t small{display:block;font-family:var(--f-body);font-weight:500;font-size:.78rem;color:#BFE3E8}
+.video-box{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r-m);overflow:hidden;background:#000}
+.video-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.con-lista{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.ruta{display:flex;flex-direction:column;gap:8px}
+.ruta-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.ruta-it{flex:none;width:150px;display:flex;flex-direction:column;gap:6px;border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;scroll-snap-align:start}
+.ruta-img{position:relative;display:block;height:104px;border-radius:10px;overflow:hidden;background:var(--surface-2)}
+.ruta-img img,.lugar-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ruta-n{position:absolute;left:8px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--surface);font-family:var(--f-display);font-weight:700;font-size:.75rem;display:grid;place-items:center}
+.lugar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lugar-grid figure{margin:0;display:flex;flex-direction:column;gap:4px}
+.lugar-img{display:block;height:112px;border-radius:10px;overflow:hidden;border:0;padding:0;background:var(--surface-2);cursor:pointer;width:100%}
+.lugar-grid figcaption{display:flex;justify-content:space-between;gap:6px}
+.llegar-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.gal-barras{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-bottom:12px}
+.gal-barras span{height:4px;border-radius:2px;background:var(--line)}
+.gal-barras span.on{background:var(--brand)}
+.gal-fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.gal-fig img{width:100%;max-height:56vh;object-fit:contain;border-radius:var(--r-m);background:var(--surface-2)}
+.gal-paso{font-family:var(--f-display);font-weight:600;font-size:.85rem;color:var(--brand-ink);margin:12px 0 2px}
+.gal-txt{font-size:1.35rem;line-height:1.25}
+.med-slot{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.med-slot .ms-img{width:52px;height:40px;border-radius:8px;background:var(--surface-2);overflow:hidden;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;color:var(--muted)}
+.med-slot .ms-img img{width:100%;height:100%;object-fit:cover}
+.med-slot .ms-acts{display:flex;gap:8px;align-items:center}
+.med-est{font-size:.8rem;font-weight:600}
+.med-est.ok{color:var(--ok)}.med-est.rev{color:var(--sol)}.med-est.no{color:var(--danger)}.med-est.falta{color:var(--muted)}
+.med-lista{border-top:1px solid var(--line)}
+.cap-prev{width:100%;max-height:300px;object-fit:contain;border-radius:var(--r-m);background:var(--surface-2)}
+.cap-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:0;padding:0;list-style:none;font-size:.86rem}
+.cap-checks li{display:flex;gap:6px;align-items:center}
+.cap-checks svg{width:16px;height:16px;flex:none}
+.cap-checks .ok{color:var(--ok)}.cap-checks .av{color:var(--sol)}
+.file-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.file-btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.file-btn:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.adm-medio-img{width:100%;max-width:420px;max-height:280px;object-fit:contain;border-radius:10px;background:var(--surface-2);display:block}
 /* ===== Agenda del profesional ===== */
 .ag-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
 .save{display:inline-flex;gap:6px;align-items:center;font-family:var(--f-display);font-weight:600;font-size:.86rem;color:var(--ok);margin:0}
@@ -1611,6 +1667,12 @@ function SupabaseStore(sb,user){
     async saveDoctor(d,nuevo){const x=toSnake(d);for(const k of ['verificado','suspendido','tarjeta_ok','comision','stripe_customer_id','stripe_payment_method','creado','esp_verificada','consejo_verificado','consultorio_verificado','verificacion_nota'])delete x[k];
       if(nuevo){chk(await safe(y=>sb.from('doctores').insert(y),x))}else{delete x.id;delete x.nombre;delete x.cedula;delete x.user_id;delete x.terminos_aceptados;chk(await safe(y=>sb.from('doctores').update(y).eq('id',d.id),x))}
       await refetch('midoc');await refetch('doctores')},
+    async mediosDe(doc){return chk(await sb.from('medios_medico').select('*').eq('doctor_id',doc)).map(toCamel)},
+    async subirMedio(blob,path){const {error}=await sb.storage.from('fotos-perfil').upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:'31536000'});if(error) throw error},
+    urlMedio(path){return sb.storage.from('fotos-perfil').getPublicUrl(path).data.publicUrl},
+    async borrarMedios(paths){const l=(paths||[]).filter(Boolean).flatMap(p=>[p,miniDe(p)]);if(l.length){try{await sb.storage.from('fotos-perfil').remove(l)}catch(e){}}},
+    async medioGuardar(o){const {data,error}=await sb.rpc('medio_guardar',{p_tipo:o.tipo,p_sede:o.sede||'p',p_orden:o.orden||1,p_texto:o.texto||null,p_foto:o.foto||null,p_video:o.video||null,p_muestra:o.muestra||[]});if(error) throw error;return data},
+    async medioBorrar(id){const {data,error}=await sb.rpc('medio_borrar',{p_id:id});if(error) throw error;return data},
     async subirFoto(blob){const path=me+'/perfil.jpg';const {error}=await sb.storage.from('fotos-medicos').upload(path,blob,{contentType:'image/jpeg',upsert:true,cacheControl:'3600'});
       if(error) throw error; const {data}=sb.storage.from('fotos-medicos').getPublicUrl(path); return data.publicUrl+'?v='+Date.now()},
     async borrarFoto(){try{await sb.storage.from('fotos-medicos').remove([me+'/perfil.jpg'])}catch(e){}},
@@ -1948,7 +2010,7 @@ function abrirEnlace(){const id=S.abrirDoc; if(!id||S.sheet||S.rol==='medico'||S
   S.abrirDoc=null; const x=proxima(d); S.tab='descubrir';
   openSheet({type:'doctor',id,serv:(servPrincipal(d)||{}).id||'s0',paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil.nombre,metodo:'consultorio'})}
 // Mensajes para los códigos que devuelve el servidor.
-const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medico_no_disponible:'Este profesional no está disponible para reservar en este momento.',
+const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medio_invalido:'No pudimos guardar esa foto. Inténtalo de nuevo.',video_invalido:'Pega el enlace de un video de YouTube.',falta_resumen:'Escribe el resumen del video.',falta_instruccion:'Escribe qué hace el paciente en este paso.',texto_largo:'El texto puede tener máximo 90 caracteres.',demasiados:'Tienes muchas fotos esperando revisión. Espera a que las revisemos.',medico_no_disponible:'Este profesional no está disponible para reservar en este momento.',
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
@@ -2005,6 +2067,8 @@ async function boot(){
    if(t&&/^[0-9a-f-]{36}$/i.test(t)){guardarInvitacion(t); q.delete('asistente'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
   {const q=new URLSearchParams(location.search); const m=q.get('m');
    if(m&&/^[a-z0-9-]{3,60}$/.test(m)){guardarEnlace(m); S.abrirDoc=m; q.delete('m'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
+  {const q=new URLSearchParams(location.search); const r=q.get('llegar'); const m=r&&r.match(/^([a-z0-9-]{3,60})\.([A-Za-z0-9_-]{1,40})$/);
+   if(m){S.abrirRuta={doc:m[1],sede:m[2]}; q.delete('llegar'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}
   if(CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY) return bootSupabase();
   let decided=false;
   const startLocal=()=>{if(decided) return;decided=true;start(LocalStore())};
@@ -2029,7 +2093,7 @@ function start(store){
   pill.textContent='Demo'; pill.title = store.modo==='local' ? 'Los datos se guardan en este dispositivo' : 'Datos sincronizados de forma privada'; pill.hidden = store.modo==='supabase' && !CONFIG.DEMO;
   S.rol=store.rol||'paciente';
   if(store.flags) store.flags().then(f=>{if(f){S.flags=f; if(S.ready) render(true)}}).catch(()=>{});
-  store.onDoctores&&store.onDoctores(list=>{DOCS_DB=list.map(mapDoc);S.docsCargados=true;if(S.ready)render(true)});
+  store.onDoctores&&store.onDoctores(list=>{DOCS_DB=list.map(mapDoc);S.docsCargados=true;if(S.ready)render(true);if(S.abrirRuta&&S.ready) setTimeout(abrirRutaEnlace,0)});
   S.recep=null; S.recepPanel=false; S.equipo=undefined; S.calDoc=undefined; S.invNueva=null;
   if(S.rol==='asistente'){
     S.tab='recepcion'; store.onOcupados(list=>{fijaOcupados(list); if(S.ready) render(true)});
@@ -2093,7 +2157,7 @@ function render(soft){
   renderCuentaBtn();
   if(S.pantalla==='auth'){$('#nav').hidden=true; if(!soft||!v.querySelector('#authForm')){v.innerHTML=viewAuth(); animaSiCambia(false)} return}
   if(!S.perfil||S.pantalla==='onb'){$('#nav').hidden=true; if(!soft||!v.querySelector('#onb')){v.innerHTML=viewOnboarding(); animaSiCambia(false)} return}
-  $('#nav').hidden=false; renderNav(); if(S.abrirDoc) setTimeout(abrirEnlace,0);
+  $('#nav').hidden=false; renderNav(); if(S.abrirDoc) setTimeout(abrirEnlace,0); if(S.abrirRuta) setTimeout(abrirRutaEnlace,0);
   if(soft && S.tab==='descubrir' && v.querySelector('#results')){$('#results').innerHTML=resultsHTML();document.querySelectorAll('.fpill').forEach(b=>{const a=b.dataset.act;b.setAttribute('aria-pressed',a==='favFiltro'?S.f.fav:S.f.disp===b.dataset.v);if(a==='favFiltro')b.innerHTML=heart(S.f.fav)+' Favoritos'});return}
   const map={descubrir:viewDescubrir,salud:viewSalud,servicios:viewServicios,citas:viewCitas,membresia:viewMembresia,perfil:viewPerfil};
   const keepScroll=window.scrollY;
@@ -2533,6 +2597,7 @@ function citaCard(c){
       <dt>Pago</dt><dd>${pagoTxt(c)}</dd>
       <dt>Folio</dt><dd class="num">${esc(c.folio)}</dd>
     </dl>
+    ${futura&&c.modalidad!=='Videoconsulta'&&d.id?llegarBtnHTML(d.id,c.sede||sedeEn(d,c.fecha,c.hora).id):''}
     ${S.confirmCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> El horario quedará libre para otros pacientes${c.cubierta?' y se te devolverá la consulta de tu membresía':''}.${c.anticipoEstado==='pagado'?(citaTime(c)-Date.now()>=864e5?` Te devolveremos el anticipo de ${money(c.anticipo)} a tu tarjeta.`:` Ya pasó la fecha límite (${fmtLimite(citaTime(c)-864e5)}): el anticipo de ${money(c.anticipo)} no se devuelve.`):''}</p><div class="row"><button class="btn btn-danger btn-sm" data-act="cancelarSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="cancelarNo">No, mantenerla</button></div></div>`:
     futura?`${c.anticipoEstado==='pendiente'?(S.pagoEnProceso===c.id?`<div class="confirm-box" role="status"><p class="small"><b>Estamos confirmando tu pago con Stripe.</b> Tu cita queda confirmada cuando lo recibamos; esto suele tardar unos segundos. Si no cambia en unos minutos, revisa tu correo de Stripe antes de volver a pagar.</p></div>`:`<div class="confirm-box"><p class="small"><b>Falta pagar tu anticipo.</b> ${c.creada?`El horario está apartado hasta las ${(d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(new Date(c.creada).getTime()+20*60e3))}; después se libera.`:'Si no se paga en 20 minutos desde que reservaste, el horario se libera.'}</p><button class="btn btn-primary btn-sm" data-act="pagarAnticipo" data-v="${c.id}">Pagar anticipo de ${money(c.anticipo)}</button></div>`):''}${c.anticipoEstado==='pagado'&&S.pagoEnProceso===c.id?`<div class="note" role="status">${I.check}<span><b>Pago confirmado.</b> Tu cita está confirmada.</span></div>`:''}${c.anticipoEstado==='pagado'?`<p class="small muted">${politicaTxt({fecha:c.fecha,hora:c.hora,anticipo:c.anticipo,precio:c.precio})}</p>`:''}${calendarioHTML({...c,min:((d.servicios||[]).find(x=>x.n===c.servicio)||{min:30}).min})}<div class="row"><button class="btn btn-ghost btn-sm" style="flex:1" data-act="reprogramar" data-v="${c.id}">Reprogramar</button><button class="btn btn-danger btn-sm" style="flex:1" data-act="cancelar" data-v="${c.id}">Cancelar</button></div>
       ${lealtadOn()&&!c.cubierta&&!(Number(c.descuento)>0)&&c.origen!=='enlace_medico'&&c.anticipoEstado!=='pendiente'&&cuponConsulta()?cuponBoxHTML(c.id,c.precio):''}
@@ -2550,6 +2615,7 @@ function viewCitas(){
     <div class="card elev empty">${I.cal}<h3>Entra para ver tus citas</h3><p class="small muted">Puedes buscar médicos y ver sus horarios sin cuenta. Solo te pedimos entrar al momento de agendar.</p>
     <div class="row" style="gap:8px;justify-content:center"><button class="btn btn-primary btn-sm" data-act="entrar">Entrar</button><button class="btn btn-ghost btn-sm" data-act="tab" data-v="descubrir">Buscar médico</button></div></div>`;
   const list=S.citasTab==='proximas'?citasProximas():citasHistorial();
+  if(ST&&ST.mediosDe&&S.citasTab==='proximas') setTimeout(()=>list.forEach(c=>{const dd=docById(c.doctorId); if(dd&&dd.db) cargarMedios(c.doctorId)}),0);
   return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Consulta, reprograma o cancela tus reservas.</p></section>
   ${calificarAvisoHTML()}
   <div class="seg" role="group"><button data-act="citastab" data-v="proximas" aria-pressed="${S.citasTab==='proximas'}">Próximas</button><button data-act="citastab" data-v="historial" aria-pressed="${S.citasTab==='historial'}">Historial</button></div>
@@ -3459,15 +3525,16 @@ function revisarAdmin(){
 }
 // Cuántos médicos esperan revisión de cédula (para el globito del equipo Saly).
 const pendCedula=L=>(L||[]).filter(x=>x.cedula_sep!=='aprobado'&&x.cedula_sep!=='rechazado');
-async function contarPendAdmin(){try{const L=await ST.adminMedicos(false); S.adminPend=pendCedula(L).length; const sl=document.getElementById('adminPendSlot'); if(sl) sl.innerHTML=adminPendHTML(); else render(true)}catch(e){}}
-function adminPendHTML(){if(!S.admin||!S.adminPend) return '';
-  return `<button class="card row admin-pend" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${I.shield}</span><span class="grow" style="min-width:0"><b>${S.adminPend===1?'1 médico espera':S.adminPend+' médicos esperan'} tu revisión</b><span class="small muted" style="display:block">Revisa su cédula en la SEP y apruébalo con un toque.</span></span><span class="pend-num num">${S.adminPend}</span></button>`}
+async function contarPendAdmin(){try{S.adminMedPend=((await AG.rpc('admin_medios'))||[]).length}catch(e){} try{const L=await ST.adminMedicos(false); S.adminPend=pendCedula(L).length; const sl=document.getElementById('adminPendSlot'); if(sl) sl.innerHTML=adminPendHTML(); else render(true)}catch(e){}}
+function adminPendHTML(){const a=S.adminPend||0, f=S.adminMedPend||0; if(!S.admin||!(a||f)) return '';
+  return `<button class="card row admin-pend" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${I.shield}</span><span class="grow" style="min-width:0"><b>${a?(a===1?'1 médico espera':a+' médicos esperan')+' tu revisión':''}${a&&f?' · ':''}${f?(f===1?'1 foto o video por revisar':f+' fotos o videos por revisar'):''}</b><span class="small muted" style="display:block">${a?'Revisa su cédula en la SEP y apruébalo con un toque.':'Revisa que no aparezcan pacientes y que coincida con el consultorio.'}</span></span><span class="pend-num num">${a+f}</span></button>`}
 function adminEntradaHTML(){if(!S.admin) return '';
   return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos</b><span class="small muted" style="display:block">Aprueba cédulas e identidades · solo equipo Saly</span></span>${S.adminPend?`<span class="pend-num num" aria-label="${S.adminPend} por revisar">${S.adminPend}</span>`:''}${I.chev||''}</button>`}
 async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.adminData=null; S.adminErr=null; render();
   try{S.adminData=await ST.adminMedicos(S.adminTodos); if(!S.adminTodos) S.adminPend=pendCedula(S.adminData).length}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')}
   try{S.adminRep=await AG.rpc('admin_reportes',{p_todos:false})}catch(e){S.adminRep=null}
   try{S.adminEb=await AG.rpc('admin_ebooks',{p_todos:false})}catch(e){S.adminEb=null}
+  try{S.adminMed=await AG.rpc('admin_medios'); S.adminMedPend=(S.adminMed||[]).length}catch(e){S.adminMed=null}
   if(S.adminPanel) render(true);
   // Desde el correo: ?admin=medicos&rev=<id> lleva directo a ese médico.
   const m=new URLSearchParams(location.search).get('rev'); if(m&&S.adminPanel){S.adminResalta=m; render(true); setTimeout(()=>{const c=document.getElementById('adm-'+m); if(c) c.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})},80)}}
@@ -3510,6 +3577,7 @@ function viewAdmin(){
     <p class="small muted">Con la cédula aprobada y su tarjeta registrada, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.</p>
     <div class="seg" role="group"><button data-act="adminFiltro" data-v="0" aria-pressed="${!S.adminTodos}">Pendientes</button><button data-act="adminFiltro" data-v="1" aria-pressed="${!!S.adminTodos}">Todos</button></div>
     ${adminEbooksHTML()}
+    ${adminMediosHTML()}
     ${(S.adminRep||[]).length?`<section class="stack" style="gap:10px"><h2>Reportes por revisar</h2>${S.adminRep.map(r=>`<article class="card elev stack" style="gap:8px;border-left:4px solid var(--danger)">
       <div class="row between wrap" style="gap:8px"><b>${esc(r.medico)}</b><span class="tag ${r.visible?'':'warn'}">${r.visible?'Visible':'Pausado'}</span></div>
       <p class="small"><b>${esc({soy_yo:'Dice ser el médico real',no_es_el:'No es quien dice ser',datos_falsos:'Datos falsos',cedula_duplicada:'Intentó registrarse con la misma cédula',otro:'Otro'}[r.tipo]||r.tipo)}</b>${r.mensaje?': '+esc(r.mensaje):''}</p>
@@ -3705,6 +3773,7 @@ function viewDocPerfil(){
   return `<section class="row" style="gap:14px">${avatar(mapDoc(d),'lg')}<div style="min-width:0"><h1>${esc(d.nombre)}</h1><p class="muted small">${esc(d.especialidad)} · Cédula ${esc(d.cedula)}</p><div class="row wrap" style="gap:6px">${d.verificado?`<span class="tag blue">${I.verified} Cédula verificada</span>`:'<span class="tag warn">En verificación</span>'}${insigniasHTML(mapDoc(d))}</div></div></section>
   ${adminEntradaHTML()}
   ${(setTimeout(cargaDestacado,0),destacadoCardHTML())}
+  ${mediosCardHTML(d)}
   ${enlaceCardHTML(d)}
   ${equipoCardHTML()}
   ${calendarioCardHTML()}
@@ -3790,7 +3859,7 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar}[s.type];
+  const fn={ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -3825,6 +3894,142 @@ function slotsHTML(d,s){
     return [...g.values()].map(({x,hs})=>`<div class="slot-sede"><span class="small">${I.pin}<b>${esc(sedeTxt(x)||x.zona)}</b>${x.zona?` · ${esc(x.zona)}`:''}</span><div class="slots">${hs.map(btn).join('')}</div></div>`).join('')}
   return `<div class="slots">${hs.map(h=>{if(vieja&&vieja.fecha===s.fecha&&vieja.hora===h) return `<button class="slot num actual" disabled aria-label="${h}, tu horario actual">${h}<small>actual</small></button>`; const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`}).join('')}</div>`;
 }
+/* ---------- Fotos y video del perfil: «Conóceme», «Así llegas», «El lugar por dentro» ---------- */
+const RUTA_PASOS=['Fachada o entrada','Estacionamiento','Elevador o escaleras','Pasillo','Puerta del consultorio'];
+const LUGAR_FOTOS=['Recepción','Sala de espera','Consultorio','Exploración'];
+const ACCESO={sin_escalones:'Acceso sin escalones',elevador:'Elevador',estacionamiento:'Estacionamiento',bano_accesible:'Baño accesible'};
+const MOTIVOS_MEDIO=['Aparece una persona','Muy oscura o borrosa','No coincide con el lugar','Tiene precio o promoción','El video no cumple las reglas'];
+const SVG_PLAY='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const SVG_CAM='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const SVG_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const SVG_AV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>';
+const miniDe=p=>String(p||'').replace(/\.(webp|jpg)$/,'-m.$1');
+const fotoUrl=(p,mini)=>ST&&ST.urlMedio?ST.urlMedio(mini?miniDe(p):p):'';
+const mesFoto=c=>{const d=new Date(c); return isNaN(d)?'':MESES[d.getMonth()]+' '+d.getFullYear()};
+const viejaFoto=m=>m&&m.creado&&Date.now()-Date.parse(m.creado)>548*864e5;
+function ytId(u){u=String(u||'').trim(); const m=u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/|v\/))([A-Za-z0-9_-]{11})/); return m?m[1]:(/^[A-Za-z0-9_-]{11}$/.test(u)?u:null)}
+function mediosTodos(id){const l=S.medios&&S.medios.get(id); return Array.isArray(l)?l:[]}
+function mediosPub(id){return mediosTodos(id).filter(m=>m.estado==='aprobado')}
+function cargarMedios(id,forzar){
+  if(!id||!ST||!ST.mediosDe) return; if(!S.medios) S.medios=new Map(); if(S.medios.has(id)&&!forzar) return; if(!Array.isArray(S.medios.get(id))) S.medios.set(id,'cargando');
+  return ST.mediosDe(id).then(l=>{S.medios.set(id,l||[]);
+    const s=S.sheet; if(s&&((s.type==='doctor'&&s.id===id&&s.paso!=='confirmar')||s.type==='medios')) renderSheet(); else if(!s&&['citas','perfilmed'].includes(S.tab)) render(true)})
+    .catch(()=>{S.medios.set(id,[])})}
+const rutaDe=(id,sede)=>mediosPub(id).filter(m=>m.tipo==='ruta'&&m.sede===(sede||'p')).sort((a,b)=>a.orden-b.orden);
+function conocemeHTML(d){const v=mediosPub(d.id).find(m=>m.tipo==='video'); if(!v) return '';
+  const lineas=String(v.texto||'').split('\n').map(x=>x.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean).slice(0,3);
+  const play=S.sheet&&S.sheet.video===v.video;
+  return `<section class="conoceme" aria-labelledby="conT">${play?`<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.video)}?autoplay=1&rel=0&playsinline=1" title="Presentación de ${esc(d.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+    :`<button class="video-poster" data-act="verVideo" data-v="${esc(v.video)}" aria-label="Ver la presentación de ${esc(d.nombre)}"><span class="vp-k">Conóceme</span><span class="vp-play">${SVG_PLAY}</span><span class="vp-t">Ver presentación<small>Video de YouTube · se carga solo si lo tocas</small></span></button>`}
+    ${lineas.length?`<h3 id="conT">En este video</h3><ol class="con-lista">${lineas.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<h3 id="conT" class="sr-only">Video de presentación</h3>'}
+    <p class="small muted">${esc(d.nombre)} · Cédula ${esc(d.cedula)}${d.uni?' · '+esc(d.uni):''}</p></section>`}
+function rutaStripHTML(d,sede,titulo){const r=rutaDe(d.id,sede); if(!r.length) return '';
+  return `<div class="ruta"><div class="section-head"><h3>Así llegas${titulo?` <span class="small muted">· ${esc(titulo)}</span>`:''}</h3><button class="link small" data-act="verRuta" data-v="${esc(d.id)}|${esc(sede)}|0">${r.length===1?'Ver la foto':'Ver los '+r.length+' pasos'}</button></div>
+    <div class="ruta-strip">${r.map((m,i)=>`<button class="ruta-it" data-act="verRuta" data-v="${esc(d.id)}|${esc(sede)}|${i}" aria-label="Paso ${i+1} de ${r.length}: ${esc(m.texto||'')}"><span class="ruta-img"><img src="${esc(fotoUrl(m.foto,true))}" alt="" loading="lazy" decoding="async"><span class="ruta-n">${i+1}</span></span><span class="small">${esc(m.texto||'')}</span></button>`).join('')}</div></div>`}
+function accesoHTML(d){const s=new Set(mediosPub(d.id).filter(m=>m.tipo!=='video').flatMap(m=>m.muestra||[])); if(!s.size) return '';
+  return `<div class="stack" style="gap:6px"><div class="row wrap" style="gap:6px">${Object.entries(ACCESO).filter(([k])=>s.has(k)).map(([,t])=>`<span class="tag ok">${SVG_OK.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${esc(t)}</span>`).join('')}</div><p class="small muted">Se ve en las fotos del consultorio, revisadas por Saly.</p></div>`}
+function lugarHTML(d){const l=mediosPub(d.id).filter(m=>m.tipo==='lugar').sort((a,b)=>a.orden-b.orden); if(!l.length) return '';
+  return `<section class="stack" style="gap:10px"><h3>El lugar por dentro</h3><div class="lugar-grid">${l.map((m,i)=>`<figure><button class="lugar-img" data-act="verLugar" data-v="${esc(d.id)}|${i}" aria-label="Ver foto: ${esc(LUGAR_FOTOS[m.orden-1])}"><img src="${esc(fotoUrl(m.foto,true))}" alt="" loading="lazy" decoding="async"></button><figcaption class="small"><b>${esc(LUGAR_FOTOS[m.orden-1])}</b><span class="muted">${esc(mesFoto(m.creado))}</span></figcaption></figure>`).join('')}</div></section>`}
+function llegarBtnHTML(docId,sede){const n=rutaDe(docId,sede).length; if(!n) return '';
+  return `<button class="btn btn-soft llegar-btn" data-act="verRuta" data-v="${esc(docId)}|${esc(sede||'p')}|0">${I.pin} <span class="grow">Cómo llegar · ${n===1?'1 foto':n+' pasos con fotos'}</span>${I.chev||''}</button>`}
+function abrirGaleria(g){if(S.sheet){g.prev=S.sheet; g.prevY=($('#sheetBody')||{}).scrollTop||0; S.sheet=g; renderSheet()} else openSheet(g)}
+function abrirRuta(docId,sede,i){const d=docById(docId); if(!d) return; const r=rutaDe(docId,sede); if(!r.length) return;
+  const sx=sedesDe(d).find(x=>x.id===sede)||sedesDe(d)[0];
+  abrirGaleria({type:'galeria',ruta:true,titulo:'Así llegas',sub:[sedeTxt(sx),sx.dir].filter(Boolean).join(' · '),mapa:mapsUrl([sx.hospital,sx.dir].filter(Boolean).join(', ')),items:r.map(m=>({foto:m.foto,txt:m.texto,creado:m.creado})),i:Math.min(i||0,r.length-1)})}
+function sheetGaleria(s){const n=s.items.length, it=s.items[s.i]||s.items[0];
+  return sheetFrame(s.titulo,`${n>1?`<div class="gal-barras" aria-hidden="true">${s.items.map((_,k)=>`<span class="${k<=s.i?'on':''}"></span>`).join('')}</div>`:''}
+    <figure class="gal-fig"><img src="${esc(fotoUrl(it.foto))}" alt="${esc(it.txt||s.titulo)}"><figcaption class="small muted">Foto de ${esc(mesFoto(it.creado))} · revisada por Saly</figcaption></figure>
+    ${s.ruta?`<p class="gal-paso" aria-live="polite">Paso ${s.i+1} de ${n}</p>`:''}${it.txt?`<h2 class="gal-txt">${esc(it.txt)}</h2>`:''}
+    ${s.sub?`<p class="small muted" style="margin-top:6px">${esc(s.sub)}</p>`:''}
+    ${s.mapa?`<a class="link small" style="display:inline-block;margin-top:10px" href="${esc(s.mapa)}" target="_blank" rel="noopener">Abrir la dirección en Mapas</a>`:''}`,
+    n>1?`<button class="btn btn-ghost grow" data-act="galMover" data-v="-1" ${s.i===0?'disabled':''}>Anterior</button><button class="btn btn-primary grow" data-act="galMover" data-v="1">${s.i===n-1?(s.ruta?'Volver al paso 1':'Ver la primera'):(s.ruta?'Siguiente paso':'Siguiente')}</button>`
+      :`<button class="btn btn-primary btn-block" data-act="galVolver">Listo</button>`, s.prev?'galVolver':null);
+}
+function abrirRutaEnlace(){const x=S.abrirRuta; if(!x||S.pantalla) return; const d=docById(x.doc);
+  if(!d){if(S.docsCargados){S.abrirRuta=null; toast('Ese consultorio no está disponible por ahora.')} return}
+  S.abrirRuta=null; if(!ST.mediosDe) return;
+  ST.mediosDe(x.doc).then(l=>{if(!S.medios) S.medios=new Map(); S.medios.set(x.doc,l||[]); if(rutaDe(x.doc,x.sede).length) abrirRuta(x.doc,x.sede,0); else toast('Este consultorio todavía no tiene fotos de cómo llegar.')}).catch(()=>{})}
+// --- El médico: sus fotos y su video ---
+function mediosEstado(m){if(!m) return ['Falta','falta']; if(m.estado==='aprobado') return [viejaFoto(m)?'Publicada · tiene más de 18 meses, cámbiala':'Publicada','ok']; if(m.estado==='pendiente') return ['En revisión','rev']; return ['Cambios pedidos: '+(m.motivo||''),'no']}
+function slotDe(l,tipo,sede,orden){const x=l.filter(m=>m.tipo===tipo&&m.sede===sede&&m.orden===orden); return x.find(m=>m.estado!=='aprobado')||x.find(m=>m.estado==='aprobado')||null}
+function mediosCardHTML(d){if(!ST||!ST.mediosDe) return ''; setTimeout(()=>cargarMedios(d.id),0); const l=mediosTodos(d.id);
+  const sedes=sedesDe(mapDoc(d)), total=sedes.length*5+4, hechas=l.filter(m=>m.tipo!=='video'&&m.estado!=='rechazado').reduce((a,m)=>a.add(m.tipo+m.sede+m.orden),new Set()).size;
+  const vid=l.find(m=>m.tipo==='video'&&m.estado!=='rechazado'), pend=l.filter(m=>m.estado==='rechazado').length;
+  return `<button class="card elev row" data-act="mediosAbrir" style="gap:14px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${SVG_CAM}</span><span class="grow" style="min-width:0"><b>Fotos y video de tu perfil</b><span class="small muted" style="display:block">${hechas} de ${total} fotos · ${vid?(vid.estado==='aprobado'?'video publicado':'video en revisión'):'sin video'}${pend?` · <b style="color:var(--danger)">${pend} con cambios pedidos</b>`:''}</span></span>${I.chev}</button>`}
+function sheetMedios(s){const d=S.miDoc, l=mediosTodos(d.id), sedes=sedesDe(mapDoc(d)), multi=sedes.length>1;
+  const v=slotDe(l,'video','p',1), [vt,vc]=mediosEstado(v), lin=String(v&&v.texto||'').split('\n');
+  const fila=(tipo,sede,orden,nombre)=>{const m=slotDe(l,tipo,sede,orden), [et,ec]=mediosEstado(m);
+    return `<li class="med-slot"><span class="ms-img">${m?`<img src="${esc(fotoUrl(m.foto,true))}" alt="">`:orden}</span><span style="min-width:0"><b style="display:block;font-weight:600">${esc(nombre)}</b>${m&&m.texto?`<span class="small" style="display:block">${esc(m.texto)}</span>`:''}<span class="med-est ${ec}">${esc(et)}</span></span>
+      <span class="ms-acts">${m?`<button class="link small" data-act="medioBorrar" data-v="${esc(m.id)}" aria-label="Quitar foto: ${esc(nombre)}">Quitar</button>`:''}<button class="btn btn-sm ${m?'btn-ghost':'btn-soft'}" data-act="medioTomar" data-v="${tipo}|${esc(sede)}|${orden}">${m?'Cambiar':SVG_CAM+' Tomar'}</button></span></li>`};
+  return sheetFrame('Fotos y video de tu perfil',`<div class="stack" style="gap:18px">
+    <p class="small muted">Los pacientes llegan más tranquilos si te conocen y saben cómo llegar. Todo pasa por revisión de Saly antes de publicarse, y cada foto muestra cuándo se tomó.</p>
+    ${s.aviso?`<p class="save" role="status">${SVG_OK.replace('<svg','<svg width="16" height="16"')} ${esc(s.aviso)}</p>`:''}
+    <details class="note" style="background:var(--sol-soft);display:block"><summary style="font-weight:600;cursor:pointer">Qué no se publica</summary><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>Pacientes que se puedan reconocer, ni imágenes clínicas.</li><li>Fotos de antes y después.</li><li>Promesas de resultados o curas.</li><li>Precios o promociones dentro de la imagen.</li></ul><p class="small" style="margin-top:6px">La publicidad de servicios de salud está regulada por COFEPRIS, y la privacidad de tus pacientes va primero.</p></details>
+    <section class="stack" style="gap:10px" aria-labelledby="mvT"><div class="section-head"><h3 id="mvT">Conóceme · video corto</h3><span class="med-est ${vc}">${esc(vt)}</span></div>
+      <p class="small muted">Graba con tu teléfono, vertical, mirando a la cámara, unos 45 segundos. Contesta: ¿cómo es la primera consulta contigo?, ¿qué debe traer el paciente?, ¿cuándo conviene venir y cuándo ir a urgencias? Súbelo a YouTube (puede ser un Short o un video no listado) y pega el enlace.</p>
+      <div class="field"><label for="mv-url">Enlace del video en YouTube</label><input class="input" id="mv-url" inputmode="url" autocomplete="off" placeholder="youtube.com/shorts/…" value="${esc(s.vUrl!=null?s.vUrl:(v&&v.video?'https://youtu.be/'+v.video:''))}"></div>
+      <div class="field"><span class="label">Resumen en 3 líneas <span class="muted">(lo leen quienes no ponen sonido)</span></span>
+        ${[1,2,3].map(i=>`<input class="input" id="mv-r${i}" maxlength="95" aria-label="Línea ${i} del resumen" placeholder="${['1. Cómo es la primera consulta','2. Qué traer','3. Cuándo venir'][i-1]}" value="${esc(s.vRes?s.vRes[i-1]||'':lin[i-1]||'')}" style="margin-top:${i>1?6:0}px">`).join('')}</div>
+      ${s.errV?`<div class="msg err" role="alert"><b>${esc(s.errV)}</b></div>`:''}
+      <button class="btn btn-primary" data-act="medioVideo" style="align-self:flex-start">${v?'Enviar cambios a revisión':'Enviar a revisión'}</button></section>
+    ${sedes.map(x=>`<section class="stack" style="gap:8px"><div class="section-head"><h3>Así llegas${multi?` <span class="small muted">· ${esc(sedeTxt(x)||x.zona||'Consultorio')}</span>`:''}</h3><span class="small muted">hasta 5 fotos</span></div>
+      <p class="small muted">Toma las fotos en orden, como si llegaras tú. Si no hay estacionamiento o elevador, sáltate ese paso.</p>
+      <ol class="med-lista" style="list-style:none;margin:0;padding:0">${RUTA_PASOS.map((p,i)=>fila('ruta',x.id,i+1,p)).join('')}</ol></section>`).join('')}
+    <section class="stack" style="gap:8px"><div class="section-head"><h3>El lugar por dentro</h3><span class="small muted">hasta 4 fotos</span></div>
+      <ul class="med-lista" style="list-style:none;margin:0;padding:0">${LUGAR_FOTOS.map((p,i)=>fila('lugar',sedes[0].id,i+1,p)).join('')}</ul></section>
+    <p class="small muted">Accesibilidad: al subir cada foto puedes marcar si muestra acceso sin escalones, elevador, estacionamiento o baño accesible. Solo se publica lo que se ve en alguna foto.</p>
+  </div>`,`<button class="btn btn-ghost btn-block" data-act="close">Listo</button>`);
+}
+function sheetCaptura(s){const sedes=sedesDe(mapDoc(S.miDoc)), sx=sedes.find(x=>x.id===s.sede)||sedes[0];
+  const nombre=s.tipo==='ruta'?RUTA_PASOS[s.orden-1]:LUGAR_FOTOS[s.orden-1], f=s.foto;
+  const tip=s.tipo==='ruta'?['Tómala desde donde llega el paciente, en horizontal.','Que se lea el número de piso, de consultorio o el letrero.','Sin personas en la foto.']:['Horizontal y con buena luz.','Sin personas ni expedientes a la vista.','Muestra el lugar como lo verá el paciente.'];
+  return sheetFrame(nombre,`<div class="stack" style="gap:14px">
+    <p class="small" style="color:var(--brand-ink);font-weight:600">${s.tipo==='ruta'?`Así llegas · paso ${s.orden} de 5`:'El lugar por dentro'}${sedes.length>1?' · '+esc(sedeTxt(sx)||sx.zona):''}</p>
+    ${f?`<img class="cap-prev" src="${esc(f.url)}" alt="Tu foto: ${esc(nombre)}">
+      <ul class="cap-checks"><li class="${f.oscura?'av':'ok'}">${f.oscura?SVG_AV:SVG_OK}${f.oscura?'Se ve oscura':'Buena luz'}</li><li class="${f.borrosa?'av':'ok'}">${f.borrosa?SVG_AV:SVG_OK}${f.borrosa?'Se ve borrosa':'Nítida'}</li><li class="ok">${SVG_OK}Ubicación GPS borrada</li><li class="ok">${SVG_OK}Pesa ${f.kb} KB</li></ul>
+      ${f.oscura||f.borrosa?`<p class="small muted">Puedes enviarla así, pero una foto con más luz y sin movimiento ayuda más al paciente.</p>`:''}`
+    :`<div class="note" style="display:block"><b class="small">Para que sirva al paciente</b><ul class="small" style="margin:6px 0 0;padding-left:18px">${tip.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+    <label class="btn ${f?'btn-ghost':'btn-primary'} file-btn">${SVG_CAM} ${f?'Elegir otra foto':'Tomar o elegir foto'}<input type="file" id="mc-file" accept="image/*"></label>
+    ${s.leyendo?'<p class="small muted" role="status">Preparando la foto…</p>':''}
+    <div class="field"><label for="mc-txt">${s.tipo==='ruta'?'¿Qué hace el paciente aquí?':'Pie de foto'} <span class="muted">${s.tipo==='ruta'?'':'(opcional)'}</span></label>
+      <textarea class="input" id="mc-txt" rows="2" maxlength="90" placeholder="${s.tipo==='ruta'?['Entra por la puerta principal de la torre.','Estacionamiento en el sótano, acceso por la calle lateral.','Elevadores del fondo, piso 3.','Al salir del elevador, a la derecha.','Consultorio 304, puerta azul.'][s.orden-1]:'Ej. Sala de espera con agua y baño'}">${esc(s.texto||'')}</textarea><span class="small muted">Máximo 90 caracteres.</span></div>
+    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="padding:0">¿Esta foto muestra…? <span class="muted">(opcional)</span></legend>
+      <div class="row wrap" style="gap:6px 14px;margin-top:6px">${Object.entries(ACCESO).map(([k,t])=>`<label class="small" style="display:flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" name="mc-acc" value="${k}" ${(s.muestra||[]).includes(k)?'checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>
+    <label class="small" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="mc-nopac" ${s.nopac?'checked':''} style="margin-top:2px"> En la foto no aparece ningún paciente ni información de pacientes.</label>
+    ${errorFijoHTML(s.err,s.errRetry?'medioEnviar':null,null,'Tu foto sigue aquí.')}
+  </div>`,`<button class="btn btn-ghost grow" data-act="galVolver">Cancelar</button><button class="btn btn-primary grow" data-act="medioEnviar" ${s.busy||s.leyendo?'disabled':''}>${s.busy?'Enviando…':'Enviar a revisión'}</button>`,'galVolver');
+}
+function leeCaptura(s){const t=$('#mc-txt'); if(t) s.texto=t.value; const n=$('#mc-nopac'); if(n) s.nopac=n.checked; s.muestra=[...document.querySelectorAll('input[name="mc-acc"]:checked')].map(x=>x.value)}
+// Reduce la foto en el teléfono (grande ~1280 px y miniatura ~480 px), quita los datos EXIF (GPS) y revisa luz y nitidez.
+async function procesarFoto(file){
+  let bmp; try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){bmp=await new Promise((ok,ko)=>{const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ko(new Error('no_imagen')); im.src=URL.createObjectURL(file)})}
+  const w0=bmp.width||bmp.naturalWidth, h0=bmp.height||bmp.naturalHeight; if(!w0||!h0) throw new Error('no_imagen');
+  const hacer=async(max,q)=>{const k=Math.min(1,max/Math.max(w0,h0)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w0*k)); c.height=Math.max(1,Math.round(h0*k)); c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    let b=await new Promise(r=>c.toBlob(r,'image/webp',q)); if(!b||b.type!=='image/webp') b=await new Promise(r=>c.toBlob(r,'image/jpeg',q)); return b};
+  let g=await hacer(1280,.8); if(g&&g.size>560*1024) g=await hacer(1280,.6); const m=await hacer(480,.72);
+  if(!g||!m) throw new Error('no_imagen'); if(g.size>600*1024) throw new Error('muy_grande');
+  const k=Math.min(1,256/Math.max(w0,h0)), W=Math.max(8,Math.round(w0*k)), H=Math.max(8,Math.round(h0*k)), c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(bmp,0,0,W,H); const px=x.getImageData(0,0,W,H).data, L=new Float32Array(W*H); let sum=0;
+  for(let i=0;i<W*H;i++){const v=.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2]; L[i]=v; sum+=v}
+  let a=0,a2=0,n=0; for(let yy=1;yy<H-1;yy++) for(let xx=1;xx<W-1;xx++){const i=yy*W+xx, lap=4*L[i]-L[i-1]-L[i+1]-L[i-W]-L[i+W]; a+=lap; a2+=lap*lap; n++}
+  if(bmp.close) bmp.close();
+  return {blob:g,mini:m,ext:g.type==='image/webp'?'webp':'jpg',url:URL.createObjectURL(g),kb:Math.max(1,Math.round(g.size/1024)),oscura:sum/(W*H)<55,borrosa:n?(a2/n-(a/n)**2)<40:false};
+}
+const nombreFoto=()=>{const a=new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
+async function recargarMisMedios(){const id=S.miDoc&&S.miDoc.id; if(!id) return; const l=await ST.mediosDe(id); if(!S.medios) S.medios=new Map(); S.medios.set(id,l||[])}
+// --- Equipo de Saly ---
+function adminMediosHTML(){const L=S.adminMed; if(!L||!L.length) return '';
+  return `<section class="stack" style="gap:10px" id="adminMedios"><h2>Fotos y videos por revisar <span class="tag">${L.length}</span></h2>
+  ${L.map(m=>{const et=m.tipo==='video'?'Conóceme · video':m.tipo==='ruta'?`Así llegas · paso ${m.orden}`:`El lugar por dentro · ${LUGAR_FOTOS[m.orden-1]}`;
+    return `<article class="card elev stack" style="gap:10px">
+      ${m.tipo==='video'?`<a class="btn btn-soft btn-sm" style="align-self:flex-start" href="https://www.youtube.com/watch?v=${esc(m.video)}" target="_blank" rel="noopener">${SVG_PLAY} Ver el video en YouTube</a>`:`<a href="${esc(fotoUrl(m.foto))}" target="_blank" rel="noopener"><img class="adm-medio-img" src="${esc(fotoUrl(m.foto,true))}" alt="Foto enviada: ${esc(et)}"></a>`}
+      <div><p class="small" style="color:var(--brand-ink);font-weight:600">${esc(et)}</p><h3>${esc(m.medico)}</h3><p class="small muted">Cédula ${esc(m.cedula||'')}${m.lugar?' · '+esc(m.lugar):''}</p></div>
+      ${m.texto?`<p class="small" style="white-space:pre-line;background:var(--surface-2);border-radius:10px;padding:8px 10px">${esc(m.texto)}</p>`:''}
+      ${(m.muestra||[]).length?`<p class="small">Dice que la foto muestra: <b>${esc(m.muestra.map(k=>ACCESO[k]||k).join(', '))}</b></p>`:''}
+      <p class="small muted">Antes de aprobar: no aparece ningún paciente · coincide con su consultorio · sin precios, promociones ni antes y después${m.tipo==='video'?' · el resumen corresponde al video y no promete curas':''}.</p>
+      <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="adminMedioOk" data-v="${esc(m.id)}">${I.check} Aprobar y publicar</button>${MOTIVOS_MEDIO.filter(x=>m.tipo==='video'?!/oscura|lugar/.test(x):x!=='El video no cumple las reglas').map(x=>`<button class="btn btn-ghost btn-sm" data-act="adminMedioNo" data-v="${esc(m.id)}|${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    </article>`}).join('')}</section>`}
 function pasos(n){const t=['Horario','Confirmar','Listo'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
 // Colegas (registrados y visibles) que recomiendan a este médico.
 const recomiendanA=id=>allDocs().filter(x=>x.db&&!x.oculto&&x.id!==id&&(x.recomendados||[]).includes(id));
@@ -3852,13 +4057,14 @@ function agendaHTML(d,s,dias){
     </section>`;
 }
 function sheetDoctor(s){
-  const d=docById(s.id); const c=calif(d.id);
+  const d=docById(s.id); const c=calif(d.id); if(d.db&&ST&&ST.mediosDe&&!(S.medios&&S.medios.has(d.id))) setTimeout(()=>cargarMedios(d.id),0);
   if(s.paso==='listo'){
     if(!s.sonó){s.sonó=true; setTimeout(tocarJingle,320)}
     return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok">${logoOkHTML()}<h2>¡Listo, tu cita está confirmada!</h2><p class="muted">${esc(fmtLarga(s.fecha))} a las ${esc(s.hora)}</p>${sonidoBtnHTML()}</div>
       <div class="card elev"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>Total</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(descuento de tus puntos Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>${s.modo==='Videoconsulta'?'Directo al profesional':'En consultorio'}</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
       ${lealtadOn()&&s.citaId&&s.metodo!=='membresia'&&!s.descuento&&!s.reprogramar&&origenPara(d.id)!=='enlace_medico'&&cuponConsulta()?cuponBoxHTML(s.citaId,s.precioFinal||servDe(d,s.serv).p):''}
       ${puntosAvisoHTML(d,s)}
+      ${s.modo==='Videoconsulta'?'':llegarBtnHTML(d.id,sedeEn(d,s.fecha,s.hora).id)}
       ${calendarioHTML({doctorId:d.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,servicio:servDe(d,s.serv).n,folio:s.folio,min:servDe(d,s.serv).min})}
       <div class="note">${I.bell}<span>Agrega la cita a tu calendario para que tu teléfono te la recuerde.</span></div>`,
       `<button class="btn btn-ghost grow" data-act="close">Cerrar</button><button class="btn btn-primary grow" data-act="verCitas">Ver mis citas</button>`);
@@ -3897,6 +4103,7 @@ function sheetDoctor(s){
       <div class="row" style="gap:8px;align-items:flex-start"><h2 style="flex:1">${esc(d.nombre)}</h2><button class="fav-btn static" data-act="fav" data-v="${d.id}" aria-pressed="${((S.perfil||{}).favoritos||[]).includes(d.id)}" aria-label="Guardar en favoritos">${heart(((S.perfil||{}).favoritos||[]).includes(d.id))}</button></div><p class="muted">${esc(d.esp)}</p>
       <div class="row wrap" style="gap:6px">${d.db?`${d.destacado?`<span class="tag dest">${I.star||'★'} Médico destacado</span>`:''}<span class="tag blue">${I.verified} Cédula verificada</span>${insigniasHTML(d)}${recomTagHTML(d)}`:'<span class="tag warn">Perfil de demostración · datos ficticios</span>'}${c?`<span class="tag"><span class="stars">★ ${c.prom.toFixed(1)}</span>&nbsp;${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="tag">Sin opiniones aún</span>'}</div>
     </div></section>
+    ${conocemeHTML(d)}
     <section class="stack" style="gap:8px"><div class="section-head"><h3><span class="pnum">1</span>Consulta</h3><span class="small muted">Servicios y precios</span></div>
       <div class="serv-list" role="radiogroup" aria-label="Servicio">${d.servicios.map(x=>`<label class="serv ${s.serv===x.id?'on':''}"><input type="radio" name="serv" value="${x.id}" ${s.serv===x.id?'checked':''}><span class="grow"><b>${esc(x.n)}</b><span class="small muted" style="display:block">${x.min} min${x.mem&&coberturaOn()?' · incluida en membresía':''}</span></span><span class="price num">${money(x.p)}</span></label>`).join('')}</div>
     </section>
@@ -3912,6 +4119,7 @@ function sheetDoctor(s){
     ${d.pad.length?`<section class="stack" style="gap:8px"><h3>Padecimientos que atiende</h3><div class="row wrap" style="gap:6px">${d.pad.map(x=>`<span class="tag ok">${esc(x)}</span>`).join('')}</div></section>`:''}
     ${multiSede(d)?`<section class="stack" style="gap:8px"><h3>Dónde atiende</h3><div class="sedes-list">${sedesDe(d).map(x=>`<div class="sede-it">${I.pin}<span class="grow" style="min-width:0">${x.hospital?`<b>${esc(x.hospital)}</b><br>`:''}${x.consultorio?`${x.hospital?'':'<b>'}${esc(x.consultorio)}${x.hospital?'':'</b>'}<br>`:''}<span class="small muted">${esc(x.dir)}</span><span class="small sede-hor">${esc(diasTxt(x.dias))} · ${esc(horasTxt(x.horas))}</span></span><a class="link small" href="${mapsUrl([x.hospital,x.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Mapa</a></div>`).join('')}</div></section>`
     :`<div class="row" style="align-items:flex-start;gap:8px">${I.pin.replace('<svg','<svg style="width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)"')}<span class="small">${d.hospital?`<b>${esc(d.hospital)}</b><br>`:''}${d.consultorio?`${esc(d.consultorio)}<br>`:''}${esc(d.dir)}${d.km?` · ${d.km} km`:''}</span></div>`}
+    ${sedesDe(d).map(x=>rutaStripHTML(d,x.id,multiSede(d)?(sedeTxt(x)||x.zona):'')).join('')}${accesoHTML(d)}${lugarHTML(d)}
     ${d.seguros.length?`<div class="row wrap" style="gap:6px"><span class="small muted">Acepta:</span>${d.seguros.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'<p class="small muted">No trabaja con aseguradoras.</p>'}
     </div>
     <div class="pf-b"><section class="stack" style="gap:0"><div class="section-head"><h3>Opiniones de pacientes</h3><span class="small muted">Solo con cita atendida</span></div>
@@ -4016,7 +4224,8 @@ function sheetPortal(s){return sheetFrame(S.rol==='medico'?'Horarios y opiniones
 function toast(msg){const r=$('#toastRoot');r.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>r.innerHTML='',2800)}
 function calFechas(c){const [H,M]=c.hora.split(':').map(Number);const st=parseYmd(c.fecha);st.setHours(H,M,0,0);const en=new Date(st.getTime()+(c.min||30)*60000);
   const f=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;return [f(st),f(en)]}
-function calTexto(c){const d=docById(c.doctorId);return {titulo:`Cita con ${d.nombre} · Saly`,detalle:`${c.servicio||d.esp} · ${c.modalidad}. Folio ${c.folio||''}. ${c.modalidad==='Videoconsulta'?'El profesional te enviará el enlace de la videollamada.':'Llega 10 minutos antes.'}`,lugar:c.modalidad==='Videoconsulta'?'Videoconsulta (el profesional te envía el enlace)':lugarCita(c,d)}}
+function calTexto(c){const d=docById(c.doctorId); const sd=c.modalidad==='Videoconsulta'?null:(c.sede||sedeEn(d,c.fecha,c.hora).id); const ru=sd&&rutaDe(d.id,sd).length?` Cómo llegar, con fotos: ${location.origin+location.pathname}?llegar=${encodeURIComponent(d.id+'.'+sd)}`:'';
+  return {titulo:`Cita con ${d.nombre} · Saly`,detalle:`${c.servicio||d.esp} · ${c.modalidad}. Folio ${c.folio||''}. ${c.modalidad==='Videoconsulta'?'El profesional te enviará el enlace de la videollamada.':'Llega 10 minutos antes.'}${ru}`,lugar:c.modalidad==='Videoconsulta'?'Videoconsulta (el profesional te envía el enlace)':lugarCita(c,d)}}
 function calendarioHTML(c){
   const [a,b]=calFechas(c); const t=calTexto(c);
   const g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.titulo)+'&dates='+a+'/'+b+'&ctz=America/Mexico_City&details='+encodeURIComponent(t.detalle)+'&location='+encodeURIComponent(t.lugar);
@@ -4031,9 +4240,9 @@ function descargarICS(c){
 function nuevoFolio(){return 'HD'+Date.now().toString(36).toUpperCase().slice(-6)}
 
 // Error que no desaparece solo: dice qué pasó, qué no se perdió y cómo reintentar.
-function errorFijoHTML(txt,act,v){ if(!txt) return '';
+function errorFijoHTML(txt,act,v,sub){ if(!txt) return '';
   if(!act) return `<div class="msg err" role="alert" id="errFijo"><b>${esc(txt)}</b></div>`;
-  return `<div class="msg err" role="alert" id="errFijo"><b>${esc(txt)}</b><span>Tus datos siguen aquí; no se hizo ningún cargo.</span><button class="btn btn-sm btn-ghost" data-act="${act}"${v?` data-v="${esc(v)}"`:''}>Reintentar</button></div>`}
+  return `<div class="msg err" role="alert" id="errFijo"><b>${esc(txt)}</b><span>${esc(sub||'Tus datos siguen aquí; no se hizo ningún cargo.')}</span><button class="btn btn-sm btn-ghost" data-act="${act}"${v?` data-v="${esc(v)}"`:''}>Reintentar</button></div>`}
 function enfocaErr(){requestAnimationFrame(()=>{const m=$('#errFijo'); if(m){m.scrollIntoView({block:'center'}); m.setAttribute('tabindex','-1'); m.focus({preventScroll:true})}})}
 function marcarOcupado(s,d){
   try{const k=slotKey(d.id,s.fecha,s.hora); if(!S.ocupados.has(k)) S.ocupados.set(k,{id:k,doctorId:d.id,fecha:s.fecha,hora:s.hora})}catch(e){}
@@ -4124,6 +4333,37 @@ document.addEventListener('click',async e=>{
     case 'modo': S.sheet.modo=v; document.querySelectorAll('[data-act="modo"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); break;
     case 'continuar': if(S.sheet.hora){if(S.store.modo==='supabase'&&!docById(S.sheet.id).db){toast('Perfil de demostración: no se puede reservar.');break} const sh={...S.sheet,paso:'confirmar'}; if(!pedirCuenta('Inicia sesión o crea tu cuenta para confirmar tu cita. Conservamos el horario que elegiste mientras siga libre.',{sheet:sh}))break; S.sheet.paso='confirmar';renderSheet();$('#sheetBody').scrollTop=0} break;
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
+    case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
+    case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
+    case 'verLugar': {const [d0,i0]=v.split('|'); const l=mediosPub(d0).filter(m=>m.tipo==='lugar').sort((a,b)=>a.orden-b.orden); if(l.length) abrirGaleria({type:'galeria',titulo:'El lugar por dentro',items:l.map(m=>({foto:m.foto,txt:LUGAR_FOTOS[m.orden-1]+(m.texto?' · '+m.texto:''),creado:m.creado})),i:Number(i0)||0}); break}
+    case 'galMover': {const s=S.sheet; if(!s||!s.items) break; const n=s.items.length; s.i=(s.i+Number(v)+n)%n; if(Number(v)<0&&s.i===n-1) s.i=0; renderSheet(); break}
+    case 'galVolver': {const g=S.sheet, p=g&&g.prev; if(p){S.sheet=p; renderSheet(); const b=$('#sheetBody'); if(b&&g.prevY) b.scrollTop=g.prevY} else closeSheet(); break}
+    case 'mediosAbrir': cargarMedios(S.miDoc.id,true); openSheet({type:'medios'}); break;
+    case 'medioTomar': {const [tp,sd,od]=v.split('|'); const m=slotDe(mediosTodos(S.miDoc.id),tp,sd,Number(od)); const s0=S.sheet; if(s0&&s0.type==='medios') s0.aviso=null;
+      S.sheet={type:'capturaMedio',tipo:tp,sede:sd,orden:Number(od),texto:m&&m.texto||'',muestra:m&&m.muestra||[],nopac:false,prev:s0,prevY:($('#sheetBody')||{}).scrollTop||0}; renderSheet(); break}
+    case 'medioEnviar': {const s=S.sheet; if(!s||s.type!=='capturaMedio'||s.busy) break; leeCaptura(s); s.err=''; s.errRetry=false;
+      if(!s.foto) s.err='Primero toma o elige la foto.';
+      else if(s.tipo==='ruta'&&String(s.texto||'').trim().length<3) s.err='Escribe qué hace el paciente en este paso.';
+      else if(!s.nopac) s.err='Confirma que en la foto no aparece ningún paciente.';
+      if(s.err){renderSheet(); enfocaErr(); break}
+      s.busy=true; renderSheet(); let subidas=[];
+      try{const path=`${ST.uid}/${nombreFoto()}.${s.foto.ext}`;
+        await ST.subirMedio(s.foto.blob,path); subidas.push(path); await ST.subirMedio(s.foto.mini,miniDe(path));
+        const r=await ST.medioGuardar({tipo:s.tipo,sede:s.sede,orden:s.orden,texto:String(s.texto||'').trim(),foto:path,muestra:s.muestra});
+        ST.borrarMedios(r&&r.borrar); await recargarMisMedios();
+        const p=s.prev||{type:'medios'}; p.aviso='Foto enviada. La revisamos y aquí verás cuando se publique.'; S.sheet=p; renderSheet();
+      }catch(err){if(subidas.length) ST.borrarMedios(subidas); s.busy=false; s.err=err&&err.message==='no_imagen'?'No pudimos leer esa foto. Prueba con otra.':errTxt(err,'No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.'); s.errRetry=true; renderSheet(); enfocaErr()}
+      break}
+    case 'medioVideo': {const s=S.sheet; if(!s||s.type!=='medios') break; const u=($('#mv-url')||{}).value||''; const rs=[1,2,3].map(i=>(($('#mv-r'+i)||{}).value||'').trim());
+      s.vUrl=u; s.vRes=rs; s.errV=''; s.aviso=null; const id=ytId(u), txt=rs.filter(Boolean).join('\n');
+      if(!id) s.errV='Pega el enlace de un video de YouTube. También sirve un Short o un video no listado.'; else if(txt.length<10) s.errV='Escribe el resumen: al menos una línea sobre qué dices en el video.';
+      if(s.errV){renderSheet(); break}
+      t.disabled=true; try{await ST.medioGuardar({tipo:'video',texto:txt,video:id}); await recargarMisMedios(); s.vUrl=null; s.vRes=null; s.aviso='Video enviado. Lo revisamos y aquí verás cuando se publique.'}catch(err){s.errV=errTxt(err,'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.')} renderSheet(); break}
+    case 'medioBorrar': {t.disabled=true; try{const p=await ST.medioBorrar(v); ST.borrarMedios(p?[p]:[]); await recargarMisMedios(); if(S.sheet&&S.sheet.type==='medios'){S.sheet.aviso='Foto quitada.'; renderSheet()}}catch(err){toast(errTxt(err,'No se pudo quitar. Inténtalo de nuevo.')); t.disabled=false} break}
+    case 'adminMedioOk': case 'adminMedioNo': {const [mid,mot]=v.split('|'); t.disabled=true;
+      try{const r=await AG.rpc('admin_revisar_medio',{p_id:mid,p_aprobar:a==='adminMedioOk',p_motivo:mot||null}); const b=(r&&r.borrar)||[]; if(b.length){try{await S.sb.storage.from('fotos-perfil').remove(b.flatMap(p=>[p,miniDe(p)]))}catch(e2){}}
+        S.adminMed=(S.adminMed||[]).filter(x=>x.id!==mid); S.adminMedPend=S.adminMed.length; render(true); toast(a==='adminMedioOk'?'Publicada.':'Le pedimos el cambio al médico.')}
+      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo guardar. Inténtalo de nuevo.'))} break}
     case 'altHora': {const [f,h]=v.split('|'); S.sheet.fecha=f; S.sheet.hora=h; S.sheet.ocupado=null; renderSheet(); requestAnimationFrame(()=>{const b=document.querySelector(`#slotBox .slot[data-v="${h}"]`); if(b){b.scrollIntoView({block:'center'}); b.focus({preventScroll:true})}}); break}
     case 'confirmar': confirmarCita(); break;
     case 'adminAbrir': abrirAdmin(false); break;
@@ -4342,6 +4582,9 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const id=e.target.id;
+  if(id==='mc-file'&&S.sheet&&S.sheet.type==='capturaMedio'&&e.target.files&&e.target.files[0]){const s=S.sheet, f=e.target.files[0]; leeCaptura(s); s.leyendo=true; s.err=''; renderSheet();
+    procesarFoto(f).then(x=>{if(s.foto&&s.foto.url) URL.revokeObjectURL(s.foto.url); s.foto=x}).catch(err=>{s.err=err&&err.message==='muy_grande'?'La foto es muy pesada aun reducida. Prueba con otra.':'No pudimos leer esa foto. Prueba con otra o toma una nueva.'; s.errRetry=false})
+      .finally(()=>{s.leyendo=false; if(S.sheet===s){renderSheet(); if(s.err) enfocaErr()}})}
   if(id==='f-seguro'){S.f.seguro=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML()}
   if(id==='f-modo'){S.f.modo=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML();document.querySelectorAll('[data-act=soloVideo][aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',S.f.modo==='Videoconsulta'))}
   if(id==='sal-target'){S.sal.target=e.target.value;render()}
