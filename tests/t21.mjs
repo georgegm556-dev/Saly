@@ -29,7 +29,8 @@ await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.c
 const dias=async()=>{await p.click('[data-act=tab][data-v=descubrir]');await esc(200);await p.fill('#q','Ana López');await esc(300);await p.click('.doc:has-text("Ana López") .doc-hit');await esc(500);
   const r=await T(()=>({n:document.querySelectorAll('.sheet .day').length,nota:[...document.querySelectorAll('.sheet p.small')].map(x=>x.textContent).find(t=>/60 días|Agenda preferente/.test(t))}));await p.click('[data-act=close]').catch(()=>{});await esc(200);return r};
 out.sin=await dias();
-ok(out.sin.n===14&&/60 días antes/.test(out.sin.nota||''),'sin membresía no muestra 14 días con la invitación');
+out.ventaOn=await T(()=>ventaOn());
+ok(out.sin.n===14&&(out.ventaOn?/60 días antes/.test(out.sin.nota||''):!out.sin.nota),'sin membresía: 14 días, y la invitación solo si la membresía está a la venta');
 out.ebookSin=await T(()=>{S.tab='salud';render();return document.querySelector('.eb-precio')?.textContent});
 // Activar membresía en el mock
 await T(()=>{const x=__T.perfiles[0];Object.assign(x,{plan:'individual',plan_estado:'active',socio:'HD-123456',renovacion:new Date(Date.now()+20*864e5).toISOString(),credencial:'0b7d9100-1111-4222-8333-444455556666'});__save()});

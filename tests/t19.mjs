@@ -43,7 +43,7 @@ await p.click('.doc:has-text("Ana López") .doc-hit');await esc(500);
 await foto('2-ficha-real');
 const ficha=await T(()=>({precio:document.querySelector('#docPrice')?.textContent,sel:document.querySelector('.serv.on b')?.textContent}));
 await p.click('.sheet .slot:not([disabled])');await p.click('#ctaDoc');await esc(300);
-const resumen=await T(()=>({serv:[...document.querySelectorAll('.sheet dt')].find(x=>x.textContent==='Servicio')?.nextElementSibling.textContent,total:document.querySelector('.sheet .price')?.textContent,politica:[...document.querySelectorAll('.sheet p.small.muted')].map(x=>x.textContent).join(' ')}));
+const resumen=await T(()=>({serv:[...document.querySelectorAll('.sheet dt')].find(x=>x.textContent==='Servicio')?.nextElementSibling.textContent,total:document.querySelector('.sheet .price')?.textContent,politica:[...document.querySelectorAll('.sheet p.small.muted,.sheet .pago-reglas dd')].map(x=>x.textContent).join(' ')}));
 out.precio={tarjeta,ficha,resumen};
 await foto('3-resumen');
 ok(/Consulta general/.test(tarjeta)&&/650/.test(tarjeta),'la tarjeta no muestra la consulta de $650');
@@ -77,7 +77,7 @@ await T(()=>{__T.config_plataforma.push({clave:'anticipo_activo',valor:true},{cl
 await p.goto('https://app.test/');await esc(1000);
 await p.fill('#q','Ana López');await esc(300);
 await p.locator('.doc:has-text("Ana López") [data-act=rapido]:visible').first().click();await esc(300);
-out.notaAnticipo=await T(()=>[...document.querySelectorAll('.sheet .note')].map(n=>n.textContent).find(t=>/anticipo/.test(t)));
+out.notaAnticipo=await T(()=>[...document.querySelectorAll('.sheet .note,.sheet .pago-box')].map(n=>n.textContent).find(t=>/anticipo/.test(t)));
 ok(/Cancela hasta el .*\d{2}:\d{2}|menos de 24 horas/.test(out.notaAnticipo||''),'la nota del anticipo no muestra la fecha límite exacta');
 out.politica3dias=await T(()=>{const f=new Date(Date.now()+3*864e5).toISOString().slice(0,10);return politicaTxt({fecha:f,hora:'10:00',anticipo:200,precio:650})});
 ok(/^Cancela hasta el \S+ \d+ \S+, 10:00 y te devolvemos el anticipo de \$200/.test(out.politica3dias),'con más de 24 h no muestra la fecha límite exacta');
