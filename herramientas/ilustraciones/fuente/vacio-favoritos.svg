@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><title>Tarjeta de profesional guardada con un corazón</title><g id="dibujo">
+<ellipse class="fo" cx="80" cy="64" rx="74" ry="52"/>
+<path class="fp s" d="M30 34H118C122 34 124 36 124 40V90C124 94 122 96 118 96H30C26 96 24 94 24 90V40C24 36 26 34 30 34Z"/>
+<circle class="fm s" cx="48" cy="58" r="11"/>
+<path class="sf n" d="M66 52H100M66 62H90M36 80H74"/>
+<path class="ft s" d="M88 74H110V82H88Z"/>
+<circle class="fd s" cx="122" cy="34" r="17"/>
+<path class="ft sf" d="M122 43C114 38 110 34 110 30C110 26.5 113 24.5 116 24.5C118.5 24.5 120.5 26 122 28C123.5 26 125.5 24.5 128 24.5C131 24.5 134 26.5 134 30C134 34 130 38 122 43Z"/>
+</g></svg>
