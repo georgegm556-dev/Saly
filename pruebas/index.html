@@ -35,13 +35,16 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500..800&family=Figtree:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500..800&family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,500..700&display=swap">
 <style>
 /* Layout: una sola columna tipo app móvil (máx. 560px), banda de bienvenida con el cian de la marca, navegación inferior y hojas deslizables para detalle y reserva.
    Paleta tomada del logo original: cian #2FB1C6 y gris #81878A; el cian oscuro se usa en botones para que el texto blanco sea legible. */
 :root{
-  --bg:#F3F7F8; --surface:#FFFFFF; --surface-2:#E9F2F4; --ink:#12262B; --muted:#5A676B; --line:#D6E3E6;
-  --brand:#0B7D91; --brand-ink:#075B6A; --brand-soft:#DDF3F7; --on-brand:#FFFFFF;
+  /* Cálida editorial: marfil y blanco dominan; turquesa = acción, selección y navegación; menta = bienvenida y ayuda; durazno = detalle editorial */
+  --bg:#FAF7F2; --surface:#FFFFFF; --surface-2:#F3F0EA; --ink:#173C3A; --muted:#566962; --line:#DDDCD5;
+  --brand:#087F79; --brand-ink:#06615C; --brand-soft:#D7EBE1; --on-brand:#FFFFFF;
+  --mint:#D7EBE1; --peach:#F2D6C8; --peach-ink:#7A3B1E;
+  --f-editorial:"Newsreader",Georgia,"Times New Roman",serif;
   --cyan:#2FB1C6; --gray:#81878A; --hero-a:#075B6A; --hero-b:#0B7D91; --hero-c:#2FB1C6;
   --blue:#2563C9; --blue-soft:#E5EEFB; --warn:#9A5B07; --warn-soft:#FDF1DC; --danger:#B42318; --danger-soft:#FDECEA;
   --shadow:0 1px 2px rgba(7,91,106,.06),0 8px 24px rgba(7,91,106,.08);
@@ -51,14 +54,16 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
   --r-s:10px; --r-m:14px; --r-l:22px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0B1517; --surface:#111E21; --surface-2:#172A2E; --ink:#E2EEF0; --muted:#93A6AA; --line:#21373C;
-  --brand:#3CC1D5; --brand-ink:#8EDDE9; --brand-soft:#0F3137; --on-brand:#03171B;
+  --bg:#0F1716; --surface:#16211F; --surface-2:#1D2A28; --ink:#E9EFEB; --muted:#A3B2AC; --line:#2C3B38;
+  --brand:#4CC2B8; --brand-ink:#8FDCD3; --brand-soft:#183229; --on-brand:#06201E;
+  --mint:#183229; --peach:#3A2820; --peach-ink:#F2C3AC;
   --cyan:#3CC1D5; --gray:#9AA1A4; --hero-a:#06343C; --hero-b:#0A5E6C; --hero-c:#1593A8;
   --blue:#7DA6FF; --blue-soft:#17233F; --warn:#F2B24B; --warn-soft:#33260F; --danger:#F97A6E; --danger-soft:#3A1714;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); --scrim:rgba(0,0,0,.6); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0B1517; --surface:#111E21; --surface-2:#172A2E; --ink:#E2EEF0; --muted:#93A6AA; --line:#21373C;
-  --brand:#3CC1D5; --brand-ink:#8EDDE9; --brand-soft:#0F3137; --on-brand:#03171B;
+  --bg:#0F1716; --surface:#16211F; --surface-2:#1D2A28; --ink:#E9EFEB; --muted:#A3B2AC; --line:#2C3B38;
+  --brand:#4CC2B8; --brand-ink:#8FDCD3; --brand-soft:#183229; --on-brand:#06201E;
+  --mint:#183229; --peach:#3A2820; --peach-ink:#F2C3AC;
   --cyan:#3CC1D5; --gray:#9AA1A4; --hero-a:#06343C; --hero-b:#0A5E6C; --hero-c:#1593A8;
   --blue:#7DA6FF; --blue-soft:#17233F; --warn:#F2B24B; --warn-soft:#33260F; --danger:#F97A6E; --danger-soft:#3A1714;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); --scrim:rgba(0,0,0,.6); color-scheme:dark}
@@ -319,7 +324,7 @@ textarea.input{min-height:84px;resize:vertical}
   .pts-card{animation:ptsSube .45s cubic-bezier(.2,1.3,.4,1) both}
   .pts-escena .moneda{animation:ptsMoneda 1.1s cubic-bezier(.2,.9,.3,1) .1s both}
   .pts-chispa{animation:ptsChispa .9s ease-out calc(.55s + var(--t)) both}
-  .puntos-mini .moneda,.pc-head .moneda{animation:ptsBrillo 3.2s ease-in-out infinite}
+  .puntos-mini .moneda,.pc-head .moneda{animation:ptsBrillo 3.2s ease-in-out 2}
 }
 @keyframes ptsFondo{from{opacity:0}}
 @keyframes ptsSube{from{transform:translateY(40px) scale(.92);opacity:0}}
@@ -1072,7 +1077,7 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 .admin-doc.resalta{box-shadow:0 0 0 3px var(--brand)}
 .bienvenida-doc{border:2px solid var(--brand)}
 /* ===== Diseño sobrio (dic 2026): menos decoración, más información ===== */
-:root{--shadow:0 1px 2px rgba(14,42,48,.05);--r-m:12px;--r-l:16px}
+:root{--shadow:0 1px 2px rgba(23,60,58,.05);--r-m:12px;--r-l:16px}
 :root[data-theme="dark"]{--shadow:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:none}}
 .card.elev{box-shadow:none;border-color:var(--line)}
@@ -1116,9 +1121,9 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
   .quick-acts button>span.li-ic{width:40px;height:40px}}
 @media (hover:hover){#results .doc:hover,.plan:hover,.quick-acts button:hover,.recom-list button:hover{transform:none;box-shadow:none;border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}}
 /* ===== Dirección de diseño (dic 2026): tipografía, «Siguiente paso», errores fijos, «Cómo se paga» ===== */
-:root{--deep:#07414B;--on-deep:#EAF7F8;--ok:#1F6B45;--ok-soft:#E2F3EA;--sol:#8A5300;--sol-soft:#FFF1D6}
-:root[data-theme="dark"]{--deep:#0F3940;--ok:#7FD3A6;--ok-soft:#12301F;--sol:#F2C36B;--sol-soft:#33270F}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--deep:#0F3940;--ok:#7FD3A6;--ok-soft:#12301F;--sol:#F2C36B;--sol-soft:#33270F}}
+:root{--deep:#173C3A;--on-deep:#FAF7F2;--ok:#1F6B45;--ok-soft:#E2F3EA;--sol:#8A5300;--sol-soft:#FBEED6}
+:root[data-theme="dark"]{--deep:#0B2725;--ok:#7FD3A6;--ok-soft:#12301F;--sol:#F2C36B;--sol-soft:#33270F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--deep:#0B2725;--ok:#7FD3A6;--ok-soft:#12301F;--sol:#F2C36B;--sol-soft:#33270F}}
 h1,h2,h3{font-weight:700;letter-spacing:-.01em}
 .price,.slot,.day b,.kv dd.num{font-variant-numeric:tabular-nums}
 .pnum{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:.8rem;margin-right:8px;vertical-align:2px;font-variant-numeric:tabular-nums}
@@ -1265,6 +1270,118 @@ details.hist[open]>summary h2::after{content:" ⌄"}
   .ag-side{position:sticky;top:84px}
   .tl-it{grid-template-columns:84px minmax(0,1fr)}
   .tl-it .h{font-size:1.35rem}}
+/* ===== Cálida editorial (dic 2026) =====
+   Marfil y blanco dominan. Turquesa: acción principal, selección y navegación activa.
+   Menta: bienvenida y ayuda. Durazno: detalles editoriales. Éxito, aviso y error solo para su función. */
+:root{--neutral:#F5F5F2}
+:root[data-theme="dark"]{--neutral:#121A19}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neutral:#121A19}}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .slot,.day,.serv,.opt,.chip,.fpill,.qslot,.quick-acts button,.btn,.st,.tag{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}}
+@media (prefers-reduced-motion:reduce){.puntos-mini .moneda,.pc-head .moneda,.splash .logo-full{animation:none}}
+/* Inicio: buscador y confianza sobre una superficie menta compacta */
+.hero.inicio-hero{background:var(--mint);border-radius:var(--r-l);padding:20px 16px 14px;gap:14px;margin-top:2px}
+.inicio-hero h1{font-family:var(--f-editorial);font-weight:600;font-size:clamp(1.62rem,6.9vw,2.8rem);line-height:1.08;letter-spacing:-.012em;color:var(--ink);max-width:18ch}
+.inicio-hero .hero-lema{color:var(--muted);font-size:.92rem}
+.inicio-hero .search .input{background:var(--surface);border:1.5px solid color-mix(in srgb,var(--brand) 22%,var(--line));height:52px}
+.inicio-hero .search .input:focus{border-color:var(--brand)}
+.confianza{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;line-height:1.3;color:var(--ink)}
+.confianza li{display:inline-flex;align-items:center;gap:6px}
+.confianza svg{width:16px;height:16px;flex:none;color:var(--brand-ink)}
+@media (min-width:900px){.hero.inicio-hero{display:flex;padding:40px 44px 26px;gap:18px}.inicio-hero .search{max-width:640px}.confianza{font-size:.88rem;gap:8px 26px}}
+/* Accesos secundarios: menos peso que buscar y reservar */
+.quick-acts,.quick-acts{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;border:0;background:none;border-radius:0;overflow:visible}
+.quick-acts button,.quick-acts button.prox,.quick-acts button:first-child{display:inline-flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;width:auto;flex:0 0 auto;text-align:left;min-height:40px;padding:5px 14px 5px 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);outline-offset:2px}
+.quick-acts button>.qa-ic,.quick-acts button>span.li-ic{width:28px;height:28px;border-radius:50%;background:var(--surface-2);color:var(--brand-ink)}
+.quick-acts .qa-ic svg.ph{width:16px;height:16px}
+.quick-acts button b{font-size:.86rem;font-weight:600;line-height:1.2}
+.quick-acts button small{display:none}
+.quick-acts button.prox{border-style:dashed;background:none}
+.quick-acts button.prox small{display:inline;font-size:.78rem;font-weight:500;color:var(--muted)}
+.quick-acts button.prox small::before{content:"· "}
+.quick-acts button::after{display:none!important}
+.quick-acts button[aria-pressed=true]{border-color:var(--brand);background:var(--surface);box-shadow:inset 0 0 0 1px var(--brand)}
+.quick-acts button[aria-pressed=true] b{color:var(--brand-ink)}
+@media (min-width:700px){.quick-acts{display:flex}.quick-acts button,.quick-acts button.prox,.quick-acts button:first-child{min-height:42px;padding:5px 16px 5px 6px;border-radius:999px}}
+/* Franja de confianza al final: sin recuadros */
+.trust{display:flex;flex-wrap:wrap;gap:14px 28px;border-top:1px solid var(--line);padding-top:18px}
+.trust div{flex:1 1 200px;display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;row-gap:2px;background:none;border:0;padding:0;font-size:.82rem;color:var(--muted)}
+.trust .trust-ic{grid-row:1/3}.trust .trust-ic svg{color:var(--brand-ink)}
+/* Resultados: tarjetas blancas; nombre, servicio, precio y próxima disponibilidad primero */
+#results .doc{background:var(--surface);border:1px solid var(--line);box-shadow:none}
+#results .doc .doc-name{font-size:1.1rem;font-weight:700;line-height:1.25}
+#results .doc .doc-meta .price{font-size:1rem;font-weight:700;color:var(--ink)}
+.doc-foot>.small.muted:first-child{color:var(--ink);font-weight:600}
+.qslot{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.qslot small{color:var(--muted);opacity:1}
+.qslot:hover{border-color:var(--brand);color:var(--brand-ink)}
+.tag.blue{background:var(--surface-2);color:var(--brand-ink)}
+.tag.ok{background:var(--mint);color:var(--brand-ink)}
+/* Selección: turquesa en el borde y la marca, sin pintar toda la tarjeta */
+.serv.on,.opt:has(input:checked){background:var(--surface);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.slot{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.slot:not(:disabled):hover{border-color:var(--brand)}
+.slot[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+/* Perfil: identidad del profesional separada del consultorio */
+.pf-sec{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:10px 0 -4px}
+.pf-sec::before{content:"";width:18px;height:3px;border-radius:2px;background:var(--peach);flex:none}
+.pf-c .pf-sec:not(:first-child){border-top:1px solid var(--line);padding-top:18px;margin-top:8px}
+.pf-c .pf-sec:not(:first-child)::before{display:none}
+.pf-c .pf-sec:not(:first-child){gap:0}
+/* Bienestar: familia editorial */
+.salud-hero h1,.ed-t{font-family:var(--f-editorial);font-weight:600;letter-spacing:-.01em}
+.hero.salud-hero h1{font-size:clamp(2.2rem,10vw,3.4rem);line-height:1;color:var(--ink)}
+.ed-kicker,.cat-tag{font-family:var(--f-display);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ed-kicker{color:var(--peach-ink)}
+.cat-tag{color:var(--brand-ink);display:inline-block}
+.ed-t{font-size:1.6rem;line-height:1.15}
+.ed-entrada{font-family:var(--f-editorial);font-size:1.12rem;line-height:1.45;color:var(--muted)}
+.art-cab{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.lector p,.lector li{line-height:1.65}
+.art{background:var(--surface);border:1px solid var(--line);box-shadow:none;align-items:flex-start}
+.art .art-bar{display:none}
+.art-num{font-family:var(--f-editorial);font-size:1.7rem;font-weight:500;line-height:1;color:var(--peach-ink);min-width:2.2ch;padding-top:2px}
+.art b{font-family:var(--f-editorial);font-weight:600;font-size:1.14rem;line-height:1.2}
+.cover{--cc:var(--brand);color:var(--ink);background:var(--mint);box-shadow:none;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.cover b{font-family:var(--f-editorial);font-weight:600;font-size:1.18rem;line-height:1.08;position:relative;z-index:1;max-width:92%}
+.cover small,.cover-tipo,.cover-marca,.cv-autor{position:relative;z-index:1;opacity:1}
+.cover-tipo{color:var(--brand-ink)}
+.cover small{color:var(--ink)}
+.cv-autor{font-family:var(--f-display);font-size:.66rem;font-weight:600;margin-top:8px;line-height:1.2}
+.cv-forma{position:absolute;pointer-events:none}
+.cv-1 .cv-forma{left:0;right:0;bottom:0;height:13%;background:var(--peach)}
+.cv-2{background:var(--peach)}
+.cv-2 .cv-forma{width:80%;aspect-ratio:1;border-radius:50%;background:var(--brand);right:-30%;bottom:-24%}
+.cv-2 b{margin-top:8px;max-width:78%}.cv-2 small{max-width:70%}
+.cv-2 .cover-marca,.cv-2 .cv-autor{margin-top:auto;max-width:60%}
+.cv-3{background:var(--bg)}
+.cv-3 .cv-forma{inset:7px;border:1.5px solid var(--brand);border-radius:8px}
+.cv-3 .cv-forma::after{content:"";position:absolute;right:10px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--peach)}
+.cv-4{background:var(--deep);color:var(--on-deep);border-color:transparent}
+.cv-4 .cover-tipo,.cv-4 small,.cv-4 .cv-autor{color:var(--on-deep)}
+.cv-4 .cv-forma{left:11px;top:32px;width:30px;height:3px;border-radius:2px;background:var(--peach)}
+.cv-5 .cv-forma{left:0;top:0;bottom:0;width:15px;background:repeating-linear-gradient(to right,var(--brand) 0 3px,transparent 3px 6px)}
+.cv-5{padding-left:24px}
+.cover.mini .cv-forma::after{display:none}
+.cover.mini.cv-5{padding-left:9px}.cover.mini.cv-5 .cv-forma{width:5px;background:var(--brand)}
+.cover.mini b{font-size:.46rem}
+.cover.lg b{font-size:1.02rem}
+.meb-pila .cover{box-shadow:0 6px 14px rgba(23,60,58,.16)}
+/* Reserva y pagos: superficies neutras, la franja de siguiente paso en petróleo */
+.sheet-foot:has(.sig) .btn-primary{background:var(--on-deep);color:var(--deep);border-color:var(--on-deep)}
+.video-poster{background:var(--deep);color:var(--on-deep)}
+.video-poster .vp-k,.video-poster .vp-t small{color:color-mix(in srgb,var(--on-deep) 80%,transparent)}
+.video-poster .vp-play{background:var(--on-deep);color:var(--deep)}
+/* Portal profesional: fondo neutro, turquesa solo para la próxima acción */
+html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{background:var(--neutral)}
+.ahora{background:var(--surface);color:var(--ink);border:1.5px solid var(--brand);box-shadow:none}
+.ahora .k{color:var(--brand-ink);opacity:1}
+.ahora h2,.ahora .t{color:var(--ink)}
+.ahora .acts .btn{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.pend{border-top:3px solid var(--sol-soft);padding-top:12px}
+.bar i{background:var(--brand)}
+.ag-side>section{border-color:var(--line)}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -2483,9 +2600,9 @@ function espRowHTML(){
 function viewDescubrir(){
   const n=esInvitado()?'':(S.perfil.nombre||'').split(' ')[0];
   const prox=citasProximas()[0];
-  return `<section class="hero"><div class="stack" style="gap:6px"><h1>Encuentra a tu médico y agenda tu cita</h1><p class="hero-lema">Cédulas revisadas en la SEP y horarios reales.</p></div>
+  return `<section class="hero inicio-hero"><div class="stack" style="gap:6px"><h1>Encuentra a tu médico y agenda tu cita</h1><p class="hero-lema">Reserva en línea, sin llamadas.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="q" type="search" placeholder="Síntoma, especialidad o nombre" value="${esc(S.f.q)}" aria-label="Buscar profesional"></div>
-    <ul class="hero-side" aria-label="Por qué Saly"><li>${I.verified}<span><b>Cédula verificada</b>Revisamos cada cédula ante la SEP</span></li><li>${I.cal}<span><b>Agenda en 1 minuto</b>Horarios reales, sin llamadas</span></li><li>${I.lock}<span><b>Datos protegidos</b>Tus citas solo las ven tú y tu médico</span></li></ul></section>
+    <ul class="confianza" aria-label="Por qué Saly"><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li>${I.cal}<span>Horarios reales</span></li><li>${I.lock}<span>Tus datos, protegidos</span></li></ul></section>
   <div id="adminPendSlot" style="display:contents">${adminPendHTML()}</div>
   ${prox?`<button class="card row" data-act="tab" data-v="citas" style="text-align:left;background:var(--brand-soft);border-color:transparent">
       <div class="li-ic" style="background:var(--surface)">${I.cal}</div>
@@ -2888,21 +3005,24 @@ function md(t){
     if(L.every(l=>/^\d+\. /.test(l))) return `<ol>${L.map(l=>`<li>${fmt(l.replace(/^\d+\. /,''))}</li>`).join('')}</ol>`;
     return `<p>${L.map(fmt).join('<br>')}</p>`}).join('');
 }
-function portada(e,cls=''){const c=catDe(e.cat).c;
-  return `<div class="cover ${cls}" style="--cc:${c}" aria-hidden="true"><span class="cover-tipo">${esc(TIPOS_EBOOK[e.tipo].n)}</span><b>${esc(e.t)}</b><small>${esc(e.st)}</small><span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span></div>`}
+// Portadas: una familia editorial con 5 composiciones (menta, durazno, marfil, petróleo y columnas).
+// La composición sale del identificador, así dos portadas vecinas no se ven iguales con solo otro título.
+const cvVar=id=>{const i=EBOOKS.findIndex(x=>x.id===id); if(i>=0) return i%5+1; let h=0; for(const ch of String(id||'')) h=(h*31+ch.charCodeAt(0))>>>0; return h%5+1};
+function portadaHTML(o,cls){return `<div class="cover cv-${cvVar(o.id||o.t)} ${cls||''}" aria-hidden="true"><span class="cv-forma"></span><span class="cover-tipo">${esc(o.tipo)}</span><b>${esc(o.t)}</b>${o.st?`<small>${esc(o.st)}</small>`:''}${o.autor?`<span class="cv-autor">${esc(o.autor)}</span>`:`<span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span>`}</div>`}
+function portada(e,cls=''){return portadaHTML({id:e.id,tipo:TIPOS_EBOOK[e.tipo].n,t:e.t,st:e.st},cls)}
 function ebookCard(e){const c=catDe(e.cat); const mio=tengo(e.id);
   return `<button class="eb-card" data-act="ebook" data-v="${e.id}">${portada(e)}
-    <span class="eb-info"><span class="tag" style="background:color-mix(in srgb,${c.c} 14%,transparent);color:${c.c}">${esc(c.n)}</span>
+    <span class="eb-info"><span class="cat-tag">${esc(c.n)}</span>
     <b>${esc(e.t)}</b><span class="small muted">${esc(TIPOS_EBOOK[e.tipo].n)} · ${e.pags}&nbsp;pág.</span>
     <span class="eb-precio">${mio?'<span class="tag ok">Comprado</span>':`${esMiembro()?`<s class="small muted">${money(e.precio)}</s> `:''}<b class="num">${money(precioFinal(e.precio))}</b>`}</span></span></button>`}
 function ebookFila(e){const c=catDe(e.cat); const mio=tengo(e.id);
-  return `<button class="card elev eb-fila" data-act="ebook" data-v="${e.id}">${portada(e,'mini')}<span class="stack" style="gap:2px;flex:1;min-width:0"><span class="small" style="color:${c.c};font-weight:600">${esc(c.n)}</span><b>${esc(e.t)}</b><span class="small muted">${esc(TIPOS_EBOOK[e.tipo].n)} · ${e.pags}&nbsp;pág. · ${mio?'Ya es tuyo':money(precioFinal(e.precio))}</span></span>${I.chev}</button>`}
+  return `<button class="card elev eb-fila" data-act="ebook" data-v="${e.id}">${portada(e,'mini')}<span class="stack" style="gap:2px;flex:1;min-width:0"><span class="cat-tag">${esc(c.n)}</span><b>${esc(e.t)}</b><span class="small muted">${esc(TIPOS_EBOOK[e.tipo].n)} · ${e.pags}&nbsp;pág. · ${mio?'Ya es tuyo':money(precioFinal(e.precio))}</span></span>${I.chev}</button>`}
 function filtrarSalud(){const {cat,target,q}=S.sal; const t=(q||'').trim().toLowerCase();
   const ok=x=>(cat==='todo'||x.cat===cat)&&(!t||(x.t+' '+(x.st||'')+' '+(x.desc||x.r||'')+' '+(x.target||[]).join(' ')).toLowerCase().includes(t));
   return {ebooks:EBOOKS.filter(e=>ok(e)&&(!target||e.target.includes(target))), arts:ARTICULOS.filter(a=>ok(a)&&!target)}}
 function viewSalud(){
   S.sal=S.sal||{cat:'todo',target:'',q:''}; const {ebooks,arts}=filtrarSalud(); const packs=S.sal.cat==='todo'&&!S.sal.target&&!S.sal.q;
-  return `<section class="hero salud-hero"><div class="stack" style="gap:6px"><h1>Bienestar</h1><p class="hero-lema">Artículos gratis, guías y programas hechos por profesionales.</p></div>
+  return `<section class="hero salud-hero"><div class="stack" style="gap:6px"><p class="ed-kicker">Lecturas de salud</p><h1>Bienestar</h1><p class="hero-lema">Artículos gratis, guías y programas hechos por profesionales.</p></div>
     <div class="search" style="position:relative">${I.search}<input class="input" id="salq" type="search" placeholder="Ej. diabetes, ansiedad, sueño" value="${esc(S.sal.q)}" aria-label="Buscar en salud y nutrición"></div></section>
   <div class="chips" role="group" aria-label="Tema"><button class="chip" data-act="salcat" data-v="todo" aria-pressed="${S.sal.cat==='todo'}">Todo</button>${SALUD_CATS.map(c=>`<button class="chip" data-act="salcat" data-v="${c.id}" aria-pressed="${S.sal.cat===c.id}">${esc(c.n)}</button>`).join('')}</div>
   <div class="filters"><select class="input ${S.sal.target?'on':''}" id="sal-target" aria-label="Para quién"><option value="">Para todos</option>${SALUD_TARGETS.map(x=>`<option ${S.sal.target===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
@@ -2915,7 +3035,7 @@ function viewSalud(){
       <div class="pack-covers">${items.map(e=>portada(e,'mini')).join('')}</div>
       <div class="row between"><span><s class="small muted num">${money(suma)}</s> <b class="num price">${money(precioFinal(pk.precio))}</b></span>${todos?'<span class="tag ok">Ya los tienes</span>':S.store&&S.store.modo==='supabase'?'<span class="tag">Venta pronto</span>':`<button class="btn btn-primary btn-sm" data-act="comprar" data-v="${pk.ids.join(',')}|${pk.id}">Comprar paquete</button>`}</div></article>`}).join('')}</div></section>`:''}
   ${arts.length?`<section class="stack"><div class="section-head"><h2>Artículos gratis</h2><span class="small muted">${arts.length} artículos</span></div><div class="art-grid">
-    ${arts.map(a=>{const c=catDe(a.cat);return `<button class="card elev art" data-act="articulo" data-v="${a.id}"><span class="art-bar" style="background:${c.c}"></span><span class="stack" style="gap:4px;min-width:0"><span class="small" style="color:${c.c};font-weight:600">${esc(c.n)} · ${a.min} min de lectura</span><b>${esc(a.t)}</b><span class="small muted">${esc(a.r)}</span></span>${I.chev}</button>`}).join('')}</div></section>`:''}
+    ${arts.map((a,i)=>{const c=catDe(a.cat);return `<button class="card elev art" data-act="articulo" data-v="${a.id}"><span class="art-num num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span class="stack" style="gap:4px;min-width:0"><span class="cat-tag">${esc(c.n)} · ${a.min} min de lectura</span><b>${esc(a.t)}</b><span class="small muted">${esc(a.r)}</span></span>${I.chev}</button>`}).join('')}</div></section>`:''}
   <p class="small muted">La información de esta sección es general y no sustituye la consulta con un profesional de la salud.</p>`;
 }
 function sheetEbook(s){
@@ -2923,8 +3043,8 @@ function sheetEbook(s){
   const resto=e.indice.filter(x=>!libres.has(x));
   return sheetFrame(mio?'Tu e-book':'Vista previa',`
     <section class="row" style="gap:14px;align-items:flex-start">${portada(e,'lg')}<div class="stack" style="gap:6px;min-width:0">
-      <span class="tag" style="align-self:flex-start;background:color-mix(in srgb,${c.c} 14%,transparent);color:${c.c}">${esc(c.n)}</span>
-      <h2>${esc(e.t)}</h2><p class="muted">${esc(e.st)}</p>
+      <span class="cat-tag">${esc(c.n)}</span>
+      <h2 class="ed-t">${esc(e.t)}</h2><p class="muted">${esc(e.st)}</p>
       <div class="row wrap" style="gap:6px">${e.target.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div></section>
     <p>${esc(e.desc)}</p>
     <div class="card elev"><dl class="kv"><dt>Formato</dt><dd>${esc(TIPOS_EBOOK[e.tipo].n)}</dd><dt>Extensión</dt><dd>${e.pags} páginas</dd><dt>Cómo lo recibes</dt><dd>Lectura en la app y PDF</dd><dt>Autoría</dt><dd>Especialista con cédula · por anunciar</dd></dl></div>
@@ -2950,7 +3070,7 @@ function sheetCompra(s){
 }
 function sheetArticulo(s){
   const a=ARTICULOS.find(x=>x.id===s.id); const c=catDe(a.cat); const e=a.ebook&&ebookDe(a.ebook);
-  return sheetFrame('Artículo',`<section class="stack" style="gap:6px"><span class="small" style="color:${c.c};font-weight:600">${esc(c.n)} · ${a.min} min de lectura</span><h2>${esc(a.t)}</h2><p class="muted">${esc(a.r)}</p></section>
+  return sheetFrame('Artículo',`<section class="stack art-cab" style="gap:8px"><span class="cat-tag">${esc(c.n)} · ${a.min} min de lectura</span><h2 class="ed-t">${esc(a.t)}</h2><p class="ed-entrada">${esc(a.r)}</p></section>
     <div class="lector">${md(a.body)}</div>
     <p class="small muted">Información general. No sustituye la consulta con un profesional de la salud.</p>
     <button class="card elev row" data-act="verEsp" data-v="${esc(a.esp)}" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${I.steth}</span><span style="flex:1;min-width:0"><b>¿Quieres atención personalizada?</b><span class="small muted" style="display:block">Agenda con un especialista en ${esc(a.esp)}</span></span>${I.chev}</button>
@@ -3144,7 +3264,7 @@ const ebmDe=id=>(S.ebooksMed||[]).find(e=>e.id===id);
 const tengoEbm=id=>!!(S.misEbooksMed&&S.misEbooksMed.has(id));
 function portadaMed(e,cls=''){
   if(e.portada_url) return `<div class="cover cover-img ${cls}" aria-hidden="true"><img src="${esc(e.portada_url)}" alt="" loading="lazy"></div>`;
-  const c=catDe(e.tema); return `<div class="cover ${cls}" style="--cc:${c?c.c:'var(--brand)'}" aria-hidden="true"><span class="cover-tipo">E-book</span><b>${esc(e.titulo)}</b><small>${esc(e.autor||'')}</small><span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span></div>`}
+  return portadaHTML({id:e.id||e.titulo,tipo:'E-book',t:e.titulo,autor:e.autor||''},cls)}
 function ebookMedCard(e){const c=catDe(e.tema); const mio=tengoEbm(e.id);
   return `<button class="eb-card" data-act="ebm" data-v="${e.id}">${portadaMed(e)}
     <span class="eb-info">${c?`<span class="tag" style="background:color-mix(in srgb,${c.c} 14%,transparent);color:${c.c}">${esc(c.n)}</span>`:''}
@@ -4108,7 +4228,7 @@ function sheetDoctor(s){
       <div class="serv-list" role="radiogroup" aria-label="Servicio">${d.servicios.map(x=>`<label class="serv ${s.serv===x.id?'on':''}"><input type="radio" name="serv" value="${x.id}" ${s.serv===x.id?'checked':''}><span class="grow"><b>${esc(x.n)}</b><span class="small muted" style="display:block">${x.min} min${x.mem&&coberturaOn()?' · incluida en membresía':''}</span></span><span class="price num">${money(x.p)}</span></label>`).join('')}</div>
     </section>
     </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="close">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:agendaHTML(d,s,dias)}</aside>
-    <div class="pf-c"><h3 class="sr-only">Sobre el profesional</h3>
+    <div class="pf-c"><h2 class="pf-sec">Sobre ${d.nombre.startsWith('Dra.')?'la doctora':d.nombre.startsWith('Dr.')?'el doctor':'el profesional'}</h2>
     <div class="card elev"><dl class="kv">
       <dt>Cédula profesional</dt><dd class="num">${esc(d.cedula)}</dd><dt>Formación</dt><dd>${esc(d.uni)}</dd><dt>Experiencia</dt><dd>${d.exp?d.exp+' años':'—'}</dd><dt>Idiomas</dt><dd>${esc(d.idiomas.join(', '))}</dd>
     </dl></div>
@@ -4117,7 +4237,8 @@ function sheetDoctor(s){
     ${d.db&&(d.web||Object.keys(d.redes||{}).length)?`<section class="stack" style="gap:8px"><h3>Encuéntrame en</h3><div class="links">${d.web?`<a class="lnk" href="${esc(d.web)}" target="_blank" rel="noopener nofollow ugc">${I.globe}<span>${esc(new URL(d.web).hostname.replace(/^www\./,''))}</span></a>`:''}${REDES.filter(([k])=>(d.redes||{})[k]).map(([k,l])=>`<a class="lnk" href="${esc(d.redes[k])}" target="_blank" rel="noopener nofollow ugc">${redIc(k)}<span>${l}</span></a>`).join('')}</div></section>`:''}
     ${recomendadosHTML(d)}
     ${d.pad.length?`<section class="stack" style="gap:8px"><h3>Padecimientos que atiende</h3><div class="row wrap" style="gap:6px">${d.pad.map(x=>`<span class="tag ok">${esc(x)}</span>`).join('')}</div></section>`:''}
-    ${multiSede(d)?`<section class="stack" style="gap:8px"><h3>Dónde atiende</h3><div class="sedes-list">${sedesDe(d).map(x=>`<div class="sede-it">${I.pin}<span class="grow" style="min-width:0">${x.hospital?`<b>${esc(x.hospital)}</b><br>`:''}${x.consultorio?`${x.hospital?'':'<b>'}${esc(x.consultorio)}${x.hospital?'':'</b>'}<br>`:''}<span class="small muted">${esc(x.dir)}</span><span class="small sede-hor">${esc(diasTxt(x.dias))} · ${esc(horasTxt(x.horas))}</span></span><a class="link small" href="${mapsUrl([x.hospital,x.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Mapa</a></div>`).join('')}</div></section>`
+    <h2 class="pf-sec">${multiSede(d)?'Consultorios':'Consultorio'}</h2>
+    ${multiSede(d)?`<section class="stack" style="gap:8px"><h3 class="sr-only">Dónde atiende</h3><div class="sedes-list">${sedesDe(d).map(x=>`<div class="sede-it">${I.pin}<span class="grow" style="min-width:0">${x.hospital?`<b>${esc(x.hospital)}</b><br>`:''}${x.consultorio?`${x.hospital?'':'<b>'}${esc(x.consultorio)}${x.hospital?'':'</b>'}<br>`:''}<span class="small muted">${esc(x.dir)}</span><span class="small sede-hor">${esc(diasTxt(x.dias))} · ${esc(horasTxt(x.horas))}</span></span><a class="link small" href="${mapsUrl([x.hospital,x.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Mapa</a></div>`).join('')}</div></section>`
     :`<div class="row" style="align-items:flex-start;gap:8px">${I.pin.replace('<svg','<svg style="width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)"')}<span class="small">${d.hospital?`<b>${esc(d.hospital)}</b><br>`:''}${d.consultorio?`${esc(d.consultorio)}<br>`:''}${esc(d.dir)}${d.km?` · ${d.km} km`:''}</span></div>`}
     ${sedesDe(d).map(x=>rutaStripHTML(d,x.id,multiSede(d)?(sedeTxt(x)||x.zona):'')).join('')}${accesoHTML(d)}${lugarHTML(d)}
     ${d.seguros.length?`<div class="row wrap" style="gap:6px"><span class="small muted">Acepta:</span>${d.seguros.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'<p class="small muted">No trabaja con aseguradoras.</p>'}
