@@ -24,7 +24,7 @@ out.pecho=await T(()=>document.querySelector('#results .alerta-urg')?.textConten
 await p.fill('#q','');await p.waitForTimeout(200);
 out.orden=await T(()=>document.querySelector('#f-orden').selectedOptions[0].textContent);
 // 3. Membresía desde Inicio
-await p.click('.quick-acts [data-v=membresia]');await p.waitForTimeout(200);
+await p.click('.quick-acts [data-v=membresia], .memb-prox');await p.waitForTimeout(200);
 out.membresia=await T(()=>({planes:[...document.querySelectorAll('.plan h3')].map(h=>h.textContent),precios:[...document.querySelectorAll('.plan-price')].map(x=>x.textContent.trim()),avisame:document.querySelectorAll('[data-act=avisame]').length,menuActivo:document.querySelector('#navIn [aria-current]')?.textContent.trim()}));
 // 4. Médico se registra; segundo médico verificado para recomendar
 await p.click('#cuentaBtn');await p.waitForTimeout(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');

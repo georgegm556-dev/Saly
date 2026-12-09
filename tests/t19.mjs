@@ -38,7 +38,7 @@ await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.c
 await p.fill('#q','Ana López');await esc(300);
 
 // --- A: mismo servicio y precio en tarjeta, ficha y resumen
-const tarjeta=await T(()=>document.querySelector('.doc:not(:has(.demo-nota)) .price')?.textContent);
+const tarjeta=await T(()=>document.querySelector('.doc:not(:has(.demo-nota)) .doc-precio')?.textContent);
 await p.click('.doc:has-text("Ana López") .doc-hit');await esc(500);
 await foto('2-ficha-real');
 const ficha=await T(()=>({precio:document.querySelector('#docPrice')?.textContent,sel:document.querySelector('.serv.on b')?.textContent}));

@@ -19,8 +19,9 @@ const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await 
 await p.goto('https://app.test/');await esc(1000);
 
 // Membresía sin venta: se dice «Próximamente» también en teléfono
-out.memb=await T(()=>{const bt=document.querySelector('.quick-acts [data-v=membresia]');const sm=bt&&bt.querySelector('small');return {venta:ventaOn(),prox:bt&&bt.classList.contains('prox'),txt:sm&&sm.textContent,vis:!!(sm&&sm.offsetParent)}});
-ok(out.memb.venta||(out.memb.prox&&out.memb.txt==='Próximamente'&&out.memb.vis),'Membresía no dice «Próximamente» visible');
+// (dic 2026) «Membresía · Próximamente» va después de los resultados, no en los accesos de arriba
+out.memb=await T(()=>{const bt=document.querySelector('.memb-prox');const r=bt&&bt.getBoundingClientRect();const d=document.querySelector('#results .doc');return {venta:ventaOn(),txt:bt&&bt.textContent.replace(/\s+/g,' ').trim(),vis:!!(bt&&bt.offsetParent),despues:!!(bt&&d&&r.top>d.getBoundingClientRect().top),arriba:!!document.querySelector('.quick-acts [data-v=membresia]')}});
+ok(out.memb.venta||(out.memb.vis&&/Próximamente/.test(out.memb.txt)&&out.memb.despues&&!out.memb.arriba),'Membresía no dice «Próximamente» después de los resultados');
 
 // Médico real
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
