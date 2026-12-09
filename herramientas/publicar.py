@@ -28,7 +28,7 @@ def css(s):
 
 HEAD = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-        '<meta name="theme-color" content="#0E7C8C">\n<meta name="format-detection" content="telephone=no">\n')
+        '<meta name="theme-color" content="#FAF7F2">\n<meta name="format-detection" content="telephone=no">\n')
 
 def build(src, url, key, pruebas=False):
     s = css(src)
@@ -36,6 +36,7 @@ def build(src, url, key, pruebas=False):
     s = re.sub(r"  SUPABASE_ANON_KEY: '[^']*',", "  SUPABASE_ANON_KEY: '%s'," % key, s, count=1)
     if pruebas:
         s = s.replace('href="iconos/', 'href="../iconos/')
+        s = s.replace('href="fuentes/', 'href="../fuentes/').replace('url(fuentes/', 'url(../fuentes/')
         s = s.replace('<link rel="manifest" href="../iconos/manifest.webmanifest">\n', '')
         s = s.replace('<title>Saly</title>', '<title>Saly · PRUEBAS</title>\n<meta name="robots" content="noindex,nofollow">', 1)
         s += ('\n<div aria-hidden="true" style="position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:9999;background:#B45309;color:#fff;'
