@@ -1383,24 +1383,27 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 .bar i{background:var(--brand)}
 .ag-side>section{border-color:var(--line)}
 /* ===== Ilustraciones de Saly ===== */
-/* Ilustraciones: DrawKit "Health & Medical" (licencia DrawKit, ver ilustraciones/CREDITOS.md), adaptadas a la paleta.
-   Son <img> decorativas con ancho y alto reservados (sin saltos de diseño). Fondo durazno propio del archivo. */
-.ilu{display:block;height:auto;max-width:100%;border-radius:20px;user-select:none;-webkit-user-drag:none}
-@media (prefers-reduced-motion:no-preference){.ilu{animation:iluEntra .32s ease-out both}@keyframes iluEntra{from{opacity:0}to{opacity:1}}}
-:root[data-theme="dark"] .ilu{filter:brightness(.9) saturate(.95)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ilu{filter:brightness(.9) saturate(.95)}}
+/* Ilustraciones: DrawKit "Health & Medical" (licencia DrawKit, ver ilustraciones/CREDITOS.md) en «tono Saly»,
+   siempre dentro de la burbuja de Saly: es el grafismo de marca que se repite en Inicio, portadas, estados vacíos y bienvenida.
+   Sin cuadro de fondo: la burbuja es el único marco. Tamaño reservado con aspect-ratio (sin saltos de diseño). */
+.ilu-bur{--ilu-fondo:#F2D6C8;position:relative;display:block;aspect-ratio:1;background:var(--ilu-fondo);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none;user-select:none}
+.ilu-bur svg{position:absolute;left:50%;top:14%;height:61%;width:auto;max-width:86%;transform:translateX(-50%);overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.ilu-bur{animation:iluEntra .32s ease-out both}@keyframes iluEntra{from{opacity:0}to{opacity:1}}}
+:root[data-theme="dark"] .ilu-bur{filter:brightness(.88)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ilu-bur{filter:brightness(.88)}}
 /* Inicio: solo en pantallas anchas; en el teléfono no suma altura y el buscador queda arriba */
 .ilus-hero{display:none}
 @media (min-width:900px){
-  .hero.inicio-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,25vw,330px);grid-template-areas:"t i" "s i" "c i";column-gap:36px;row-gap:16px;align-items:center}
+  .hero.inicio-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,26vw,340px);grid-template-areas:"t i" "s i" "c i";column-gap:36px;row-gap:16px;align-items:center}
   .inicio-hero>.stack{grid-area:t;align-self:start}.inicio-hero>.search{grid-area:s}.inicio-hero>.confianza{grid-area:c}
-  .ilus-hero{display:block;grid-area:i;width:100%;align-self:center;border-radius:24px}}
+  .ilus-hero{display:block;grid-area:i;width:100%;align-self:center;margin:-6px 0 -18px}}
 /* Bienestar: motivo dentro de la portada, en el espacio libre entre la etiqueta y el título: nunca los tapa */
 .cv-motivo{position:relative;z-index:0;flex:1 1 0;min-height:0;display:flex;justify-content:flex-end;align-items:center;margin:4px 0 6px;pointer-events:none}
-.cv-motivo .ilu{height:100%;width:auto;max-width:78%;max-height:100%;border-radius:12px;object-fit:contain}
+.cv-motivo .ilu-bur{height:100%;width:auto;max-width:80%;max-height:100%}
+.cv-2 .ilu-bur{--ilu-fondo:#D7EBE1}
 .cover.con-motivo b{margin-top:0}
 .cv-2.con-motivo .cv-motivo{order:1;align-items:flex-end;justify-content:flex-start;margin:6px 0 0}
-.cv-2.con-motivo .cv-motivo .ilu{max-width:58%}
+.cv-2.con-motivo .cv-motivo .ilu-bur{max-width:62%}
 .cv-2.con-motivo .cv-forma{z-index:1}
 .cv-2.con-motivo .cover-marca,.cv-2.con-motivo .cv-autor{order:2;margin-top:0}
 .cover.con-motivo{container-type:inline-size}
@@ -1408,18 +1411,13 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 .cover.mini .cv-motivo{display:none}
 .cover.mini.con-motivo b{margin-top:auto}
 /* Estados vacíos: ilustración chica, siempre con texto y una acción */
-.empty .ilus-vacio{width:132px;margin:0 auto 4px;border-radius:18px}
-/* Bienvenida del profesional: ilustración a un lado en pantallas anchas, chica arriba en el teléfono */
+.empty .ilus-vacio{width:150px;margin:0 auto 2px}
+/* Bienvenida del profesional: burbuja a un lado */
 .bienv-cuerpo{display:flex;gap:16px;align-items:center}
 .bienv-cuerpo>div{min-width:0;flex:1}
-.bienv-cuerpo .ilus-bienv{width:104px;flex:none;border-radius:16px}
-@media (min-width:600px){.bienv-cuerpo .ilus-bienv{width:150px}}
+.bienv-cuerpo .ilus-bienv{width:112px;flex:none}
+@media (min-width:600px){.bienv-cuerpo .ilus-bienv{width:156px}}
 .ag-perfil .ilus-bienv{display:none}
-/* Grafismo de marca repetible: la burbuja de Saly en contorno, grande, recortada y tenue.
-   Aparece en la bienvenida del profesional; en las portadas, la misma burbuja va al pie (cover-marca). */
-.marca-graf{position:relative;overflow:hidden;isolation:isolate}
-.marca-graf::before{content:"";position:absolute;z-index:-1;right:-46px;top:-58px;width:150px;height:150px;pointer-events:none;opacity:.12;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z' fill='none' stroke='%23087F79' stroke-width='5'/%3E%3C/svg%3E") center/contain no-repeat}
 /* Fotos reales de profesionales: mismo encuadre en todas partes (cara al tercio superior) */
 .avatar img,.dest-card img{object-position:50% 28%}
 .avatar:has(img){box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -3047,10 +3045,10 @@ function md(t){
     return `<p>${L.map(fmt).join('<br>')}</p>`}).join('');
 }
 // Ilustraciones: SVG de DrawKit "Health & Medical" guardados en /ilustraciones (origen y licencia en ilustraciones/CREDITOS.md).
-// Se insertan como <img> con ancho y alto reales para reservar el espacio. Son decorativas: alt vacío, salvo que se pase alt.
+// Se insertan con <use> dentro de la burbuja de Saly; el color de la burbuja (--ilu-fondo) también rellena los huecos de la escena. Decorativas.
 const ILUS_BASE=/\/pruebas\//.test(location.pathname)?'../ilustraciones/':'ilustraciones/';
-const ILUS={inicio:['inicio-consulta',1933,1789],movimiento:['bienestar-movimiento',1939,1852],sueno:['bienestar-relajacion',2000,2000],vacioCitas:['vacio-citas',1834,1905],vacioFav:['vacio-favoritos',1645,1906],docBienv:['doctor-bienvenida',1776,1793]};
-function ilus(k,cls,alt){const x=ILUS[k]; if(!x) return ''; return `<img class="ilu ${cls||''}" src="${ILUS_BASE}${x[0]}.svg" width="${x[1]}" height="${x[2]}" alt="${alt?esc(alt):''}"${alt?'':' aria-hidden="true"'} loading="lazy" decoding="async" draggable="false">`}
+const ILUS={inicio:['inicio-consulta','68 55 1873 1729'],movimiento:['bienestar-movimiento','73 54 1879 1792'],sueno:['bienestar-relajacion','115 153 1840 1641'],vacioCitas:['vacio-citas','101 87 1774 1845'],vacioFav:['vacio-favoritos','120 33 1585 1846'],docBienv:['doctor-bienvenida','144 62 1716 1733']};
+function ilus(k,cls){const x=ILUS[k]; if(!x) return ''; const v=x[1].split(' '); return `<span class="ilu-bur ${cls||''}" aria-hidden="true"><svg viewBox="${x[1]}" style="aspect-ratio:${v[2]}/${v[3]}" focusable="false"><use href="${ILUS_BASE}${x[0]}.svg#ilu"/></svg></span>`}
 // Nutrición no tiene una pieza adecuada en el paquete: conserva su portada tipográfica.
 const MOTIVO_EBOOK={'duerme-mejor':'sueno','fitness-total-12':'movimiento'};
 // Portadas: una familia editorial con 5 composiciones (menta, durazno, marfil, petróleo y columnas).
@@ -3786,7 +3784,7 @@ function sedeCitaHTML(c){if(c.modalidad==='Videoconsulta') return '';
   return `<p class="small sede-cita">${I.pin}<span>${esc(sedeTxt(x)||x.zona)}</span></p>`}
 function bienvenidaDocHTML(d){
   if(!(d.verificado&&tarjetaCumple(d)&&!d.suspendido)||lsGet('saly_bienv_'+d.id)) return '';
-  return `<div class="card elev stack bienvenida-doc marca-graf" style="gap:10px"><div class="bienv-cuerpo">${ilus('docBienv','ilus-bienv')}<div><h2>Ya apareces en Saly</h2><p class="small muted">Revisamos tu cédula y tu perfil ya está en el directorio. Los pacientes pueden agendar contigo desde hoy.</p></div></div>
+  return `<div class="card elev stack bienvenida-doc" style="gap:10px"><div class="bienv-cuerpo">${ilus('docBienv','ilus-bienv')}<div><h2>Ya apareces en Saly</h2><p class="small muted">Revisamos tu cédula y tu perfil ya está en el directorio. Los pacientes pueden agendar contigo desde hoy.</p></div></div>
     <div class="stack" style="gap:8px">${!d.fotoUrl?`<button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="irFoto">${I.user} Sube tu foto de perfil</button>`:''}
     <button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="copiarEnlace">Copia tu enlace para tus pacientes (0% de comisión)</button></div>
     <button class="link small" style="align-self:flex-start" data-act="bienvOk">Entendido</button></div>`}

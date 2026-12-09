@@ -21,9 +21,11 @@ Todas las ilustraciones de esta carpeta vienen de un solo paquete gratuito:
 
 ## Qué se modificó (permitido por la licencia)
 
-Solo color, recorte y limpieza del archivo; ningún personaje o elemento nuevo.
-- Cian `#0EBDFF` → Turquesa `#087F79`; azul marino `#163342` → Petróleo `#173C3A`; amarillo `#F4E12C` → Menta `#D7EBE1`; fondo `#FFECE5` → Durazno `#F2D6C8`.
-- Se conservan los tonos de piel, el coral, el rojo, el verde de las plantas y los contornos negros.
-- Recorte del `viewBox` al contenido, sin ids de Illustrator y con decimales reducidos.
+Solo color, recorte, encuadre y limpieza del archivo; ningún personaje o elemento nuevo.
+- «Tono Saly»: contornos y oscuros → Petróleo `#173C3A`; cian y verde → Turquesa `#087F79`; coral y rojo → tinta durazno `#7A3B1E`; amarillo → blanco.
+- Se conservan los tonos de piel claros (`#FF9E9F`, `#FFBBBE`) y el blanco.
+- Se quita el fondo cuadrado; las formas que usaban el color de fondo toman el color de la burbuja (`--ilu-fondo`).
+- En la app cada escena se muestra dentro de la burbuja del logo de Saly (máscara CSS), que es el grafismo de marca.
+- Recorte del `viewBox` al contenido, estilos en línea, sin ids de Illustrator y con decimales reducidos.
 
 El script está en `herramientas/ilustraciones/procesar.mjs`. El paquete original de DrawKit **no** se guarda en el repositorio (la licencia no permite redistribuirlo).
