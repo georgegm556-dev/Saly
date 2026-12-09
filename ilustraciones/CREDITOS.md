@@ -22,7 +22,7 @@ Todas las ilustraciones de esta carpeta vienen de un solo paquete gratuito:
 ## Qué se modificó (permitido por la licencia)
 
 Solo color, recorte, encuadre y limpieza del archivo; ningún personaje o elemento nuevo.
-- «Tono Saly» (azul tinta, dic 2026): contornos y oscuros → Azul noche `#1C2B45`; cian → Azul tinta `#2C4A7A`; verde de plantas → azul pizarra `#4E6A8F`; coral y rojo → tinta durazno `#7A3B1E`; amarillo → blanco.
+- «Tono Saly» (sistema de diseño integral, dic 2026): contornos y oscuros → Azul noche `#1C2B45`; cian → Azul Saly `#365F91`; verde de plantas → azul pizarra `#5B7BA3`; coral y rojo → tinta durazno `#7A3B1E`; amarillo → blanco.
 - Se conservan los tonos de piel claros (`#FF9E9F`, `#FFBBBE`) y el blanco.
 - Se quita el fondo cuadrado; las formas que usaban el color de fondo toman el color de la burbuja (`--ilu-fondo`).
 - En la app cada escena se muestra dentro de la burbuja del logo de Saly (máscara CSS), que es el grafismo de marca.
