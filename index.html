@@ -1383,30 +1383,46 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 .bar i{background:var(--brand)}
 .ag-side>section{border-color:var(--line)}
 /* ===== Ilustraciones de Saly ===== */
-:root{--il-trazo:#173C3A;--il-fondo:#EAF4EF;--il-menta:#D7EBE1;--il-durazno:#F2D6C8;--il-papel:#FFFFFF;--il-turq:#087F79;--il-cielo:#087F79;--il-pelo:#173C3A;--il-pelo2:#6E3A22;--il-mejilla:#E79A84;--il-piel1:#E8B898;--il-piel2:#B97A56}
-:root[data-theme="dark"]{--il-trazo:#0B1513;--il-fondo:#21473B;--il-menta:#3E7564;--il-durazno:#C48D74;--il-papel:#DCE6E1;--il-turq:#4CC2B8;--il-cielo:#1E5C55;--il-pelo:#0B1513;--il-pelo2:#4A2614;--il-mejilla:#D0826C}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--il-trazo:#0B1513;--il-fondo:#21473B;--il-menta:#3E7564;--il-durazno:#C48D74;--il-papel:#DCE6E1;--il-turq:#4CC2B8;--il-cielo:#1E5C55;--il-pelo:#0B1513;--il-pelo2:#4A2614;--il-mejilla:#D0826C}}
-.ilus{display:block;overflow:visible}
-/* Inicio: solo en pantallas anchas; en el teléfono no suma altura */
+/* Ilustraciones: DrawKit "Health & Medical" (licencia DrawKit, ver ilustraciones/CREDITOS.md), adaptadas a la paleta.
+   Son <img> decorativas con ancho y alto reservados (sin saltos de diseño). Fondo durazno propio del archivo. */
+.ilu{display:block;height:auto;max-width:100%;border-radius:20px;user-select:none;-webkit-user-drag:none}
+@media (prefers-reduced-motion:no-preference){.ilu{animation:iluEntra .32s ease-out both}@keyframes iluEntra{from{opacity:0}to{opacity:1}}}
+:root[data-theme="dark"] .ilu{filter:brightness(.9) saturate(.95)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ilu{filter:brightness(.9) saturate(.95)}}
+/* Inicio: solo en pantallas anchas; en el teléfono no suma altura y el buscador queda arriba */
 .ilus-hero{display:none}
 @media (min-width:900px){
-  .hero.inicio-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,29vw,390px);grid-template-areas:"t i" "s i" "c i";column-gap:36px;row-gap:16px;align-items:end;overflow:hidden}
+  .hero.inicio-hero{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,25vw,330px);grid-template-areas:"t i" "s i" "c i";column-gap:36px;row-gap:16px;align-items:center}
   .inicio-hero>.stack{grid-area:t;align-self:start}.inicio-hero>.search{grid-area:s}.inicio-hero>.confianza{grid-area:c}
-  .ilus-hero{display:block;grid-area:i;width:100%;height:auto;margin-bottom:-26px;align-self:end}}
-/* Bienestar: motivo dentro de la portada, sin tapar el título */
-/* el motivo ocupa solo el espacio libre entre la etiqueta y el título: nunca los tapa */
-.cv-motivo{position:relative;z-index:0;flex:1 1 0;min-height:0;display:flex;justify-content:flex-end;align-items:center;margin:2px -2px 4px 0;pointer-events:none}
-.cv-motivo .ilus{height:100%;width:auto;max-width:72%;max-height:100%}
+  .ilus-hero{display:block;grid-area:i;width:100%;align-self:center;border-radius:24px}}
+/* Bienestar: motivo dentro de la portada, en el espacio libre entre la etiqueta y el título: nunca los tapa */
+.cv-motivo{position:relative;z-index:0;flex:1 1 0;min-height:0;display:flex;justify-content:flex-end;align-items:center;margin:4px 0 6px;pointer-events:none}
+.cv-motivo .ilu{height:100%;width:auto;max-width:78%;max-height:100%;border-radius:12px;object-fit:contain}
 .cover.con-motivo b{margin-top:0}
-.cv-2.con-motivo .cv-motivo{order:1;--il-fondo:transparent;align-items:flex-end;margin:4px -4px 0 0}
+.cv-2.con-motivo .cv-motivo{order:1;align-items:flex-end;justify-content:flex-start;margin:6px 0 0}
+.cv-2.con-motivo .cv-motivo .ilu{max-width:58%}
+.cv-2.con-motivo .cv-forma{z-index:1}
 .cv-2.con-motivo .cover-marca,.cv-2.con-motivo .cv-autor{order:2;margin-top:0}
-
 .cover.con-motivo{container-type:inline-size}
 @container (max-width:130px){.cv-motivo{display:none}.con-motivo b{margin-top:auto}.cv-2.con-motivo b{margin-top:8px}.cv-2.con-motivo .cover-marca{margin-top:auto}}
 .cover.mini .cv-motivo{display:none}
 .cover.mini.con-motivo b{margin-top:auto}
-/* Estados vacíos */
-.empty .ilus-vacio{width:150px;height:auto;color:inherit;margin-bottom:2px}
+/* Estados vacíos: ilustración chica, siempre con texto y una acción */
+.empty .ilus-vacio{width:132px;margin:0 auto 4px;border-radius:18px}
+/* Bienvenida del profesional: ilustración a un lado en pantallas anchas, chica arriba en el teléfono */
+.bienv-cuerpo{display:flex;gap:16px;align-items:center}
+.bienv-cuerpo>div{min-width:0;flex:1}
+.bienv-cuerpo .ilus-bienv{width:104px;flex:none;border-radius:16px}
+@media (min-width:600px){.bienv-cuerpo .ilus-bienv{width:150px}}
+.ag-perfil .ilus-bienv{display:none}
+/* Grafismo de marca repetible: la burbuja de Saly en contorno, grande, recortada y tenue.
+   Aparece en la bienvenida del profesional; en las portadas, la misma burbuja va al pie (cover-marca). */
+.marca-graf{position:relative;overflow:hidden;isolation:isolate}
+.marca-graf::before{content:"";position:absolute;z-index:-1;right:-46px;top:-58px;width:150px;height:150px;pointer-events:none;opacity:.12;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z' fill='none' stroke='%23087F79' stroke-width='5'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Fotos reales de profesionales: mismo encuadre en todas partes (cara al tercio superior) */
+.avatar img,.dest-card img{object-position:50% 28%}
+.avatar:has(img){box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent)}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -2028,7 +2044,7 @@ function sheetPuntosDemo(s){const n=s.paso||0, total=3;
 // Carrusel de médicos destacados (con foto). El orden rota cada día para repartir la vista entre todos.
 function destacadosHTML(){
   const hoyK=hoy(), h=s=>{let x=0; for(const ch of s) x=(x*31+ch.charCodeAt(0))>>>0; return x};
-  const l=allDocs().filter(d=>d.destacado&&!d.oculto&&d.foto).sort((a,b)=>h(hoyK+a.id)-h(hoyK+b.id)).slice(0,8);
+  const l=allDocs().filter(d=>d.destacado&&!d.oculto&&d.db&&d.foto).sort((a,b)=>h(hoyK+a.id)-h(hoyK+b.id)).slice(0,8);
   if(!l.length) return '';
   const est=I.star||'★';
   return `<section class="dest-sec" aria-labelledby="destT"><div class="section-head"><h2 id="destT" style="font-size:1.25rem">Médicos destacados</h2></div>
@@ -3030,12 +3046,13 @@ function md(t){
     if(L.every(l=>/^\d+\. /.test(l))) return `<ol>${L.map(l=>`<li>${fmt(l.replace(/^\d+\. /,''))}</li>`).join('')}</ol>`;
     return `<p>${L.map(fmt).join('<br>')}</p>`}).join('');
 }
-// Ilustraciones de Saly: archivos SVG en /ilustraciones (fuente en herramientas/ilustraciones).
-// Se insertan con <use> para que tomen los colores del tema (variables --il-*), también en modo oscuro.
+// Ilustraciones: SVG de DrawKit "Health & Medical" guardados en /ilustraciones (origen y licencia en ilustraciones/CREDITOS.md).
+// Se insertan como <img> con ancho y alto reales para reservar el espacio. Son decorativas: alt vacío, salvo que se pase alt.
 const ILUS_BASE=/\/pruebas\//.test(location.pathname)?'../ilustraciones/':'ilustraciones/';
-const ILUS={inicio:['inicio-conversacion','0 0 480 360'],nutricion:['bienestar-nutricion','0 0 160 160'],sueno:['bienestar-sueno','0 0 160 160'],movimiento:['bienestar-movimiento','0 0 160 160'],vacioCitas:['vacio-citas','0 0 160 120'],vacioFav:['vacio-favoritos','0 0 160 120']};
-function ilus(k,cls,alt){const x=ILUS[k]; if(!x) return ''; return `<svg class="ilus ${cls||''}" viewBox="${x[1]}" ${alt?`role="img" aria-label="${esc(alt)}"`:'aria-hidden="true" focusable="false"'}><use href="${ILUS_BASE}${x[0]}.svg#ilus"/></svg>`}
-const MOTIVO_EBOOK={'plato-saludable':'nutricion','duerme-mejor':'sueno','fitness-total-12':'movimiento'};
+const ILUS={inicio:['inicio-consulta',1933,1789],movimiento:['bienestar-movimiento',1939,1852],sueno:['bienestar-relajacion',2000,2000],vacioCitas:['vacio-citas',1834,1905],vacioFav:['vacio-favoritos',1645,1906],docBienv:['doctor-bienvenida',1776,1793]};
+function ilus(k,cls,alt){const x=ILUS[k]; if(!x) return ''; return `<img class="ilu ${cls||''}" src="${ILUS_BASE}${x[0]}.svg" width="${x[1]}" height="${x[2]}" alt="${alt?esc(alt):''}"${alt?'':' aria-hidden="true"'} loading="lazy" decoding="async" draggable="false">`}
+// Nutrición no tiene una pieza adecuada en el paquete: conserva su portada tipográfica.
+const MOTIVO_EBOOK={'duerme-mejor':'sueno','fitness-total-12':'movimiento'};
 // Portadas: una familia editorial con 5 composiciones (menta, durazno, marfil, petróleo y columnas).
 // La composición sale del identificador, así dos portadas vecinas no se ven iguales con solo otro título.
 const cvVar=id=>{const i=EBOOKS.findIndex(x=>x.id===id); if(i>=0) return i%5+1; let h=0; for(const ch of String(id||'')) h=(h*31+ch.charCodeAt(0))>>>0; return h%5+1};
@@ -3167,7 +3184,7 @@ function docFormHTML(d,nuevo){
       <div class="foto-ed"><div class="avatar xl" id="fotoPrev" style="background:${esc(d.color||'#0B7D91')}">${esc(iniciales(d.nombre||'Dr'))}${(S.foto&&S.foto.preview)||(!S.foto?.quitar&&d.fotoUrl)?`<img src="${esc((S.foto&&S.foto.preview)||d.fotoUrl)}" alt="Tu foto de perfil">`:''}</div>
         <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="d-foto" style="cursor:pointer">${I.user} ${d.fotoUrl||S.foto?.preview?'Cambiar foto':'Subir foto'}</label><input type="file" id="d-foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
         ${(d.fotoUrl&&!S.foto?.quitar)||S.foto?.preview?'<button type="button" class="link small" data-act="fotoQuitar" style="align-self:flex-start;color:var(--danger)">Quitar foto</button>':''}
-        <span class="small muted">Una foto profesional, de frente y con buena luz. Se recorta en cuadrado.</span></div></div>
+        <span class="small muted">Una foto tuya, de frente y con buena luz, con la cara al centro: se muestra en círculo. El logo de tu consultorio no va aquí; los pacientes quieren ver a quién van a consultar.</span></div></div>
       <div class="field"><label for="d-web">Página web <span class="muted">(opcional)</span></label><input class="input" id="d-web" inputmode="url" value="${esc(d.web||'')}" placeholder="www.miconsultorio.com"></div>
       <div class="redes-ed">${REDES.map(([k,l,dom])=>`<div class="field"><label for="d-red-${k}">${l}</label><input class="input" id="d-red-${k}" value="${esc(handleDe((d.redes||{})[k],dom))}" placeholder="@usuario"></div>`).join('')}</div>
     </div>
@@ -3769,7 +3786,7 @@ function sedeCitaHTML(c){if(c.modalidad==='Videoconsulta') return '';
   return `<p class="small sede-cita">${I.pin}<span>${esc(sedeTxt(x)||x.zona)}</span></p>`}
 function bienvenidaDocHTML(d){
   if(!(d.verificado&&tarjetaCumple(d)&&!d.suspendido)||lsGet('saly_bienv_'+d.id)) return '';
-  return `<div class="card elev stack bienvenida-doc" style="gap:10px"><div><h2>Ya apareces en Saly</h2><p class="small muted">Revisamos tu cédula y tu perfil ya está en el directorio. Los pacientes pueden agendar contigo desde hoy.</p></div>
+  return `<div class="card elev stack bienvenida-doc marca-graf" style="gap:10px"><div class="bienv-cuerpo">${ilus('docBienv','ilus-bienv')}<div><h2>Ya apareces en Saly</h2><p class="small muted">Revisamos tu cédula y tu perfil ya está en el directorio. Los pacientes pueden agendar contigo desde hoy.</p></div></div>
     <div class="stack" style="gap:8px">${!d.fotoUrl?`<button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="irFoto">${I.user} Sube tu foto de perfil</button>`:''}
     <button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="copiarEnlace">Copia tu enlace para tus pacientes (0% de comisión)</button></div>
     <button class="link small" style="align-self:flex-start" data-act="bienvOk">Entendido</button></div>`}
@@ -3813,12 +3830,13 @@ function viewDocAgenda(){
   const hist=todas.filter(c=>!prox.includes(c)&&!conf.includes(c)&&c.fecha!==h).sort((a,b)=>inicioCita(b)-inicioCita(a)).slice(0,12);
   const sigC=prox[0]; const opPend=S.resenas.filter(r=>r.doctorId===d.id&&!r.respuesta).length;
   const g=S.docGuarda; const pub=d.verificado&&tarjetaCumple(d)&&!d.suspendido;
+  const bvMain=pub&&!(prox.length||conf.length)?bienvenidaDocHTML(d):''; // una sola ilustración por pantalla
   const libresHoy=d.verificado&&!d.suspendido?libresDe(d,h).filter(x=>instante(h,x)>now).length:0;
   const lista=(l,opt)=>`<ol class="tl">${l.map(c=>citaDocItem(c,{...opt,sig:c===sigC})).join('')}</ol>`;
   return `<section class="ag-h"><div class="stack" style="gap:4px"><p class="muted">${saludo()}</p><h1>${esc(d.nombre)}</h1></div>
     ${g&&g.est==='ok'?`<p class="save" role="status">${I.check} Guardado: ${g.v==='asistio'?'atendida':'no asistió, sin comisión'}</p>`:''}</section>
   ${adminPendHTML()}
-  ${pub?(prox.length||conf.length?'':bienvenidaDocHTML(d)):bannerDoc()}
+  ${pub?bvMain:bannerDoc()}
   <div class="ag-grid"><div class="ag-main">
   ${ahoraHTML(sigC)}
   ${conf.length||opPend?`<section class="pend" aria-labelledby="pendT"><div class="section-head"><h2 id="pendT">Pendiente</h2><span class="small muted">${conf.length+(opPend?1:0)} ${conf.length+(opPend?1:0)===1?'cosa':'cosas'}</span></div>
@@ -3827,7 +3845,7 @@ function viewDocAgenda(){
   <section aria-labelledby="hoyT"><div class="section-head"><h2 id="hoyT">Hoy</h2><button class="link small" data-act="docHorarios">Bloquear horarios</button></div>
     ${deHoy.length?lista(deHoy,{cancelable:true}):`<p class="small muted tl-vacio">Sin citas hoy.${libresHoy?` Te ${libresHoy===1?'queda 1 horario libre':'quedan '+libresHoy+' horarios libres'}.`:''}</p>`}</section>
   <section aria-labelledby="proxT"><h2 id="proxT">Próximas citas</h2>
-    ${luego.length?lista(luego,{dia:true,cancelable:true}):prox.length?'<p class="small muted tl-vacio">No hay más citas después de hoy.</p>':`<div class="card empty">${I.cal}<h3>Aún no tienes citas próximas</h3><p class="small muted">${d.verificado&&tarjetaCumple(d)?'Cuando un paciente agende contigo, aparecerá aquí al instante.':'Completa los pasos de arriba para aparecer en el directorio.'}</p></div>`}</section>
+    ${luego.length?lista(luego,{dia:true,cancelable:true}):prox.length?'<p class="small muted tl-vacio">No hay más citas después de hoy.</p>':`<div class="card empty">${d.verificado&&tarjetaCumple(d)&&!bvMain?ilus('vacioCitas','ilus-vacio'):I.cal}<h3>Aún no tienes citas próximas</h3><p class="small muted">${d.verificado&&tarjetaCumple(d)?'Cuando un paciente agende contigo, aparecerá aquí al instante.':'Completa los pasos de arriba para aparecer en el directorio.'}</p></div>`}</section>
   ${hist.length?`<details class="hist"><summary><h2>Historial</h2><span class="small muted">Últimas ${hist.length}</span></summary>${lista(hist,{dia:true})}</details>`:''}
   </div><aside class="ag-side">
   ${!d.fotoUrl?`<button class="card elev row foto-nudge" data-act="irFoto" style="gap:14px;text-align:left;width:100%"><span class="avatar" style="background:var(--brand-soft);color:var(--brand)">${I.user}</span><span class="grow" style="min-width:0"><b>Agrega tu foto de perfil</b><span class="small muted" style="display:block">Los pacientes eligen más a quien le ven la cara. También la necesitas para salir en el carrusel de destacados.</span></span>${I.chev}</button>`:''}
