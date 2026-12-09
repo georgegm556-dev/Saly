@@ -16,10 +16,10 @@ const PIEZAS = [
   [6, 'doctor-bienvenida'],
 ];
 const PAD = 30;
-// Tono Saly: petróleo, turquesa, durazno oscuro y blanco. Los tonos de piel claros se conservan.
+// Tono Saly: azul noche, azul tinta, durazno oscuro y blanco. Los tonos de piel claros se conservan.
 const COLORES = {
-  '#000000': '#173C3A', '#292929': '#173C3A', '#163342': '#173C3A', // contornos y oscuros -> Petróleo
-  '#0ebdff': '#087F79', '#099672': '#087F79',                       // cian y verde -> Turquesa
+  '#000000': '#1C2B45', '#292929': '#1C2B45', '#163342': '#1C2B45', // contornos y oscuros -> Azul noche
+  '#0ebdff': '#2C4A7A', '#099672': '#4E6A8F',                       // cian -> Azul tinta; verde de plantas -> azul pizarra
   '#f06d57': '#7A3B1E', '#f16d55': '#7A3B1E', '#dd3354': '#7A3B1E', // coral y rojo -> tinta durazno de Saly
   '#f4e12c': '#FFFFFF',                                             // amarillo -> blanco
   '#ffece5': 'var(--ilu-fondo,#F2D6C8)',                            // color de fondo -> color de la burbuja
