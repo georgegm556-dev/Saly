@@ -28,7 +28,7 @@ def css(s):
 
 HEAD = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-        '<meta name="theme-color" content="#FAF7F2">\n<meta name="format-detection" content="telephone=no">\n')
+        '<meta name="theme-color" content="#F8F5F0">\n<meta name="format-detection" content="telephone=no">\n')
 
 def build(src, url, key, pruebas=False):
     s = css(src)
