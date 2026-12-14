@@ -263,16 +263,18 @@ button.hora:hover{border-color:var(--brand);color:var(--brand-ink)}
 .pf-ir::-webkit-scrollbar{display:none}
 .pf-ir button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font-size:var(--fs-small);font-weight:600}
 .pf-ir button:hover{border-color:var(--brand);color:var(--brand-ink)}
-.borrador{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2)}
-.borrador svg{width:14px;height:14px;vertical-align:-2px;color:var(--ok)}
+.borrador{display:flex;flex-direction:column;gap:6px;padding:12px 14px;line-height:1.5;border-radius:var(--r-s);background:var(--surface-2)}
+.borrador svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px;color:var(--ok)}
 .espera-link{margin-top:10px}
+.ico-txt{display:flex;gap:10px;align-items:center}
+.ico-txt svg{width:18px;height:18px;flex:none;color:var(--ok)}
 .esp-fr{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .esp-it{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .esp-it:first-of-type{border-top:0;padding-top:0}
-.traza{grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2)}
-.traza ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.traza li{display:flex;flex-direction:column;padding-left:22px;position:relative;color:var(--muted)}
-.traza li::before{content:"";position:absolute;left:4px;top:5px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}
+.traza{grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:10px;margin-top:10px;padding:14px 16px;line-height:1.5;border-radius:var(--r-s);background:var(--surface-2)}
+.traza ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.traza li{display:flex;flex-direction:column;gap:2px;padding-left:28px;position:relative;color:var(--muted)}
+.traza li::before{content:"";position:absolute;left:4px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}
 .traza li.ok{color:var(--ink)}
 .traza li.ok::before{background:var(--ok);border-color:var(--ok)}
 .traza li.act b{color:var(--brand)}
@@ -281,14 +283,14 @@ button.hora:hover{border-color:var(--brand);color:var(--brand-ink)}
 .eq-dia{display:flex;flex-direction:column;gap:6px}
 .sheet-eq .sheet-foot{display:flex;gap:8px}
 .sheet-eq .sheet-foot .grow{flex:1}
-.ce{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2);font-size:var(--fs-small)}
-.ce p{display:flex;gap:8px;align-items:flex-start;margin:0}
-.ce svg{width:16px;height:16px;flex:none;margin-top:2px}
+.ce{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:var(--r-s);background:var(--surface-2);font-size:var(--fs-small);line-height:1.5}
+.ce p{display:flex;gap:12px;align-items:flex-start;margin:0}
+.ce svg{width:18px;height:18px;flex:none;margin-top:2px}
 .ce-ok svg{color:var(--ok)}
-.ce-pend{display:flex;gap:8px;align-items:flex-start}
-.ce-pend ul{margin:2px 0 0;padding-left:18px}
+.ce-pend{display:flex;gap:12px;align-items:flex-start}
+.ce-pend ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .ce-pend svg{color:var(--warn)}
-.ce-acc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.ce-acc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
 .ce-cancel{background:var(--danger-soft)}
 .ce-cancel p{display:block}
 .centro .cc-cab{display:flex;flex-direction:column;gap:2px}
@@ -2429,7 +2431,7 @@ async function verEnlace(sb,token){
       ${r&&(r.estado==='vencido'||r.estado==='invalido')?'<p class="small">Por seguridad, los enlaces de los avisos vencen. Entra a Saly para ver tu cita y lo que puedes hacer.</p>':''}
       ${extra||''}
       ${vig&&r.accion==='confirmar_asistir'&&fut&&!c.confirmo_asistir?`<button class="btn btn-primary btn-block" id="enlaceSi">Sí, iré a mi cita</button><p class="small muted">Solo avisamos a tu profesional que irás. No cambia nada más.</p>`:''}
-      ${c&&c.confirmo_asistir?`<p class="small">${I.check} Ya confirmaste que irás.</p>`:''}</div>
+      ${c&&c.confirmo_asistir?`<p class="small ico-txt">${I.check}<span>Ya confirmaste que irás.</span></p>`:''}</div>
       <a class="btn btn-ghost btn-block" href="${app}">Abrir Saly para ver detalles, cambiar o cancelar</a>
       <p class="small muted">Este aviso no incluye datos de salud. Si no reservaste esta cita, ignóralo.</p></section>`;
     const b=$('#enlaceSi'); if(b) b.onclick=async()=>{b.disabled=true; b.textContent='Confirmando…';
