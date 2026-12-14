@@ -170,8 +170,8 @@ button{cursor:pointer}
 /* — Firma de Saly: la esquina abierta de la burbuja del logotipo.
      Proporción: brazos = --fz, radio = --fz/2, trazo 2 px (3 px desde 40 px). Color avena (decorativa) o marca (selección).
      Uso: títulos editoriales, portadas, bienvenida, selección o confirmación y estados vacíos. Nunca más de una por bloque. — */
-.firma{position:relative;--fz:22px;--fw:2px;--fc:var(--oat)}
-.firma::before{content:"";position:absolute;left:calc(var(--fz)*-.45);top:calc(var(--fz)*-.45);width:var(--fz);height:var(--fz);border-top:var(--fw) solid var(--fc);border-left:var(--fw) solid var(--fc);border-top-left-radius:calc(var(--fz)/2);pointer-events:none}
+.firma{position:relative;--fz:20px;--fw:2px;--fc:var(--oat)}
+.firma::before{content:"";position:absolute;left:-8px;top:-10px;width:var(--fz);height:var(--fz);border-top:var(--fw) solid var(--fc);border-left:var(--fw) solid var(--fc);border-top-left-radius:calc(var(--fz)/2);pointer-events:none}
 .firma.sel{--fc:var(--brand)}
 /* — Títulos — */
 .display{font-family:var(--f-title);font-size:var(--fs-display);line-height:1.02;font-weight:700;letter-spacing:-.032em;text-wrap:balance}
@@ -288,7 +288,8 @@ button.hora:hover{border-color:var(--brand);color:var(--brand-ink)}
 .sheet-head .sh-atras{order:-1}
 .sheet-head h2{font-family:var(--f-ui);font-size:1.0625rem;font-weight:700;letter-spacing:0}
 /* — Bienestar: biblioteca editorial — */
-.ed-cab{display:flex;flex-direction:column;gap:10px;padding:14px 0 4px 4px;--fz:28px;--fw:3px}
+.ed-cab{display:flex;flex-direction:column;gap:10px;padding:18px 0 4px 18px;--fz:26px;--fw:3px}
+.ed-cab.firma::before{left:0;top:0}
 .ed-cab .buscador-campo .input{padding-right:16px}
 .ed-h{font-size:clamp(2.25rem,1.6rem + 2.4vw,3.5rem)}
 .ed-kicker{font-size:var(--fs-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--oat-ink)}
@@ -2490,7 +2491,7 @@ function viewAuth(){
     ${S.store&&S.store.invitado?`<button class="link small" data-act="seguirSinCuenta" style="align-self:flex-start">${I.back.replace('<svg','<svg style="width:16px;height:16px;vertical-align:-3px"')} Seguir explorando sin cuenta</button>`:''}
     ${a.motivo?`<div class="note">${I.info}<span>${esc(a.motivo)}</span></div>`:''}
     <div class="stack firma" style="gap:8px"><h1>${t[0]}</h1>
-      <p class="muted">${a.modo==='crear'&&a.rol==='asistente'?'Con tu cuenta manejas la agenda del médico desde cualquier celular o computadora.':a.modo==='crear'?'Con tu cuenta agendas citas, guardas a tus médicos favoritos y ves tu historial desde cualquier dispositivo.':a.modo==='olvide'?'Te enviaremos un enlace para crear una nueva contraseña.':a.modo==='nueva'?'Usa al menos 8 caracteres.':'Accede a tus citas y tu membresía.'}</p></div>
+      <p class="muted">${a.modo==='crear'&&a.rol==='asistente'?'Con tu cuenta manejas la agenda del médico desde cualquier celular o computadora.':a.modo==='crear'?'Con tu cuenta agendas citas, guardas a tus médicos favoritos y ves tu historial desde cualquier dispositivo.':a.modo==='olvide'?'Te enviaremos un enlace para crear una nueva contraseña.':a.modo==='nueva'?'Usa al menos 8 caracteres.':'Accede a tus citas y a tus médicos favoritos.'}</p></div>
     <form id="authForm" class="card elev stack" novalidate>
       ${a.modo==='crear'&&a.rol!=='asistente'?`<div class="field"><span class="label">¿Cómo usarás Saly?</span><div class="rol-pick" role="radiogroup">
         <label class="rol ${a.rol!=='medico'?'on':''}" ><input type="radio" name="rol" value="paciente" ${a.rol!=='medico'?'checked':''}><span class="li-ic">${I.user}</span><b>Soy paciente</b><small>Busco médico y agendo citas</small></label>
@@ -4399,7 +4400,7 @@ function sheetDoctor(s){
   if(s.paso==='listo'){
     if(!s.sonó){s.sonó=true; setTimeout(tocarJingle,320)}
     return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok">${logoOkHTML()}<h2>¡Listo, tu cita está confirmada!</h2><p class="muted">${esc(fmtLarga(s.fecha))} a las ${esc(s.hora)}</p>${sonidoBtnHTML()}</div>
-      <div class="card elev firma"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Fecha</dt><dd>${esc(cap(fmtLarga(s.fecha)))}, <span class="num">${esc(s.hora)}</span></dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo==='Videoconsulta'?'En línea':'En consultorio')}</dd><dt>Pago</dt><dd>${s.metodo==='membresia'?'Incluido en tu membresía':'Pendiente · se paga en el consultorio'}</dd><dt>Importe</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(descuento de tus puntos Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>${s.modo==='Videoconsulta'?'Directo al profesional':'En consultorio'}</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
+      <div class="card elev firma"><dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(servDe(d,s.serv).n)}</dd><dt>Fecha</dt><dd>${esc(cap(fmtLarga(s.fecha)))}, <span class="num">${esc(s.hora)}</span></dd><dt>Paciente</dt><dd>${esc(s.paciente)}</dd><dt>Modalidad</dt><dd>${esc(s.modo==='Videoconsulta'?'En línea':'En consultorio')}</dd><dt>Importe</dt><dd class="num">${s.metodo==='membresia'?'Incluida en tu membresía':money((s.precioFinal||servDe(d,s.serv).p)-(s.descuento||0))}${s.descuento?' <span class="small muted">(descuento de tus puntos Saly)</span>':''}</dd>${s.anticipoPagado?`<dt>Anticipo pagado</dt><dd class="num">${money(s.anticipoPagado)}</dd><dt>Saldo en consulta</dt><dd class="num">${money(Math.max(0,(s.precioFinal||0)-s.anticipoPagado))}</dd>`:s.metodo==='membresia'?'':`<dt>Pago</dt><dd>Pendiente · ${s.modo==='Videoconsulta'?'directo al profesional':'en el consultorio'}</dd>`}<dt>Folio</dt><dd class="num">${esc(s.folio)}</dd></dl></div>
       ${lealtadOn()&&s.citaId&&s.metodo!=='membresia'&&!s.descuento&&!s.reprogramar&&origenPara(d.id)!=='enlace_medico'&&cuponConsulta()?cuponBoxHTML(s.citaId,s.precioFinal||servDe(d,s.serv).p):''}
       ${puntosAvisoHTML(d,s)}
       ${s.modo==='Videoconsulta'?'':llegarBtnHTML(d.id,sedeEn(d,s.fecha,s.hora).id)}
