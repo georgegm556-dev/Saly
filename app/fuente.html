@@ -266,6 +266,7 @@ button.hora:hover{border-color:var(--brand);color:var(--brand-ink)}
 .borrador{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2)}
 .borrador svg{width:14px;height:14px;vertical-align:-2px;color:var(--ok)}
 .espera-link{margin-top:10px}
+.esp-fr{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
 .esp-it{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .esp-it:first-of-type{border-top:0;padding-top:0}
 .traza{grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2)}
@@ -2131,7 +2132,7 @@ async function leerFlags(sb){
   const {data,error}=await sb.from('config_plataforma').select('clave,valor');
   if(error) return {cobertura:false,venta:false,anticipo:false};   // sin la actualización 7: apagado por seguridad
   const v=k=>(data.find(x=>x.clave===k)||{}).valor===true; const num=(k,d)=>{const x=Number((data.find(y=>y.clave===k)||{}).valor);return x>0?x:d};
-  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),esperaCitas:v('lista_espera_citas'),ofertaMin:num('oferta_espera_minutos',120),ebooksVenta:v('ebooks_venta_activa'),tarjetaReq:v('tarjeta_requerida')}}
+  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),esperaCitas:v('lista_espera_citas'),recorrido:data.some(x=>x.clave==='propuestas_cambio'),propuestas:v('propuestas_cambio'),ofertaMin:num('oferta_espera_minutos',120),ebooksVenta:v('ebooks_venta_activa'),tarjetaReq:v('tarjeta_requerida')}}
 function GuestStore(sb){
   const L={ocupados:[],resenas:[],doctores:[]};
   const fetchers={
@@ -2182,7 +2183,10 @@ const coberturaOn=()=>!!(S.flags&&S.flags.cobertura);
 const ventaOn=()=>!!(S.flags&&S.flags.venta);
 /* Tarjeta para comisiones: solo se pide para aparecer cuando está encendida en config_plataforma (tarjeta_requerida). */
 const tarjetaReq=()=>!!(S.flags&&S.flags.tarjetaReq);
-const esperaOn=()=>!!(S.flags&&S.flags.esperaCitas)&&S.store&&S.store.modo==='supabase';
+// La actualización 27 crea la bandera «propuestas_cambio»: si la base aún no la tiene, lo nuevo del recorrido no se muestra
+// (así la app puede publicarse antes o después de la migración sin botones que fallen).
+const recorridoOn=()=>S.store&&S.store.modo==='supabase'?!!(S.flags&&S.flags.recorrido):!!(ST&&ST.centroCita);
+const esperaOn=()=>recorridoOn()&&!!(S.flags&&S.flags.esperaCitas)&&S.store&&S.store.modo==='supabase';
 const tarjetaCumple=d=>!!(d.tarjetaOk||!tarjetaReq());
 const anticipoOn=()=>!!(S.flags&&S.flags.anticipo)&&S.store&&S.store.modo==='supabase';
 const montoAnticipo=()=>(S.flags&&S.flags.montoAnticipo)||200;
@@ -2834,7 +2838,7 @@ function sinOfertaHTML(){
     <h3 id="sinOfT">Aún no hay profesionales en Saly para ${que}${motivo?` <span class="muted">(${motivo})</span>`:''}</h3>
     <p class="small muted">Conservamos lo que elegiste. Los perfiles de ejemplo de abajo solo muestran cómo se ve Saly y no se pueden reservar.</p>
     ${alt.length?`<div class="stack" style="gap:6px"><p class="small"><b>Opciones reales con la misma búsqueda:</b></p><div class="row wrap" style="gap:8px">${alt.map(([a,txt])=>`<button class="btn btn-soft btn-sm" data-act="${a}">${txt}</button>`).join('')}</div></div>`:''}
-    ${esp?(av?`<div class="note">${I.check}<span><b>Te avisaremos por correo</b> cuando haya ${esc(esp)}${av.modalidad?` ${av.modalidad==='Videoconsulta'?'en línea':'en consultorio'}`:''} en Saly. Este aviso no aparta horarios. <button class="link small" data-act="sfCancelarAviso" data-v="${esc(av.id)}">Cancelar aviso</button></span></div>`
+    ${esp&&recorridoOn()?(av?`<div class="note">${I.check}<span><b>Te avisaremos por correo</b> cuando haya ${esc(esp)}${av.modalidad?` ${av.modalidad==='Videoconsulta'?'en línea':'en consultorio'}`:''} en Saly. Este aviso no aparta horarios. <button class="link small" data-act="sfCancelarAviso" data-v="${esc(av.id)}">Cancelar aviso</button></span></div>`
       :`<form class="aviso-oferta stack" id="avisoOfertaForm" style="gap:8px" novalidate>
         <label class="opt" style="align-items:flex-start"><input type="checkbox" id="avisoOk"><span class="small">Acepto que Saly me avise por correo cuando haya ${esc(esp)}${f.modo?` ${f.modo==='Videoconsulta'?'en línea':'en consultorio'}`:''}. Es un aviso único; no reserva ni aparta horarios y puedo cancelarlo cuando quiera.</span></label>
         <p class="small err" id="avisoErr" role="alert" hidden></p>
@@ -3078,7 +3082,7 @@ function sheetEspera(){const s=S.sheet, d=docById(s.doctor); if(!d) return '';
     ${d.modos.length>1?`<label class="field"><span class="small">Modalidad</span><select class="input" id="esp-modo">${d.modos.map(m=>`<option value="${m}" ${m===s.modo?'selected':''}>${m==='Videoconsulta'?'En línea':'En consultorio'}</option>`).join('')}</select></label>`:`<input type="hidden" id="esp-modo" value="${esc(d.modos[0])}">`}
     <div class="row wrap" style="gap:10px"><label class="field" style="flex:1;min-width:140px"><span class="small">Desde</span><input class="input" type="date" id="esp-desde" value="${hoyF}" min="${hoyF}"></label>
       <label class="field" style="flex:1;min-width:140px"><span class="small">Hasta (máximo 60 días)</span><input class="input" type="date" id="esp-hasta" value="${hasta}" min="${hoyF}" max="${ymdMas(hoyF,60)}"></label></div>
-    <fieldset class="row wrap" style="gap:8px"><legend class="small">Horarios que te sirven</legend>${[['manana','Mañana'],['tarde','Tarde'],['noche','Noche']].map(([v,t])=>`<label class="chip-check"><input type="checkbox" name="esp-fr" value="${v}" checked> ${t}</label>`).join('')}</fieldset>
+    <fieldset class="esp-fr"><legend class="small">Horarios que te sirven</legend><div class="row wrap" style="gap:8px">${[['manana','Mañana (antes de 12)'],['tarde','Tarde (12 a 19)'],['noche','Noche (19 en adelante)']].map(([v,t])=>`<label class="chip-check"><input type="checkbox" name="esp-fr" value="${v}" checked><span>${t}</span></label>`).join('')}</div></fieldset>
     <p class="small muted">Te avisamos por correo. El orden es por antigüedad de inscripción: a cada horario que se libera se le ofrece a una sola persona a la vez.</p>
     <label class="check small"><input type="checkbox" id="esp-ok"> Quiero que me avisen por correo cuando se libere un horario. Entiendo que no se aparta ni se reserva nada hasta que yo lo acepte.</label>
     <p class="small err" id="espErr" role="alert" hidden></p><button class="btn btn-primary" type="submit">Unirme a la lista</button></form>`,'',null,'sheet-eq')}
@@ -3087,7 +3091,7 @@ function esperaCitasHTML(){if(!esperaOn()) return ''; const l=S.esperaCitas; if(
   if(!l.length) return '';
   return `<section class="card elev stack espera" aria-labelledby="espT" style="gap:12px"><h2 id="espT" class="h-sec">Lista de espera</h2>${l.map(e=>{const d=docById(e.doctor_id)||{nombre:'Profesional',servicios:[]}, sv=(d.servicios||[]).find(x=>x.id===e.servicio_id), o=e.oferta;
     return `<div class="esp-it"><p><b>${esc(d.nombre)}</b> · ${esc(sv?sv.n:'Consulta')} · ${e.modalidad==='Videoconsulta'?'en línea':'en consultorio'}</p><p class="small muted">Del ${esc(fmtLarga(e.desde))} al ${esc(fmtLarga(e.hasta))} · ${esc((e.franjas||[]).map(f=>({manana:'mañana',tarde:'tarde',noche:'noche'})[f]).join(', '))}</p>
-      ${o&&new Date(o.vence)>new Date()?`<div class="note">${I.cal}<span><b>Se liberó un horario: ${esc(cap(fmtLarga(o.fecha)))}, <span class="num">${esc(o.hora)}</span>.</b> Es tuyo si lo aceptas antes de las ${new Date(o.vence).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}.</span></div>
+      ${o&&new Date(o.vence)>new Date()?`<div class="note">${I.cal}<span><b>Se liberó un horario: ${esc(cap(fmtLarga(o.fecha)))}, <span class="num">${esc(o.hora)}</span>.</b> Es tuyo si lo aceptas antes de las ${new Date(o.vence).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}).replace(/\.$/,'')}.</span></div>
         <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="ofertaAceptar" data-v="${o.id}">Reservar este horario · ${esc(money(sv?sv.p:0))}</button><button class="btn btn-ghost btn-sm" data-act="ofertaRechazar" data-v="${o.id}">No me sirve</button></div>`
        :`<p class="small">Esperando a que se libere un horario. Estado: ${esc({activa:'inscrita',ofertada:'horario ofrecido'}[e.estado]||e.estado)}.</p>`}
       <button class="link small" data-act="esperaSalir" data-v="${e.id}">Salir de la lista</button></div>`}).join('')}</section>`}
@@ -3108,13 +3112,14 @@ function reservaDeNuevo(c,d,esSeguimiento){
 }
 /* ===== Centro de cita: qué está confirmado, qué está pendiente y cuál es la próxima acción ===== */
 S.centro=S.centro||{};
-function cargarCentro(id,forzar){const x=S.centro[id]; if(!ST||!ST.centroCita||(!forzar&&x&&(x.cargando||Date.now()-x.t<60000))) return;
+function cargarCentro(id,forzar){const x=S.centro[id]; if(!ST||!ST.centroCita||!recorridoOn()||(!forzar&&x&&(x.cargando||Date.now()-x.t<60000))) return;
   S.centro[id]={...(x||{}),cargando:true,t:Date.now()};
   ST.centroCita(id).then(d=>{S.centro[id]={d,t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet(); if(S.tab==='citas') render(true)})
     .catch(err=>{S.centro[id]={err:msgErr(err),t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet()})}
 const zonaTxt=z=>!z||z==='America/Mexico_City'?'hora del centro de México':z;
 function propPendiente(c){const x=S.centro[c.id]; const p=x&&x.d&&x.d.propuesta; return p&&p.estado==='pendiente'&&new Date(p.vence)>new Date()?p:null}
 function citaEstadoHTML(c){
+  if(!recorridoOn()) return '';
   const futura=c.estado==='confirmada'&&citaTime(c)>Date.now(), conf=[], pend=[]; let accion='';
   if(c.estado==='cancelada'){
     const quien=c.canceladaPor==='medico'?'el profesional':c.canceladaPor==='sistema'?'Saly (faltó el anticipo)':'ti';
@@ -3642,11 +3647,11 @@ function docFormHTML(d,nuevo){
     <div class="card elev stack"${et(4)}><div class="section-head"><h3>Servicios y precios</h3>${nuevo?'':'<button type="button" class="link small" data-act="servAdd">+ Agregar servicio</button>'}</div>
       <div class="stack" id="servEd" style="gap:10px">${(d.servicios&&d.servicios.length?d.servicios:[{id:'s0',n:'',p:'',min:30,mem:true}]).map((x,i)=>servRow(x,i)).join('')}</div>
       <p class="small muted">"Acepta membresía": el paciente con membresía no te paga en consultorio y Saly te acredita el 90% del precio.</p>
-      ${!nuevo&&d.id&&ST&&ST.guardarIndicacionesServicio?`<button type="button" class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="indServ">Indicaciones de preparación por servicio</button>`:''}
+      ${!nuevo&&d.id&&ST&&ST.guardarIndicacionesServicio&&recorridoOn()?`<button type="button" class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="indServ">Indicaciones de preparación por servicio</button>`:''}
     </div>
     ${nuevo?`<label class="opt" data-etapa="4"><input type="checkbox" id="d-terms"><span class="small">Acepto los <button type="button" class="link" data-act="terminosMed">términos para médicos</button>: sin mensualidad, comisión del 10% + IVA solo por consulta atendida que llega por la app (0% con tu propio enlace), cobrada mensualmente a la tarjeta que registre.</span></label>`:''}
     <p class="err" id="d-err" hidden></p>
-    ${nuevo&&ST&&ST.guardarBorrador?`<div class="borrador" id="borBar"><p class="small" id="borEstado" role="status" aria-live="polite">${borEstadoHTML()}</p><p class="small muted" id="borReq">${borReqTxt()}</p></div>`:''}
+    ${nuevo&&ST&&ST.guardarBorrador&&recorridoOn()?`<div class="borrador" id="borBar"><p class="small" id="borEstado" role="status" aria-live="polite">${borEstadoHTML()}</p><p class="small muted" id="borReq">${borReqTxt()}</p></div>`:''}
     ${nuevo?`<div class="alta-nav"><button type="button" class="btn btn-ghost" data-act="altaPaso" data-v="-1">Anterior</button><button type="button" class="btn btn-primary" data-act="altaPaso" data-v="1">Siguiente</button><button class="btn btn-primary" type="submit">Crear mi perfil de médico</button></div>`:'<button class="btn btn-primary btn-block" type="submit">Guardar cambios</button>'}
   </form>`;
 }
@@ -3733,14 +3738,14 @@ function borEstadoHTML(){const h=BOR.hora?BOR.hora.toLocaleTimeString('es-MX',{h
     :BOR.estado==='conflicto'?`<span>Hay una versión más reciente de tu borrador (guardada desde otro dispositivo o pestaña).</span> <button type="button" class="link small" data-act="borUsar">Usar la guardada</button> · <button type="button" class="link small" data-act="borConservar">Conservar lo de esta pantalla</button>`
     :BOR.estado==='pend'?'Cambios sin guardar…':'Tu avance se guarda solo, de forma privada.'}
 function borPinta(est){if(est) BOR.estado=est; const a=$('#borEstado'), h=borEstadoHTML(); if(a&&a.dataset.h!==h){a.innerHTML=h; a.dataset.h=h} const r=$('#borReq'); if(r) r.textContent=borReqTxt()}
-function borProgramar(){BOR.ultimo=borDatos();if(!ST||!ST.guardarBorrador||BOR.estado==='conflicto') {borPinta(); return} clearTimeout(BOR.t); BOR.t=setTimeout(borGuardar,1200); borPinta('pend')}
+function borProgramar(){BOR.ultimo=borDatos();if(!ST||!ST.guardarBorrador||!recorridoOn()||BOR.estado==='conflicto') {borPinta(); return} clearTimeout(BOR.t); BOR.t=setTimeout(borGuardar,1200); borPinta('pend')}
 async function borGuardar(){const d=borDatos(); if(!d) return; if(BOR.enCurso){BOR.otra=true; return} BOR.enCurso=true; borPinta('guardando');
   try{const r=await ST.guardarBorrador(d,BOR.version);
     if(r&&r.conflicto){BOR.conflicto=r; borPinta('conflicto')}
     else {BOR.version=r.version; BOR.hora=new Date(); borPinta('ok')}}
   catch(err){if(/ya_registrado/.test(String(err&&(err.message||err.code)))){BOR.estado=''} else borPinta('error')}
   BOR.enCurso=false; if(BOR.otra&&BOR.estado!=='conflicto'){BOR.otra=false; borGuardar()}}
-async function borCargar(){if(BOR.cargado||!ST||!ST.miBorrador) return; BOR.cargado=true;
+async function borCargar(){if(BOR.cargado||!ST||!ST.miBorrador||!recorridoOn()) return; BOR.cargado=true;
   try{const b=await ST.miBorrador(); if(b&&b.datos){BOR.version=b.version; BOR.ultimo=b.datos; BOR.hora=b.actualizado?new Date(b.actualizado):null; BOR.estado='ok'; borAplicar(b.datos); toast('Recuperamos tu borrador.')}}
   catch(e){BOR.cargado=false}}
 function viewDocOnboarding(){
@@ -4322,9 +4327,9 @@ function citaDocItem(c,opt){opt=opt||{}; const [k,lbl]=estadoCom(c); const g=S.d
 /* ===== Acciones del equipo sobre una cita (médico o asistente con permiso de agenda) ===== */
 function docDeCita(c){const a=(typeof agendaActual==='function'&&S.recep)?agendaActual():null;
   return (S.miDoc&&S.miDoc.id===c.doctorId)?mapDoc(S.miDoc):a&&a.doctor_id===c.doctorId?docAgenda(a):docById(c.doctorId)}
-function accionesEquipoHTML(c,k){if(!ST||!ST.proponerCambio) return '';
+function accionesEquipoHTML(c,k){if(!ST||!ST.proponerCambio||!recorridoOn()) return '';
   const fut=c.estado==='confirmada'&&inicioCita(c)>Date.now(), b=[];
-  if(fut&&c.origen!=='consultorio') b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|proponer">Proponer otro horario</button>`);
+  if(fut&&c.origen!=='consultorio'&&S.flags&&S.flags.propuestas) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|proponer">Proponer otro horario</button>`);
   if(fut) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|indicar">${c.modalidad==='Videoconsulta'?'Indicaciones y enlace de video':'Indicaciones para esta cita'}</button>`);
   if((k==='cobrable'||k==='no_asistio')&&c.asistenciaMedico) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|corregir">Corregir asistencia</button>`);
   if(c.asistenciaMedico==='asistio'&&c.estado==='confirmada') b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|seguir">Indicar seguimiento</button>`);
@@ -4486,7 +4491,7 @@ function viewDocPagos(){
     ${n('por_confirmar')||n('en_revision')?`<p class="small muted">${n('por_confirmar')?`${n('por_confirmar')} por marcar asistencia. `:''}${n('en_revision')?`${n('en_revision')} en revisión: tú marcaste "no asistió" y el paciente dice que sí. Saly las revisa antes del cobro.`:''}</p>`:''}
     ${f.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th class="r">Comisión</th></tr></thead><tbody>${f.map(x=>`<tr><td class="num">${esc(fmtCorta(x.fecha))} ${esc(x.hora)}</td><td>${esc(x.paciente)}${x.cubierta?' <span class="tag ok">Membresía</span>':''}${Number(x.descuento)?' <span class="tag">Tarjeta Saly</span>':''}</td><td>${esc(ESTADO_TXT[x.estado]||x.estado)}</td><td class="r num">${Number(x.comision)?money(Number(x.comision).toFixed(2)):Number(x.credito)?'+'+money(Number(x.credito).toFixed(2)):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Sin consultas en este mes.</p>'}`}
   </div>
-  ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${c.consultas} consultas${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span>${c.estado==='a_favor_medico'?trazaFavorHTML(c):''}</div>`).join('')}</div></div>`:''}
+  ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${c.consultas} consultas${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span>${c.estado==='a_favor_medico'&&recorridoOn()?trazaFavorHTML(c):''}</div>`).join('')}</div></div>`:''}
   <details class="card plegable"><summary><span><span class="t">Cómo se calcula</span><span class="small muted" style="display:block">10% + IVA solo por consulta atendida · tus pacientes 0% · cobro el día 10</span></span>${I.chev}</summary><div class="stack" style="gap:10px;margin-top:12px"><ul class="reglas">
     <li><b>Atendida:</b> pagas 10% + IVA del precio del servicio que quedó registrado al reservar, solo por pacientes que te encontraron en la app.</li>
     <li><b>Tus pacientes:</b> si reservan con tu enlace o tu QR, la comisión es 0%.</li>
@@ -5086,7 +5091,7 @@ async function confirmarCita(){
 }
 
 // Solo «input»: «change» llega al perder el foco y repintaría el aviso justo cuando se pulsa «Reintentar».
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#donb-form')) borProgramar()});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#donb-form')) borProgramar(); const f=e.target.closest&&e.target.closest('#eqCorrForm,#casoForm,#aclForm,#espForm'); if(f) f.querySelectorAll('#eqErr,#casoErr:not([hidden]),#aclErr:not([hidden]),#espErr:not([hidden])').forEach(x=>{if(x.id==='eqErr') x.remove(); else x.hidden=true})});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act, v=t.dataset.v;

@@ -126,6 +126,13 @@ await T(()=>{S.tab='citas';S.citasTab='pasadas';render()});await esc(600);
 await T(()=>{const c=S.citas.find(x=>x.id==='c2');openSheet(reservaDeNuevo(c,docById(c.doctorId)))});await esc(500);
 ok(/ya no está disponible/.test(await texto('#sheetRoot .note')),'no avisa que el servicio ya no existe');
 
+// 8b. Sin la actualización 27 en la base (sin la bandera), lo nuevo no se muestra
+await T(()=>{__T.config_plataforma=__T.config_plataforma.filter(x=>x.clave!=='propuestas_cambio');__save()});await p.goto('https://app.test/');await esc(900);
+await T(()=>{S.tab='citas';S.citasTab='proximas';render()});await esc(600);
+ok(!(await p.$('.cita .ce'))&&!(await p.$('[data-act=centroAbrir]')),'sin la migración se muestran botones que fallarían');
+await T(()=>{__T.config_plataforma.push({clave:'propuestas_cambio',valor:true});__save()});await p.goto('https://app.test/');await esc(900);
+await T(()=>{S.tab='citas';render()});await esc(600);
+
 // 9. Teclado: el centro se recorre con Tab y Escape lo cierra
 await T(()=>closeSheet());await esc(300);await T(()=>{S.citasTab='proximas';render(true)});await esc(300);
 await T(()=>{openSheet({type:'centro',id:'c1'});cargarCentro('c1',true)});await esc(700);
