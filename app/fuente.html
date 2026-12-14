@@ -263,6 +263,29 @@ button.hora:hover{border-color:var(--brand);color:var(--brand-ink)}
 .pf-ir::-webkit-scrollbar{display:none}
 .pf-ir button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font-size:var(--fs-small);font-weight:600}
 .pf-ir button:hover{border-color:var(--brand);color:var(--brand-ink)}
+.eq-acts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.eq-dia{display:flex;flex-direction:column;gap:6px}
+.sheet-eq .sheet-foot{display:flex;gap:8px}
+.sheet-eq .sheet-foot .grow{flex:1}
+.ce{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2);font-size:var(--fs-small)}
+.ce p{display:flex;gap:8px;align-items:flex-start;margin:0}
+.ce svg{width:16px;height:16px;flex:none;margin-top:2px}
+.ce-ok svg{color:var(--ok)}
+.ce-pend{display:flex;gap:8px;align-items:flex-start}
+.ce-pend ul{margin:2px 0 0;padding-left:18px}
+.ce-pend svg{color:var(--warn)}
+.ce-acc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.ce-cancel{background:var(--danger-soft)}
+.ce-cancel p{display:block}
+.centro .cc-cab{display:flex;flex-direction:column;gap:2px}
+.cc-doc{font-family:var(--f-ui);font-size:var(--fs-name);font-weight:700}
+.cc-sec{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.cc-sec h3{font-family:var(--f-ui);font-size:1rem;font-weight:700}
+.cc-op{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--ctl-line);border-radius:var(--r-s);background:var(--ctl)}
+.warn-txt{color:var(--warn)}
+.cc-hist ol{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.sheet-centro .sheet-foot{display:flex;gap:8px;flex-wrap:wrap}
+.sheet-centro .sheet-foot .grow{flex:1}
 .sin-oferta{display:flex;flex-direction:column;gap:12px;padding:18px 18px 18px 22px}
 .sin-oferta h3{font-size:1.0625rem;line-height:1.35}
 .sin-oferta .err{color:var(--danger)}
@@ -1981,7 +2004,11 @@ function SupabaseStore(sb,user){
       const {error}=await sb.storage.from('documentos-medicos').upload(`${me}/${tipo}-${Date.now()}.${ext}`,file,{contentType:file.type,upsert:false});if(error) throw error},
     async marcarAsistencia(id,v){chk(await sb.rpc('marcar_asistencia',{p_cita:id,p_valor:v}));await refetch('citasdoc')},
     async confirmarAsistencia(id,v){chk(await sb.rpc('confirmar_asistencia',{p_cita:id,p_valor:v}));await refetch('citas')},
-async pedirAvisoOferta(esp,modo){const l=JSON.parse(lsGet('saly_avisos')||'[]'); let a=l.find(x=>x.estado==='activo'&&x.especialidad===esp&&(x.modalidad||'')===(modo||'')); if(!a){a={id:'av'+Date.now(),especialidad:esp,modalidad:modo,estado:'activo',creado:new Date().toISOString()}; l.push(a); lsSet('saly_avisos',JSON.stringify(l))} return a},
+async centroCita(id){const c=st.citas.find(x=>x.id===id); if(!c) throw new Error('cita_no_encontrada'); const ant=c.anticipoEstado==='pagado'?(c.anticipo||0):0;
+      return {rol:'paciente',local:true,cita:{id:c.id,estado:c.estado,fecha:c.fecha,hora:c.hora,zona:'America/Mexico_City',modalidad:c.modalidad,servicio:c.servicio,precio:c.precio,anticipo:c.anticipo||0,anticipo_estado:c.anticipoEstado||'no_requerido',saldo:Math.max(0,(c.precio||0)-(c.descuento||0)-ant),cancelada_por:c.canceladaPor,cancelada_en:c.canceladaEn,confirmo_asistir:c.confirmoAsistir||null,folio:c.folio,reservada:c.creada},
+        accesibilidad:null,indicaciones_servicio:null,indicaciones_cita:null,propuesta:null,seguimiento:null,casos:[],historial:[]}},
+    async confirmarAsistire(id){const c=st.citas.find(x=>x.id===id); if(c&&!c.confirmoAsistir){c.confirmoAsistir=new Date().toISOString(); emit('citas')} return {estado:'confirmada'}},
+    async pedirAvisoOferta(esp,modo){const l=JSON.parse(lsGet('saly_avisos')||'[]'); let a=l.find(x=>x.estado==='activo'&&x.especialidad===esp&&(x.modalidad||'')===(modo||'')); if(!a){a={id:'av'+Date.now(),especialidad:esp,modalidad:modo,estado:'activo',creado:new Date().toISOString()}; l.push(a); lsSet('saly_avisos',JSON.stringify(l))} return a},
     async misAvisosOferta(){return JSON.parse(lsGet('saly_avisos')||'[]').filter(x=>x.estado!=='cancelado')},
     async cancelarAvisoOferta(id){const l=JSON.parse(lsGet('saly_avisos')||'[]'); l.forEach(x=>{if(x.id===id)x.estado='cancelado'}); lsSet('saly_avisos',JSON.stringify(l))},
         async cancelarPorMedico(id){chk(await sb.rpc('cancelar_por_medico',{p_cita:id}));await refetch('citasdoc');await refetch('ocupados')},
@@ -2023,6 +2050,28 @@ async pedirAvisoOferta(esp,modo){const l=JSON.parse(lsGet('saly_avisos')||'[]');
     async pedirAvisoOferta(esp,modo){return this.rpc27('pedir_aviso_oferta',{p_especialidad:esp,p_modalidad:modo,p_consentimiento:true})},
     async misAvisosOferta(){return (await this.rpc27('mis_avisos_oferta'))||[]},
     async cancelarAvisoOferta(id){return this.rpc27('cancelar_aviso_oferta',{p_id:id})},
+    async centroCita(id){return this.rpc27('centro_cita',{p_cita:id})},
+    async confirmarAsistire(id){const r=await this.rpc27('confirmar_que_asistire',{p_cita:id}); await refetch('citas'); return r},
+    async responderPropuesta(id,decision,opcion,idem){const r=await this.rpc27('responder_propuesta',{p_propuesta:id,p_decision:decision,p_opcion:opcion,p_idem:idem}); await Promise.all([refetch('citas'),refetch('ocupados')]); return r},
+    async abrirCaso(cita,tipo,mensaje,cobro){return this.rpc27('abrir_caso',{p_cita:cita||null,p_tipo:tipo,p_mensaje:mensaje,p_cobro:cobro||null})},
+    async misCasos(){return (await this.rpc27('mis_casos'))||[]},
+    async proponerCambio(cita,opciones,mensaje){return this.rpc27('proponer_cambio',{p_cita:cita,p_opciones:opciones,p_mensaje:mensaje||null})},
+    async retirarPropuesta(id){return this.rpc27('retirar_propuesta',{p_propuesta:id})},
+    async guardarIndicacionesServicio(doc,serv,prep,docs){return this.rpc27('guardar_indicaciones_servicio',{p_doctor:doc,p_servicio:serv,p_preparacion:prep,p_documentos:docs})},
+    async indicacionesDe(doc){return (await this.rpc27('indicaciones_de',{p_doctor:doc}))||[]},
+    async guardarIndicacionesCita(cita,texto,video){const r=await this.rpc27('guardar_indicaciones_cita',{p_cita:cita,p_texto:texto,p_video:video}); await refetch('citasdoc'); return r},
+    async indicarSeguimiento(cita,o){return this.rpc27('indicar_seguimiento',{p_cita:cita,p_requiere:o.requiere,p_periodo:o.periodo||null,p_fecha:o.fecha||null,p_servicio:o.servicio||null,p_indicaciones:o.indicaciones||null})},
+    async responderSeguimiento(id,dec){return this.rpc27('responder_seguimiento',{p_id:id,p_decision:dec})},
+    async seguimientosDe(doc){return (await this.rpc27('seguimientos_de',{p_doctor:doc}))||[]},
+    async guardarBorrador(datos,version){return this.rpc27('guardar_borrador_alta',{p_datos:datos,p_version:version})},
+    async miBorrador(){return this.rpc27('mi_borrador_alta')},
+    async corregirAsistencia(cita,valor,motivo){const r=await this.rpc27('corregir_asistencia',{p_cita:cita,p_valor:valor,p_motivo:motivo,p_confirmo:true}); await refetch('citasdoc'); return r},
+    async enlaceVer(t){return this.rpc27('enlace_ver',{p_token:t})},
+    async enlaceUsar(t,a){return this.rpc27('enlace_usar',{p_token:t,p_accion:a})},
+    async inscribirEspera(o){return this.rpc27('inscribir_espera',{p_doctor:o.doctor,p_servicio:o.servicio,p_modalidad:o.modalidad,p_desde:o.desde,p_hasta:o.hasta,p_franjas:o.franjas,p_consentimiento:true})},
+    async miEsperaCitas(){return (await this.rpc27('mi_espera_citas'))||[]},
+    async salirEspera(id){return this.rpc27('salir_espera',{p_id:id})},
+    async aceptarOfertaEspera(id,paciente,idem){const r=await this.rpc27('aceptar_oferta_espera',{p_oferta:id,p_paciente:paciente,p_idem:idem}); await Promise.all([refetch('citas'),refetch('ocupados')]); return r},
     async addCita(){throw {message:'usa_reservar'}},
     async updateCita(){throw {message:'usa_reservar'}},
     // Bloqueos del médico
@@ -2951,6 +3000,7 @@ function citaCard(c){
   return `<article class="card elev cita">
     <div class="cita-when"><div class="cal"><span>${MESES[dt.getMonth()]}</span><b class="num">${dt.getDate()}</b></div>
       <div style="min-width:0;flex:1"><h3>${esc(d.nombre)}</h3><p class="small muted">${esc(d.esp)}</p><p class="small"><b class="num">${esc(DIAS[dt.getDay()])} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><span class="tag ${cls}" style="margin-top:6px">${lbl}</span></div></div>
+    ${citaEstadoHTML(c)}
     <dl class="kv small">
       ${c.servicio?`<dt>Servicio</dt><dd>${esc(c.servicio)}</dd>`:''}<dt>Paciente</dt><dd>${esc(c.paciente)}</dd>
       ${futura?(()=>{const lg=c.modalidad==='Videoconsulta'?'':lugarCita(c,d), sx=c.modalidad==='Videoconsulta'?null:sedeEn(d,c.fecha,c.hora);
@@ -2966,10 +3016,109 @@ function citaCard(c){
       ${S.store.modo!=='supabase'?`<button class="link small" data-act="simular" data-v="${c.id}" style="align-self:flex-start">Demo: marcar como atendida</button>`:''}`:
     (S.store.modo==='supabase'&&c.estado==='confirmada'&&!c.asistenciaPaciente&&citaTime(c)<=Date.now()&&Date.now()-citaTime(c)<7*864e5)?`<div class="card" style="background:var(--surface-2);border:0"><p class="small"><b>¿Asististe a esta consulta?</b> Nos ayuda a mantener la calidad del directorio.</p><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|asistio">Sí asistí</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|no_asistio">No asistí</button></div></div>`:
     (()=>{const otra=docById(c.doctorId)&&!d.oculto&&!demoBloq(d);
-      const bts=(puedeOpinar?`<button class="btn btn-soft btn-sm" data-act="opinar" data-v="${c.id}">${I.star} Calificar</button>`:'')+(otra?`<button class="btn btn-ghost btn-sm" data-act="doctor" data-v="${esc(d.id)}">${I.cal} Agendar de nuevo</button>`:'');
+      const bts=(puedeOpinar?`<button class="btn btn-soft btn-sm" data-act="opinar" data-v="${c.id}">${I.star} Calificar</button>`:'')+(otra?`<button class="btn btn-ghost btn-sm" data-act="otraVez" data-v="${c.id}">${I.cal} Agendar de nuevo</button>`:'');
       return (yaOpino?'<span class="small muted">Gracias, tu opinión ya está publicada.</span>':'')+(bts?`<div class="cita-acc">${bts}</div>`:'')})()}
   </article>`;
 }
+
+/* ===== Volver a reservar con contexto =====
+   Conserva profesional, servicio, modalidad y paciente si siguen vigentes. Revalida el precio actual y lo explica.
+   Si el servicio ya no existe no se sustituye en silencio: se pide elegir. No copia motivo ni indicaciones antiguas. */
+function reservaDeNuevo(c,d,esSeguimiento){
+  const avisos=[]; const sx=S.centro[c.id]&&S.centro[c.id].d&&S.centro[c.id].d.seguimiento;
+  const idServ=esSeguimiento&&sx&&sx.servicio_id?sx.servicio_id:c.servicioId;
+  let sv=esSeguimiento&&sx&&sx.servicio_id?d.servicios.find(x=>x.id===sx.servicio_id):(d.servicios.find(x=>idServ&&x.id===idServ&&x.n===c.servicio)||d.servicios.find(x=>x.n===c.servicio));
+  if(!sv){avisos.push(`El servicio «${esc(c.servicio||'anterior')}» ya no está disponible con ${esc(d.nombre)}. Elige uno de los servicios actuales.`); sv=null}
+  else if(Number(sv.p)!==Number(c.precio)&&!c.cubierta) avisos.push(`El precio de ${esc(sv.n)} cambió: antes ${esc(money(c.precio))}, ahora ${esc(money(sv.p))}.`);
+  let modo=c.modalidad; if(!d.modos.includes(modo)){avisos.push(`${esc(d.nombre)} ya no ofrece ${modo==='Videoconsulta'?'consulta en línea':'consulta en consultorio'}; elige otra modalidad.`); modo=d.modos[0]}
+  const pacOk=c.paciente===S.perfil.nombre||((S.perfil.miembros||[]).some(m=>m.nombre===c.paciente));
+  const x=proxima(d);
+  return {type:'doctor',id:d.id,serv:sv?sv.id:servPrincipal(d).id,servElegir:!sv,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo,paciente:pacOk?c.paciente:S.perfil.nombre,metodo:'consultorio',
+    aviso:(esSeguimiento?'Reservas el seguimiento que indicó tu profesional. ':'')+(avisos.length?avisos.join(' '):'Conservamos el profesional, el servicio y la modalidad de tu cita anterior. Revisa el horario.')}
+}
+/* ===== Centro de cita: qué está confirmado, qué está pendiente y cuál es la próxima acción ===== */
+S.centro=S.centro||{};
+function cargarCentro(id,forzar){const x=S.centro[id]; if(!ST||!ST.centroCita||(!forzar&&x&&(x.cargando||Date.now()-x.t<60000))) return;
+  S.centro[id]={...(x||{}),cargando:true,t:Date.now()};
+  ST.centroCita(id).then(d=>{S.centro[id]={d,t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet(); if(S.tab==='citas') render(true)})
+    .catch(err=>{S.centro[id]={err:msgErr(err),t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet()})}
+const zonaTxt=z=>!z||z==='America/Mexico_City'?'hora del centro de México':z;
+function propPendiente(c){const x=S.centro[c.id]; const p=x&&x.d&&x.d.propuesta; return p&&p.estado==='pendiente'&&new Date(p.vence)>new Date()?p:null}
+function citaEstadoHTML(c){
+  const futura=c.estado==='confirmada'&&citaTime(c)>Date.now(), conf=[], pend=[]; let accion='';
+  if(c.estado==='cancelada'){
+    const quien=c.canceladaPor==='medico'?'el profesional':c.canceladaPor==='sistema'?'Saly (faltó el anticipo)':'ti';
+    const cuando=c.canceladaEn?new Date(c.canceladaEn).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    const din=c.anticipoEstado==='reembolso_pendiente'?`Devolución de ${money(c.anticipo)} solicitada; aún no está hecha.`:c.anticipoEstado==='reembolsado'?`Anticipo de ${money(c.anticipo)} devuelto.`:c.anticipoEstado==='pagado'?`Anticipo de ${money(c.anticipo)} sin devolución (se canceló con menos de 24 h).`:'No hubo cobros por esta cita.';
+    return `<div class="ce ce-cancel"><p><b>Cancelada por ${quien}</b>${cuando?` · ${esc(cuando)}`:''}</p><p class="small">${din}</p></div>`;
+  }
+  const p=propPendiente(c);
+  if(p){pend.push(`Tu profesional propone otro horario (responde antes del ${esc(fmtLimite(new Date(p.vence).getTime()))}). Tu cita actual sigue vigente.`); accion=`<button class="btn btn-primary btn-sm" data-act="centroAbrir" data-v="${c.id}">Ver propuesta de cambio</button>`}
+  if(futura){conf.push(`Horario reservado · ${c.cubierta?'incluida en tu membresía':money(c.precio-(Number(c.descuento)||0))}`);
+    if(c.confirmoAsistir) conf.push('Confirmaste que irás');
+    if(c.anticipoEstado==='pendiente'){pend.push('Pagar el anticipo para conservar el horario'); accion=accion||''}
+    else if(!c.cubierta){const a=c.anticipoEstado==='pagado'?Number(c.anticipo)||0:0; pend.push(`Pago de ${money(Math.max(0,c.precio-(Number(c.descuento)||0)-a))} ${c.modalidad==='Videoconsulta'?'directo al profesional':'en el consultorio'}`)}
+    if(c.modalidad==='Videoconsulta'&&!c.videoUrl) pend.push('Enlace de la videollamada (lo comparte el profesional)');
+    if(!c.confirmoAsistir&&citaTime(c)-Date.now()<72*36e5&&!p){accion=accion||`<button class="btn btn-soft btn-sm" data-act="asistire" data-v="${c.id}">${I.check} Confirmar que iré</button>`}
+    accion=accion||`<button class="btn btn-ghost btn-sm" data-act="centroAbrir" data-v="${c.id}">Preparación y detalles</button>`;
+  }
+  if(!conf.length&&!pend.length) return '';
+  return `<div class="ce">${conf.length?`<p class="ce-ok">${I.check}<span><b>Confirmado:</b> ${conf.map(esc).join(' · ')}</span></p>`:''}${pend.length?`<div class="ce-pend">${I.info}<div><b>Pendiente:</b>${pend.length>1?`<ul>${pend.map(x=>`<li>${x}</li>`).join('')}</ul>`:` ${pend[0]}`}</div></div>`:''}${accion?`<div class="ce-acc"><span class="small muted">Próxima acción</span>${accion}</div>`:''}</div>`;
+}
+function sheetCentro(){
+  const s=S.sheet, c=S.citas.find(x=>x.id===s.id), x=S.centro[s.id]; if(!c) return sheetFrame('Tu cita','<p class="muted">No encontramos esta cita.</p>','');
+  const d=docById(c.doctorId)||{nombre:'Profesional',esp:''};
+  if(!x||(!x.d&&!x.err)) {cargarCentro(c.id); return sheetFrame('Tu cita','<div class="card empty" role="status"><p class="muted">Cargando los detalles…</p></div>','')}
+  if(x.err) return sheetFrame('Tu cita',`<div class="note" role="alert">${I.info}<span>${esc(x.err)}</span></div><button class="btn btn-ghost btn-sm" data-act="centroRecargar" data-v="${c.id}">Reintentar</button>`,'');
+  const D=x.d, k=D.cita, dt=parseYmd(k.fecha), futura=k.estado==='confirmada'&&citaTime(k)>Date.now();
+  const p=D.propuesta&&D.propuesta.estado==='pendiente'&&new Date(D.propuesta.vence)>new Date()?D.propuesta:null;
+  const lugar=k.modalidad==='Videoconsulta'?'En línea':(k.lugar||lugarCita(c,d)||'');
+  const sec=(t,b)=>`<section class="cc-sec"><h3>${t}</h3>${b}</section>`;
+  const autor=(a,f)=>`<p class="small muted">Indicación de ${esc(a||'tu profesional')}${f?` · ${new Date(f).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}`:''}</p>`;
+  let body=`<div class="cc-cab"><p class="small muted">${esc(d.esp)}</p><h3 class="cc-doc">${esc(d.nombre)}</h3>
+    <p><b>${esc(cap(DIAS[dt.getDay()]))} ${dt.getDate()} de ${esc(MESES_L[dt.getMonth()])}, <span class="num">${esc(k.hora)}</span></b> <span class="small muted">(${esc(zonaTxt(k.zona))})</span></p>
+    <p class="small">${esc(k.servicio||'Consulta')} · ${esc(lugar)}</p></div>`;
+  body+=citaEstadoHTML(c);
+  if(p) body+=sec('Propuesta de cambio',`<p class="small">${esc(p.quien||'Tu profesional')} propone estos horarios${p.mensaje?`: «${esc(p.mensaje)}»`:''}. <b>Tu cita actual sigue vigente</b> hasta que respondas. Responde antes del ${esc(fmtLimite(new Date(p.vence).getTime()))}.</p>
+    <div class="stack" style="gap:8px">${p.opciones.map((o,i)=>{const f=parseYmd(o.fecha), cambiaModo=o.modalidad&&o.modalidad!==k.modalidad;
+      return `<div class="cc-op"><span><b>${esc(cap(DIAS[f.getDay()]))} ${f.getDate()} ${esc(MESES[f.getMonth()])}, <span class="num">${esc(o.hora)}</span></b>${cambiaModo?`<br><span class="small warn-txt">Cambia a ${o.modalidad==='Videoconsulta'?'en línea':'en consultorio'}</span>`:''}<br><span class="small muted">Mismo servicio y precio: ${esc(money(k.precio))}</span></span>
+      <button class="btn btn-primary btn-sm" data-act="propAceptar" data-v="${p.id}|${i}">Aceptar</button></div>`}).join('')}</div>
+    ${s.propErr?`<div class="note" role="alert">${I.info}<span>${esc(s.propErr)}</span></div>`:''}
+    <div class="row wrap" style="gap:8px"><button class="btn btn-ghost btn-sm" data-act="propRechazar" data-v="${p.id}">No me funciona ninguno</button><button class="btn btn-ghost btn-sm" data-act="reprogramar" data-v="${c.id}">Ver otros horarios</button></div>`);
+  else if(D.propuesta&&['vencida','retirada','rechazada'].includes(D.propuesta.estado)&&futura) body+=`<p class="small muted">La propuesta de cambio ${D.propuesta.estado==='vencida'?'venció':D.propuesta.estado==='rechazada'?'fue rechazada':'fue retirada'}; tu cita sigue en el horario de arriba.</p>`;
+  body+=sec('Pago',`<dl class="kv small"><dt>Importe</dt><dd class="num">${k.cubierta?'Incluida en tu membresía':esc(money(k.precio-(k.descuento||0)))}</dd>${k.anticipo?`<dt>Anticipo</dt><dd class="num">${esc(money(k.anticipo))} · ${esc({pagado:'pagado',pendiente:'por pagar',reembolso_pendiente:'devolución solicitada',reembolsado:'devuelto',vencido:'no se pagó',no_requerido:'no aplica'}[k.anticipo_estado]||k.anticipo_estado)}</dd>`:''}<dt>Saldo</dt><dd class="num">${k.estado==='cancelada'?'Nada por pagar (cita cancelada)':esc(money(k.saldo))+(k.saldo?` ${k.modalidad==='Videoconsulta'?'directo al profesional':'en el consultorio'}`:'')}</dd><dt>Folio</dt><dd class="num">${esc(k.folio||'')}</dd></dl>`);
+  if(futura){
+    const prep=[];
+    if(k.modalidad==='Videoconsulta') prep.push(k.video_url?`<p><a class="btn btn-soft btn-sm" href="${esc(k.video_url)}" target="_blank" rel="noopener noreferrer">${I.video} Entrar a la videollamada</a></p><p class="small muted">Enlace compartido por tu profesional. Entra unos minutos antes.</p>`:`<p class="small">Tu profesional aún no comparte el enlace de la videollamada. Lo verás aquí en cuanto lo agregue; si falta poco para tu cita y no aparece, usa «Necesito ayuda».</p>`);
+    else if(lugar) prep.push(`<p class="small"><b>Dirección:</b> ${esc(lugar)}</p>`);
+    if(D.accesibilidad) prep.push(`<p class="small"><b>Accesibilidad:</b> ${esc(D.accesibilidad)}</p>`);
+    if(D.indicaciones_servicio&&D.indicaciones_servicio.preparacion) prep.push(`<p class="small"><b>Preparación:</b> ${esc(D.indicaciones_servicio.preparacion)}</p>`);
+    if(D.indicaciones_servicio&&D.indicaciones_servicio.documentos) prep.push(`<p class="small"><b>Lleva:</b> ${esc(D.indicaciones_servicio.documentos)}</p>`);
+    if(D.indicaciones_servicio&&(D.indicaciones_servicio.preparacion||D.indicaciones_servicio.documentos)) prep.push(autor(D.indicaciones_servicio.autor,D.indicaciones_servicio.actualizado));
+    if(D.indicaciones_cita) prep.push(`<p class="small"><b>Para esta cita:</b> ${esc(D.indicaciones_cita.texto)}</p>`+autor(D.indicaciones_cita.autor||D.indicaciones_cita.actualizado_por,D.indicaciones_cita.actualizado));
+    if(!D.indicaciones_servicio&&!D.indicaciones_cita) prep.push('<p class="small muted">Tu profesional no ha agregado indicaciones de preparación. Lleva una identificación.</p>');
+    body+=sec('Antes de tu consulta',prep.join(''));
+  }
+  const seg=D.seguimiento;
+  if(seg&&seg.requiere) body+=sec('Seguimiento indicado',`<p class="small">${esc(seg.creado_por||'Tu profesional')} indicó una revisión${seg.periodo?` ${esc(seg.periodo)}`:''}${seg.fecha_sugerida?` (sugerida para el ${esc(fmtLarga(seg.fecha_sugerida))})`:''}.</p>${seg.indicaciones?`<p class="small">${esc(seg.indicaciones)}</p>`:''}
+    <p class="small muted">Estado: ${esc({indicado:'por decidir',aceptado:'aceptado, por reservar',descartado:'descartado',reservado:'ya reservaste',cerrado:'cerrado'}[seg.estado]||seg.estado)}</p>
+    ${['indicado','aceptado'].includes(seg.estado)?`<div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="segReservar" data-v="${c.id}">Reservar seguimiento</button>${seg.estado==='indicado'?`<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|aceptado">Lo reservo después</button>`:''}<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|descartado">Descartar</button></div>`:''}`);
+  else if(seg&&!seg.requiere) body+=`<p class="small muted">Tu profesional indicó que no requieres seguimiento.</p>`;
+  if(k.estado==='cancelada') body+=sec('¿Y ahora?',`<div class="row wrap" style="gap:8px">${docById(c.doctorId)&&!demoBloq(d)?`<button class="btn btn-primary btn-sm" data-act="otraVez" data-v="${c.id}">Buscar otro horario con ${esc(d.nombre)}</button>`:''}<button class="btn btn-ghost btn-sm" data-act="esp" data-v="${esc(d.esp)}">Ver otros profesionales de ${esc(d.esp)}</button></div>`);
+  const casos=D.casos||[];
+  body+=sec('¿Algo salió mal?',casos.length?casos.map(k2=>`<p class="small"><b>Caso ${esc({reembolso:'de devolución',cancelacion:'de cancelación',cobro:'de cobro',asistencia:'de asistencia',transferencia:'de transferencia',otro:''}[k2.tipo]||'')}</b> · ${esc({abierto:'recibido',en_revision:'en revisión',resuelto:'resuelto'}[k2.estado]||k2.estado)}${k2.respuesta?`<br>${esc(k2.respuesta)}`:''}</p>`).join('')
+    :(s.caso?`<form id="casoForm" class="stack" style="gap:8px" novalidate><label class="field"><span class="small">Tipo</span><select class="input" id="caso-tipo">${(k.estado==='cancelada'&&k.anticipo?[['reembolso','Devolución de mi anticipo']]:[]).concat([['cancelacion','Cancelación o cambio'],['cobro','Cobro o pago'],['otro','Otra cosa']]).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>
+      <label class="field"><span class="small">¿Qué pasó? (no incluyas síntomas ni diagnósticos)</span><textarea class="input" id="caso-msg" maxlength="600" required></textarea></label><p class="small err" id="casoErr" role="alert" hidden></p>
+      <button class="btn btn-primary btn-sm" type="submit" style="align-self:flex-start">Enviar a Saly</button></form>`
+     :`<button class="btn btn-ghost btn-sm" data-act="casoNuevo">Necesito ayuda con esta cita</button>`));
+  const H=D.historial||[];
+  if(H.length) body+=`<details class="cc-hist"><summary class="small">Historial de la cita (${H.length})</summary><ol class="small">${H.map(h=>`<li><span class="num muted">${new Date(h.creado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span> ${esc(EVENTO_TXT[h.evento]||h.evento)}</li>`).join('')}</ol></details>`;
+  const foot=futura&&!p?`<button class="btn btn-ghost" data-act="reprogramar" data-v="${c.id}">Cambiar</button><button class="btn btn-ghost" data-act="cancelar" data-v="${c.id}">Cancelar</button>${!k.confirmo_asistir?`<button class="btn btn-primary grow" data-act="asistire" data-v="${c.id}">Confirmar que iré</button>`:''}`:'';
+  return sheetFrame('Tu cita',`<div class="stack centro" style="gap:16px">${body}</div>`,foot,null,'sheet-centro');
+}
+const EVENTO_TXT={reservada:'Reservaste la cita',horario_cambiado:'Cambió el horario',cancelada:'Cita cancelada',asistencia_medico:'El profesional registró la asistencia',asistencia_paciente:'Registraste tu asistencia',anticipo:'Cambió el estado del anticipo',
+  cambio_propuesto:'Tu profesional propuso otro horario',propuesta_aceptada:'Aceptaste el nuevo horario',propuesta_rechazada:'Rechazaste la propuesta',propuesta_vencida:'La propuesta venció',
+  confirmo_asistir:'Confirmaste que irás',caso_abierto:'Pediste ayuda a Saly',seguimiento_indicado:'Tu profesional indicó seguimiento',asistencia_corregida:'El profesional corrigió la asistencia',correccion_solicitada:'Se pidió corregir la asistencia'};
 function viewCitas(){
   if(lealtadOn()) setTimeout(()=>cargarLealtad(),0);
   if(esInvitado()) return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Aquí verás tus próximas citas y tu historial.</p></section>
@@ -2977,6 +3126,7 @@ function viewCitas(){
     <div class="row" style="gap:8px;justify-content:center"><button class="btn btn-primary btn-sm" data-act="entrar">Entrar</button><button class="btn btn-ghost btn-sm" data-act="tab" data-v="descubrir">Buscar médico</button></div></div>`;
   const list=S.citasTab==='proximas'?citasProximas():citasHistorial();
   if(ST&&ST.mediosDe&&S.citasTab==='proximas') setTimeout(()=>list.forEach(c=>{const dd=docById(c.doctorId); if(dd&&dd.db) cargarMedios(c.doctorId)}),0);
+  if(S.store&&S.store.modo==='supabase') setTimeout(()=>list.slice(0,6).forEach(c=>cargarCentro(c.id)),0);
   return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Consulta, reprograma o cancela tus reservas.</p></section>
   ${calificarAvisoHTML()}
   <div class="seg" role="group"><button data-act="citastab" data-v="proximas" aria-pressed="${S.citasTab==='proximas'}">Próximas</button><button data-act="citastab" data-v="historial" aria-pressed="${S.citasTab==='historial'}">Historial</button></div>
@@ -3401,6 +3551,7 @@ function docFormHTML(d,nuevo){
       <div class="field"><label for="d-cons">Consultorio</label><input class="input" id="d-cons" value="${esc(d.consultorio||'')}" placeholder="Ej. Consultorio 504, Torre B, piso 5"></div>
       <div class="field"><label for="d-zona">Colonia</label><input class="input" id="d-zona" value="${esc(d.zona||'')}" placeholder="Roma Norte"></div>
       <div class="field"><label for="d-dir">Dirección completa</label><input class="input" id="d-dir" value="${esc(d.direccion||'')}" placeholder="Calle, número, colonia, ciudad"></div>
+      <div class="field"><label for="d-acc">Accesibilidad del consultorio <span class="muted">(opcional)</span></label><input class="input" id="d-acc" maxlength="300" value="${esc(d.accesibilidad||'')}" placeholder="Ej. Elevador, rampa, estacionamiento"><p class="small muted">Lo ve el paciente en su cita, junto a la dirección.</p></div>
       <div class="field"><span class="label">Modalidades</span><div class="row wrap" style="gap:8px">${['Presencial','Videoconsulta'].map(m=>`<label class="opt" style="flex:1;min-width:180px;align-items:center"><input type="checkbox" name="d-modo" value="${m}" ${(d.modos||['Presencial']).includes(m)?'checked':''}><b>${m==='Presencial'?'En consultorio':'Videoconsulta'}</b></label>`).join('')}</div></div>
       <div class="field"><span class="label">Aseguradoras que aceptas</span><div class="row wrap" style="gap:6px">${SEGUROS.map(x=>`<label class="chip-check"><input type="checkbox" name="d-seg" value="${esc(x)}" ${(d.seguros||[]).includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>
     </div>
@@ -3420,6 +3571,7 @@ function docFormHTML(d,nuevo){
     <div class="card elev stack"${et(4)}><div class="section-head"><h3>Servicios y precios</h3>${nuevo?'':'<button type="button" class="link small" data-act="servAdd">+ Agregar servicio</button>'}</div>
       <div class="stack" id="servEd" style="gap:10px">${(d.servicios&&d.servicios.length?d.servicios:[{id:'s0',n:'',p:'',min:30,mem:true}]).map((x,i)=>servRow(x,i)).join('')}</div>
       <p class="small muted">"Acepta membresía": el paciente con membresía no te paga en consultorio y Saly te acredita el 90% del precio.</p>
+      ${!nuevo&&d.id&&ST&&ST.guardarIndicacionesServicio?`<button type="button" class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="indServ">Indicaciones de preparación por servicio</button>`:''}
     </div>
     ${nuevo?`<label class="opt" data-etapa="4"><input type="checkbox" id="d-terms"><span class="small">Acepto los <button type="button" class="link" data-act="terminosMed">términos para médicos</button>: sin mensualidad, comisión del 10% + IVA solo por consulta atendida que llega por la app (0% con tu propio enlace), cobrada mensualmente a la tarjeta que registre.</span></label>`:''}
     <p class="err" id="d-err" hidden></p>
@@ -3437,7 +3589,7 @@ function sedeRow(x,i,dur){const k=x.id||('n'+Date.now().toString(36)+i); const h
     <div class="field"><span class="label">Días en este consultorio</span><div class="row wrap" style="gap:6px">${[1,2,3,4,5,6,0].map(n=>`<label class="chip-check"><input type="checkbox" name="sd-dia-${esc(k)}" value="${n}" ${(x.dias||[]).map(Number).includes(n)?'checked':''}><span style="text-transform:capitalize">${DIAS[n]}</span></label>`).join('')}</div></div>
     <div class="row wrap" style="gap:10px"><div class="field" style="flex:1;min-width:100px"><label>Desde</label><input class="input" name="sd-ini" type="time" value="${ini}" step="900"></div><div class="field" style="flex:1;min-width:100px"><label>Hasta</label><input class="input" name="sd-fin" type="time" value="${fin}" step="900"></div></div>
   </div>`}
-function servRow(x,i){return `<div class="serv-ed" data-i="${i}"><input class="input" name="sv-n" placeholder="${i===0?'Primera consulta':'Ej. Consulta de seguimiento'}" value="${esc(x.n||'')}" aria-label="Nombre del servicio">
+function servRow(x,i){return `<div class="serv-ed" data-i="${i}" data-id="${esc(x.id||'')}"><input class="input" name="sv-n" placeholder="${i===0?'Primera consulta':'Ej. Consulta de seguimiento'}" value="${esc(x.n||'')}" aria-label="Nombre del servicio">
   <div class="row" style="gap:8px"><div class="ebf-precio" style="flex:1;min-width:0"><input class="input" name="sv-p" inputmode="numeric" placeholder="Precio" value="${esc(x.p||'')}" aria-label="Precio en pesos"></div>
   <select class="input" name="sv-min" aria-label="Duración" style="flex:1">${[15,20,30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===(x.min||30)?'selected':''}>${m} min</option>`).join('')}</select>
   ${i>0?`<button type="button" class="icon-btn" data-act="servDel" data-v="${i}" aria-label="Quitar servicio">${I.trash}</button>`:''}</div>
@@ -3466,7 +3618,9 @@ function leerDocForm(nuevo){
     const ra={n:num,dias:sd.dias,a:minutos(q('sd-ini')||'16:00'),b:minutos(q('sd-fin')||'19:00')};
     for(const o of rangos){const dc=o.dias.filter(x=>ra.dias.includes(x)); if(dc.length&&ra.a<o.b&&o.a<ra.b) return err(`El consultorio ${num} se cruza con el ${o.n} los ${DIAS[dc[0]]}. Cada horario debe estar en un solo consultorio.`)}
     rangos.push(ra); sedes.push(sd)}
-  const servicios=[...document.querySelectorAll('.serv-ed')].map((r,i)=>({id:'s'+i,n:r.querySelector('[name=sv-n]').value.trim(),p:Number(r.querySelector('[name=sv-p]').value.replace(/\D/g,'')),min:Number(r.querySelector('[name=sv-min]').value),mem:r.querySelector('[name=sv-mem]').checked})).filter(x=>x.n||x.p);
+  // Cada servicio conserva su identificador al editar, quitar o reordenar: las citas, las indicaciones y los seguimientos lo usan.
+  const svFilas=[...document.querySelectorAll('.serv-ed')], usados=new Set(svFilas.map(r=>r.dataset.id).filter(Boolean)); let sig=0; const nuevoId=()=>{while(usados.has('s'+sig)) sig++; usados.add('s'+sig); return 's'+sig};
+  const servicios=svFilas.map((r,i)=>({id:r.dataset.id||nuevoId(),n:r.querySelector('[name=sv-n]').value.trim(),p:Number(r.querySelector('[name=sv-p]').value.replace(/\D/g,'')),min:Number(r.querySelector('[name=sv-min]').value),mem:r.querySelector('[name=sv-mem]').checked})).filter(x=>x.n||x.p);
   if(!servicios.length||servicios.some(x=>x.n.length<3||!(x.p>=100&&x.p<=50000))) return err('Cada servicio necesita nombre y un precio entre $100 y $50,000.');
   if(nuevo&&!$('#d-terms').checked) return err('Para continuar, acepta los términos para médicos.');
   const ex=Number(v('d-exp'));
@@ -3474,7 +3628,8 @@ function leerDocForm(nuevo){
   const redes={}; for(const [k,l,dom] of REDES){const r=normRed(v('d-red-'+k),dom); if(r===null) return err(`Revisa tu ${l}: escribe tu usuario (por ejemplo @dra.ana) o el enlace completo.`); if(r) redes[k]=r}
   return {hospital:v('d-hosp').slice(0,120)||null,consultorio:v('d-cons').slice(0,120),web:web||null,redes,nombre,cedula:ced,especialidad:v('d-esp'),universidad:v('d-uni')||null,experiencia:Number.isFinite(ex)&&v('d-exp')!==''?ex:null,telefono:tel||null,zona:v('d-zona'),direccion:v('d-dir'),
     modos,seguros:[...document.querySelectorAll('input[name="d-seg"]:checked')].map(i=>i.value),dias,horas,sedes,bio:v('d-bio')||null,servicios,
-    padecimientos:v('d-pad').split(',').map(x=>x.trim()).filter(Boolean).slice(0,15)};
+    padecimientos:v('d-pad').split(',').map(x=>x.trim()).filter(Boolean).slice(0,15),
+    ...($('#d-acc')?{accesibilidad:v('d-acc').slice(0,300)||null}:{})};
 }
 function viewDocOnboarding(){
   return `<section id="donb" class="stack" style="gap:18px">
@@ -4024,7 +4179,79 @@ function citaDocItem(c,opt){opt=opt||{}; const [k,lbl]=estadoCom(c); const g=S.d
       ${k==='por_confirmar'?(g&&g.est==='busy'?`<p class="save" role="status">Guardando…</p>`:`<div class="acts"><button class="btn btn-primary btn-sm" data-act="docAsis" data-v="${c.id}|asistio">${I.check} Asistió</button><button class="btn btn-ghost btn-sm" data-act="docAsis" data-v="${c.id}|no_asistio">No asistió</button></div>`):''}
       ${g&&g.est==='err'?`<div class="msg err" role="alert"><b>No se guardó la asistencia.</b><span>Revisa tu conexión. La cita sigue pendiente de marcar.</span><button class="btn btn-sm btn-ghost" data-act="docAsis" data-v="${c.id}|${g.v}">Reintentar</button></div>`:''}
       ${k==='pendiente'&&opt.cancelable?(S.docCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> Avisaremos al paciente y el horario quedará libre. Las cancelaciones frecuentes afectan tu calificación.</p><div class="row"><button class="btn btn-danger btn-sm" data-act="docCancelSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="docCancelNo">No</button></div></div>`:`<button class="link small tl-cancel" data-act="docCancel" data-v="${c.id}">Cancelar cita</button>`):''}
+    ${accionesEquipoHTML(c,k)}
     </div></article></li>`}
+
+/* ===== Acciones del equipo sobre una cita (médico o asistente con permiso de agenda) ===== */
+function docDeCita(c){const a=(typeof agendaActual==='function'&&S.recep)?agendaActual():null;
+  return (S.miDoc&&S.miDoc.id===c.doctorId)?mapDoc(S.miDoc):a&&a.doctor_id===c.doctorId?docAgenda(a):docById(c.doctorId)}
+function accionesEquipoHTML(c,k){if(!ST||!ST.proponerCambio) return '';
+  const fut=c.estado==='confirmada'&&inicioCita(c)>Date.now(), b=[];
+  if(fut&&c.origen!=='consultorio') b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|proponer">Proponer otro horario</button>`);
+  if(fut) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|indicar">${c.modalidad==='Videoconsulta'?'Indicaciones y enlace de video':'Indicaciones para esta cita'}</button>`);
+  if((k==='cobrable'||k==='no_asistio')&&c.asistenciaMedico) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|corregir">Corregir asistencia</button>`);
+  if(c.asistenciaMedico==='asistio'&&c.estado==='confirmada') b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|seguir">Indicar seguimiento</button>`);
+  return b.length?`<div class="eq-acts">${b.join('')}</div>`:''}
+function sheetEquipo(){
+  const s=S.sheet, c=(S.citasDoc||[]).concat(S.citas||[]).find(x=>x.id===s.id); if(!c) return sheetFrame('Cita','<p class="muted">No encontramos esta cita.</p>','');
+  const d=docDeCita(c)||{nombre:'',servicios:[],modos:[]}, dt=parseYmd(c.fecha);
+  const cab=`<p class="small muted">${esc(c.paciente)} · ${esc(c.servicio||'Consulta')}</p><p><b>${esc(cap(DIAS[dt.getDay()]))} ${dt.getDate()} de ${esc(MESES_L[dt.getMonth()])}, <span class="num">${esc(c.hora)}</span></b> · ${esc(c.modalidad)}</p>`;
+  const err=s.err?`<p class="small err" role="alert">${esc(s.err)}</p>`:'';
+  if(s.modo==='proponer'){
+    if(s.hecho) return sheetFrame('Propuesta enviada',`${cab}<div class="note" role="status">${I.check}<span>Le enviamos al paciente ${s.hecho} ${s.hecho>1?'opciones':'opción'}. La cita sigue en su horario hasta que acepte. La propuesta vence en 48 horas o 2 horas antes de la cita.</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+    const libres=proximosLibres(d,24).filter(x=>x.fecha!==c.fecha||x.hora!==c.hora), sel=s.sel||[];
+    const porDia={}; libres.forEach(x=>(porDia[x.fecha]=porDia[x.fecha]||[]).push(x.hora));
+    const chips=Object.entries(porDia).slice(0,6).map(([f,hs])=>{const t=parseYmd(f);return `<div class="eq-dia"><p class="small"><b>${esc(cap(DIAS[t.getDay()]))} ${t.getDate()} ${esc(MESES[t.getMonth()])}</b></p><div class="row wrap" style="gap:6px">${hs.map(h=>{const on=sel.includes(f+'|'+h);return `<button type="button" class="chip${on?' on':''}" aria-pressed="${on}" data-act="eqSel" data-v="${f}|${h}">${esc(h)}</button>`}).join('')}</div></div>`}).join('');
+    return sheetFrame('Proponer otro horario',`<div class="stack" style="gap:14px">${cab}
+      <p class="small">Elige hasta 3 horarios libres. El paciente decide; su cita actual <b>no se mueve ni se cancela</b> hasta que acepte, y conserva servicio, precio, origen y anticipo. Los horarios no se apartan: si otro paciente toma uno, se le muestran los que sigan libres.</p>
+      ${chips||'<p class="small muted">No tienes horarios libres en los próximos días. Abre más horarios en Mi perfil.</p>'}
+      <label class="field"><span class="small">Mensaje para el paciente (opcional, sin datos clínicos)</span><input class="input" id="eq-msg" maxlength="300" value="${esc(s.msg||'')}"></label>${err}</div>`,
+      `<button class="btn btn-ghost" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="eqProponer" ${sel.length?'':'disabled'}>Enviar ${sel.length||''} ${sel.length===1?'opción':'opciones'}</button>`,null,'sheet-eq');
+  }
+  if(s.modo==='indicar'){
+    const x=s.cargado;
+    if(!x){ST.centroCita(c.id).then(r=>{if(S.sheet===s){s.cargado={texto:(r.indicaciones_cita&&r.indicaciones_cita.texto)||'',video:r.cita.video_url||'',serv:r.indicaciones_servicio};renderSheet()}}).catch(er=>{if(S.sheet===s){s.cargado={texto:'',video:''};s.err=msgErr(er);renderSheet()}}); return sheetFrame('Indicaciones','<p class="muted">Cargando…</p>','')}
+    return sheetFrame('Indicaciones para esta cita',`<form id="eqIndForm" class="stack" style="gap:12px" novalidate>${cab}
+      ${x.serv&&(x.serv.preparacion||x.serv.documentos)?`<p class="small muted">Indicaciones generales del servicio: ${esc([x.serv.preparacion,x.serv.documentos].filter(Boolean).join(' · '))}. Lo que escribas aquí se suma solo para esta cita.</p>`:'<p class="small muted">Este servicio no tiene indicaciones generales. Puedes agregarlas en Mi perfil › Servicios.</p>'}
+      <label class="field"><span class="small">Indicaciones para este paciente (preparación, qué llevar; sin diagnósticos)</span><textarea class="input" id="eq-texto" maxlength="600">${esc(x.texto)}</textarea></label>
+      ${c.modalidad==='Videoconsulta'?`<label class="field"><span class="small">Enlace de la videollamada (https://…)</span><input class="input" id="eq-video" inputmode="url" value="${esc(x.video)}" placeholder="https://meet.google.com/…"></label><p class="small muted">Saly no crea la sala: pega el enlace de tu plataforma. El paciente lo verá en su cita.</p>`:''}
+      ${err}<button class="btn btn-primary" type="submit">Guardar</button></form>`,'',null,'sheet-eq');
+  }
+  if(s.modo==='corregir'){
+    const actual=c.asistenciaMedico, nuevo=actual==='asistio'?'no_asistio':'asistio', fuera=inicioCita(c)+72*36e5<Date.now()||c.liquidada;
+    if(s.hecho) return sheetFrame('Corregir asistencia',`${cab}<div class="note" role="status">${I.check}<span>${esc(s.hecho)}</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+    return sheetFrame('Corregir asistencia',`<form id="eqCorrForm" class="stack" style="gap:12px" novalidate>${cab}
+      <p>Registraste <b>${actual==='asistio'?'Asistió':'No asistió'}</b>. Cambiar a <b>${nuevo==='asistio'?'Asistió':'No asistió'}</b>.</p>
+      <p class="small">${nuevo==='asistio'&&c.origen==='app'?'Si asistió, la cita genera la comisión de 10% + IVA y se cobra el día 10.':nuevo==='no_asistio'&&c.origen==='app'?'Si no asistió, la cita no genera comisión.':'Esta cita no genera comisión.'}</p>
+      ${fuera?`<div class="note">${I.info}<span>Ya pasaron las 72 horas o el periodo está cerrado: no cambiamos la cita directamente; enviamos una solicitud a Saly para revisarla.</span></div>`:''}
+      <label class="field"><span class="small">Motivo del cambio</span><textarea class="input" id="eq-motivo" maxlength="300" required></textarea></label>
+      <label class="check small"><input type="checkbox" id="eq-ok"> Confirmo que el registro anterior fue un error.</label>
+      ${err}<input type="hidden" id="eq-nuevo" value="${nuevo}"><button class="btn btn-primary" type="submit">${fuera?'Enviar solicitud':'Corregir'}</button></form>`,'',null,'sheet-eq');
+  }
+  if(s.modo==='seguir'){
+    if(s.hecho) return sheetFrame('Seguimiento',`${cab}<div class="note" role="status">${I.check}<span>${esc(s.hecho)}</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+    return sheetFrame('Indicar seguimiento',`<form id="eqSegForm" class="stack" style="gap:12px" novalidate>${cab}
+      <fieldset class="stack" style="gap:6px"><legend class="small">¿Necesita seguimiento?</legend><label class="check small"><input type="radio" name="eq-req" value="si" checked> Sí</label><label class="check small"><input type="radio" name="eq-req" value="no"> No requiere</label></fieldset>
+      <label class="field"><span class="small">¿Cuándo? (por ejemplo «en 2 semanas»)</span><input class="input" id="eq-periodo" maxlength="60"></label>
+      <label class="field"><span class="small">Servicio sugerido</span><select class="input" id="eq-serv">${(d.servicios||[]).map(x=>`<option value="${esc(x.id)}" ${x.id===c.servicioId?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
+      <label class="field"><span class="small">Indicaciones para el paciente (opcional, sin diagnósticos)</span><textarea class="input" id="eq-segtxt" maxlength="600"></textarea></label>
+      <p class="small muted">El paciente decide si lo reserva. Saly no reserva por él ni le ofrece descuentos por esto.</p>${err}
+      <button class="btn btn-primary" type="submit">Guardar indicación</button></form>`,'',null,'sheet-eq');
+  }
+  return '';
+}
+
+/* Indicaciones de preparación por servicio: el paciente las ve en su cita, con autor y fecha. */
+function sheetIndServ(){const s=S.sheet, d=S.miDoc?mapDoc(S.miDoc):null; if(!d) return '';
+  if(!s.lista){ST.indicacionesDe(d.id).then(l=>{if(S.sheet===s){s.lista=l||[];renderSheet()}}).catch(er=>{if(S.sheet===s){s.lista=[];s.err=msgErr(er);renderSheet()}}); return sheetFrame('Indicaciones por servicio','<p class="muted">Cargando…</p>','')}
+  const de=id=>s.lista.find(x=>x.servicio_id===id)||{};
+  return sheetFrame('Indicaciones por servicio',`<form id="indServForm" class="stack" style="gap:16px" novalidate>
+    <p class="small">Lo que escribas aquí lo ve cada paciente en su cita de ese servicio, antes de llegar. Escribe preparación y qué llevar; <b>no incluyas diagnósticos</b>. Puedes ajustar una cita en particular desde tu agenda.</p>
+    ${d.servicios.map(x=>{const i=de(x.id);return `<fieldset class="stack ind-serv" style="gap:8px" data-id="${esc(x.id)}"><legend><b>${esc(x.n)}</b></legend>
+      <label class="field"><span class="small">Preparación</span><textarea class="input" name="is-prep" maxlength="600" placeholder="Ej. Ayuno de 8 horas">${esc(i.preparacion||'')}</textarea></label>
+      <label class="field"><span class="small">Qué llevar</span><input class="input" name="is-docs" maxlength="300" value="${esc(i.documentos||'')}" placeholder="Ej. Identificación y estudios previos"></label>
+      ${i.actualizado?`<p class="small muted">Última edición: ${esc(i.actualizado_por||'')} · ${new Date(i.actualizado).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</p>`:''}</fieldset>`}).join('')}
+    ${s.err?`<p class="small err" role="alert">${esc(s.err)}</p>`:''}<button class="btn btn-primary" type="submit">Guardar indicaciones</button></form>`,'',null,'sheet-eq')}
 function ahoraHTML(c){ if(!c) return '';
   const lugar=c.modalidad==='Videoconsulta'?'Videoconsulta':(c.lugar||'En consultorio');
   return `<section class="ahora" aria-labelledby="ahoraT"><span class="k" id="ahoraT">Siguiente cita · ${esc(relDia(c.fecha))}</span>
@@ -4250,7 +4477,7 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
+  const fn={indServ:sheetIndServ,centro:sheetCentro,equipo:sheetEquipo,filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -4500,6 +4727,7 @@ function sheetDoctor(s){
   }
   const res=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
+    ${s.aviso?`<div class="note" role="status">${I.info}<span>${s.aviso}</span></div>`:''}
     <section class="pf-id" aria-labelledby="pfN">${avatar(d,'lg')}<div class="pf-id-t">
       ${d.db?'':'<span class="ej-tag">Perfil de ejemplo · datos ficticios</span>'}
       <h2 class="pf-nombre" id="pfN">${esc(d.nombre)}</h2>
@@ -4760,6 +4988,21 @@ document.addEventListener('click',async e=>{
     case 'sfSeguro': S.f.seguro=''; render(true); break;
     case 'sfFav': S.f.fav=false; render(true); break;
     case 'sfCancelarAviso': t.disabled=true; try{await ST.cancelarAvisoOferta(v); S.avisosOferta=await ST.misAvisosOferta(); toast('Aviso cancelado.'); $('#results').innerHTML=resultsHTML()}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'otraVez': case 'segReservar': {const c=S.citas.find(x=>x.id===v); const d=c&&docById(c.doctorId); if(!d||d.oculto||demoBloq(d)){toast('Este profesional no está disponible ahora.'); break}
+      if(S.sheet) closeSheet(); const r=reservaDeNuevo(c,d,a==='segReservar'); openSheet(r); break}
+    case 'centroAbrir': openSheet({type:'centro',id:v}); cargarCentro(v,true); break;
+    case 'centroRecargar': cargarCentro(v,true); renderSheet(); break;
+    case 'asistire': t.disabled=true; try{await ST.confirmarAsistire(v); if(S.centro[v]) cargarCentro(v,true); toast('Listo, avisaremos a tu profesional que irás.'); S.sheet?renderSheet():render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'propAceptar': {const [pid,i]=v.split('|'); const cid=S.sheet.id; t.disabled=true; S.sheet.propErr=null;
+      S._idemProp=S._idemProp||{}; const idem=S._idemProp[pid+'|'+i]||(S._idemProp[pid+'|'+i]='pa-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+      try{const r=await ST.responderPropuesta(pid,'aceptar',Number(i),idem);
+        if(r.estado==='aceptada'){toast('Listo: tu cita cambió de horario.'); cargarCentro(cid,true)}
+        else if(r.estado==='ocupado'){S.sheet.propErr=r.libres&&r.libres.length?'Ese horario se ocupó mientras decidías. Tu cita no cambió; elige otra opción.':'Los horarios propuestos ya se ocuparon. Tu cita no cambió; puedes ver otros horarios.'; cargarCentro(cid,true)}
+        else {S.sheet.propErr=r.estado==='vencida'?'La propuesta venció. Tu cita sigue en su horario original.':'Esta propuesta ya no está disponible.'; cargarCentro(cid,true)}
+        renderSheet()}catch(err){S.sheet.propErr=msgErr(err); renderSheet()} break}
+    case 'propRechazar': {const cid=S.sheet.id; t.disabled=true; try{await ST.responderPropuesta(v,'rechazar',null,'pr-'+v); toast('Avisamos a tu profesional. Tu cita sigue igual.'); cargarCentro(cid,true); renderSheet()}catch(err){t.disabled=false; toast(msgErr(err))} break}
+    case 'casoNuevo': S.sheet.caso=true; renderSheet(); setTimeout(()=>{const x=$('#caso-msg'); x&&x.focus()},50); break;
+    case 'segResp': {const [id,dec]=v.split('|'); const cid=S.sheet.id; t.disabled=true; try{await ST.responderSeguimiento(id,dec); cargarCentro(cid,true); toast(dec==='descartado'?'Seguimiento descartado.':'Te lo recordaremos en Mis citas.')}catch(err){t.disabled=false; toast(msgErr(err))} break}
     case 'pfIr': {const x=document.getElementById(v); if(x) x.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'}); break}
     case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
     case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
@@ -4911,10 +5154,10 @@ document.addEventListener('click',async e=>{
     case 'verCitas': closeSheet(); S.tab='citas'; S.citasTab='proximas'; render(); window.scrollTo(0,0); break;
     case 'close': closeSheet(); break;
     case 'ics': try{descargarICS(JSON.parse(v))}catch(err){toast('No se pudo crear el archivo del calendario.')} break;
-    case 'cancelar': S.confirmCancel=v; render(true); break;
+    case 'cancelar': if(S.sheet) closeSheet(); if(S.tab!=='citas'){S.tab='citas'; S.citasTab='proximas'} S.confirmCancel=v; render(true); setTimeout(()=>{const b=document.querySelector('.confirm-box'); b&&b.scrollIntoView({block:'center'})},60); break;
     case 'cancelarNo': S.confirmCancel=null; render(true); break;
     case 'cancelarSi': {const c=S.citas.find(x=>x.id===v); S.confirmCancel=null; try{if(ST.cancelar) await ST.cancelar(v); else {await ST.updateCita(v,{estado:'cancelada',canceladaEn:new Date().toISOString()}); if(c.slot) await ST.release(c.slot)} toast('Cita cancelada. El horario quedó libre.')}catch(err){toast(errTxt(err,'No se pudo cancelar. Inténtalo de nuevo.'))} render(true); break}
-    case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=docById(c.doctorId); openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
+    case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=docById(c.doctorId); openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>c.servicioId&&x.id===c.servicioId)||d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
     case 'simular': {const c=S.citas.find(x=>x.id===v); try{await ST.updateCita(v,{estado:'completada'}); if(c.slot) await ST.release(c.slot); S.citasTab='historial'; render(); toast('Consulta marcada como atendida. Ya puedes calificarla.')}catch(err){toast('No se pudo actualizar. Revisa tu conexión e inténtalo de nuevo.')} break}
     case 'opinar': openSheet({type:'opinar',citaId:v,estrellas:0,texto:''}); break;
     case 'estrella': S.sheet.texto=$('#r-txt').value; S.sheet.estrellas=Number(v); renderSheet(); break;
@@ -4979,6 +5222,12 @@ document.addEventListener('click',async e=>{
     case 'pacAsis': {const [id,val]=v.split('|'); try{await ST.confirmarAsistencia(id,val); toast(val==='asistio'?'¡Gracias! Ya puedes calificar tu consulta.':'Gracias por avisarnos.')}catch(err){toast('No se pudo guardar tu respuesta.')} break}
     case 'docAsis': {const [id,val]=v.split('|'); if(S.docGuarda&&S.docGuarda.est==='busy') break; S.docGuarda={id,est:'busy',v:val}; render(true);
       try{await ST.marcarAsistencia(id,val); S.docGuarda={id,est:'ok',v:val}; setTimeout(()=>{if(S.docGuarda&&S.docGuarda.id===id&&S.docGuarda.est==='ok'){S.docGuarda=null; if(S.tab==='agenda') render(true)}},8000)}catch(err){S.docGuarda={id,est:'err',v:val}} render(true); break}
+    case 'indServ': openSheet({type:'indServ'}); break;
+    case 'eqAbrir': {const [id,m]=v.split('|'); openSheet({type:'equipo',id,modo:m}); break}
+    case 'eqSel': {const sel=S.sheet.sel=S.sheet.sel||[]; const m=$('#eq-msg'); if(m) S.sheet.msg=m.value; const i=sel.indexOf(v); if(i>=0) sel.splice(i,1); else if(sel.length<3) sel.push(v); else {toast('Puedes proponer hasta 3 horarios.'); break} renderSheet(); break}
+    case 'eqProponer': {const s=S.sheet; t.disabled=true; s.err=null; const c=(S.citasDoc||[]).find(x=>x.id===s.id);
+      try{await ST.proponerCambio(s.id,s.sel.map(x=>{const [fecha,hora]=x.split('|');return {fecha,hora,modalidad:c&&c.modalidad}}),($('#eq-msg').value||'').trim()); s.hecho=s.sel.length; renderSheet()}
+      catch(err){s.err=msgErr(err); renderSheet()} break}
     case 'docCancel': S.docCancel=v; render(true); break;
     case 'docCancelNo': S.docCancel=null; render(true); break;
     case 'docCancelSi': S.docCancel=null; try{await ST.cancelarPorMedico(v); toast('Cita cancelada. El horario quedó libre.')}catch(err){toast('Esta cita ya no se puede cancelar.')} break;
@@ -5040,6 +5289,37 @@ document.addEventListener('change',e=>{
   if(id==='pt-doc'&&S.sheet){S.sheet.docId=e.target.value;refreshSheetSlots()}
 });
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='indServForm'){e.preventDefault(); const s=S.sheet, d=mapDoc(S.miDoc), b=e.target.querySelector('[type=submit]'); b.disabled=true; s.err=null;
+    try{for(const f of e.target.querySelectorAll('.ind-serv')){const prep=f.querySelector('[name=is-prep]').value.trim(), docs=f.querySelector('[name=is-docs]').value.trim(), id=f.dataset.id, ant=s.lista.find(x=>x.servicio_id===id)||{};
+        if((ant.preparacion||'')===prep&&(ant.documentos||'')===docs) continue;
+        await ST.guardarIndicacionesServicio(d.id,id,prep||null,docs||null)}
+      toast('Indicaciones guardadas.'); closeSheet()}
+    catch(err){b.disabled=false; s.err=msgErr(err); renderSheet()}
+    return}
+  if(e.target.id==='eqIndForm'){e.preventDefault(); const s=S.sheet, v=$('#eq-video'), url=v?v.value.trim():'';
+    if(url&&!/^https:\/\/[^\s]+$/.test(url)){s.err='El enlace debe empezar con https://'; s.cargado={...s.cargado,texto:$('#eq-texto').value,video:url}; renderSheet(); return}
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{await ST.guardarIndicacionesCita(s.id,$('#eq-texto').value.trim()||null,url||null); toast('Guardado. El paciente lo verá en su cita.'); closeSheet()}catch(err){b.disabled=false; s.err=msgErr(err); s.cargado={...s.cargado,texto:$('#eq-texto').value,video:url}; renderSheet()}
+    return}
+  if(e.target.id==='eqCorrForm'){e.preventDefault(); const s=S.sheet, m=$('#eq-motivo').value.trim();
+    const avisa=(msg,foco)=>{let x=$('#eqErr'); if(!x){x=document.createElement('p'); x.id='eqErr'; x.className='small err'; x.setAttribute('role','alert'); e.target.querySelector('[type=submit]').before(x)} x.textContent=msg; foco&&foco.focus()};
+    if(m.length<5){avisa('Escribe el motivo del cambio (al menos 5 letras).',$('#eq-motivo')); return}
+    if(!$('#eq-ok').checked){avisa('Confirma que el registro anterior fue un error.',$('#eq-ok')); return}
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{const r=await ST.corregirAsistencia(s.id,$('#eq-nuevo').value,m); s.hecho=r&&r.estado==='solicitud'?'Enviamos la solicitud a Saly. La cita no cambia hasta que la revisemos; te responderemos por correo.':'Asistencia corregida. El cambio quedó registrado con tu motivo.'; s.err=null; renderSheet()}
+    catch(err){b.disabled=false; s.err=msgErr(err); renderSheet()}
+    return}
+  if(e.target.id==='eqSegForm'){e.preventDefault(); const s=S.sheet, req=e.target.querySelector('[name=eq-req]:checked').value==='si';
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{await ST.indicarSeguimiento(s.id,{requiere:req,periodo:req?$('#eq-periodo').value.trim():null,servicio:req?$('#eq-serv').value:null,indicaciones:req?$('#eq-segtxt').value.trim():null}); s.hecho=req?'Listo. El paciente verá la indicación en su cita y decidirá si la reserva.':'Guardado: no requiere seguimiento.'; s.err=null; renderSheet()}
+    catch(err){b.disabled=false; s.err=msgErr(err); renderSheet()}
+    return}
+  if(e.target.id==='casoForm'){e.preventDefault(); const er=$('#casoErr'), m=($('#caso-msg').value||'').trim(); const cid=S.sheet.id;
+    if(m.length<5){er.textContent='Cuéntanos qué pasó (al menos 5 letras).'; er.hidden=false; $('#caso-msg').focus(); return}
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{const r=await ST.abrirCaso(cid,$('#caso-tipo').value,m); S.sheet.caso=false; toast(r&&r.existente?'Ya tenías un caso abierto sobre esto; lo seguimos ahí.':'Recibimos tu caso. Te responderemos por correo y aquí.'); cargarCentro(cid,true); renderSheet()}
+    catch(err){b.disabled=false; er.textContent=msgErr(err); er.hidden=false}
+    return}
   if(e.target.id==='avisoOfertaForm'){e.preventDefault(); const er=$('#avisoErr'), ok=$('#avisoOk');
     if(!ok.checked){er.textContent='Marca la casilla para darnos tu permiso.'; er.hidden=false; ok.focus(); return}
     const esp=S.f.esp&&S.f.esp!=='Todas'?S.f.esp:espPorSintoma(S.f.q||'')[0];

@@ -640,6 +640,8 @@ grant execute on function public.admin_resolver_caso(uuid, text, text) to authen
 
 -- ---------- 5. Preparación de la consulta (escrita por el profesional) ----------
 alter table public.doctores add column if not exists accesibilidad text check (accesibilidad is null or char_length(accesibilidad) <= 300);
+-- El médico la escribe desde su perfil (las columnas de doctores se conceden una por una desde la actualización 4).
+grant insert (accesibilidad), update (accesibilidad) on public.doctores to authenticated;
 
 create table if not exists public.indicaciones_servicio (
   doctor_id       text not null references public.doctores(id) on delete cascade,
