@@ -18,9 +18,9 @@ await p.goto('https://app.test/');await esc(900);
 // Médico
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
-await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','700');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','700');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
 await T(()=>{const d=__T.doctores[0];d.verificado=true;d.tarjeta_ok=true;__save()});
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(400);await p.click('[data-act=logout]');await esc(500);
 // Paciente: apagada no se ve
@@ -67,7 +67,7 @@ await p.click('.sheet-foot .btn-primary');await esc(400);
 ok(await T(()=>!S.sheet),'"¡Entendido!" no cierra el ejemplo');
 // Reservar y aplicar el 10% en la pantalla de confirmación
 await p.click('[data-act=tab][data-v=descubrir]');await esc(300);await p.fill('#q','Ana López');await esc(300);
-await p.click('.doc:has-text("Ana López") .doc-hit');await esc(500);await p.click('.sheet .slot:not([disabled])');await p.click('#ctaDoc');await esc(300);
+await p.click('.dc:has-text("Ana López") .dc-abrir');await esc(500);await p.click('.sheet .slot:not([disabled])');await p.click('#ctaDoc');await esc(300);
 out.aviso=await T(()=>document.querySelector('.sheet .pts-note')?.textContent);
 ok(/te suma 10 puntos Saly/.test(out.aviso||''),'al confirmar no avisa que la consulta suma 10 puntos');
 await foto('5-aviso-agendar');
@@ -76,7 +76,7 @@ out.ofrece=await T(()=>document.querySelector('.sheet .cupon-box')?.textContent)
 ok(/630/.test(out.ofrece||'')&&/ahorra \$70/.test(out.ofrece||''),'no ofrece el ahorro de $70 al confirmar ($630)');
 await foto('2-confirmada-oferta');
 await p.click('.sheet [data-act=usarCupon]');await esc(800);
-out.total=await T(()=>[...document.querySelectorAll('.sheet dt')].find(x=>x.textContent==='Total')?.nextElementSibling.textContent);
+out.total=await T(()=>[...document.querySelectorAll('.sheet dt')].find(x=>/^(Total|Importe)$/.test(x.textContent))?.nextElementSibling.textContent);
 out.sinOferta=await T(()=>!document.querySelector('.sheet .cupon-box'));
 ok(/630/.test(out.total||'')&&out.sinOferta,'el total no se actualizó a $630');
 await foto('3-aplicado');
@@ -91,8 +91,8 @@ out.otraOferta=await T(()=>document.querySelectorAll('.cita .cupon-box').length)
 await T(()=>{S.tab='perfil';render()});await esc(300);await p.click('[data-act=logout]');await esc(500);
 await p.goto('https://app.test/');await esc(900);
 await p.click('#cuentaBtn');await esc(200);await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(900);
-out.doc=await T(()=>[...document.querySelectorAll('.cita p.small.muted')].map(x=>x.textContent).find(t=>/puntos Saly/.test(t)));
-ok(/\$630/.test(out.doc||'')&&/acredita \$70/.test(out.doc||''),'el médico no ve el descuento que le acredita Saly');
+out.dc=await T(()=>[...document.querySelectorAll('.cita p.small.muted')].map(x=>x.textContent).find(t=>/puntos Saly/.test(t)));
+ok(/\$630/.test(out.dc||'')&&/acredita \$70/.test(out.dc||''),'el médico no ve el descuento que le acredita Saly');
 await foto('4-medico');
 console.log(JSON.stringify(out,null,1));console.log('errores:',errs);console.log(fallos.length?'FALLOS:\n- '+fallos.join('\n- '):'TODO BIEN');
 await b.close();

@@ -20,15 +20,15 @@ await p.goto('https://app.test/');await esc(900);
 await foto('1-inicio-demo');
 
 // --- B: demo reconocible desde la tarjeta
-out.demoTarjeta=await T(()=>{const d=document.querySelector('#results .doc');return {nota:!!d.querySelector('.demo-nota'),horarios:d.querySelectorAll('button.qslot,[data-act=rapido]').length,tag:d.querySelector('.tag.warn')?.textContent}});
+out.demoTarjeta=await T(()=>{const d=document.querySelector('#results .dc');return {nota:!!d.querySelector('.demo-nota'),horarios:d.querySelectorAll('button.hora,[data-act=rapido]').length,tag:d.querySelector('.tag.warn')?.textContent}});
 ok(out.demoTarjeta.nota&&out.demoTarjeta.horarios===0,'la tarjeta demo no se reconoce o deja elegir horario');
 
 // --- Médico real con certificado barato primero y consulta después
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
-await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','650');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','650');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
 await T(()=>{const d=__T.doctores[0];d.verificado=true;d.tarjeta_ok=true;d.modos=['Presencial','Videoconsulta'];
   d.servicios=[{id:'s9',n:'Certificado médico',p:350,min:15},{...d.servicios[0],id:'s0',n:'Consulta general',p:650}];__save()});
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(400);await p.click('[data-act=logout]');await esc(500);
@@ -38,8 +38,8 @@ await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.c
 await p.fill('#q','Ana López');await esc(300);
 
 // --- A: mismo servicio y precio en tarjeta, ficha y resumen
-const tarjeta=await T(()=>document.querySelector('.doc:not(:has(.demo-nota)) .doc-precio')?.textContent);
-await p.click('.doc:has-text("Ana López") .doc-hit');await esc(500);
+const tarjeta=await T(()=>document.querySelector('.dc:not(:has(.demo-nota)) .dc-serv')?.textContent);
+await p.click('.dc:has-text("Ana López") .dc-abrir');await esc(500);
 await foto('2-ficha-real');
 const ficha=await T(()=>({precio:document.querySelector('#docPrice')?.textContent,sel:document.querySelector('.serv.on b')?.textContent}));
 await p.click('.sheet .slot:not([disabled])');await p.click('#ctaDoc');await esc(300);
@@ -76,7 +76,7 @@ await T(()=>{S.citas=S.citas.filter(c=>!['e1','e2','e3','e4','vid1'].includes(c.
 await T(()=>{__T.config_plataforma.push({clave:'anticipo_activo',valor:true},{clave:'anticipo_monto',valor:200});__save()});
 await p.goto('https://app.test/');await esc(1000);
 await p.fill('#q','Ana López');await esc(300);
-await p.locator('.doc:has-text("Ana López") [data-act=rapido]:visible').first().click();await esc(300);
+await p.locator('.dc:has-text("Ana López") [data-act=rapido]:visible').first().click();await esc(300);
 out.notaAnticipo=await T(()=>[...document.querySelectorAll('.sheet .note,.sheet .pago-box')].map(n=>n.textContent).find(t=>/anticipo/.test(t)));
 ok(/Cancela hasta el .*\d{2}:\d{2}|menos de 24 horas/.test(out.notaAnticipo||''),'la nota del anticipo no muestra la fecha límite exacta');
 out.politica3dias=await T(()=>{const f=new Date(Date.now()+3*864e5).toISOString().slice(0,10);return politicaTxt({fecha:f,hora:'10:00',anticipo:200,precio:650})});

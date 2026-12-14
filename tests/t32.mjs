@@ -20,9 +20,9 @@ await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][da
 out.labelPass=await T(()=>document.querySelector('label[for=a-pass]').textContent);
 ok(/Crea una contraseña/.test(out.labelPass),'la etiqueta de contraseña no dice "Crea una contraseña"');
 await p.fill('#a-mail','manuel@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(700);
-await p.fill('#d-nombre','Dr. Manuel Prueba Alcantar');await p.fill('#d-ced','6926208');await p.selectOption('#d-esp','Alergología');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 2');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','800');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dr. Manuel Prueba Alcantar');await p.fill('#d-ced','6926208');await p.selectOption('#d-esp','Alergología');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 2');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','800');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
 await T(()=>{__T.doctores[0].tarjeta_ok=true;__save()});
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(400);
 out.medicoSinPanel=await T(()=>!document.querySelector('[data-act=adminAbrir]'));

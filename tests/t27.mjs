@@ -16,9 +16,9 @@ const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await 
 await p.goto('https://app.test/');await esc(1300);
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(700);
-await p.fill('#d-nombre','Dra. Ana Torres');await p.fill('#d-ced','8765432');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 1');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','600');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana Torres');await p.fill('#d-ced','8765432');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 1');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','600');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
 
 const FOTO='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#9fd3d9"/><circle cx="200" cy="190" r="90" fill="#f1c7a3"/><path d="M60 500c10-120 80-190 140-190s130 70 140 190z" fill="#0B7D91"/><path d="M120 170c0-70 160-90 160 0-30-30-130-30-160 0z" fill="#3b2a20"/></svg>');
 await T(f=>{const a=__T.doctores[0];a.verificado=true;a.tarjeta_ok=true;a.identidad_ok=true;a.foto_url=f;__save()},FOTO);
@@ -44,9 +44,9 @@ await p.goto('https://app.test/');await esc(1500);
 out.carrusel=await T(()=>[...document.querySelectorAll('.dest-card')].map(b=>b.getAttribute('aria-label')));
 ok(out.carrusel.length===1&&/Dra. Ana Torres/.test(out.carrusel[0]),'el carrusel de Inicio no muestra a la Dra. Ana');
 await p.evaluate(()=>document.querySelector('.dest-sec')?.scrollIntoView({block:'center'}));await foto('dest-3-inicio');
-out.orden=await T(()=>[...document.querySelectorAll('.doc .doc-name')].map(x=>x.textContent.trim()).slice(0,2));
+out.orden=await T(()=>[...document.querySelectorAll('.dc .dc-nombre')].map(x=>x.textContent.trim()).slice(0,2));
 ok(/Ana Torres/.test(out.orden[0]||''),'la Dra. Ana no sale primero en la búsqueda');
-out.etiqueta=await T(()=>document.querySelector('.doc .tag.dest')?.textContent);
+out.etiqueta=await T(()=>document.querySelector('.dc .tag.dest')?.textContent);
 ok(/Destacado/.test(out.etiqueta||''),'falta la etiqueta Destacado en la búsqueda');
 await p.click('.dest-card');await esc(900);
 out.insignia=await T(()=>document.querySelector('.sheet .tag.dest')?.textContent);

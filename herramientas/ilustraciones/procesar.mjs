@@ -18,11 +18,11 @@ const PIEZAS = [
 const PAD = 30;
 // Tono Saly: azul noche, azul tinta, durazno oscuro y blanco. Los tonos de piel claros se conservan.
 const COLORES = {
-  '#000000': '#1C2B45', '#292929': '#1C2B45', '#163342': '#1C2B45', // contornos y oscuros -> Azul noche
-  '#0ebdff': '#365F91', '#099672': '#5B7BA3',                       // cian -> azul Saly; verde de plantas -> azul pizarra
-  '#f06d57': '#7A3B1E', '#f16d55': '#7A3B1E', '#dd3354': '#7A3B1E', // coral y rojo -> tinta durazno de Saly
-  '#f4e12c': '#FFFFFF',                                             // amarillo -> blanco
-  '#ffece5': 'var(--ilu-fondo,#F2D6C8)',                            // color de fondo -> color de la burbuja
+  '#000000': '#222B38', '#292929': '#222B38', '#163342': '#222B38', // contornos y oscuros -> tinta de Saly
+  '#0ebdff': '#314C9C', '#099672': '#5A72B8',                       // cian -> azul ultramar; verde de plantas -> ultramar claro
+  '#f06d57': '#B98A2E', '#f16d55': '#B98A2E', '#dd3354': '#B98A2E', // coral y rojo -> avena tostada
+  '#f4e12c': '#E8C780',                                             // amarillo -> avena
+  '#ffece5': 'var(--ilu-fondo,#F8F5F0)',                            // color de fondo -> fondo donde se coloca
 };
 const b = await chromium.launch({executablePath: '/opt/pw-browsers/chromium'});
 const p = await b.newPage();

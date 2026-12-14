@@ -43,7 +43,7 @@ await esc(1500);
 await paso('inicio-invitado',()=>snap('inicio-invitado',5));
 await paso('busqueda',async()=>{await p.click('#q');await p.fill('#q','me duele la cabeza');await esc(500);await snap('busqueda-sintoma',2);await p.fill('#q','me duelen los ojos');await esc(500);await snap('busqueda-sin-especialista',2);await p.fill('#q','xyzw');await esc(400);await snap('busqueda-sin-resultados',2);await p.fill('#q','');await esc(300)});
 await paso('filtro-hoy',async()=>{await p.click('[data-act=disp][data-v=hoy]');await esc(400);await snap('filtro-hoy',2);await p.click('[data-act=disp][data-v=hoy]');await esc(300)});
-await paso('perfil-demo',async()=>{await p.locator('#results .doc .doc-hit').first().click();await esc(600);await snap('perfil-medico-demo',6);await cerrar()});
+await paso('perfil-demo',async()=>{await p.locator('#results .dc .dc-abrir').first().click();await esc(600);await snap('perfil-medico-demo',6);await cerrar()});
 await paso('bienestar-invitado',async()=>{await p.click('[data-act=tab][data-v=salud]');await esc(600);await snap('bienestar',6)});
 await paso('articulo',async()=>{await p.locator('[data-act=articulo]').first().click();await esc(500);await snap('articulo',4);await cerrar()});
 await paso('ebook-saly',async()=>{await p.locator('[data-act=ebook]').first().click();await esc(500);await snap('ebook-saly',4);await cerrar()});
@@ -58,9 +58,9 @@ await paso('registro-medico',async()=>{
   await p.click('label.rol:has(input[value=medico])');await esc(200);await snap('auth-crear-medico',2);
   await p.fill('#a-mail','dra@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(800);
   await snap('registro-medico-vacio',8);
-  await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Dermatología');
-  await p.fill('#d-uni','UNAM');await p.fill('#d-exp','12');await p.fill('#d-cons','Consultorio 304, Torre Médica Sur');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-  await p.fill('[name=sv-n]','Consulta dermatológica');await p.fill('[name=sv-p]','900');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(900);
+  await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Dermatología');
+  await p.fill('#d-uni','UNAM');await p.fill('#d-exp','12');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 304, Torre Médica Sur');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+  await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta dermatológica');await p.fill('[name=sv-p]','900');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(900);
   await snap('medico-recien-registrado',4);
 });
 await paso('medico-pendiente-perfil',async()=>{await p.click('[data-act=tab][data-v=perfilmed]');await esc(900);await snap('medico-pendiente-perfil',6)});
@@ -109,7 +109,7 @@ await T(()=>{const u=__T.perfiles.find(x=>x.nombre==='María González')||__T.pe
 await p.goto('https://app.test/');await esc(1800);
 await paso('puntos-animacion',async()=>{const v=await T(()=>!!document.querySelector('.pts-pop')); if(v){await snap('puntos-ganados',1);await p.click('[data-act=ptsCerrar]');await esc(300)}});
 await paso('inicio-paciente',()=>snap('inicio-paciente',5));
-await paso('perfil-real',async()=>{await p.fill('#q','Ana López');await esc(400);await snap('busqueda-nombre',2);await p.locator('.doc:has-text("Ana López") .doc-hit').first().click();await esc(800);await snap('perfil-medico-real',8)});
+await paso('perfil-real',async()=>{await p.fill('#q','Ana López');await esc(400);await snap('busqueda-nombre',2);await p.locator('.dc:has-text("Ana López") .dc-abrir').first().click();await esc(800);await snap('perfil-medico-real',8)});
 await paso('agendar',async()=>{await p.click('.sheet .slot:not([disabled])');await esc(200);await snap('perfil-horario-elegido',1);await p.click('#ctaDoc');await esc(500);await snap('confirmar-cita',4);
   await p.click('[data-act=confirmar]');await esc(1600);await snap('cita-lista',3);await cerrar()});
 await paso('citas',async()=>{await p.click('[data-act=tab][data-v=citas]');await esc(600);await snap('citas-proximas',5);
@@ -124,7 +124,7 @@ for(const [act,nom] of [['editarPerfil','editar-perfil'],['seguros','seguros'],[
 }
 await paso('membresia-paciente',async()=>{await T(()=>{S.tab='membresia';render()});await esc(700);await snap('membresia-paciente',5)});
 await paso('bienestar-paciente',async()=>{await p.click('[data-act=tab][data-v=salud]');await esc(700);await snap('bienestar-paciente',3)});
-await paso('reporte',async()=>{await p.click('[data-act=tab][data-v=descubrir]');await esc(400);await p.fill('#q','Ana López');await esc(400);await p.locator('.doc:has-text("Ana López") .doc-hit').first().click();await esc(700);
+await paso('reporte',async()=>{await p.click('[data-act=tab][data-v=descubrir]');await esc(400);await p.fill('#q','Ana López');await esc(400);await p.locator('.dc:has-text("Ana López") .dc-abrir').first().click();await esc(700);
   await p.locator('.sheet [data-act=reporte]').first().click();await esc(500);await snap('reportar-perfil',3);await cerrar()});
 // Admin
 await paso('admin',async()=>{await T(()=>{const u=__T.perfiles.find(x=>x.nombre==='María González');__T.admins=[u.id];__save()});await p.goto('https://app.test/?admin=medicos');await esc(1600);await snap('admin',6)});

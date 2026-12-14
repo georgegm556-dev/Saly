@@ -18,9 +18,9 @@ const pdfTmp=AQUI+'/../tests/_guia.pdf'; fs.writeFileSync(pdfTmp,'%PDF-1.4\n1 0 
 await p.goto('https://app.test/');await esc(1300);
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','autora@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(700);
-await p.fill('#d-nombre','Dra. Lucía Autora');await p.fill('#d-ced','8765432');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 1');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','600');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Lucía Autora');await p.fill('#d-ced','8765432');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 1');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','600');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
 await T(()=>{const d=__T.doctores[0];d.verificado=true;d.tarjeta_ok=true;d.identidad_ok=true;__T.config_plataforma.push({clave:'ebooks_venta_activa',valor:true});__save()});
 await p.goto('https://app.test/');await esc(1300);
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(900);
@@ -44,9 +44,9 @@ await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][da
 await p.fill('#o-nombre','Arumi');await p.check('#o-aviso');await p.click('#onbForm button[type=submit]');await esc(500);
 await T(()=>{__T.admins=[__T.perfiles[0].id];__save()});
 await p.goto('https://app.test/?admin=medicos');await esc(1500);
-out.adm=await T(()=>[...document.querySelectorAll('h2')].map(h=>h.textContent)); ok(out.adm.includes('E-books por revisar'),'la admin no ve los e-books por revisar');
+await p.click('[data-act=adminBandeja][data-v=contenido]');await esc(300);out.adm=await T(()=>[...document.querySelectorAll('h2')].map(h=>h.textContent)); ok(out.adm.includes('E-books por revisar'),'la admin no ve los e-books por revisar');
 await foto('eb-3-admin');
-await p.click('[data-act=adminEb][data-v$="|1"]');await esc(700);
+await p.click('[data-act=adminBandeja][data-v=contenido]');await esc(300);await p.click('[data-act=adminEb][data-v$="|1"]');await esc(700);
 await p.click('[data-act=adminCerrar]');await esc(400);
 // paciente (la misma cuenta de Arumi) ve la tienda
 await p.goto('https://app.test/');await esc(1300);

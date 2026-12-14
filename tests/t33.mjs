@@ -20,22 +20,22 @@ await p.goto('https://app.test/');await esc(1000);
 
 // Membresía sin venta: se dice «Próximamente» también en teléfono
 // (dic 2026) «Membresía · Próximamente» va después de los resultados, no en los accesos de arriba
-out.memb=await T(()=>{const bt=document.querySelector('.memb-prox');const r=bt&&bt.getBoundingClientRect();const d=document.querySelector('#results .doc');return {venta:ventaOn(),txt:bt&&bt.textContent.replace(/\s+/g,' ').trim(),vis:!!(bt&&bt.offsetParent),despues:!!(bt&&d&&r.top>d.getBoundingClientRect().top),arriba:!!document.querySelector('.quick-acts [data-v=membresia]')}});
+out.memb=await T(()=>{const bt=document.querySelector('.mas-it[data-v=membresia]');const r=bt&&bt.getBoundingClientRect();const d=document.querySelector('#results .dc');return {venta:ventaOn(),txt:bt&&bt.textContent.replace(/\s+/g,' ').trim(),vis:!!(bt&&bt.offsetParent),despues:!!(bt&&d&&r.top>d.getBoundingClientRect().top),arriba:!!document.querySelector('.portada [data-v=membresia]')}});
 ok(out.memb.venta||(out.memb.vis&&/Próximamente/.test(out.memb.txt)&&out.memb.despues&&!out.memb.arriba),'Membresía no dice «Próximamente» después de los resultados');
 
 // Médico real
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
-await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','650');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','650');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
 await T(()=>{const d=__T.doctores[0];d.verificado=true;d.tarjeta_ok=true;d.dias=[0,1,2,3,4,5,6];__save()});
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(400);await p.click('[data-act=logout]');await esc(500);
 await p.goto('https://app.test/');await esc(900);
 // Paciente
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.fill('#a-mail','maria@correo.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
 await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.click('#onbForm button[type=submit]');await esc(500);
-await p.fill('#q','Ana López');await esc(300);await p.click('.doc:has-text("Ana López") .doc-hit');await esc(500);
+await p.fill('#q','Ana López');await esc(300);await p.click('.dc:has-text("Ana López") .dc-abrir');await esc(500);
 const pie=()=>T(()=>document.querySelector('.sheet-foot .sig')?.innerText.replace(/\s+/g,' '));
 out.pie0=await pie();
 ok(/Siguiente: elige día y hora/.test(out.pie0||'')&&/Consulta general/.test(out.pie0)&&/650/.test(out.pie0),'la franja no dice el siguiente paso con servicio y precio');

@@ -17,8 +17,8 @@ async function nueva(w){const ctx=await b.newContext({viewport:{width:w,height:8
 // --- 1. Accesos rápidos en varios anchos: ninguna palabra partida ni letras en columna
 out.qa={};
 for(const w of [320,360,390,430,600,800,1280]){const {ctx,p}=await nueva(w); await p.goto('https://app.test/');await p.waitForTimeout(900);
-  out.qa[w]=await p.evaluate(()=>[...document.querySelectorAll('.quick-acts button')].map(bt=>{const b=bt.querySelector('b'),r=b.getBoundingClientRect(),lh=parseFloat(getComputedStyle(b).lineHeight)||20;return {t:b.textContent,lineas:Math.round(r.height/lh),ancho:Math.round(r.width),alto:Math.round(bt.getBoundingClientRect().height)}}));
-  if(CAP){fs.mkdirSync(CAP,{recursive:true});await (await p.$('.quick-acts')).screenshot({path:`${CAP}/qa-${w}.png`})}
+  out.qa[w]=await p.evaluate(()=>[...document.querySelectorAll('.mas-it')].map(bt=>{const b=bt.querySelector('b'),r=b.getBoundingClientRect(),lh=parseFloat(getComputedStyle(b).lineHeight)||20;return {t:b.textContent,lineas:Math.round(r.height/lh),ancho:Math.round(r.width),alto:Math.round(bt.getBoundingClientRect().height)}}));
+  if(CAP){fs.mkdirSync(CAP,{recursive:true});await (await p.$('.mas-grid')).screenshot({path:`${CAP}/qa-${w}.png`})}
   ok(out.qa[w].every(x=>x.lineas===1&&x.ancho>=50),`accesos rápidos a ${w}px: un nombre se parte o queda en columna (${JSON.stringify(out.qa[w])})`);
   ok(new Set(out.qa[w].map(x=>x.alto)).size===1,`accesos rápidos a ${w}px: alturas distintas`);
   await ctx.close()}
@@ -32,9 +32,9 @@ await p.goto('https://app.test/');await esc(900);
 // --- 2. Médica registrada y aprobada
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
-await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','650');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','650');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(700);
 await T(()=>{const d=__T.doctores[0];d.verificado=true;d.tarjeta_ok=true;d.dias=[0,1,2,3,4,5,6];__T.admins=[d.user_id];__save()});
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(600);
 out.card=await T(()=>document.querySelector('[data-act=mediosAbrir]')?.innerText.replace(/\s+/g,' '));
@@ -80,7 +80,7 @@ await p.click('.sheet [data-act=close]');await esc(200);
 
 // --- 3. Equipo de Saly: aprueba todo menos una foto
 await T(()=>{S.admin=true;abrirAdmin()});await esc(700);
-out.admin=await T(()=>document.querySelectorAll('#adminMedios article').length);
+await p.click('[data-act=adminBandeja][data-v=contenido]');await esc(300);out.admin=await T(()=>document.querySelectorAll('#adminMedios article').length);
 ok(out.admin===5,'el equipo no ve las 5 piezas por revisar');
 await foto('4-admin');
 const ids=await T(()=>__T.medios_medico.map(m=>({id:m.id,k:m.tipo+m.orden})));
@@ -98,7 +98,7 @@ await p.click('[data-act=logout]');await esc(500);
 await p.goto('https://app.test/');await esc(900);
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.fill('#a-mail','maria@correo.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(600);
 await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.click('#onbForm button[type=submit]');await esc(500);
-await p.fill('#q','Ana López');await esc(300);await p.click('.doc:has-text("Ana López") .doc-hit');await esc(800);
+await p.fill('#q','Ana López');await esc(300);await p.click('.dc:has-text("Ana López") .dc-abrir');await esc(800);
 out.perfil=await T(()=>({poster:!!document.querySelector('.video-poster'),iframe:!!document.querySelector('.video-box iframe'),resumen:[...document.querySelectorAll('.con-lista li')].map(x=>x.textContent),
   ruta:[...document.querySelectorAll('.ruta-it')].map(x=>x.innerText.replace(/\s+/g,' ')),acceso:[...document.querySelectorAll('.pf-c .tag.ok')].map(x=>x.textContent.trim()),lugar:document.querySelectorAll('.lugar-grid figure').length}));
 ok(out.perfil.poster&&!out.perfil.iframe,'el video se carga sin que el paciente lo toque');
@@ -150,7 +150,7 @@ out.dos=await T(()=>__T.medios_medico.filter(m=>m.tipo==='ruta'&&m.orden===1).ma
 ok(out.dos==='aprobado,pendiente','al cambiar una foto publicada se quitó antes de revisar la nueva');
 await T(()=>closeSheet());await T(()=>{S.admin=true;abrirAdmin()});await esc(600);
 const nid=await T(()=>__T.medios_medico.find(m=>m.tipo==='ruta'&&m.orden===1&&m.estado==='pendiente').id);
-await p.click(`[data-act=adminMedioOk][data-v="${nid}"]`);await esc(400);
+await p.click('[data-act=adminBandeja][data-v=contenido]');await esc(300);await p.click(`[data-act=adminMedioOk][data-v="${nid}"]`);await esc(400);
 out.final=await T(v=>({quedan:__T.medios_medico.filter(m=>m.tipo==='ruta'&&m.orden===1).length,borrados:(__T.removidos||[]).filter(x=>x.startsWith(v.replace(/\.(webp|jpg)$/,''))).length}),viejo);
 ok(out.final.quedan===1&&out.final.borrados===2,'al aprobar la nueva no se borró la foto vieja y su miniatura');
 

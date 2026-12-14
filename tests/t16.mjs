@@ -10,9 +10,9 @@ const src=fs.readFileSync('index.html','utf8').replace(/SUPABASE_URL: '[^']*'/,"
 await p.route('https://app.test/**',r=>r.fulfill({body:'<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>'+src+'</body></html>',contentType:'text/html'}));
 await p.goto('https://app.test/');await p.waitForTimeout(800);
 // Invitado: perfiles de ejemplo sin insignia de verificado
-out.ejemplo=await p.evaluate(()=>({tags:document.querySelectorAll('.doc .tag.warn').length,verif:document.querySelectorAll('.doc .doc-name [title="Cédula verificada"]').length}));
+out.ejemplo=await p.evaluate(()=>({tags:document.querySelectorAll('.dc .tag.warn').length,verif:document.querySelectorAll('.dc .dc-nombre [title="Cédula verificada"]').length}));
 // Diálogo: foco entra, Tab queda dentro, Escape regresa el foco
-const trigger=p.locator('.doc-hit').first(); await trigger.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+const trigger=p.locator('.dc-abrir').first(); await trigger.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
 out.focoDentro=await p.evaluate(()=>!!document.querySelector('.sheet')?.contains(document.activeElement));
 out.fondoInerte=await p.evaluate(()=>document.querySelector('.app').inert===true);
 for(let i=0;i<60;i++) await p.keyboard.press('Tab');
@@ -29,16 +29,16 @@ out.membresia=await p.evaluate(()=>({pronto:[...document.querySelectorAll('.plan
 // Médico real: se registra, Health Digital lo verifica
 await p.click('#cuentaBtn');await p.waitForTimeout(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await p.waitForTimeout(600);
-await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Roma Norte');await p.fill('#d-dir','Calle Orizaba 50, Roma Norte, CDMX');
-await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','600');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await p.waitForTimeout(700);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Roma Norte');await p.fill('#d-dir','Calle Orizaba 50, Roma Norte, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','600');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await p.waitForTimeout(700);
 await p.evaluate(()=>{__T.doctores[0].verificado=true;__T.doctores[0].tarjeta_ok=true;__save()});
 await p.click('[data-act=tab][data-v=perfilmed]');await p.waitForTimeout(200);await p.click('[data-act=logout]');await p.waitForTimeout(500);
 // Paciente reserva: intenta alterar el precio en el navegador -> el servidor usa el del catálogo
 await p.click('#cuentaBtn');await p.waitForTimeout(200);await p.click('[data-act=authModo][data-v=crear]');await p.fill('#a-mail','maria@correo.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await p.waitForTimeout(600);
 await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.click('#onbForm button[type=submit]');await p.waitForTimeout(500);
 await p.fill('#q','Ana López');await p.waitForTimeout(300);
-await p.click('.doc-foot [data-act=rapido]');await p.waitForTimeout(200);
+await p.click('.dc-disp [data-act=rapido]');await p.waitForTimeout(200);
 out.sinOpcionMembresia=await p.evaluate(()=>!document.querySelector('input[name=metodo][value=membresia]'));
 await p.evaluate(()=>{const d=DOCS_DB[0];d.servicios[0].p=1});            // manipulación en el navegador
 await p.click('[data-act=confirmar]');await p.waitForTimeout(500);

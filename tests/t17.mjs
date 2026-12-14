@@ -10,9 +10,9 @@ await p.route('https://app.test/**',r=>r.fulfill({body:'<!doctype html><html><he
 await p.goto('https://app.test/');await p.waitForTimeout(800);
 await p.click('#cuentaBtn');await p.waitForTimeout(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await p.waitForTimeout(600);
-await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Cardiología');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-tel','5512345678').catch(()=>{});await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Roma Norte');await p.fill('#d-dir','Calle Orizaba 50, Roma Norte, CDMX');
-await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','800');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await p.waitForTimeout(900);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana López Ruiz');await p.fill('#d-ced','12345678');await p.selectOption('#d-esp','Cardiología');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-tel','5512345678').catch(()=>{});await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 304');await p.fill('#d-zona','Roma Norte');await p.fill('#d-dir','Calle Orizaba 50, Roma Norte, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','800');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await p.waitForTimeout(900);
 out.recienRegistrado=await p.evaluate(()=>({titulo:document.querySelector('.card.elev h3')?.textContent,pasos:[...document.querySelectorAll('.verif-paso')].map(x=>x.querySelector('b').textContent+' → '+(x.querySelector('.tag')?.textContent||'')),barra:document.querySelector('.verif-barra')?.getAttribute('aria-valuenow'),tel:/5512345678/.test(document.body.textContent)}));
 await p.screenshot({path:'v1.png',fullPage:true});
 // Sube cédula de especialidad (PDF)
@@ -27,7 +27,7 @@ await p.reload();await p.waitForTimeout(900);
 out.publicado=await p.evaluate(()=>({nota:document.querySelector('.note')?.textContent?.trim().slice(0,40),insigniaActiva:[...document.querySelectorAll('.verif-paso')].filter(x=>/especialidad/i.test(x.textContent)).map(x=>x.querySelector('.tag')?.textContent||'')}));
 await p.click('[data-act=tab][data-v=perfilmed]');await p.waitForTimeout(200);await p.click('[data-act=logout]');await p.waitForTimeout(500);
 // Paciente invitado ve las insignias en el perfil público
-await p.fill('#q','Ana López');await p.waitForTimeout(300);await p.click('.doc-hit');await p.waitForTimeout(300);
+await p.fill('#q','Ana López');await p.waitForTimeout(300);await p.click('.dc-abrir');await p.waitForTimeout(300);
 out.publico=await p.evaluate(()=>[...document.querySelectorAll('.sheet .tag.blue')].map(x=>x.textContent.trim()));
 await p.screenshot({path:'v2.png'});
 console.log(JSON.stringify(out,null,1));console.log('ERRS',errs);await b.close();

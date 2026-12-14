@@ -17,9 +17,9 @@ const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await 
 await p.goto('https://app.test/');await esc(1300);
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await esc(700);
-await p.fill('#d-nombre','Dra. Ana Torres');await p.fill('#d-ced','8765432');await p.selectOption('#d-esp','Medicina General');
-await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.fill('#d-cons','Consultorio 1');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
-await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','600');await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
+await p.evaluate(()=>altaIr(1));await p.fill('#d-nombre','Dra. Ana Torres');await p.fill('#d-ced','8765432');await p.selectOption('#d-esp','Medicina General');
+await p.fill('#d-uni','UNAM');await p.fill('#d-exp','10');await p.evaluate(()=>altaIr(3));await p.fill('#d-cons','Consultorio 1');await p.fill('#d-zona','Tlalpan');await p.fill('#d-dir','Calzada de Tlalpan 4000, Tlalpan, CDMX');
+await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','600');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(800);
 // La Dra. Ana queda verificada y se da de alta un colega (Dr. Beto) que ya la recomienda.
 await T(()=>{const a=__T.doctores[0];a.verificado=true;a.tarjeta_ok=true;a.identidad_ok=true;
   __T.doctores.push({...JSON.parse(JSON.stringify(a)),id:'dr-beto',user_id:'otro-uid',nombre:'Dr. Beto Ruiz',especialidad:'Cardiología',cedula:'1234567',recomendados:[a.id]});__save()});
