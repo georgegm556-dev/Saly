@@ -951,13 +951,29 @@ begin
   end if;
   update cobros_medicos set transferencia_estado = p_estado,
          transferencia_programada = case when p_estado = 'programada' then p_fecha else transferencia_programada end,
-         transferencia_realizada = case when p_estado = 'realizada' then now() else transferencia_realizada end,
+         -- la fecha real del banco si se indica; si no, el momento del registro
+         transferencia_realizada = case when p_estado = 'realizada' then coalesce(inicio_cita(p_fecha, '12:00'), now()) else transferencia_realizada end,
          transferencia_ref = case when p_estado = 'realizada' then btrim(p_referencia) else transferencia_ref end,
          transferencia_nota = nullif(btrim(p_nota), '')
    where id = c.id;
 end $$;
 revoke all on function public.admin_transferencia(uuid, text, date, text, text) from public, anon;
 grant execute on function public.admin_transferencia(uuid, text, date, text, text) to authenticated;
+
+-- Lista de saldos a favor por transferir (administración), con el nombre del profesional.
+create or replace function public.admin_saldos_favor() returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  if not es_admin() then perform hd_error('no_admin', 'Solo el equipo de Saly puede ver esto.'); end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'doctor_id', c.doctor_id, 'medico', d.nombre, 'periodo_inicio', c.periodo_inicio,
+            'monto', -c.neto, 'transferencia_estado', c.transferencia_estado, 'transferencia_programada', c.transferencia_programada,
+            'transferencia_realizada', c.transferencia_realizada, 'transferencia_ref', c.transferencia_ref, 'transferencia_nota', c.transferencia_nota)
+          order by c.periodo_inicio)
+     from cobros_medicos c join doctores d on d.id = c.doctor_id
+    where c.estado = 'a_favor_medico' and coalesce(c.transferencia_estado, 'reconocido') <> 'realizada'), '[]'::jsonb);
+end $$;
+revoke all on function public.admin_saldos_favor() from public, anon;
+grant execute on function public.admin_saldos_favor() to authenticated;
 
 -- ---------- 11. Lista de espera por horario (inscripción voluntaria; nunca reserva por sí sola) ----------
 create table if not exists public.espera_citas (
@@ -995,7 +1011,7 @@ alter table public.ofertas_espera enable row level security;
 revoke all on public.espera_citas, public.ofertas_espera from anon, authenticated;
 
 create or replace function public.franja_de(p_hora text) returns text language sql immutable as $$
-  select case when p_hora < '12:00' then 'manana' when p_hora < '18:00' then 'tarde' else 'noche' end
+  select case when p_hora < '12:00' then 'manana' when p_hora < '19:00' then 'tarde' else 'noche' end   -- igual que las franjas de la app
 $$;
 
 create or replace function public.inscribir_espera(p_doctor text, p_servicio text, p_modalidad text, p_desde date, p_hasta date,

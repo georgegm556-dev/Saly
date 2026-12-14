@@ -189,6 +189,12 @@ Object.assign(rpcs,{
    let e=T.esp27.find(x=>x.user_id===yo()&&x.doctor_id===a.p_doctor&&x.servicio_id===a.p_servicio&&['activa','ofertada'].includes(x.estado));const v={modalidad:a.p_modalidad,desde:a.p_desde,hasta:a.p_hasta,franjas:a.p_franjas||['manana','tarde','noche']};
    if(e)Object.assign(e,v);else{e={id:'es'+(T.esp27.length+1),user_id:yo(),doctor_id:a.p_doctor,servicio_id:a.p_servicio,estado:'activa',creado:new Date().toISOString(),...v};T.esp27.push(e)}return e},
  mi_espera_citas:()=>{E27();return T.esp27.filter(x=>x.user_id===yo()&&['activa','ofertada'].includes(x.estado))},
+ aceptar_oferta_espera:a=>{E27();const e=T.esp27.find(x=>x.oferta&&x.oferta.id===a.p_oferta);if(!e||e.user_id!==yo())err('no_permiso','Esta oferta no es tuya');const o=e.oferta;
+   if(o.estado==='aceptada')return{estado:'aceptada',cita:T.citas.find(c=>c.id===o.cita_id)};if(new Date(o.vence)<new Date()){o.estado='vencida';e.estado='activa';delete e.oferta;return{estado:'vencida'}}
+   const k=e.doctor_id+'_'+o.fecha+'_'+o.hora.replace(':','');if(T.ocupados.some(x=>x.id===k)){o.estado='retirada';e.estado='activa';delete e.oferta;return{estado:'no_disponible'}}
+   const d=T.doctores.find(x=>x.id===e.doctor_id),sv=d.servicios.find(x=>x.id===e.servicio_id);const c={id:'w'+(T.citas.length+1),user_id:yo(),doctor_id:d.id,fecha:o.fecha,hora:o.hora,modalidad:e.modalidad,paciente:a.p_paciente,estado:'confirmada',precio:sv.p,servicio:sv.n,servicio_id:sv.id,origen:'app',folio:'W'+T.citas.length,descuento:0,slot:k,idem_key:a.p_idem};
+   T.citas.push(c);T.ocupados.push({id:k,doctor_id:d.id,fecha:o.fecha,hora:o.hora,tipo:'cita',user_id:yo()});o.estado='aceptada';o.cita_id=c.id;e.estado='cumplida';return{estado:'aceptada',cita:c}},
+ rechazar_oferta_espera:a=>{E27();const e=T.esp27.find(x=>x.oferta&&x.oferta.id===a.p_oferta&&x.user_id===yo());if(!e)err('no_encontrada','No encontramos esa oferta');e.oferta.estado='retirada';e.rechazadas=(e.rechazadas||0)+1;delete e.oferta;e.estado='activa';return null},
  salir_espera:a=>{E27();T.esp27.filter(x=>x.id===a.p_id&&x.user_id===yo()).forEach(x=>x.estado='retirada');return null},
 });
 window.supabase={createClient(){return{

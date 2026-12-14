@@ -201,9 +201,14 @@ ok((await rpc(U.ad, `select admin_transferencia($1, 'realizada', null, '', null)
 await rpc(U.ad, `select admin_transferencia($1, 'programada', $2::date, null, null) r`, [cb.id, F.g]);
 ok((await uno(`select transferencia_estado from cobros_medicos where id = $1`, [cb.id])).transferencia_estado === 'programada', 'programada con fecha');
 ok((await q(`select 1 from movimientos_medico where cobro_id = $1 and tipo = 'transferencia'`, [cb.id])).length === 0, 'programada no es pagada');
-await rpc(U.ad, `select admin_transferencia($1, 'realizada', null, 'SPEI-123', null) r`, [cb.id]);
+const ls1 = await rpc(U.ad, `select admin_saldos_favor() r`);
+ok(ls1.data && ls1.data.r.length === 1 && Number(ls1.data.r[0].monto) === 540 && ls1.data.r[0].medico, 'administración ve el saldo pendiente con médico y monto');
+ok((await rpc(U.m, `select admin_saldos_favor() r`)).error === 'no_admin', 'el médico no ve la lista de saldos');
+await rpc(U.ad, `select admin_transferencia($1, 'realizada', '2026-12-03'::date, 'SPEI-123', null) r`, [cb.id]);
 const cb2 = await uno(`select * from cobros_medicos where id = $1`, [cb.id]);
 ok(cb2.transferencia_estado === 'realizada' && cb2.transferencia_ref === 'SPEI-123' && cb2.transferencia_realizada, 'realizada con referencia y fecha');
+ok(new Date(cb2.transferencia_realizada).toISOString().startsWith('2026-12-03'), 'la fecha realizada es la del banco cuando se indica');
+ok((await rpc(U.ad, `select admin_saldos_favor() r`)).data.r.length === 0, 'una vez realizada sale de la lista');
 ok((await q(`select 1 from movimientos_medico where cobro_id = $1 and tipo = 'transferencia'`, [cb.id])).length === 1, 'queda en el libro de movimientos');
 
 console.log('13. Lista de espera: competencia por el último horario');
@@ -252,6 +257,11 @@ ok(ev.props.especialidad === 'Cardiología' && !('motivo' in ev.props) && !('nom
 ok((await rpc(U.p1, `select metricas_recorrido(hoy_mx() - 1, hoy_mx() + 1) r`)).error === 'no_admin', 'solo administración ve las métricas');
 const met = await rpc(U.ad, `select metricas_recorrido(hoy_mx() - 1, hoy_mx() + 1) r`);
 ok(met.data && met.data.r.reservas_confirmadas >= 4 && met.data.r.propuestas_aceptadas === 1, 'métricas con numeradores claros');
+
+console.log('15. Columnas nuevas y franjas');
+{const ra = await como(db, U.m, async () => { try { await q(`update doctores set accesibilidad = 'Elevador' where id = 'ana-lopez'`); return {}; } catch (e) { return {error: e.message}; } });
+ ok(!ra.error && (await uno(`select accesibilidad a from doctores where id = 'ana-lopez'`)).a === 'Elevador', 'el médico puede escribir la accesibilidad (sin pedir permisos de lectura extra)'); if (ra.error) console.log(ra);}
+ok((await uno(`select franja_de('18:30') f`)).f === 'tarde', '18:30 es «tarde», como en la app');
 
 console.log(`\n${n - fallos.length}/${n} comprobaciones correctas`);
 if (fallos.length) { console.log('FALLOS', fallos); process.exitCode = 1; } else console.log('TODO BIEN');
