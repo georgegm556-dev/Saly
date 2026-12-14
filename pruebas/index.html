@@ -263,6 +263,46 @@ button.hora:hover{border-color:var(--brand);color:var(--brand-ink)}
 .pf-ir::-webkit-scrollbar{display:none}
 .pf-ir button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);color:var(--ink);font-size:var(--fs-small);font-weight:600}
 .pf-ir button:hover{border-color:var(--brand);color:var(--brand-ink)}
+.borrador{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2)}
+.borrador svg{width:14px;height:14px;vertical-align:-2px;color:var(--ok)}
+.espera-link{margin-top:10px}
+.esp-fr{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.esp-it{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.esp-it:first-of-type{border-top:0;padding-top:0}
+.traza{grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2)}
+.traza ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.traza li{display:flex;flex-direction:column;padding-left:22px;position:relative;color:var(--muted)}
+.traza li::before{content:"";position:absolute;left:4px;top:5px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line)}
+.traza li.ok{color:var(--ink)}
+.traza li.ok::before{background:var(--ok);border-color:var(--ok)}
+.traza li.act b{color:var(--brand)}
+.traza li.inc::before{background:var(--warn);border-color:var(--warn)}
+.eq-acts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.eq-dia{display:flex;flex-direction:column;gap:6px}
+.sheet-eq .sheet-foot{display:flex;gap:8px}
+.sheet-eq .sheet-foot .grow{flex:1}
+.ce{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--r-s);background:var(--surface-2);font-size:var(--fs-small)}
+.ce p{display:flex;gap:8px;align-items:flex-start;margin:0}
+.ce svg{width:16px;height:16px;flex:none;margin-top:2px}
+.ce-ok svg{color:var(--ok)}
+.ce-pend{display:flex;gap:8px;align-items:flex-start}
+.ce-pend ul{margin:2px 0 0;padding-left:18px}
+.ce-pend svg{color:var(--warn)}
+.ce-acc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
+.ce-cancel{background:var(--danger-soft)}
+.ce-cancel p{display:block}
+.centro .cc-cab{display:flex;flex-direction:column;gap:2px}
+.cc-doc{font-family:var(--f-ui);font-size:var(--fs-name);font-weight:700}
+.cc-sec{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.cc-sec h3{font-family:var(--f-ui);font-size:1rem;font-weight:700}
+.cc-op{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--ctl-line);border-radius:var(--r-s);background:var(--ctl)}
+.warn-txt{color:var(--warn)}
+.cc-hist ol{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.sheet-centro .sheet-foot{display:flex;gap:8px;flex-wrap:wrap}
+.sheet-centro .sheet-foot .grow{flex:1}
+.sin-oferta{display:flex;flex-direction:column;gap:12px;padding:18px 18px 18px 22px}
+.sin-oferta h3{font-size:1.0625rem;line-height:1.35}
+.sin-oferta .err{color:var(--danger)}
 .alta-pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;counter-reset:a}
 .alta-pasos li{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-xs);color:var(--muted);line-height:1.25}
 .alta-pasos li::before{content:"";height:4px;border-radius:2px;background:var(--line)}
@@ -1643,7 +1683,7 @@ const EXTRA = {
   'andres-villalobos':{serv:[['Sesión de psicoterapia',700,50,1],['Primera entrevista',600,50,1],['Terapia de pareja',950,60,0]],pad:['Ansiedad','Estrés laboral','Depresión','Duelo','Autoestima']},
   'paula-ibarra':{serv:[['Consulta de nutrición',550,45,1],['Seguimiento nutricional',450,30,1],['Plan deportivo',750,60,0]],pad:['Pérdida de peso','Diabetes','Nutrición deportiva','Colesterol alto','Alimentación infantil']}
 };
-DOCTORES.forEach(d=>{const x=EXTRA[d.id];d.servicios=x.serv.map(([n,p,min,mem],i)=>({id:'s'+i,n,p,min,mem:!!mem}));d.pad=x.pad;d.precio=d.servicios[0].p});
+DOCTORES.forEach(d=>{const x=EXTRA[d.id];d.servicios=x.serv.map(([n,p,min,mem],i)=>({id:'s'+i,n,p,min,mem:!!mem}));d.pad=x.pad;d.precio=servPrincipal(d).p});
 // Retratos ilustrados y enlaces de ejemplo (los enlaces de ejemplo no se abren)
 function retratoSVG(o){
   const {piel='#E8B894',pelo='#2B1E16',estilo='corto',fondo='#DDF3F7',fondo2='#BFE8F0',lentes=false,barba=false,scrub='#4A6FA5',labios='#C9776B'}=o;
@@ -1701,7 +1741,10 @@ const lugarCompleto=d=>[sede(d),d.dir].filter(Boolean).join(', ');
 const servDe=(d,id)=>d.servicios.find(x=>x.id===id)||servPrincipal(d);
 // Servicio principal: la consulta (no certificados ni constancias). Es el que se muestra en la tarjeta
 // y el que se preselecciona en la ficha y en los horarios rápidos, para que el precio no cambie en el camino.
+// Fuente única del servicio principal: la tarjeta, el filtro de precio, el orden por precio y el calendario lo usan.
+// Se prefiere una consulta; los certificados, constancias y recetas nunca son el servicio principal.
 function servPrincipal(d){const l=d.servicios||[]; return l.find(x=>/consulta/i.test(x.n)&&!/certificad|constancia|receta/i.test(x.n))||l.find(x=>!/certificad|constancia|receta/i.test(x.n))||l[0]}
+const precioPrincipal=d=>{const x=servPrincipal(d);return x?Number(x.p):Infinity};
 let DOCS_DB=[];
 const allDocs=()=>{const base=CONFIG.MEDICOS_EJEMPLO?DOCTORES:[];const mine=S.miDoc&&!DOCS_DB.some(d=>d.id===S.miDoc.id)?[mapDoc(S.miDoc)]:[];return [...DOCS_DB,...mine,...base]};
 const especialidades=()=>{const con=new Set(allDocs().filter(d=>!d.oculto).map(d=>d.esp)); return ['Todas',...ESP_LISTA.filter(e=>con.has(e)),...[...con].filter(e=>!ESP_LISTA.includes(e)),...ESP_LISTA.filter(e=>!con.has(e))]};
@@ -1734,7 +1777,7 @@ function iniciales(n){return String(n||'?').replace(/^(Dra?\.|Psic\.|L\.N\.|Mtr[
 function mapDoc(r){const serv=(r.servicios&&r.servicios.length)?r.servicios:[{id:'s0',n:'Consulta',p:500,min:30,mem:true}];
   return {id:r.id,db:true,nombre:r.nombre,ini:iniciales(r.nombre),color:r.color||'#314C9C',esp:ESP_ALIAS[r.especialidad]||r.especialidad,cedula:r.cedula,uni:r.universidad||'—',exp:r.experiencia||0,
     zona:r.zona,dir:r.direccion,hospital:r.hospital||null,consultorio:r.consultorio||null,km:null,seguros:r.seguros||[],modos:r.modos&&r.modos.length?r.modos:['Presencial'],idiomas:r.idiomas&&r.idiomas.length?r.idiomas:['Español'],
-    dias:r.dias||[],horas:r.horas||[],sedesExtra:Array.isArray(r.sedes)?r.sedes:[],bio:r.bio||'',servicios:serv,pad:r.padecimientos||[],precio:serv[0].p,
+    dias:r.dias||[],horas:r.horas||[],sedesExtra:Array.isArray(r.sedes)?r.sedes:[],bio:r.bio||'',servicios:serv,pad:r.padecimientos||[],precio:servPrincipal({servicios:serv}).p,
     foto:r.fotoUrl||null,web:r.web||null,redes:r.redes||{},
     identidadOk:r.identidadOk!==false,espOk:!!r.espVerificada,consejoOk:!!r.consejoVerificado,consultorioOk:!!r.consultorioVerificado,recomendados:Array.isArray(r.recomendados)?r.recomendados:[],
     destacado:!!r.destacado,destOrden:r.destacadoOrden??-1,
@@ -1975,7 +2018,14 @@ function SupabaseStore(sb,user){
       const {error}=await sb.storage.from('documentos-medicos').upload(`${me}/${tipo}-${Date.now()}.${ext}`,file,{contentType:file.type,upsert:false});if(error) throw error},
     async marcarAsistencia(id,v){chk(await sb.rpc('marcar_asistencia',{p_cita:id,p_valor:v}));await refetch('citasdoc')},
     async confirmarAsistencia(id,v){chk(await sb.rpc('confirmar_asistencia',{p_cita:id,p_valor:v}));await refetch('citas')},
-    async cancelarPorMedico(id){chk(await sb.rpc('cancelar_por_medico',{p_cita:id}));await refetch('citasdoc');await refetch('ocupados')},
+async centroCita(id){const c=st.citas.find(x=>x.id===id); if(!c) throw new Error('cita_no_encontrada'); const ant=c.anticipoEstado==='pagado'?(c.anticipo||0):0;
+      return {rol:'paciente',local:true,cita:{id:c.id,estado:c.estado,fecha:c.fecha,hora:c.hora,zona:'America/Mexico_City',modalidad:c.modalidad,servicio:c.servicio,precio:c.precio,anticipo:c.anticipo||0,anticipo_estado:c.anticipoEstado||'no_requerido',saldo:Math.max(0,(c.precio||0)-(c.descuento||0)-ant),cancelada_por:c.canceladaPor,cancelada_en:c.canceladaEn,confirmo_asistir:c.confirmoAsistir||null,folio:c.folio,reservada:c.creada},
+        accesibilidad:null,indicaciones_servicio:null,indicaciones_cita:null,propuesta:null,seguimiento:null,casos:[],historial:[]}},
+    async confirmarAsistire(id){const c=st.citas.find(x=>x.id===id); if(c&&!c.confirmoAsistir){c.confirmoAsistir=new Date().toISOString(); emit('citas')} return {estado:'confirmada'}},
+    async pedirAvisoOferta(esp,modo){const l=JSON.parse(lsGet('saly_avisos')||'[]'); let a=l.find(x=>x.estado==='activo'&&x.especialidad===esp&&(x.modalidad||'')===(modo||'')); if(!a){a={id:'av'+Date.now(),especialidad:esp,modalidad:modo,estado:'activo',creado:new Date().toISOString()}; l.push(a); lsSet('saly_avisos',JSON.stringify(l))} return a},
+    async misAvisosOferta(){return JSON.parse(lsGet('saly_avisos')||'[]').filter(x=>x.estado!=='cancelado')},
+    async cancelarAvisoOferta(id){const l=JSON.parse(lsGet('saly_avisos')||'[]'); l.forEach(x=>{if(x.id===id)x.estado='cancelado'}); lsSet('saly_avisos',JSON.stringify(l))},
+        async cancelarPorMedico(id){chk(await sb.rpc('cancelar_por_medico',{p_cita:id}));await refetch('citasdoc');await refetch('ocupados')},
     async estadoCuenta(desde,hasta){return chk(await sb.rpc('estado_cuenta',{p_desde:desde,p_hasta:hasta})).map(toCamel)},
     // Tarjeta Saly: si la base no tiene la actualización 10, regresa null y la tarjeta no se muestra.
     // Panel "Revisar médicos" (actualización 12). Sin la actualización, esAdmin regresa false.
@@ -2009,6 +2059,34 @@ function SupabaseStore(sb,user){
     async reprogramar(id,r){const {data,error}=await sb.rpc('reprogramar_cita',{p_cita:id,p_fecha:r.fecha,p_hora:r.hora,p_modalidad:r.modalidad});
       await Promise.all([refetch('citas'),refetch('ocupados')]); if(error) throw error; return toCamel(data)},
     async cancelar(id){const {error}=await sb.rpc('cancelar_cita',{p_cita:id}); await Promise.all([refetch('citas'),refetch('ocupados')]); if(error) throw error},
+    // ---- Recorrido (actualización 27) ----
+    async rpc27(n,a){const {data,error}=await sb.rpc(n,a||{}); if(error) throw error; return data},
+    async pedirAvisoOferta(esp,modo){return this.rpc27('pedir_aviso_oferta',{p_especialidad:esp,p_modalidad:modo,p_consentimiento:true})},
+    async misAvisosOferta(){return (await this.rpc27('mis_avisos_oferta'))||[]},
+    async cancelarAvisoOferta(id){return this.rpc27('cancelar_aviso_oferta',{p_id:id})},
+    async centroCita(id){return this.rpc27('centro_cita',{p_cita:id})},
+    async confirmarAsistire(id){const r=await this.rpc27('confirmar_que_asistire',{p_cita:id}); await refetch('citas'); return r},
+    async responderPropuesta(id,decision,opcion,idem){const r=await this.rpc27('responder_propuesta',{p_propuesta:id,p_decision:decision,p_opcion:opcion,p_idem:idem}); await Promise.all([refetch('citas'),refetch('ocupados')]); return r},
+    async abrirCaso(cita,tipo,mensaje,cobro){return this.rpc27('abrir_caso',{p_cita:cita||null,p_tipo:tipo,p_mensaje:mensaje,p_cobro:cobro||null})},
+    async misCasos(){return (await this.rpc27('mis_casos'))||[]},
+    async proponerCambio(cita,opciones,mensaje){return this.rpc27('proponer_cambio',{p_cita:cita,p_opciones:opciones,p_mensaje:mensaje||null})},
+    async retirarPropuesta(id){return this.rpc27('retirar_propuesta',{p_propuesta:id})},
+    async guardarIndicacionesServicio(doc,serv,prep,docs){return this.rpc27('guardar_indicaciones_servicio',{p_doctor:doc,p_servicio:serv,p_preparacion:prep,p_documentos:docs})},
+    async indicacionesDe(doc){return (await this.rpc27('indicaciones_de',{p_doctor:doc}))||[]},
+    async guardarIndicacionesCita(cita,texto,video){const r=await this.rpc27('guardar_indicaciones_cita',{p_cita:cita,p_texto:texto,p_video:video}); await refetch('citasdoc'); return r},
+    async indicarSeguimiento(cita,o){return this.rpc27('indicar_seguimiento',{p_cita:cita,p_requiere:o.requiere,p_periodo:o.periodo||null,p_fecha:o.fecha||null,p_servicio:o.servicio||null,p_indicaciones:o.indicaciones||null})},
+    async responderSeguimiento(id,dec){return this.rpc27('responder_seguimiento',{p_id:id,p_decision:dec})},
+    async seguimientosDe(doc){return (await this.rpc27('seguimientos_de',{p_doctor:doc}))||[]},
+    async guardarBorrador(datos,version){return this.rpc27('guardar_borrador_alta',{p_datos:datos,p_version:version})},
+    async miBorrador(){return this.rpc27('mi_borrador_alta')},
+    async corregirAsistencia(cita,valor,motivo){const r=await this.rpc27('corregir_asistencia',{p_cita:cita,p_valor:valor,p_motivo:motivo,p_confirmo:true}); await refetch('citasdoc'); return r},
+    async enlaceVer(t){return this.rpc27('enlace_ver',{p_token:t})},
+    async enlaceUsar(t,a){return this.rpc27('enlace_usar',{p_token:t,p_accion:a})},
+    async inscribirEspera(o){return this.rpc27('inscribir_espera',{p_doctor:o.doctor,p_servicio:o.servicio,p_modalidad:o.modalidad,p_desde:o.desde,p_hasta:o.hasta,p_franjas:o.franjas,p_consentimiento:true})},
+    async miEsperaCitas(){return (await this.rpc27('mi_espera_citas'))||[]},
+    async salirEspera(id){return this.rpc27('salir_espera',{p_id:id})},
+    async rechazarOfertaEspera(id){return this.rpc27('rechazar_oferta_espera',{p_oferta:id})},
+    async aceptarOfertaEspera(id,paciente,idem){const r=await this.rpc27('aceptar_oferta_espera',{p_oferta:id,p_paciente:paciente,p_idem:idem}); await Promise.all([refetch('citas'),refetch('ocupados')]); return r},
     async addCita(){throw {message:'usa_reservar'}},
     async updateCita(){throw {message:'usa_reservar'}},
     // Bloqueos del médico
@@ -2054,7 +2132,7 @@ async function leerFlags(sb){
   const {data,error}=await sb.from('config_plataforma').select('clave,valor');
   if(error) return {cobertura:false,venta:false,anticipo:false};   // sin la actualización 7: apagado por seguridad
   const v=k=>(data.find(x=>x.clave===k)||{}).valor===true; const num=(k,d)=>{const x=Number((data.find(y=>y.clave===k)||{}).valor);return x>0?x:d};
-  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),ebooksVenta:v('ebooks_venta_activa'),tarjetaReq:v('tarjeta_requerida')}}
+  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),esperaCitas:v('lista_espera_citas'),recorrido:data.some(x=>x.clave==='propuestas_cambio'),propuestas:v('propuestas_cambio'),ofertaMin:num('oferta_espera_minutos',120),ebooksVenta:v('ebooks_venta_activa'),tarjetaReq:v('tarjeta_requerida')}}
 function GuestStore(sb){
   const L={ocupados:[],resenas:[],doctores:[]};
   const fetchers={
@@ -2105,6 +2183,10 @@ const coberturaOn=()=>!!(S.flags&&S.flags.cobertura);
 const ventaOn=()=>!!(S.flags&&S.flags.venta);
 /* Tarjeta para comisiones: solo se pide para aparecer cuando está encendida en config_plataforma (tarjeta_requerida). */
 const tarjetaReq=()=>!!(S.flags&&S.flags.tarjetaReq);
+// La actualización 27 crea la bandera «propuestas_cambio»: si la base aún no la tiene, lo nuevo del recorrido no se muestra
+// (así la app puede publicarse antes o después de la migración sin botones que fallen).
+const recorridoOn=()=>S.store&&S.store.modo==='supabase'?!!(S.flags&&S.flags.recorrido):!!(ST&&ST.centroCita);
+const esperaOn=()=>recorridoOn()&&!!(S.flags&&S.flags.esperaCitas)&&S.store&&S.store.modo==='supabase';
 const tarjetaCumple=d=>!!(d.tarjetaOk||!tarjetaReq());
 const anticipoOn=()=>!!(S.flags&&S.flags.anticipo)&&S.store&&S.store.modo==='supabase';
 const montoAnticipo=()=>(S.flags&&S.flags.montoAnticipo)||200;
@@ -2307,6 +2389,8 @@ const ERR_TXT={horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medi
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
   cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',sin_verificar:'Para publicar e-books necesitas tu cédula y tu identidad confirmadas.',pdf_invalido:'Sube tu e-book en PDF.',falta_nota:'Escribe qué debe corregir el médico.',demasiados_ebooks:'Máximo 20 e-books por médico.',limite_identidad:'Este médico está terminando de verificar su identidad y por ahora no tiene más horarios en Saly. Intenta en unos días.',falta_contacto:'Déjanos un teléfono o correo para contactarte.',demasiados_reportes:'Ya recibimos tus avisos de hoy. Los estamos revisando.',no_permiso:'No tienes permiso para hacer eso en esta agenda.',solo_consultorio:'Las citas de pacientes de Saly las reprograma el paciente. Puedes cancelarla si es necesario.',invitacion_invalida:'Esta invitación ya no es válida. Pide una nueva.',invitacion_usada:'Esta invitación ya la usó otra persona. Pide una nueva.',demasiadas_invitaciones:'Tienes 5 invitaciones sin usar. Cancela alguna primero.',url_invalida:'Ese enlace no parece de calendario. Copia la dirección secreta en formato iCal.',medico_no_disponible:'Esta agenda está pausada.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'Los puntos Saly aún no están activos.',puntos_insuficientes:'Aún no tienes puntos suficientes para ese premio.',premio_no_disponible:'Ese premio estará disponible muy pronto.',premio_invalido:'Ese premio ya no existe.',demasiados_cupones:'Ya tienes 2 de ese premio sin usar. Úsalos antes de canjear otro.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
 const errTxt=(e,def)=>ERR_TXT[e&&(e.message||e.code)]||def;
+// Mensaje para el paciente: el texto conocido, o el que explica el servidor (hd_error lo manda en details).
+const msgErr=e=>ERR_TXT[e&&(e.message||e.code)]||(e&&(e.details||e.detail))||'No se pudo completar. Revisa tu conexión e inténtalo de nuevo.';
 // Inicio de un horario (CDMX, UTC−6 sin horario de verano desde 2022). Pendiente: zona por sede.
 const instante=(fecha,hora)=>new Date(fecha+'T'+hora+':00-06:00').getTime();
 let ST;
@@ -2328,13 +2412,42 @@ async function verCredencial(sb,code){
     <p class="small muted">Saly solo muestra lo necesario para aplicar el beneficio: no comparte datos de salud, teléfono ni correo.</p>
     <a class="btn btn-ghost btn-block" href="${esc(location.pathname)}">Ir a Saly</a></section>`;
 }
+
+/* Enlace de un aviso (#/a/<token>): abrirlo solo muestra la cita. Confirmar exige pulsar un botón; el enlace vence y sirve una vez.
+   El token va en el fragmento (#), así no llega a los registros de ningún servidor. */
+async function verEnlace(sb,token){
+  window.quitarSplash&&quitarSplash();
+  $('#nav').hidden=true; const v=$('#view'); v.innerHTML='<div class="card elev empty" role="status"><p class="muted">Abriendo tu aviso…</p></div>';
+  let r=null; try{const {data,error}=await sb.rpc('enlace_ver',{p_token:token}); if(!error) r=data}catch(e){}
+  const app=esc(location.pathname);
+  const pinta=(extra)=>{const c=r&&r.cita, vig=r&&r.estado==='vigente', fut=c&&c.estado==='confirmada';
+    const tit=!r||r.estado==='invalido'?'Este enlace no es válido':r.estado==='vencido'?'Este enlace ya venció':!c?'Tu cita':c.estado==='cancelada'?'Esta cita está cancelada':'Tu cita';
+    const dt=c&&parseYmd(c.fecha);
+    v.innerHTML=`<section class="stack verif" style="gap:14px;max-width:520px;margin:0 auto">
+      <div class="card elev stack verif-card ${c&&fut?'ok':'no'}"><div class="verif-ic" aria-hidden="true">${c&&fut?I.cal:I.info}</div><h1>${tit}</h1>
+      ${c?`<p><b>${esc(cap(DIAS[dt.getDay()]))} ${dt.getDate()} de ${esc(MESES_L[dt.getMonth()])}, <span class="num">${esc(c.hora)}</span></b> <span class="small muted">(hora del centro de México)</span></p><p class="small">${c.modalidad==='Videoconsulta'?'En línea':'En consultorio'}</p>`:''}
+      ${r&&(r.estado==='vencido'||r.estado==='invalido')?'<p class="small">Por seguridad, los enlaces de los avisos vencen. Entra a Saly para ver tu cita y lo que puedes hacer.</p>':''}
+      ${extra||''}
+      ${vig&&r.accion==='confirmar_asistir'&&fut&&!c.confirmo_asistir?`<button class="btn btn-primary btn-block" id="enlaceSi">Sí, iré a mi cita</button><p class="small muted">Solo avisamos a tu profesional que irás. No cambia nada más.</p>`:''}
+      ${c&&c.confirmo_asistir?`<p class="small">${I.check} Ya confirmaste que irás.</p>`:''}</div>
+      <a class="btn btn-ghost btn-block" href="${app}">Abrir Saly para ver detalles, cambiar o cancelar</a>
+      <p class="small muted">Este aviso no incluye datos de salud. Si no reservaste esta cita, ignóralo.</p></section>`;
+    const b=$('#enlaceSi'); if(b) b.onclick=async()=>{b.disabled=true; b.textContent='Confirmando…';
+      try{const {data,error}=await sb.rpc('enlace_usar',{p_token:token,p_accion:'confirmar_asistir'}); if(error) throw error;
+        r={...r,estado:'usado',cita:{...r.cita,confirmo_asistir:true}}; history.replaceState(null,'',location.pathname); pinta(`<div class="note" role="status">${I.check}<span>Listo, avisamos a tu profesional que irás.</span></div>`)}
+      catch(err){b.disabled=false; b.textContent='Sí, iré a mi cita'; pinta(`<p class="small err" role="alert">${esc(msgErr(err))}</p>`)}}};
+  pinta();
+}
 async function bootSupabase(){
   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js')}
   catch(e){$('#view').innerHTML='<div class="card empty"><h3>No se pudo conectar</h3><p class="muted small">Revisa tu conexión a internet y recarga la página.</p></div>';return}
   const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   S.sb=sb;
   {const cq=new URLSearchParams(location.search).get('credencial'); if(cq){verCredencial(sb,cq);return}}
+  window.addEventListener('hashchange',()=>{if(/^#\/a\/[0-9a-f]{48}$/.test(location.hash)) location.reload()});   // enlace abierto con Saly ya cargada
+  {const m=/^#\/a\/([0-9a-f]{48})$/.exec(location.hash||''); if(m){verEnlace(sb,m[1]);return}}
   sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='SIGNED_OUT'||(session&&ST&&ST.uid&&ST.uid!==session.user.id)) borReset();   // el borrador de una cuenta nunca pasa a otra
     if(ev==='PASSWORD_RECOVERY'){S.auth={modo:'nueva'};showAuth();return}
     if(session&&!(S.auth&&S.auth.modo==='nueva')&&(!ST||ST.uid!==session.user.id)){S.pantalla=null;start(SupabaseStore(sb,session.user))}
     if(!session&&ev==='SIGNED_OUT'){closeSheet();S.pantalla=null;S.auth=null;S.miDoc=undefined;start(GuestStore(sb))}
@@ -2620,10 +2733,10 @@ function filtrarDoctores(){
   const semana=proximosDias(7); const porSint=espPorSintoma(q);
   let r=allDocs().filter(d=>!d.oculto).filter(d=>(esp==='Todas'||d.esp===esp)&&(!seguro||d.seguros.includes(seguro))&&(!modo||d.modos.includes(modo))
     &&(!t||(d.nombre+' '+d.esp+' '+d.zona+' '+(d.hospital||'')+' '+(d.sedesExtra||[]).map(x=>(x.zona||'')+' '+(x.hospital||'')).join(' ')+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).toLowerCase().includes(t)||porSint.includes(d.esp))
-    &&(!precio||d.precio<=Number(precio))&&(!fav||favs.includes(d.id))
+    &&(!precio||precioPrincipal(d)<=Number(precio))&&(!fav||favs.includes(d.id))
     &&(disp!=='hoy'||libresDe(d,hoy()).length>0)&&(disp!=='semana'||semana.some(f=>libresDe(d,f).length>0)));
   const p=d=>{const x=proxima(d);return x?citaTime({fecha:x.fecha,hora:x.hora}):Infinity};
-  if(orden==='precio') r.sort((a,b)=>a.precio-b.precio);
+  if(orden==='precio') r.sort((a,b)=>precioPrincipal(a)-precioPrincipal(b));
   else if(orden==='distancia') r.sort((a,b)=>(a.km??99)-(b.km??99));
   else if(orden==='calificacion') r.sort((a,b)=>((calif(b.id)||{prom:0}).prom)-((calif(a.id)||{prom:0}).prom));
   else if(orden==='disponible') r.sort((a,b)=>p(a)-p(b));
@@ -2678,6 +2791,7 @@ function filtroModoHTML(){if(!S.f.modo) return '';
 function resultsHTML(){
   const r=filtrarDoctores(); const pre=avisoSintomas();
   if(!r.length&&S.f.esp&&S.f.esp!=='Todas'&&!allDocs().some(d=>!d.oculto&&d.esp===S.f.esp)) return pre+`<div class="card empty">${I.search}<h3>Muy pronto: ${esc(S.f.esp)}</h3><p class="muted small">Estamos sumando especialistas verificados en tu zona. Mientras tanto, un médico general puede orientarte y, si hace falta, canalizarte.</p><button class="btn btn-soft btn-sm" data-act="esp" data-v="Medicina General">Ver médicos generales</button></div>`;
+  if(!r.length&&S.store&&S.store.modo==='supabase'){medirBusqueda(0); return pre+filtroModoHTML()+sinOfertaHTML()}
   if(!r.length){
     const t=S.f.q.trim(), sug=t?espPorSintoma(t):[], filtros=(S.f.esp&&S.f.esp!=='Todas')||S.f.seguro||S.f.modo||S.f.disp||S.f.precio||S.f.fav;
     let h,p,b,ic=I.search;
@@ -2691,11 +2805,55 @@ function resultsHTML(){
   }
   const reales=r.filter(d=>d.db), ej=r.filter(d=>!d.db);
   const nota='Muestran cómo se ve un profesional en Saly; sus datos son ficticios y no se pueden reservar.';
-  if(!reales.length) return pre+filtroModoHTML()+`<p class="res-cont small" title="Aún no hay profesionales disponibles con esta búsqueda"><b>Perfiles de ejemplo</b> <span class="muted">· datos ficticios${ej.some(demoBloq)?', no se reservan':''}</span></p>`+ej.map(d=>docCard(d)).join('');
+  medirBusqueda(reales.length);
+  if(!reales.length) return pre+filtroModoHTML()+(S.store&&S.store.modo==='supabase'?sinOfertaHTML():'')+`<p class="res-cont small" title="Aún no hay profesionales disponibles con esta búsqueda"><b>Perfiles de ejemplo</b> <span class="muted">· datos ficticios${ej.some(demoBloq)?', no se reservan':''}</span></p>`+ej.map(d=>docCard(d)).join('');
   return pre+filtroModoHTML()+`<p class="res-cont small num"><b>${reales.length}</b> ${reales.length===1?'profesional disponible':'profesionales disponibles'}${ej.length?` <span class="muted">· sin contar ${ej.length} ${ej.length===1?'perfil':'perfiles'} de ejemplo</span>`:''}</p>`
     +reales.map(d=>docCard(d)).join('')
     +(ej.length?`<div class="ej-sep"><h3>Perfiles de ejemplo</h3><p class="small muted">${nota}</p></div>`+ej.map(d=>docCard(d)).join(''):'');
 }
+
+/* ===== Búsquedas sin oferta real =====
+   Explica qué falta, conserva lo elegido y ofrece solo alternativas reales que el paciente decide (nunca cambia
+   de especialidad por su cuenta). El aviso de nueva oferta no es la lista de espera de un horario: no aparta nada. */
+function docsRealesCon(f){const g={...S.f,...f}; const t=(g.q||'').trim().toLowerCase(), por=espPorSintoma(g.q||''), sem=proximosDias(7);
+  return allDocs().filter(d=>d.db&&!d.oculto&&(g.esp==='Todas'||!g.esp||d.esp===g.esp)&&(!g.seguro||d.seguros.includes(g.seguro))&&(!g.modo||d.modos.includes(g.modo))
+    &&(!t||(d.nombre+' '+d.esp+' '+d.zona+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).toLowerCase().includes(t)||por.includes(d.esp))
+    &&(!g.precio||precioPrincipal(d)<=Number(g.precio))&&(!g.fav||(S.perfil.favoritos||[]).includes(d.id))
+    &&(g.disp!=='hoy'||libresDe(d,hoy()).length>0)&&(g.disp!=='semana'||sem.some(x=>libresDe(d,x).length>0)))}
+function sinOfertaHTML(){
+  const f=S.f, esp=f.esp&&f.esp!=='Todas'?f.esp:(espPorSintoma(f.q||'')[0]||null), t=(f.q||'').trim();
+  const que=esp?esc(esp):t?`“${esc(t)}”`:'esta búsqueda';
+  const motivo=[f.disp==='hoy'?'para hoy':f.disp==='semana'?'esta semana':'',f.modo==='Videoconsulta'?'en línea':f.modo==='Presencial'?'en consultorio':'',
+    f.precio?'hasta '+money(f.precio):'',f.seguro?'con '+esc(f.seguro):'',f.fav?'entre tus favoritos':''].filter(Boolean).join(', ');
+  // Alternativas reales: se relaja un solo filtro a la vez; el propósito de la búsqueda no cambia.
+  const alt=[];
+  if(f.disp){const n=docsRealesCon({disp:''}).length; if(n) alt.push(['sfFechas',`Ver otros días (${n})`])}
+  if(f.modo!=='Videoconsulta'){const n=docsRealesCon({modo:'Videoconsulta'}).length; if(n) alt.push(['sfLinea',`Ver en línea (${n})`])}
+  if(f.precio){const n=docsRealesCon({precio:''}).length; if(n) alt.push(['sfPrecio',`Sin tope de precio (${n})`])}
+  if(f.seguro){const n=docsRealesCon({seguro:''}).length; if(n) alt.push(['sfSeguro',`Sin filtro de seguro (${n})`])}
+  if(f.fav){const n=docsRealesCon({fav:false}).length; if(n) alt.push(['sfFav',`Fuera de favoritos (${n})`])}
+  const conOferta=[...allDocs().filter(d=>d.db&&!d.oculto).reduce((m,d)=>m.set(d.esp,(m.get(d.esp)||0)+1),new Map())].sort((a,b)=>b[1]-a[1]);
+  const av=(S.avisosOferta||[]).find(a=>a.estado==='activo'&&esp&&a.especialidad===esp&&(a.modalidad||'')===(f.modo||''));
+  return `<section class="card sin-oferta firma" aria-labelledby="sinOfT">
+    <h3 id="sinOfT">Aún no hay profesionales en Saly para ${que}${motivo?` <span class="muted">(${motivo})</span>`:''}</h3>
+    <p class="small muted">Conservamos lo que elegiste. Los perfiles de ejemplo de abajo solo muestran cómo se ve Saly y no se pueden reservar.</p>
+    ${alt.length?`<div class="stack" style="gap:6px"><p class="small"><b>Opciones reales con la misma búsqueda:</b></p><div class="row wrap" style="gap:8px">${alt.map(([a,txt])=>`<button class="btn btn-soft btn-sm" data-act="${a}">${txt}</button>`).join('')}</div></div>`:''}
+    ${esp&&recorridoOn()?(av?`<div class="note">${I.check}<span><b>Te avisaremos por correo</b> cuando haya ${esc(esp)}${av.modalidad?` ${av.modalidad==='Videoconsulta'?'en línea':'en consultorio'}`:''} en Saly. Este aviso no aparta horarios. <button class="link small" data-act="sfCancelarAviso" data-v="${esc(av.id)}">Cancelar aviso</button></span></div>`
+      :`<form class="aviso-oferta stack" id="avisoOfertaForm" style="gap:8px" novalidate>
+        <label class="opt" style="align-items:flex-start"><input type="checkbox" id="avisoOk"><span class="small">Acepto que Saly me avise por correo cuando haya ${esc(esp)}${f.modo?` ${f.modo==='Videoconsulta'?'en línea':'en consultorio'}`:''}. Es un aviso único; no reserva ni aparta horarios y puedo cancelarlo cuando quiera.</span></label>
+        <p class="small err" id="avisoErr" role="alert" hidden></p>
+        <button class="btn btn-primary btn-sm" type="submit" style="align-self:flex-start">Avísame cuando haya oferta</button></form>`):''}
+    ${conOferta.length?`<div class="stack" style="gap:6px"><p class="small"><b>Especialidades que ya tienen profesionales reales</b> <span class="muted">· tú eliges si cambiar</span></p>
+      <div class="row wrap" style="gap:6px">${conOferta.map(([e2,n])=>`<button class="fpill" data-act="esp" data-v="${esc(e2)}">${esc(ESP_CORTO[e2]||e2)} <span class="num muted">${n}</span></button>`).join('')}</div></div>`:''}
+  </section>`;
+}
+// Medición privada: sesión aleatoria por dispositivo, sin búsqueda escrita, nombre ni motivo.
+function sesionMedicion(){let x=lsGet('saly_sesion'); if(!x||!/^[a-z0-9]{12,40}$/.test(x)){x=(crypto.getRandomValues?Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join(''):Math.random().toString(36).slice(2,14)); lsSet('saly_sesion',x)} return x}
+function medir(evento,props){try{if(!S.sb||!S.store||S.store.modo!=='supabase') return; S.sb.rpc('registrar_evento',{p_evento:evento,p_sesion:sesionMedicion(),p_props:props||{},p_prueba:/\/pruebas\//.test(location.pathname)}).then(()=>{},()=>{})}catch(e){}}
+let _ultMedida='';
+function medirBusqueda(n){const k=[S.f.esp,S.f.modo,S.f.disp,S.f.precio,S.f.seguro,S.f.fav,(S.f.q||'').trim()?'q':''].join('|')+'|'+(n>0);
+  if(k===_ultMedida) return; _ultMedida=k; clearTimeout(medirBusqueda._t);
+  medirBusqueda._t=setTimeout(()=>medir(n>0?'busqueda_con_oferta':'busqueda_sin_oferta',{especialidad:S.f.esp&&S.f.esp!=='Todas'?S.f.esp:'',modalidad:S.f.modo||'',filtros:filtrosActivos(),resultados:n}),1500)}
 const ESP_CORTO={'Medicina Familiar':'Med. Familiar','Medicina Estética':'Med. Estética','Medicina del Deporte':'Med. Deporte','Algología':'Clínica del dolor','Cirugía Plástica':'C. Plástica','Cirugía General':'Cirugía Gral.','Medicina General':'General','Ortopedia y Traumatología':'Ortopedia','Otorrinolaringología':'Otorrino','Gastroenterología':'Gastro','Endocrinología':'Endocrino','Medicina Interna':'Med. Interna'};
 /* Íconos de línea: Phosphor Icons (regular), licencia MIT · phosphoricons.com */
 const PH={"squares-four":"<path d=\"M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z\"/>","stethoscope":"<path d=\"M220,160a12,12,0,1,1-12-12A12,12,0,0,1,220,160Zm-4.55,39.29A48.08,48.08,0,0,1,168,240H144a48.05,48.05,0,0,1-48-48V151.49A64,64,0,0,1,40,88V40a8,8,0,0,1,8-8H72a8,8,0,0,1,0,16H56V88a48,48,0,0,0,48.64,48c26.11-.34,47.36-22.25,47.36-48.83V48H136a8,8,0,0,1,0-16h24a8,8,0,0,1,8,8V87.17c0,32.84-24.53,60.29-56,64.31V192a32,32,0,0,0,32,32h24a32.06,32.06,0,0,0,31.22-25,40,40,0,1,1,16.23.27ZM232,160a24,24,0,1,0-24,24A24,24,0,0,0,232,160Z\"/>","baby":"<path d=\"M92,140a12,12,0,1,1,12-12A12,12,0,0,1,92,140Zm72-24a12,12,0,1,0,12,12A12,12,0,0,0,164,116Zm-12.27,45.23a45,45,0,0,1-47.46,0,8,8,0,0,0-8.54,13.54,61,61,0,0,0,64.54,0,8,8,0,0,0-8.54-13.54ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.11,88.11,0,0,0-84.09-87.91C120.32,56.38,120,71.88,120,72a8,8,0,0,0,16,0,8,8,0,0,1,16,0,24,24,0,0,1-48,0c0-.73.13-14.3,8.46-30.63A88,88,0,1,0,216,128Z\"/>","gender-female":"<path d=\"M208,96a80,80,0,1,0-88,79.6V200H88a8,8,0,0,0,0,16h32v24a8,8,0,0,0,16,0V216h32a8,8,0,0,0,0-16H136V175.6A80.11,80.11,0,0,0,208,96ZM64,96a64,64,0,1,1,64,64A64.07,64.07,0,0,1,64,96Z\"/>","tooth":"<path d=\"M171,71.42,149.54,80,171,88.57A8,8,0,1,1,165,103.42L128,88.61,91,103.42A8,8,0,1,1,85,88.57L106.46,80,85,71.42A8,8,0,1,1,91,56.57l37,14.81,37-14.81A8,8,0,1,1,171,71.42Zm53,8.33c0,42.72-8,75.4-14.69,95.28-8.73,25.8-20.63,45.49-32.65,54a15.69,15.69,0,0,1-15.95,1.41,16.09,16.09,0,0,1-9.18-13.36C150.68,205.58,146.48,168,128,168s-22.68,37.59-23.53,49.11a16.09,16.09,0,0,1-16,14.9,15.67,15.67,0,0,1-9.13-2.95c-12-8.53-23.92-28.22-32.65-54C40,155.15,32,122.47,32,79.75A56,56,0,0,1,88,24h80A56,56,0,0,1,224,79.75Zm-16,0A40,40,0,0,0,168,40H88A40,40,0,0,0,48,79.76c0,40.55,7.51,71.4,13.85,90.14,11.05,32.66,23,43.37,26.61,46C91.57,174.67,105.59,152,128,152s36.45,22.71,39.49,63.94h0c3.6-2.59,15.57-13.26,26.66-46C200.49,151.16,208,120.31,208,79.76Z\"/>","chats-teardrop":"<path d=\"M169.57,72.59A80,80,0,0,0,16,104v64a16,16,0,0,0,16,16H86.67A80.15,80.15,0,0,0,160,232h64a16,16,0,0,0,16-16V152A80,80,0,0,0,169.57,72.59ZM32,104a64,64,0,1,1,64,64H32ZM224,216H160a64.14,64.14,0,0,1-55.68-32.43A79.93,79.93,0,0,0,174.7,89.71,64,64,0,0,1,224,152Z\"/>","hand-palm":"<path d=\"M188,88a27.75,27.75,0,0,0-12,2.71V60a28,28,0,0,0-41.36-24.6A28,28,0,0,0,80,44v6.71A27.75,27.75,0,0,0,68,48,28,28,0,0,0,40,76v76a88,88,0,0,0,176,0V116A28,28,0,0,0,188,88Zm12,64a72,72,0,0,1-144,0V76a12,12,0,0,1,24,0v44a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v68a8,8,0,0,0,16,0V60a12,12,0,0,1,24,0v68.67A48.08,48.08,0,0,0,120,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V116a12,12,0,0,1,24,0Z\"/>","carrot":"<path d=\"M232,64H203.31l26.35-26.34a8,8,0,0,0-11.32-11.32L192,52.69V24a8,8,0,0,0-16,0V56.57a64,64,0,0,0-77.2,10.12l0,0,0,0,0,0c-40.1,39.39-70.25,133.08-73.19,142.45a16,16,0,0,0,21.26,21.26c9.37-2.94,103.18-33.13,142.47-73.21A64,64,0,0,0,199.43,80H232a8,8,0,0,0,0-16Zm-54.12,82c-8.94,9.12-21.25,17.8-34.85,25.73l-25.38-25.39a8,8,0,0,0-11.32,11.32l22.09,22.09c-40.87,21.19-86.32,35.42-87,35.63A7.93,7.93,0,0,0,40,216a7.93,7.93,0,0,0,.59-1.41c.29-.93,28-89.58,64-130.67l33.77,33.77a8,8,0,0,0,11.32-11.32L116.18,72.88A48,48,0,0,1,177.88,146Z\"/>","heartbeat":"<path d=\"M72,144H32a8,8,0,0,1,0-16H67.72l13.62-20.44a8,8,0,0,1,13.32,0l25.34,38,9.34-14A8,8,0,0,1,136,128h24a8,8,0,0,1,0,16H140.28l-13.62,20.44a8,8,0,0,1-13.32,0L88,126.42l-9.34,14A8,8,0,0,1,72,144ZM178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,.75,0,1.5,0,2.25a8,8,0,1,0,16-.5c0-.58,0-1.17,0-1.75A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46c0,53.61-77.76,102.15-96,112.8-10.83-6.31-42.63-26-66.68-52.21a8,8,0,1,0-11.8,10.82c31.17,34,72.93,56.68,74.69,57.63a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40Z\"/>","eye":"<path d=\"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z\"/>","bone":"<path d=\"M231.67,60.89a35.82,35.82,0,0,0-23.82-12.74,36,36,0,1,0-66.37,22.92.25.25,0,0,1,0,.08L71.17,141.51s0,0-.1,0a36,36,0,1,0-22.92,66.37,36,36,0,1,0,66.37-22.92.54.54,0,0,1,0-.08l70.35-70.36s0,0,.1,0a36,36,0,0,0,46.74-53.63ZM219.1,97.16a20,20,0,0,1-25.67,3.8,16,16,0,0,0-19.88,2.19l-70.4,70.4A16,16,0,0,0,101,193.43a20,20,0,1,1-36.75,7.5,8,8,0,0,0-7.91-9.24,8.5,8.5,0,0,0-1.23.1A20,20,0,1,1,62.57,155a16,16,0,0,0,19.88-2.19l70.4-70.4A16,16,0,0,0,155,62.57a20,20,0,1,1,36.75-7.5,8,8,0,0,0,9.14,9.14,20,20,0,0,1,18.17,33Z\"/>","ear":"<path d=\"M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z\"/>","smiley":"<path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM80,108a12,12,0,1,1,12,12A12,12,0,0,1,80,108Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,176,108Zm-1.07,48c-10.29,17.79-27.4,28-46.93,28s-36.63-10.2-46.92-28a8,8,0,1,1,13.84-8c7.47,12.91,19.21,20,33.08,20s25.61-7.1,33.07-20a8,8,0,0,1,13.86,8Z\"/>","gender-male":"<path d=\"M216,32H168a8,8,0,0,0,0,16h28.69L154.62,90.07a80,80,0,1,0,11.31,11.31L208,59.32V88a8,8,0,0,0,16,0V40A8,8,0,0,0,216,32ZM149.24,197.29a64,64,0,1,1,0-90.53A64.1,64.1,0,0,1,149.24,197.29Z\"/>","bowl-food":"<path d=\"M224,104h-8.37a88,88,0,0,0-175.26,0H32a8,8,0,0,0-8,8,104.35,104.35,0,0,0,56,92.28V208a16,16,0,0,0,16,16h64a16,16,0,0,0,16-16v-3.72A104.35,104.35,0,0,0,232,112,8,8,0,0,0,224,104Zm-24.46,0H148.12a71.84,71.84,0,0,1,41.27-29.57A71.45,71.45,0,0,1,199.54,104ZM173.48,56.23q2.75,2.25,5.27,4.75a87.92,87.92,0,0,0-49.15,43H100.1A72.26,72.26,0,0,1,168,56C169.83,56,171.66,56.09,173.48,56.23ZM128,40a71.87,71.87,0,0,1,19,2.57A88.36,88.36,0,0,0,83.33,104H56.46A72.08,72.08,0,0,1,128,40Zm36.66,152A8,8,0,0,0,160,199.3V208H96v-8.7A8,8,0,0,0,91.34,192a88.29,88.29,0,0,1-51-72H215.63A88.29,88.29,0,0,1,164.66,192Z\"/>","drop-half":"<path d=\"M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM200,144a70.57,70.57,0,0,1-.46,8H136V136h63.64Q200,140,200,144ZM183.39,88H136V72h36.89A175.85,175.85,0,0,1,183.39,88ZM136,200h37.19A71.67,71.67,0,0,1,136,215.54Zm0-16V168h59.87a72,72,0,0,1-8,16Zm0-64V104h55.39a116.84,116.84,0,0,1,5.45,16Zm23.89-64H136V32.6A257.22,257.22,0,0,1,159.89,56ZM56,144c0-50,42.26-92.71,64-111.4V215.54A72.08,72.08,0,0,1,56,144Z\"/>","lightning":"<path d=\"M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z\"/>","brain":"<path d=\"M248,124a56.11,56.11,0,0,0-32-50.61V72a48,48,0,0,0-88-26.49A48,48,0,0,0,40,72v1.39a56,56,0,0,0,0,101.2V176a48,48,0,0,0,88,26.49A48,48,0,0,0,216,176v-1.41A56.09,56.09,0,0,0,248,124ZM88,208a32,32,0,0,1-31.81-28.56A55.87,55.87,0,0,0,64,180h8a8,8,0,0,0,0-16H64A40,40,0,0,1,50.67,86.27,8,8,0,0,0,56,78.73V72a32,32,0,0,1,64,0v68.26A47.8,47.8,0,0,0,88,128a8,8,0,0,0,0,16,32,32,0,0,1,0,64Zm104-44h-8a8,8,0,0,0,0,16h8a55.87,55.87,0,0,0,7.81-.56A32,32,0,1,1,168,144a8,8,0,0,0,0-16,47.8,47.8,0,0,0-32,12.26V72a32,32,0,0,1,64,0v6.73a8,8,0,0,0,5.33,7.54A40,40,0,0,1,192,164Zm16-52a8,8,0,0,1-8,8h-4a36,36,0,0,1-36-36V80a8,8,0,0,1,16,0v4a20,20,0,0,0,20,20h4A8,8,0,0,1,208,112ZM60,120H56a8,8,0,0,1,0-16h4A20,20,0,0,0,80,84V80a8,8,0,0,1,16,0v4A36,36,0,0,1,60,120Z\"/>","first-aid-kit":"<path d=\"M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,200H40V72H216V200Zm-56-64a8,8,0,0,1-8,8H136v16a8,8,0,0,1-16,0V144H104a8,8,0,0,1,0-16h16V112a8,8,0,0,1,16,0v16h16A8,8,0,0,1,160,136Z\"/>","users-three":"<path d=\"M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1-7.37-4.89,8,8,0,0,1,0-6.22A8,8,0,0,1,192,112a24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.84,8,57,57,0,0,0-98.16,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z\"/>","flower":"<path d=\"M210.35,129.36c-.81-.47-1.7-.92-2.62-1.36.92-.44,1.81-.89,2.62-1.36a40,40,0,1,0-40-69.28c-.81.47-1.65,1-2.48,1.59.08-1,.13-2,.13-3a40,40,0,0,0-80,0c0,.94,0,1.94.13,3-.83-.57-1.67-1.12-2.48-1.59a40,40,0,1,0-40,69.28c.81.47,1.7.92,2.62,1.36-.92.44-1.81.89-2.62,1.36a40,40,0,1,0,40,69.28c.81-.47,1.65-1,2.48-1.59-.08,1-.13,2-.13,2.95a40,40,0,0,0,80,0c0-.94-.05-1.94-.13-2.95.83.57,1.67,1.12,2.48,1.59A39.79,39.79,0,0,0,190.29,204a40.43,40.43,0,0,0,10.42-1.38,40,40,0,0,0,9.64-73.28ZM104,128a24,24,0,1,1,24,24A24,24,0,0,1,104,128Zm74.35-56.79a24,24,0,1,1,24,41.57c-6.27,3.63-18.61,6.13-35.16,7.19A40,40,0,0,0,154.53,98.1C163.73,84.28,172.08,74.84,178.35,71.21ZM128,32a24,24,0,0,1,24,24c0,7.24-4,19.19-11.36,34.06a39.81,39.81,0,0,0-25.28,0C108,75.19,104,63.24,104,56A24,24,0,0,1,128,32ZM44.86,80a24,24,0,0,1,32.79-8.79c6.27,3.63,14.62,13.07,23.82,26.89A40,40,0,0,0,88.81,120c-16.55-1.06-28.89-3.56-35.16-7.18A24,24,0,0,1,44.86,80ZM77.65,184.79a24,24,0,1,1-24-41.57c6.27-3.63,18.61-6.13,35.16-7.19a40,40,0,0,0,12.66,21.87C92.27,171.72,83.92,181.16,77.65,184.79ZM128,224a24,24,0,0,1-24-24c0-7.24,4-19.19,11.36-34.06a39.81,39.81,0,0,0,25.28,0C148,180.81,152,192.76,152,200A24,24,0,0,1,128,224Zm83.14-48a24,24,0,0,1-32.79,8.79c-6.27-3.63-14.62-13.07-23.82-26.89A40,40,0,0,0,167.19,136c16.55,1.06,28.89,3.56,35.16,7.18A24,24,0,0,1,211.14,176Z\"/>","wave-sine":"<path d=\"M239.24,131.4c-22,46.8-41.4,68.6-61.2,68.6-25.1,0-40.73-33.32-57.28-68.6C107.7,103.56,92.9,72,78,72c-16.4,0-36.31,37.21-46.72,59.4a8,8,0,0,1-14.48-6.8C38.71,77.8,58.16,56,78,56c25.1,0,40.73,33.32,57.28,68.6C148.3,152.44,163.1,184,178,184c16.4,0,36.31-37.21,46.72-59.4a8,8,0,0,1,14.48,6.8Z\"/>","wind":"<path d=\"M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C137.74,195.27,145,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80a32,32,0,0,0,0-64c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C105.74,60.73,113,56,120,56a16,16,0,0,1,0,32H24a8,8,0,0,0,0,16Zm88-32c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C193.74,92.73,201,88,208,88a16,16,0,0,1,0,32H32a8,8,0,0,0,0,16H208a32,32,0,0,0,0-64Z\"/>","drop-simple":"<path d=\"M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Z\"/>","hand":"<path d=\"M188,48a27.75,27.75,0,0,0-12,2.71V44a28,28,0,0,0-54.65-8.6A28,28,0,0,0,80,60v64l-3.82-6.13a28,28,0,0,0-48.6,27.82c16,33.77,28.93,57.72,43.72,72.69C86.24,233.54,103.2,240,128,240a88.1,88.1,0,0,0,88-88V76A28,28,0,0,0,188,48Zm12,104a72.08,72.08,0,0,1-72,72c-20.38,0-33.51-4.88-45.33-16.85C69.44,193.74,57.26,171,41.9,138.58a6.36,6.36,0,0,0-.3-.58,12,12,0,0,1,20.79-12,1.76,1.76,0,0,0,.14.23l18.67,30A8,8,0,0,0,96,152V60a12,12,0,0,1,24,0v60a8,8,0,0,0,16,0V44a12,12,0,0,1,24,0v76a8,8,0,0,0,16,0V76a12,12,0,0,1,24,0Z\"/>","person-arms-spread":"<path d=\"M160,40a32,32,0,1,0-32,32A32,32,0,0,0,160,40ZM128,56a16,16,0,1,1,16-16A16,16,0,0,1,128,56ZM231.5,87.71A19.62,19.62,0,0,0,212,72H44a20,20,0,0,0-8.38,38.16l.13,0,50.75,22.35-21,79.72A20,20,0,0,0,102,228.8l26-44.87,26,44.87a20,20,0,0,0,36.4-16.52l-21-79.72,50.75-22.35.13,0A19.64,19.64,0,0,0,231.5,87.71Zm-17.8,7.9-56.93,25.06a8,8,0,0,0-4.51,9.36L175.13,217a7,7,0,0,0,.49,1.35,4,4,0,0,1-5,5.45,4,4,0,0,1-2.25-2.07,6.31,6.31,0,0,0-.34-.63L134.92,164a8,8,0,0,0-13.84,0L88,221.05a6.31,6.31,0,0,0-.34.63,4,4,0,0,1-2.25,2.07,4,4,0,0,1-5-5.45,7,7,0,0,0,.49-1.35L103.74,130a8,8,0,0,0-4.51-9.36L42.3,95.61A4,4,0,0,1,44,88H212a4,4,0,0,1,1.73,7.61Z\"/>","hand-heart":"<path d=\"M230.33,141.06a24.34,24.34,0,0,0-18.61-4.77C230.5,117.33,240,98.48,240,80c0-26.47-21.29-48-47.46-48A47.58,47.58,0,0,0,156,48.75,47.58,47.58,0,0,0,119.46,32C93.29,32,72,53.53,72,80c0,11,3.24,21.69,10.06,33a31.87,31.87,0,0,0-14.75,8.4L44.69,144H16A16,16,0,0,0,0,160v40a16,16,0,0,0,16,16H120a7.93,7.93,0,0,0,1.94-.24l64-16a6.94,6.94,0,0,0,1.19-.4L226,182.82l.44-.2a24.6,24.6,0,0,0,3.93-41.56ZM119.46,48A31.15,31.15,0,0,1,148.6,67a8,8,0,0,0,14.8,0,31.15,31.15,0,0,1,29.14-19C209.59,48,224,62.65,224,80c0,19.51-15.79,41.58-45.66,63.9l-11.09,2.55A28,28,0,0,0,140,112H100.68C92.05,100.36,88,90.12,88,80,88,62.65,102.41,48,119.46,48ZM16,160H40v40H16Zm203.43,8.21-38,16.18L119,200H56V155.31l22.63-22.62A15.86,15.86,0,0,1,89.94,128H140a12,12,0,0,1,0,24H112a8,8,0,0,0,0,16h32a8.32,8.32,0,0,0,1.79-.2l67-15.41.31-.08a8.6,8.6,0,0,1,6.3,15.9Z\"/>","person-simple-walk":"<path d=\"M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.23,98.72-25.08,3.83,3.32,7.48,7,11,10.57C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z\"/>","bandaids":"<path d=\"M184.57,128l27.71-27.72a40,40,0,1,0-56.56-56.56L128,71.43,100.28,43.72a40,40,0,1,0-56.56,56.56L71.43,128,43.72,155.72a40,40,0,1,0,56.56,56.56L128,184.57l27.72,27.71a40,40,0,1,0,56.56-56.56ZM167,55A24,24,0,1,1,201,89l-27.72,27.72L139.31,82.75Zm-5.09,73L128,161.94,94.06,128,128,94.06ZM55,89h0A24,24,0,1,1,89,55l27.72,27.72L82.75,116.69ZM89,201A24,24,0,1,1,55,167l27.72-27.72,33.94,33.94Zm112,0A24,24,0,0,1,167,201l-27.72-27.72,33.94-33.94L201,167A24,24,0,0,1,201,201Zm-85-73a12,12,0,1,1,12,12A12,12,0,0,1,116,128Z\"/>","scissors":"<path d=\"M157.73,113.13A8,8,0,0,1,159.82,102L227.48,55.7a8,8,0,0,1,9,13.21l-67.67,46.3a7.92,7.92,0,0,1-4.51,1.4A8,8,0,0,1,157.73,113.13Zm80.87,85.09a8,8,0,0,1-11.12,2.08L136,137.7,93.49,166.78a36,36,0,1,1-9-13.19L121.83,128,84.44,102.41a35.86,35.86,0,1,1,9-13.19l143,97.87A8,8,0,0,1,238.6,198.22ZM80,180a20,20,0,1,0-5.86,14.14A19.85,19.85,0,0,0,80,180ZM74.14,90.13a20,20,0,1,0-28.28,0A19.85,19.85,0,0,0,74.14,90.13Z\"/>","flower-lotus":"<path d=\"M245.83,121.63a15.53,15.53,0,0,0-9.52-7.33,73.51,73.51,0,0,0-22.17-2.22c4-19.85,1-35.55-2.06-44.86a16.15,16.15,0,0,0-18.79-10.88,85.53,85.53,0,0,0-28.55,12.12,94.58,94.58,0,0,0-27.11-33.25,16.05,16.05,0,0,0-19.26,0A94.48,94.48,0,0,0,91.26,68.46,85.53,85.53,0,0,0,62.71,56.34,16.15,16.15,0,0,0,43.92,67.22c-3,9.31-6,25-2.06,44.86a73.51,73.51,0,0,0-22.17,2.22,15.53,15.53,0,0,0-9.52,7.33,16,16,0,0,0-1.6,12.27c3.39,12.57,13.8,36.48,45.33,55.32S113.13,208,128.05,208s42.67,0,74-18.78c31.53-18.84,41.94-42.75,45.33-55.32A16,16,0,0,0,245.83,121.63ZM59.14,72.14a.2.2,0,0,1,.23-.15A70.43,70.43,0,0,1,85.18,83.66,118.65,118.65,0,0,0,80,119.17c0,18.74,3.77,34,9.11,46.28A123.59,123.59,0,0,1,69.57,140C51.55,108.62,55.3,84,59.14,72.14Zm3,103.35C35.47,159.57,26.82,140.05,24,129.7a59.82,59.82,0,0,1,22.5-1.17,129.08,129.08,0,0,0,9.15,19.41,142.28,142.28,0,0,0,34,39.56A114.92,114.92,0,0,1,62.1,175.49ZM128,190.4c-9.33-6.94-32-28.23-32-71.23C96,76.7,118.38,55.24,128,48c9.62,7.26,32,28.72,32,71.19C160,162.17,137.33,183.46,128,190.4ZM170.82,83.66A70.43,70.43,0,0,1,196.63,72a.2.2,0,0,1,.23.15C200.7,84,204.45,108.62,186.43,140a123.32,123.32,0,0,1-19.54,25.48c5.34-12.26,9.11-27.54,9.11-46.28A118.65,118.65,0,0,0,170.82,83.66ZM232,129.72c-2.77,10.25-11.4,29.81-38.09,45.77a114.92,114.92,0,0,1-27.55,12,142.28,142.28,0,0,0,34-39.56,129.08,129.08,0,0,0,9.15-19.41A59.69,59.69,0,0,1,232,129.71Z\"/>","person-simple-run":"<path d=\"M152,88a32,32,0,1,0-32-32A32,32,0,0,0,152,88Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,40Zm67.31,100.68c-.61.28-7.49,3.28-19.67,3.28-13.85,0-34.55-3.88-60.69-20a169.31,169.31,0,0,1-15.41,32.34,104.29,104.29,0,0,1,31.31,15.81C173.92,186.65,184,207.35,184,232a8,8,0,0,1-16,0c0-41.7-34.69-56.71-54.14-61.85-.55.7-1.12,1.41-1.69,2.1-19.64,23.8-44.25,36.18-71.63,36.18A92.29,92.29,0,0,1,31.2,208,8,8,0,0,1,32.8,192c25.92,2.58,48.47-7.49,67-30,12.49-15.14,21-33.61,25.25-47C86.13,92.35,61.27,111.63,61,111.84A8,8,0,1,1,51,99.36c1.5-1.2,37.22-29,89.51,6.57,45.47,30.91,71.93,20.31,72.18,20.19a8,8,0,1,1,6.63,14.56Z\"/>","eyeglasses":"<path d=\"M200,40a8,8,0,0,0,0,16,16,16,0,0,1,16,16v58.08A44,44,0,0,0,145.68,152H110.32A44,44,0,0,0,40,130.08V72A16,16,0,0,1,56,56a8,8,0,0,0,0-16A32,32,0,0,0,24,72v92a44,44,0,0,0,87.81,4h32.38A44,44,0,0,0,232,164V72A32,32,0,0,0,200,40ZM68,192a28,28,0,1,1,28-28A28,28,0,0,1,68,192Zm120,0a28,28,0,1,1,28-28A28,28,0,0,1,188,192Z\"/>","footprints":"<path d=\"M208.06,184H152a8,8,0,0,0-8,8v12a36,36,0,0,0,72.05,0V192A8,8,0,0,0,208.06,184Zm-8,20a20,20,0,0,1-40,0v-4h40ZM104,160h-56a8,8,0,0,0-8,8v12A36,36,0,0,0,112,180V168A8,8,0,0,0,104,160Zm-8,20a20,20,0,0,1-40,0v-4H96ZM76,16C64.36,16,53.07,26.31,44.2,45c-13.93,29.38-18.56,73,.29,96a8,8,0,0,0,6.2,2.93h50.55a8,8,0,0,0,6.2-2.93c18.85-23,14.22-66.65.29-96C98.85,26.31,87.57,16,76,16ZM97.15,128H54.78c-11.4-18.1-7.21-52.7,3.89-76.11C65.14,38.22,72.17,32,76,32s10.82,6.22,17.3,19.89C104.36,75.3,108.55,109.9,97.15,128Zm57.61,40h50.55a8,8,0,0,0,6.2-2.93c18.85-23,14.22-66.65.29-96C202.93,50.31,191.64,40,180,40s-22.89,10.31-31.77,29c-13.93,29.38-18.56,73,.29,96A8.05,8.05,0,0,0,154.76,168Zm8-92.11C169.22,62.22,176.25,56,180,56s10.82,6.22,17.29,19.89c11.1,23.41,15.29,58,3.9,76.11H158.85C147.45,133.9,151.64,99.3,162.74,75.89Z\"/>","first-aid":"<path d=\"M216,88H168V40a16,16,0,0,0-16-16H104A16,16,0,0,0,88,40V88H40a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H88v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V168h48a16,16,0,0,0,16-16V104A16,16,0,0,0,216,88Zm0,64H160a8,8,0,0,0-8,8v56H104V160a8,8,0,0,0-8-8H40V104H96a8,8,0,0,0,8-8V40h48V96a8,8,0,0,0,8,8h56Z\"/>","head-circuit":"<path d=\"M192.5,171.47A88.34,88.34,0,0,0,224,101.93c-1-45.71-37.61-83.4-83.24-85.8A88,88,0,0,0,48,102L25.55,145.18c-.09.18-.18.36-.26.54a16,16,0,0,0,7.55,20.62l.25.11L56,176.94V208a16,16,0,0,0,16,16h48a8,8,0,0,0,0-16H72V171.81a8,8,0,0,0-4.67-7.28L40,152l23.07-44.34A7.9,7.9,0,0,0,64,104a72,72,0,0,1,56-70.21V49.38a24,24,0,1,0,16,0V32c1.3,0,2.6,0,3.9.1A72.26,72.26,0,0,1,203.84,80H184a8,8,0,0,0-6.15,2.88L152.34,113.5a24.06,24.06,0,1,0,12.28,10.25L187.75,96h19.79q.36,3.12.44,6.3a72.26,72.26,0,0,1-28.78,59.3,8,8,0,0,0-3.14,7.39l8,64a8,8,0,0,0,7.93,7,8.39,8.39,0,0,0,1-.06,8,8,0,0,0,6.95-8.93ZM128,80a8,8,0,1,1,8-8A8,8,0,0,1,128,80Zm16,64a8,8,0,1,1,8-8A8,8,0,0,1,144,144Z\"/>","waveform":"<path d=\"M56,96v64a8,8,0,0,1-16,0V96a8,8,0,0,1,16,0ZM88,24a8,8,0,0,0-8,8V224a8,8,0,0,0,16,0V32A8,8,0,0,0,88,24Zm40,32a8,8,0,0,0-8,8V192a8,8,0,0,0,16,0V64A8,8,0,0,0,128,56Zm40,32a8,8,0,0,0-8,8v64a8,8,0,0,0,16,0V96A8,8,0,0,0,168,88Zm40-16a8,8,0,0,0-8,8v96a8,8,0,0,0,16,0V80A8,8,0,0,0,208,72Z\"/>","thermometer":"<path d=\"M212,56a28,28,0,1,0,28,28A28,28,0,0,0,212,56Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,212,96Zm-84,57V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,120,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,96,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,120,232Z\"/>","drop":"<path d=\"M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/>","virus":"<path d=\"M136,108a28,28,0,1,0-28,28A28,28,0,0,0,136,108Zm-28,12a12,12,0,1,1,12-12A12,12,0,0,1,108,120Zm68-8a16,16,0,1,1-16,16A16,16,0,0,1,176,112Zm-32,64a16,16,0,1,1-16-16A16,16,0,0,1,144,176Zm96-56H223.66a95.52,95.52,0,0,0-22.39-53.95l12.39-12.39a8,8,0,0,0-11.32-11.32L190,54.73A95.52,95.52,0,0,0,136,32.34V16a8,8,0,0,0-16,0V32.34A95.52,95.52,0,0,0,66.05,54.73L53.66,42.34A8,8,0,0,0,42.34,53.66L54.73,66.05a95.52,95.52,0,0,0-22.39,54H16a8,8,0,0,0,0,16H32.34A95.52,95.52,0,0,0,54.73,190L42.34,202.34a8,8,0,0,0,11.32,11.32l12.39-12.39a95.52,95.52,0,0,0,54,22.39V240a8,8,0,0,0,16,0V223.66A95.52,95.52,0,0,0,190,201.27l12.39,12.39a8,8,0,0,0,11.32-11.32L201.27,190A95.52,95.52,0,0,0,223.66,136H240a8,8,0,0,0,0-16ZM128,208a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,208Z\"/>","dna":"<path d=\"M200,204.5V232a8,8,0,0,1-16,0V204.5a63.67,63.67,0,0,0-35.38-57.25l-48.4-24.19A79.58,79.58,0,0,1,56,51.5V24a8,8,0,0,1,16,0V51.5a63.67,63.67,0,0,0,35.38,57.25l48.4,24.19A79.58,79.58,0,0,1,200,204.5ZM160,200H72.17a63.59,63.59,0,0,1,3.23-16h72.71a8,8,0,0,0,0-16H83.46a63.71,63.71,0,0,1,14.65-15.08A8,8,0,1,0,88.64,140,80.27,80.27,0,0,0,56,204.5V232a8,8,0,0,0,16,0V216h88a8,8,0,0,0,0-16ZM192,16a8,8,0,0,0-8,8V40H96a8,8,0,0,0,0,16h87.83a63.59,63.59,0,0,1-3.23,16H107.89a8,8,0,1,0,0,16h64.65a63.71,63.71,0,0,1-14.65,15.08,8,8,0,0,0,9.47,12.9A80.27,80.27,0,0,0,200,51.5V24A8,8,0,0,0,192,16Z\"/>","video-camera":"<path d=\"M251.77,73a8,8,0,0,0-8.21.39L208,97.05V72a16,16,0,0,0-16-16H32A16,16,0,0,0,16,72V184a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V159l35.56,23.71A8,8,0,0,0,248,184a8,8,0,0,0,8-8V80A8,8,0,0,0,251.77,73ZM192,184H32V72H192V184Zm48-22.95-32-21.33V116.28L240,95Z\"/>","flask":"<path d=\"M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12,2.37-29.07,1.37-51.75-10.11-15.91-8.05-31.05-12.32-45.22-12.81ZM48,208l28.54-47.58c14.25-1.74,30.31,1.85,47.82,10.72,19,9.61,35,12.88,48,12.88a69.89,69.89,0,0,0,19.55-2.7L208,208Z\"/>","identification-card":"<path d=\"M200,112a8,8,0,0,1-8,8H152a8,8,0,0,1,0-16h40A8,8,0,0,1,200,112Zm-8,24H152a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm40-80V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Zm-80.26-34a8,8,0,1,1-15.5,4c-2.63-10.26-13.06-18-24.25-18s-21.61,7.74-24.25,18a8,8,0,1,1-15.5-4,39.84,39.84,0,0,1,17.19-23.34,32,32,0,1,1,45.12,0A39.76,39.76,0,0,1,135.75,166ZM96,136a16,16,0,1,0-16-16A16,16,0,0,0,96,136Z\"/>","dots-three":"<path d=\"M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z\"/>","caret-up":"<path d=\"M213.66,165.66a8,8,0,0,1-11.32,0L128,91.31,53.66,165.66a8,8,0,0,1-11.32-11.32l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,213.66,165.66Z\"/>","plus-circle":"<path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48-88a8,8,0,0,1-8,8H136v32a8,8,0,0,1-16,0V136H88a8,8,0,0,1,0-16h32V88a8,8,0,0,1,16,0v32h32A8,8,0,0,1,176,128Z\"/>","pill":"<path d=\"M216.42,39.6a53.26,53.26,0,0,0-75.32,0L39.6,141.09a53.26,53.26,0,0,0,75.32,75.31h0L216.43,114.91A53.31,53.31,0,0,0,216.42,39.6ZM103.61,205.09h0a37.26,37.26,0,0,1-52.7-52.69L96,107.31,148.7,160ZM205.11,103.6,160,148.69,107.32,96l45.1-45.09a37.26,37.26,0,0,1,52.69,52.69ZM189.68,82.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,1,1-11.31-11.32l24-24A8,8,0,0,1,189.68,82.34Z\"/>"};
@@ -2746,6 +2904,7 @@ function sheetFiltros(){
 }
 function refrescaFiltros(){const n=filtrosActivos(); document.querySelectorAll('.f-cont').forEach(x=>{x.hidden=!n;x.textContent=n;x.setAttribute('aria-label',n+' '+(n===1?'filtro activo':'filtros activos'))}); const q=document.querySelector('.quitar-f'); if(q) q.hidden=!n}
 function viewDescubrir(){
+  if(S.store&&S.store.modo==='supabase'&&!esInvitado()&&S.avisosOferta===undefined&&ST.misAvisosOferta){S.avisosOferta=[]; ST.misAvisosOferta().then(x=>{S.avisosOferta=x||[]; const r=$('#results'); if(r&&$('.sin-oferta')) r.innerHTML=resultsHTML()}).catch(()=>{})}
   const prox=citasProximas()[0];
   const vid=S.f.modo==='Videoconsulta';
   return `<section class="portada" aria-labelledby="portadaT">
@@ -2889,6 +3048,7 @@ function citaCard(c){
   return `<article class="card elev cita">
     <div class="cita-when"><div class="cal"><span>${MESES[dt.getMonth()]}</span><b class="num">${dt.getDate()}</b></div>
       <div style="min-width:0;flex:1"><h3>${esc(d.nombre)}</h3><p class="small muted">${esc(d.esp)}</p><p class="small"><b class="num">${esc(DIAS[dt.getDay()])} · ${esc(c.hora)}</b> · ${esc(c.modalidad)}</p><span class="tag ${cls}" style="margin-top:6px">${lbl}</span></div></div>
+    ${citaEstadoHTML(c)}
     <dl class="kv small">
       ${c.servicio?`<dt>Servicio</dt><dd>${esc(c.servicio)}</dd>`:''}<dt>Paciente</dt><dd>${esc(c.paciente)}</dd>
       ${futura?(()=>{const lg=c.modalidad==='Videoconsulta'?'':lugarCita(c,d), sx=c.modalidad==='Videoconsulta'?null:sedeEn(d,c.fecha,c.hora);
@@ -2904,10 +3064,136 @@ function citaCard(c){
       ${S.store.modo!=='supabase'?`<button class="link small" data-act="simular" data-v="${c.id}" style="align-self:flex-start">Demo: marcar como atendida</button>`:''}`:
     (S.store.modo==='supabase'&&c.estado==='confirmada'&&!c.asistenciaPaciente&&citaTime(c)<=Date.now()&&Date.now()-citaTime(c)<7*864e5)?`<div class="card" style="background:var(--surface-2);border:0"><p class="small"><b>¿Asististe a esta consulta?</b> Nos ayuda a mantener la calidad del directorio.</p><div class="row" style="margin-top:8px"><button class="btn btn-primary btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|asistio">Sí asistí</button><button class="btn btn-ghost btn-sm" style="flex:1" data-act="pacAsis" data-v="${c.id}|no_asistio">No asistí</button></div></div>`:
     (()=>{const otra=docById(c.doctorId)&&!d.oculto&&!demoBloq(d);
-      const bts=(puedeOpinar?`<button class="btn btn-soft btn-sm" data-act="opinar" data-v="${c.id}">${I.star} Calificar</button>`:'')+(otra?`<button class="btn btn-ghost btn-sm" data-act="doctor" data-v="${esc(d.id)}">${I.cal} Agendar de nuevo</button>`:'');
+      const bts=(puedeOpinar?`<button class="btn btn-soft btn-sm" data-act="opinar" data-v="${c.id}">${I.star} Calificar</button>`:'')+(otra?`<button class="btn btn-ghost btn-sm" data-act="otraVez" data-v="${c.id}">${I.cal} Agendar de nuevo</button>`:'');
       return (yaOpino?'<span class="small muted">Gracias, tu opinión ya está publicada.</span>':'')+(bts?`<div class="cita-acc">${bts}</div>`:'')})()}
   </article>`;
 }
+
+
+/* ===== Lista de espera voluntaria (bandera lista_espera_citas) =====
+   Orden por antigüedad de inscripción; una oferta por horario y por persona; la oferta vence; aceptar usa la reserva normal.
+   Nunca reserva sola. Salir es un clic. */
+function sheetEspera(){const s=S.sheet, d=docById(s.doctor); if(!d) return '';
+  if(s.hecho) return sheetFrame('Lista de espera',`<div class="note" role="status">${I.check}<span>Listo. Si se libera un horario que te sirva te escribiremos por correo y lo verás en Mis citas. Tendrás ${S.flags.ofertaMin||120} minutos para aceptarlo; si no, pasa a la siguiente persona. Puedes salir cuando quieras.</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+  const sv=servDe(d,s.serv)||servPrincipal(d), hoyF=hoy(), hasta=ymdMas(hoyF,14);
+  return sheetFrame('Avísame si se libera un horario',`<form id="espForm" class="stack" style="gap:12px" novalidate>
+    <p class="small"><b>${esc(d.nombre)}</b> · ${esc(sv.n)} · ${esc(money(sv.p))}</p>
+    <input type="hidden" id="esp-serv" value="${esc(sv.id)}">
+    ${d.modos.length>1?`<label class="field"><span class="small">Modalidad</span><select class="input" id="esp-modo">${d.modos.map(m=>`<option value="${m}" ${m===s.modo?'selected':''}>${m==='Videoconsulta'?'En línea':'En consultorio'}</option>`).join('')}</select></label>`:`<input type="hidden" id="esp-modo" value="${esc(d.modos[0])}">`}
+    <div class="row wrap" style="gap:10px"><label class="field" style="flex:1;min-width:140px"><span class="small">Desde</span><input class="input" type="date" id="esp-desde" value="${hoyF}" min="${hoyF}"></label>
+      <label class="field" style="flex:1;min-width:140px"><span class="small">Hasta (máximo 60 días)</span><input class="input" type="date" id="esp-hasta" value="${hasta}" min="${hoyF}" max="${ymdMas(hoyF,60)}"></label></div>
+    <fieldset class="esp-fr"><legend class="small">Horarios que te sirven</legend><div class="row wrap" style="gap:8px">${[['manana','Mañana (antes de 12)'],['tarde','Tarde (12 a 19)'],['noche','Noche (19 en adelante)']].map(([v,t])=>`<label class="chip-check"><input type="checkbox" name="esp-fr" value="${v}" checked><span>${t}</span></label>`).join('')}</div></fieldset>
+    <p class="small muted">Te avisamos por correo. El orden es por antigüedad de inscripción: a cada horario que se libera se le ofrece a una sola persona a la vez.</p>
+    <label class="check small"><input type="checkbox" id="esp-ok"> Quiero que me avisen por correo cuando se libere un horario. Entiendo que no se aparta ni se reserva nada hasta que yo lo acepte.</label>
+    <p class="small err" id="espErr" role="alert" hidden></p><button class="btn btn-primary" type="submit">Unirme a la lista</button></form>`,'',null,'sheet-eq')}
+const ymdMas=(f,n)=>{const d=parseYmd(f); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function esperaCitasHTML(){if(!esperaOn()) return ''; const l=S.esperaCitas; if(!l){if(!S._cargandoEsp){S._cargandoEsp=true; ST.miEsperaCitas().then(x=>{S.esperaCitas=x; S._cargandoEsp=false; if(S.tab==='citas') render(true)}).catch(()=>{S._cargandoEsp=false})} return ''}
+  if(!l.length) return '';
+  return `<section class="card elev stack espera" aria-labelledby="espT" style="gap:12px"><h2 id="espT" class="h-sec">Lista de espera</h2>${l.map(e=>{const d=docById(e.doctor_id)||{nombre:'Profesional',servicios:[]}, sv=(d.servicios||[]).find(x=>x.id===e.servicio_id), o=e.oferta;
+    return `<div class="esp-it"><p><b>${esc(d.nombre)}</b> · ${esc(sv?sv.n:'Consulta')} · ${e.modalidad==='Videoconsulta'?'en línea':'en consultorio'}</p><p class="small muted">Del ${esc(fmtLarga(e.desde))} al ${esc(fmtLarga(e.hasta))} · ${esc((e.franjas||[]).map(f=>({manana:'mañana',tarde:'tarde',noche:'noche'})[f]).join(', '))}</p>
+      ${o&&new Date(o.vence)>new Date()?`<div class="note">${I.cal}<span><b>Se liberó un horario: ${esc(cap(fmtLarga(o.fecha)))}, <span class="num">${esc(o.hora)}</span>.</b> Es tuyo si lo aceptas antes de las ${new Date(o.vence).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}).replace(/\.$/,'')}.</span></div>
+        <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="ofertaAceptar" data-v="${o.id}">Reservar este horario · ${esc(money(sv?sv.p:0))}</button><button class="btn btn-ghost btn-sm" data-act="ofertaRechazar" data-v="${o.id}">No me sirve</button></div>`
+       :`<p class="small">Esperando a que se libere un horario. Estado: ${esc({activa:'inscrita',ofertada:'horario ofrecido'}[e.estado]||e.estado)}.</p>`}
+      <button class="link small" data-act="esperaSalir" data-v="${e.id}">Salir de la lista</button></div>`}).join('')}</section>`}
+/* ===== Volver a reservar con contexto =====
+   Conserva profesional, servicio, modalidad y paciente si siguen vigentes. Revalida el precio actual y lo explica.
+   Si el servicio ya no existe no se sustituye en silencio: se pide elegir. No copia motivo ni indicaciones antiguas. */
+function reservaDeNuevo(c,d,esSeguimiento){
+  const avisos=[]; const sx=S.centro[c.id]&&S.centro[c.id].d&&S.centro[c.id].d.seguimiento;
+  const idServ=esSeguimiento&&sx&&sx.servicio_id?sx.servicio_id:c.servicioId;
+  let sv=esSeguimiento&&sx&&sx.servicio_id?d.servicios.find(x=>x.id===sx.servicio_id):(d.servicios.find(x=>idServ&&x.id===idServ&&x.n===c.servicio)||d.servicios.find(x=>x.n===c.servicio));
+  if(!sv){avisos.push(`El servicio «${esc(c.servicio||'anterior')}» ya no está disponible con ${esc(d.nombre)}. Elige uno de los servicios actuales.`); sv=null}
+  else if(Number(sv.p)!==Number(c.precio)&&!c.cubierta) avisos.push(`El precio de ${esc(sv.n)} cambió: antes ${esc(money(c.precio))}, ahora ${esc(money(sv.p))}.`);
+  let modo=c.modalidad; if(!d.modos.includes(modo)){avisos.push(`${esc(d.nombre)} ya no ofrece ${modo==='Videoconsulta'?'consulta en línea':'consulta en consultorio'}; elige otra modalidad.`); modo=d.modos[0]}
+  const pacOk=c.paciente===S.perfil.nombre||((S.perfil.miembros||[]).some(m=>m.nombre===c.paciente));
+  const x=proxima(d);
+  return {type:'doctor',id:d.id,serv:sv?sv.id:servPrincipal(d).id,servElegir:!sv,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo,paciente:pacOk?c.paciente:S.perfil.nombre,metodo:'consultorio',
+    aviso:(esSeguimiento?'Reservas el seguimiento que indicó tu profesional. ':'')+(avisos.length?avisos.join(' '):'Conservamos el profesional, el servicio y la modalidad de tu cita anterior. Revisa el horario.')}
+}
+/* ===== Centro de cita: qué está confirmado, qué está pendiente y cuál es la próxima acción ===== */
+S.centro=S.centro||{};
+function cargarCentro(id,forzar){const x=S.centro[id]; if(!ST||!ST.centroCita||!recorridoOn()||(!forzar&&x&&(x.cargando||Date.now()-x.t<60000))) return;
+  S.centro[id]={...(x||{}),cargando:true,t:Date.now()};
+  ST.centroCita(id).then(d=>{S.centro[id]={d,t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet(); if(S.tab==='citas') render(true)})
+    .catch(err=>{S.centro[id]={err:msgErr(err),t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet()})}
+const zonaTxt=z=>!z||z==='America/Mexico_City'?'hora del centro de México':z;
+function propPendiente(c){const x=S.centro[c.id]; const p=x&&x.d&&x.d.propuesta; return p&&p.estado==='pendiente'&&new Date(p.vence)>new Date()?p:null}
+function citaEstadoHTML(c){
+  if(!recorridoOn()) return '';
+  const futura=c.estado==='confirmada'&&citaTime(c)>Date.now(), conf=[], pend=[]; let accion='';
+  if(c.estado==='cancelada'){
+    const quien=c.canceladaPor==='medico'?'el profesional':c.canceladaPor==='sistema'?'Saly (faltó el anticipo)':'ti';
+    const cuando=c.canceladaEn?new Date(c.canceladaEn).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    const din=c.anticipoEstado==='reembolso_pendiente'?`Devolución de ${money(c.anticipo)} solicitada; aún no está hecha.`:c.anticipoEstado==='reembolsado'?`Anticipo de ${money(c.anticipo)} devuelto.`:c.anticipoEstado==='pagado'?`Anticipo de ${money(c.anticipo)} sin devolución (se canceló con menos de 24 h).`:'No hubo cobros por esta cita.';
+    return `<div class="ce ce-cancel"><p><b>Cancelada por ${quien}</b>${cuando?` · ${esc(cuando)}`:''}</p><p class="small">${din}</p></div>`;
+  }
+  const p=propPendiente(c);
+  if(p){pend.push(`Tu profesional propone otro horario (responde antes del ${esc(fmtLimite(new Date(p.vence).getTime()))}). Tu cita actual sigue vigente.`); accion=`<button class="btn btn-primary btn-sm" data-act="centroAbrir" data-v="${c.id}">Ver propuesta de cambio</button>`}
+  if(futura){conf.push(`Horario reservado · ${c.cubierta?'incluida en tu membresía':money(c.precio-(Number(c.descuento)||0))}`);
+    if(c.confirmoAsistir) conf.push('Confirmaste que irás');
+    if(c.anticipoEstado==='pendiente'){pend.push('Pagar el anticipo para conservar el horario'); accion=accion||''}
+    else if(!c.cubierta){const a=c.anticipoEstado==='pagado'?Number(c.anticipo)||0:0; pend.push(`Pago de ${money(Math.max(0,c.precio-(Number(c.descuento)||0)-a))} ${c.modalidad==='Videoconsulta'?'directo al profesional':'en el consultorio'}`)}
+    if(c.modalidad==='Videoconsulta'&&!c.videoUrl) pend.push('Enlace de la videollamada (lo comparte el profesional)');
+    if(!c.confirmoAsistir&&citaTime(c)-Date.now()<72*36e5&&!p){accion=accion||`<button class="btn btn-soft btn-sm" data-act="asistire" data-v="${c.id}">${I.check} Confirmar que iré</button>`}
+    accion=accion||`<button class="btn btn-ghost btn-sm" data-act="centroAbrir" data-v="${c.id}">Preparación y detalles</button>`;
+  }
+  if(!conf.length&&!pend.length) return '';
+  return `<div class="ce">${conf.length?`<p class="ce-ok">${I.check}<span><b>Confirmado:</b> ${conf.map(esc).join(' · ')}</span></p>`:''}${pend.length?`<div class="ce-pend">${I.info}<div><b>Pendiente:</b>${pend.length>1?`<ul>${pend.map(x=>`<li>${x}</li>`).join('')}</ul>`:` ${pend[0]}`}</div></div>`:''}${accion?`<div class="ce-acc"><span class="small muted">Próxima acción</span>${accion}</div>`:''}</div>`;
+}
+function sheetCentro(){
+  const s=S.sheet, c=S.citas.find(x=>x.id===s.id), x=S.centro[s.id]; if(!c) return sheetFrame('Tu cita','<p class="muted">No encontramos esta cita.</p>','');
+  const d=docById(c.doctorId)||{nombre:'Profesional',esp:''};
+  if(!x||(!x.d&&!x.err)) {cargarCentro(c.id); return sheetFrame('Tu cita','<div class="card empty" role="status"><p class="muted">Cargando los detalles…</p></div>','')}
+  if(x.err) return sheetFrame('Tu cita',`<div class="note" role="alert">${I.info}<span>${esc(x.err)}</span></div><button class="btn btn-ghost btn-sm" data-act="centroRecargar" data-v="${c.id}">Reintentar</button>`,'');
+  const D=x.d, k=D.cita, dt=parseYmd(k.fecha), futura=k.estado==='confirmada'&&citaTime(k)>Date.now();
+  const p=D.propuesta&&D.propuesta.estado==='pendiente'&&new Date(D.propuesta.vence)>new Date()?D.propuesta:null;
+  const lugar=k.modalidad==='Videoconsulta'?'En línea':(k.lugar||lugarCita(c,d)||'');
+  const sec=(t,b)=>`<section class="cc-sec"><h3>${t}</h3>${b}</section>`;
+  const autor=(a,f)=>`<p class="small muted">Indicación de ${esc(a||'tu profesional')}${f?` · ${new Date(f).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}`:''}</p>`;
+  let body=`<div class="cc-cab"><p class="small muted">${esc(d.esp)}</p><h3 class="cc-doc">${esc(d.nombre)}</h3>
+    <p><b>${esc(cap(DIAS[dt.getDay()]))} ${dt.getDate()} de ${esc(MESES_L[dt.getMonth()])}, <span class="num">${esc(k.hora)}</span></b> <span class="small muted">(${esc(zonaTxt(k.zona))})</span></p>
+    <p class="small">${esc(k.servicio||'Consulta')} · ${esc(lugar)}</p></div>`;
+  body+=citaEstadoHTML(c);
+  if(p) body+=sec('Propuesta de cambio',`<p class="small">${esc(p.quien||'Tu profesional')} propone estos horarios${p.mensaje?`: «${esc(p.mensaje)}»`:''}. <b>Tu cita actual sigue vigente</b> hasta que respondas. Responde antes del ${esc(fmtLimite(new Date(p.vence).getTime()))}.</p>
+    <div class="stack" style="gap:8px">${p.opciones.map((o,i)=>{const f=parseYmd(o.fecha), cambiaModo=o.modalidad&&o.modalidad!==k.modalidad;
+      return `<div class="cc-op"><span><b>${esc(cap(DIAS[f.getDay()]))} ${f.getDate()} ${esc(MESES[f.getMonth()])}, <span class="num">${esc(o.hora)}</span></b>${cambiaModo?`<br><span class="small warn-txt">Cambia a ${o.modalidad==='Videoconsulta'?'en línea':'en consultorio'}</span>`:''}<br><span class="small muted">Mismo servicio y precio: ${esc(money(k.precio))}</span></span>
+      <button class="btn btn-primary btn-sm" data-act="propAceptar" data-v="${p.id}|${i}">Aceptar</button></div>`}).join('')}</div>
+    ${s.propErr?`<div class="note" role="alert">${I.info}<span>${esc(s.propErr)}</span></div>`:''}
+    <div class="row wrap" style="gap:8px"><button class="btn btn-ghost btn-sm" data-act="propRechazar" data-v="${p.id}">No me funciona ninguno</button><button class="btn btn-ghost btn-sm" data-act="reprogramar" data-v="${c.id}">Ver otros horarios</button></div>`);
+  else if(D.propuesta&&['vencida','retirada','rechazada'].includes(D.propuesta.estado)&&futura) body+=`<p class="small muted">La propuesta de cambio ${D.propuesta.estado==='vencida'?'venció':D.propuesta.estado==='rechazada'?'fue rechazada':'fue retirada'}; tu cita sigue en el horario de arriba.</p>`;
+  body+=sec('Pago',`<dl class="kv small"><dt>Importe</dt><dd class="num">${k.cubierta?'Incluida en tu membresía':esc(money(k.precio-(k.descuento||0)))}</dd>${k.anticipo?`<dt>Anticipo</dt><dd class="num">${esc(money(k.anticipo))} · ${esc({pagado:'pagado',pendiente:'por pagar',reembolso_pendiente:'devolución solicitada',reembolsado:'devuelto',vencido:'no se pagó',no_requerido:'no aplica'}[k.anticipo_estado]||k.anticipo_estado)}</dd>`:''}<dt>Saldo</dt><dd class="num">${k.estado==='cancelada'?'Nada por pagar (cita cancelada)':esc(money(k.saldo))+(k.saldo?` ${k.modalidad==='Videoconsulta'?'directo al profesional':'en el consultorio'}`:'')}</dd><dt>Folio</dt><dd class="num">${esc(k.folio||'')}</dd></dl>`);
+  if(futura){
+    const prep=[];
+    if(k.modalidad==='Videoconsulta') prep.push(k.video_url?`<p><a class="btn btn-soft btn-sm" href="${esc(k.video_url)}" target="_blank" rel="noopener noreferrer">${I.video} Entrar a la videollamada</a></p><p class="small muted">Enlace compartido por tu profesional. Entra unos minutos antes.</p>`:`<p class="small">Tu profesional aún no comparte el enlace de la videollamada. Lo verás aquí en cuanto lo agregue; si falta poco para tu cita y no aparece, usa «Necesito ayuda».</p>`);
+    else if(lugar) prep.push(`<p class="small"><b>Dirección:</b> ${esc(lugar)}</p>`);
+    if(D.accesibilidad) prep.push(`<p class="small"><b>Accesibilidad:</b> ${esc(D.accesibilidad)}</p>`);
+    if(D.indicaciones_servicio&&D.indicaciones_servicio.preparacion) prep.push(`<p class="small"><b>Preparación:</b> ${esc(D.indicaciones_servicio.preparacion)}</p>`);
+    if(D.indicaciones_servicio&&D.indicaciones_servicio.documentos) prep.push(`<p class="small"><b>Lleva:</b> ${esc(D.indicaciones_servicio.documentos)}</p>`);
+    if(D.indicaciones_servicio&&(D.indicaciones_servicio.preparacion||D.indicaciones_servicio.documentos)) prep.push(autor(D.indicaciones_servicio.autor,D.indicaciones_servicio.actualizado));
+    if(D.indicaciones_cita) prep.push(`<p class="small"><b>Para esta cita:</b> ${esc(D.indicaciones_cita.texto)}</p>`+autor(D.indicaciones_cita.autor||D.indicaciones_cita.actualizado_por,D.indicaciones_cita.actualizado));
+    if(!D.indicaciones_servicio&&!D.indicaciones_cita) prep.push('<p class="small muted">Tu profesional no ha agregado indicaciones de preparación. Lleva una identificación.</p>');
+    body+=sec('Antes de tu consulta',prep.join(''));
+  }
+  const seg=D.seguimiento;
+  if(seg&&seg.requiere) body+=sec('Seguimiento indicado',`<p class="small">${esc(seg.creado_por||'Tu profesional')} indicó una revisión${seg.periodo?` ${esc(seg.periodo)}`:''}${seg.fecha_sugerida?` (sugerida para el ${esc(fmtLarga(seg.fecha_sugerida))})`:''}.</p>${seg.indicaciones?`<p class="small">${esc(seg.indicaciones)}</p>`:''}
+    <p class="small muted">Estado: ${esc({indicado:'por decidir',aceptado:'aceptado, por reservar',descartado:'descartado',reservado:'ya reservaste',cerrado:'cerrado'}[seg.estado]||seg.estado)}</p>
+    ${['indicado','aceptado'].includes(seg.estado)?`<div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="segReservar" data-v="${c.id}">Reservar seguimiento</button>${seg.estado==='indicado'?`<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|aceptado">Lo reservo después</button>`:''}<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|descartado">Descartar</button></div>`:''}`);
+  else if(seg&&!seg.requiere) body+=`<p class="small muted">Tu profesional indicó que no requieres seguimiento.</p>`;
+  if(k.estado==='cancelada') body+=sec('¿Y ahora?',`<div class="row wrap" style="gap:8px">${docById(c.doctorId)&&!demoBloq(d)?`<button class="btn btn-primary btn-sm" data-act="otraVez" data-v="${c.id}">Buscar otro horario con ${esc(d.nombre)}</button>`:''}<button class="btn btn-ghost btn-sm" data-act="esp" data-v="${esc(d.esp)}">Ver otros profesionales de ${esc(d.esp)}</button></div>`);
+  const casos=D.casos||[];
+  body+=sec('¿Algo salió mal?',casos.length?casos.map(k2=>`<p class="small"><b>Caso ${esc({reembolso:'de devolución',cancelacion:'de cancelación',cobro:'de cobro',asistencia:'de asistencia',transferencia:'de transferencia',otro:''}[k2.tipo]||'')}</b> · ${esc({abierto:'recibido',en_revision:'en revisión',resuelto:'resuelto'}[k2.estado]||k2.estado)}${k2.respuesta?`<br>${esc(k2.respuesta)}`:''}</p>`).join('')
+    :(s.caso?`<form id="casoForm" class="stack" style="gap:8px" novalidate><label class="field"><span class="small">Tipo</span><select class="input" id="caso-tipo">${(k.estado==='cancelada'&&k.anticipo?[['reembolso','Devolución de mi anticipo']]:[]).concat([['cancelacion','Cancelación o cambio'],['cobro','Cobro o pago'],['otro','Otra cosa']]).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>
+      <label class="field"><span class="small">¿Qué pasó? (no incluyas síntomas ni diagnósticos)</span><textarea class="input" id="caso-msg" maxlength="600" required></textarea></label><p class="small err" id="casoErr" role="alert" hidden></p>
+      <button class="btn btn-primary btn-sm" type="submit" style="align-self:flex-start">Enviar a Saly</button></form>`
+     :`<button class="btn btn-ghost btn-sm" data-act="casoNuevo">Necesito ayuda con esta cita</button>`));
+  const H=D.historial||[];
+  if(H.length) body+=`<details class="cc-hist"><summary class="small">Historial de la cita (${H.length})</summary><ol class="small">${H.map(h=>`<li><span class="num muted">${new Date(h.creado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span> ${esc(EVENTO_TXT[h.evento]||h.evento)}</li>`).join('')}</ol></details>`;
+  const foot=futura&&!p?`<button class="btn btn-ghost" data-act="reprogramar" data-v="${c.id}">Cambiar</button><button class="btn btn-ghost" data-act="cancelar" data-v="${c.id}">Cancelar</button>${!k.confirmo_asistir?`<button class="btn btn-primary grow" data-act="asistire" data-v="${c.id}">Confirmar que iré</button>`:''}`:'';
+  return sheetFrame('Tu cita',`<div class="stack centro" style="gap:16px">${body}</div>`,foot,null,'sheet-centro');
+}
+const EVENTO_TXT={reservada:'Reservaste la cita',horario_cambiado:'Cambió el horario',cancelada:'Cita cancelada',asistencia_medico:'El profesional registró la asistencia',asistencia_paciente:'Registraste tu asistencia',anticipo:'Cambió el estado del anticipo',
+  cambio_propuesto:'Tu profesional propuso otro horario',propuesta_aceptada:'Aceptaste el nuevo horario',propuesta_rechazada:'Rechazaste la propuesta',propuesta_vencida:'La propuesta venció',
+  confirmo_asistir:'Confirmaste que irás',caso_abierto:'Pediste ayuda a Saly',seguimiento_indicado:'Tu profesional indicó seguimiento',asistencia_corregida:'El profesional corrigió la asistencia',correccion_solicitada:'Se pidió corregir la asistencia'};
 function viewCitas(){
   if(lealtadOn()) setTimeout(()=>cargarLealtad(),0);
   if(esInvitado()) return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Aquí verás tus próximas citas y tu historial.</p></section>
@@ -2915,10 +3201,12 @@ function viewCitas(){
     <div class="row" style="gap:8px;justify-content:center"><button class="btn btn-primary btn-sm" data-act="entrar">Entrar</button><button class="btn btn-ghost btn-sm" data-act="tab" data-v="descubrir">Buscar médico</button></div></div>`;
   const list=S.citasTab==='proximas'?citasProximas():citasHistorial();
   if(ST&&ST.mediosDe&&S.citasTab==='proximas') setTimeout(()=>list.forEach(c=>{const dd=docById(c.doctorId); if(dd&&dd.db) cargarMedios(c.doctorId)}),0);
+  if(S.store&&S.store.modo==='supabase') setTimeout(()=>list.slice(0,6).forEach(c=>cargarCentro(c.id)),0);
   return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Consulta, reprograma o cancela tus reservas.</p></section>
   ${calificarAvisoHTML()}
   <div class="seg" role="group"><button data-act="citastab" data-v="proximas" aria-pressed="${S.citasTab==='proximas'}">Próximas</button><button data-act="citastab" data-v="historial" aria-pressed="${S.citasTab==='historial'}">Historial</button></div>
   <div class="stack lista-citas">${list.length?list.map(citaCard).join(''):`<div class="card empty">${S.citasTab==='proximas'?ilus('vacioCitas','ilus-vacio'):I.cal}<h3>${S.citasTab==='proximas'?'Aún no tienes citas próximas':'Tu historial está vacío'}</h3><p class="muted small">Reserva con un profesional para comenzar.</p><button class="btn btn-primary btn-sm" data-act="tab" data-v="descubrir">Buscar profesional</button></div>`}</div>
+  ${S.citasTab==='proximas'?esperaCitasHTML():''}
   <p class="small muted">Sin anticipo, puedes cancelar o cambiar sin costo hasta la hora de tu cita. Si pagaste anticipo, cada cita muestra su fecha límite para devolverlo.</p>`;
 }
 
@@ -3309,7 +3597,7 @@ function horasDesde(ini,fin,dur){const out=[];let m=minutos(ini);const f=minutos
 function slugDoc(n){return (String(n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^(dra?|psic|lic|mtr[oa])\.?\s+/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'medico')+'-'+Math.random().toString(36).slice(2,6)}
 
 function docFormHTML(d,nuevo){
-  d=d||{}; const dias=d.dias||[1,2,3,4,5]; const horas=d.horas||[]; const serv=(d.servicios&&d.servicios[0])||{};
+  d=d||{}; const dias=d.dias||[1,2,3,4,5]; const horas=d.horas||[]; const serv=(d.servicios&&d.servicios.length&&servPrincipal(d))||{};
   const ini=horas[0]||'09:00'; const dur=horas.length>1?minutos(horas[1])-minutos(horas[0]):(serv.min||30); const fin=horas.length?pad(Math.floor((minutos(horas[horas.length-1])+dur)/60))+':'+pad((minutos(horas[horas.length-1])+dur)%60):'14:00';
   const espOpts=[...new Set([...ESP_LISTA,d.especialidad].filter(Boolean))];
   // Alta en etapas cortas: es el mismo formulario; solo se muestra una etapa a la vez y los valores se conservan.
@@ -3339,6 +3627,7 @@ function docFormHTML(d,nuevo){
       <div class="field"><label for="d-cons">Consultorio</label><input class="input" id="d-cons" value="${esc(d.consultorio||'')}" placeholder="Ej. Consultorio 504, Torre B, piso 5"></div>
       <div class="field"><label for="d-zona">Colonia</label><input class="input" id="d-zona" value="${esc(d.zona||'')}" placeholder="Roma Norte"></div>
       <div class="field"><label for="d-dir">Dirección completa</label><input class="input" id="d-dir" value="${esc(d.direccion||'')}" placeholder="Calle, número, colonia, ciudad"></div>
+      <div class="field"><label for="d-acc">Accesibilidad del consultorio <span class="muted">(opcional)</span></label><input class="input" id="d-acc" maxlength="300" value="${esc(d.accesibilidad||'')}" placeholder="Ej. Elevador, rampa, estacionamiento"><p class="small muted">Lo ve el paciente en su cita, junto a la dirección.</p></div>
       <div class="field"><span class="label">Modalidades</span><div class="row wrap" style="gap:8px">${['Presencial','Videoconsulta'].map(m=>`<label class="opt" style="flex:1;min-width:180px;align-items:center"><input type="checkbox" name="d-modo" value="${m}" ${(d.modos||['Presencial']).includes(m)?'checked':''}><b>${m==='Presencial'?'En consultorio':'Videoconsulta'}</b></label>`).join('')}</div></div>
       <div class="field"><span class="label">Aseguradoras que aceptas</span><div class="row wrap" style="gap:6px">${SEGUROS.map(x=>`<label class="chip-check"><input type="checkbox" name="d-seg" value="${esc(x)}" ${(d.seguros||[]).includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>
     </div>
@@ -3358,9 +3647,11 @@ function docFormHTML(d,nuevo){
     <div class="card elev stack"${et(4)}><div class="section-head"><h3>Servicios y precios</h3>${nuevo?'':'<button type="button" class="link small" data-act="servAdd">+ Agregar servicio</button>'}</div>
       <div class="stack" id="servEd" style="gap:10px">${(d.servicios&&d.servicios.length?d.servicios:[{id:'s0',n:'',p:'',min:30,mem:true}]).map((x,i)=>servRow(x,i)).join('')}</div>
       <p class="small muted">"Acepta membresía": el paciente con membresía no te paga en consultorio y Saly te acredita el 90% del precio.</p>
+      ${!nuevo&&d.id&&ST&&ST.guardarIndicacionesServicio&&recorridoOn()?`<button type="button" class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="indServ">Indicaciones de preparación por servicio</button>`:''}
     </div>
     ${nuevo?`<label class="opt" data-etapa="4"><input type="checkbox" id="d-terms"><span class="small">Acepto los <button type="button" class="link" data-act="terminosMed">términos para médicos</button>: sin mensualidad, comisión del 10% + IVA solo por consulta atendida que llega por la app (0% con tu propio enlace), cobrada mensualmente a la tarjeta que registre.</span></label>`:''}
     <p class="err" id="d-err" hidden></p>
+    ${nuevo&&ST&&ST.guardarBorrador&&recorridoOn()?`<div class="borrador" id="borBar"><p class="small" id="borEstado" role="status" aria-live="polite">${borEstadoHTML()}</p><p class="small muted" id="borReq">${borReqTxt()}</p></div>`:''}
     ${nuevo?`<div class="alta-nav"><button type="button" class="btn btn-ghost" data-act="altaPaso" data-v="-1">Anterior</button><button type="button" class="btn btn-primary" data-act="altaPaso" data-v="1">Siguiente</button><button class="btn btn-primary" type="submit">Crear mi perfil de médico</button></div>`:'<button class="btn btn-primary btn-block" type="submit">Guardar cambios</button>'}
   </form>`;
 }
@@ -3375,7 +3666,7 @@ function sedeRow(x,i,dur){const k=x.id||('n'+Date.now().toString(36)+i); const h
     <div class="field"><span class="label">Días en este consultorio</span><div class="row wrap" style="gap:6px">${[1,2,3,4,5,6,0].map(n=>`<label class="chip-check"><input type="checkbox" name="sd-dia-${esc(k)}" value="${n}" ${(x.dias||[]).map(Number).includes(n)?'checked':''}><span style="text-transform:capitalize">${DIAS[n]}</span></label>`).join('')}</div></div>
     <div class="row wrap" style="gap:10px"><div class="field" style="flex:1;min-width:100px"><label>Desde</label><input class="input" name="sd-ini" type="time" value="${ini}" step="900"></div><div class="field" style="flex:1;min-width:100px"><label>Hasta</label><input class="input" name="sd-fin" type="time" value="${fin}" step="900"></div></div>
   </div>`}
-function servRow(x,i){return `<div class="serv-ed" data-i="${i}"><input class="input" name="sv-n" placeholder="${i===0?'Primera consulta':'Ej. Consulta de seguimiento'}" value="${esc(x.n||'')}" aria-label="Nombre del servicio">
+function servRow(x,i){return `<div class="serv-ed" data-i="${i}" data-id="${esc(x.id||'')}"><input class="input" name="sv-n" placeholder="${i===0?'Primera consulta':'Ej. Consulta de seguimiento'}" value="${esc(x.n||'')}" aria-label="Nombre del servicio">
   <div class="row" style="gap:8px"><div class="ebf-precio" style="flex:1;min-width:0"><input class="input" name="sv-p" inputmode="numeric" placeholder="Precio" value="${esc(x.p||'')}" aria-label="Precio en pesos"></div>
   <select class="input" name="sv-min" aria-label="Duración" style="flex:1">${[15,20,30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===(x.min||30)?'selected':''}>${m} min</option>`).join('')}</select>
   ${i>0?`<button type="button" class="icon-btn" data-act="servDel" data-v="${i}" aria-label="Quitar servicio">${I.trash}</button>`:''}</div>
@@ -3404,7 +3695,9 @@ function leerDocForm(nuevo){
     const ra={n:num,dias:sd.dias,a:minutos(q('sd-ini')||'16:00'),b:minutos(q('sd-fin')||'19:00')};
     for(const o of rangos){const dc=o.dias.filter(x=>ra.dias.includes(x)); if(dc.length&&ra.a<o.b&&o.a<ra.b) return err(`El consultorio ${num} se cruza con el ${o.n} los ${DIAS[dc[0]]}. Cada horario debe estar en un solo consultorio.`)}
     rangos.push(ra); sedes.push(sd)}
-  const servicios=[...document.querySelectorAll('.serv-ed')].map((r,i)=>({id:'s'+i,n:r.querySelector('[name=sv-n]').value.trim(),p:Number(r.querySelector('[name=sv-p]').value.replace(/\D/g,'')),min:Number(r.querySelector('[name=sv-min]').value),mem:r.querySelector('[name=sv-mem]').checked})).filter(x=>x.n||x.p);
+  // Cada servicio conserva su identificador al editar, quitar o reordenar: las citas, las indicaciones y los seguimientos lo usan.
+  const svFilas=[...document.querySelectorAll('.serv-ed')], usados=new Set(svFilas.map(r=>r.dataset.id).filter(Boolean)); let sig=0; const nuevoId=()=>{while(usados.has('s'+sig)) sig++; usados.add('s'+sig); return 's'+sig};
+  const servicios=svFilas.map((r,i)=>({id:r.dataset.id||nuevoId(),n:r.querySelector('[name=sv-n]').value.trim(),p:Number(r.querySelector('[name=sv-p]').value.replace(/\D/g,'')),min:Number(r.querySelector('[name=sv-min]').value),mem:r.querySelector('[name=sv-mem]').checked})).filter(x=>x.n||x.p);
   if(!servicios.length||servicios.some(x=>x.n.length<3||!(x.p>=100&&x.p<=50000))) return err('Cada servicio necesita nombre y un precio entre $100 y $50,000.');
   if(nuevo&&!$('#d-terms').checked) return err('Para continuar, acepta los términos para médicos.');
   const ex=Number(v('d-exp'));
@@ -3412,9 +3705,53 @@ function leerDocForm(nuevo){
   const redes={}; for(const [k,l,dom] of REDES){const r=normRed(v('d-red-'+k),dom); if(r===null) return err(`Revisa tu ${l}: escribe tu usuario (por ejemplo @dra.ana) o el enlace completo.`); if(r) redes[k]=r}
   return {hospital:v('d-hosp').slice(0,120)||null,consultorio:v('d-cons').slice(0,120),web:web||null,redes,nombre,cedula:ced,especialidad:v('d-esp'),universidad:v('d-uni')||null,experiencia:Number.isFinite(ex)&&v('d-exp')!==''?ex:null,telefono:tel||null,zona:v('d-zona'),direccion:v('d-dir'),
     modos,seguros:[...document.querySelectorAll('input[name="d-seg"]:checked')].map(i=>i.value),dias,horas,sedes,bio:v('d-bio')||null,servicios,
-    padecimientos:v('d-pad').split(',').map(x=>x.trim()).filter(Boolean).slice(0,15)};
+    padecimientos:v('d-pad').split(',').map(x=>x.trim()).filter(Boolean).slice(0,15),
+    ...($('#d-acc')?{accesibilidad:v('d-acc').slice(0,300)||null}:{})};
 }
+
+/* ===== Borrador privado del alta del médico =====
+   Se guarda solo en el servidor, ligado a la cuenta; no se publica ni se ve en el directorio hasta enviar el alta.
+   Guardado automático con estados claros, reintento y conflicto de versiones si se editó en otro dispositivo. */
+const BOR={t:null,version:0,estado:'',hora:null,enCurso:false,otra:false,conflicto:null,cargado:false,aplicado:false,ultimo:null};
+const BOR_NO=new Set(['d-terms']);
+function borReset(){clearTimeout(BOR.t); Object.assign(BOR,{t:null,version:0,estado:'',hora:null,enCurso:false,otra:false,conflicto:null,cargado:false,aplicado:false,ultimo:null})}
+function borDatos(){const fm=$('#donb-form'); if(!fm) return null; const campos={}, grupos={};
+  fm.querySelectorAll('input[id],select[id],textarea[id]').forEach(x=>{if(BOR_NO.has(x.id)||x.type==='file'||x.type==='hidden'||x.closest('.serv-ed')) return; campos[x.id]=x.type==='checkbox'?x.checked:x.value});
+  ['d-modo','d-dia','d-seg'].forEach(n=>grupos[n]=[...fm.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value));
+  const servicios=[...fm.querySelectorAll('.serv-ed')].map(r=>({id:r.dataset.id||'',n:r.querySelector('[name=sv-n]').value,p:r.querySelector('[name=sv-p]').value,min:r.querySelector('[name=sv-min]').value,mem:r.querySelector('[name=sv-mem]').checked}));
+  return {campos,grupos,servicios,paso:Number(fm.dataset.paso||1)}}
+function borAplicar(d){const fm=$('#donb-form'); if(!fm||!d) return;
+  Object.entries(d.campos||{}).forEach(([id,v])=>{const x=document.getElementById(id); if(!x||x.disabled) return; if(x.type==='checkbox') x.checked=!!v; else x.value=v});
+  Object.entries(d.grupos||{}).forEach(([n,vs])=>fm.querySelectorAll(`input[name="${n}"]`).forEach(i=>i.checked=vs.includes(i.value)));
+  if(d.servicios&&d.servicios.length){const box=$('#servEd'); box.innerHTML=d.servicios.slice(0,8).map((x,i)=>servRow({...x,id:x.id||undefined},i)).join('');
+    box.querySelectorAll('.serv-ed').forEach((r,i)=>{const x=d.servicios[i]; r.querySelector('[name=sv-min]').value=x.min||30; r.querySelector('[name=sv-mem]').checked=!!x.mem})}
+  BOR.aplicado=true; altaIr(d.paso||1); borPinta()}
+function borReq(){const v=id=>(($('#'+id)||{}).value||'').trim(), c=n=>document.querySelectorAll(`#donb-form input[name="${n}"]:checked`).length;
+  return [['nombre',v('d-nombre').length>=5],['cédula',/^\d{6,10}$/.test(v('d-ced'))],['especialidad',!!v('d-esp')],['consultorio',!!v('d-cons')],['colonia',!!v('d-zona')],['dirección',!!v('d-dir')],
+    ['modalidad',c('d-modo')>0],['días de consulta',c('d-dia')>0],['un servicio con precio',[...document.querySelectorAll('#donb-form .serv-ed')].some(r=>r.querySelector('[name=sv-n]').value.trim()&&Number(r.querySelector('[name=sv-p]').value.replace(/\D/g,''))>0)],
+    ['aceptar los términos',!!($('#d-terms')||{}).checked]]}
+function borReqTxt(){if(!$('#donb-form')) return ''; const r=borReq(), f=r.filter(x=>!x[1]).map(x=>x[0]);
+  return f.length?`Requisitos: ${r.length-f.length} de ${r.length}. Falta: ${f.join(', ')}.`:'Todo listo para enviar.'}
+function borEstadoHTML(){const h=BOR.hora?BOR.hora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'';
+  return BOR.estado==='guardando'?'Guardando…':BOR.estado==='ok'?`${I.check} Borrador guardado ${esc(h)}. Solo tú lo ves; nada se publica hasta que envíes el alta.`
+    :BOR.estado==='error'?`<span class="err">No se pudo guardar el borrador.</span> <button type="button" class="link small" data-act="borReintentar">Reintentar</button>`
+    :BOR.estado==='conflicto'?`<span>Hay una versión más reciente de tu borrador (guardada desde otro dispositivo o pestaña).</span> <button type="button" class="link small" data-act="borUsar">Usar la guardada</button> · <button type="button" class="link small" data-act="borConservar">Conservar lo de esta pantalla</button>`
+    :BOR.estado==='pend'?'Cambios sin guardar…':'Tu avance se guarda solo, de forma privada.'}
+function borPinta(est){if(est) BOR.estado=est; const a=$('#borEstado'), h=borEstadoHTML(); if(a&&a.dataset.h!==h){a.innerHTML=h; a.dataset.h=h} const r=$('#borReq'); if(r) r.textContent=borReqTxt()}
+function borProgramar(){BOR.ultimo=borDatos();if(!ST||!ST.guardarBorrador||!recorridoOn()||BOR.estado==='conflicto') {borPinta(); return} clearTimeout(BOR.t); BOR.t=setTimeout(borGuardar,1200); borPinta('pend')}
+async function borGuardar(){const d=borDatos(); if(!d) return; if(BOR.enCurso){BOR.otra=true; return} BOR.enCurso=true; borPinta('guardando');
+  try{const r=await ST.guardarBorrador(d,BOR.version);
+    if(r&&r.conflicto){BOR.conflicto=r; borPinta('conflicto')}
+    else {BOR.version=r.version; BOR.hora=new Date(); borPinta('ok')}}
+  catch(err){if(/ya_registrado/.test(String(err&&(err.message||err.code)))){BOR.estado=''} else borPinta('error')}
+  BOR.enCurso=false; if(BOR.otra&&BOR.estado!=='conflicto'){BOR.otra=false; borGuardar()}}
+async function borCargar(){if(BOR.cargado||!ST||!ST.miBorrador||!recorridoOn()) return; BOR.cargado=true;
+  try{const b=await ST.miBorrador(); if(b&&b.datos){BOR.version=b.version; BOR.ultimo=b.datos; BOR.hora=b.actualizado?new Date(b.actualizado):null; BOR.estado='ok'; borAplicar(b.datos); toast('Recuperamos tu borrador.')}}
+  catch(e){BOR.cargado=false}}
 function viewDocOnboarding(){
+  if(!S._altaMedida){S._altaMedida=1; medir('alta_iniciada',{})}
+  // Si la pantalla se vuelve a pintar, se reponen los últimos valores escritos (no se pierden al cambiar de tema o al sincronizar).
+  if(ST&&ST.miBorrador) setTimeout(()=>{borPinta(); if(!BOR.cargado) borCargar(); else if(BOR.ultimo&&!(($('#d-nombre')||{}).value)) borAplicar(BOR.ultimo)},0);
   return `<section id="donb" class="stack" style="gap:18px">
     <div class="stack" style="gap:8px"><span class="tag ok">${I.steth} Registro de médicos</span><h1>Recibe pacientes sin pagar mensualidad</h1>
       <p class="muted">Solo pagas 10% + IVA por cada consulta atendida de un paciente que te encontró en Saly. Los que lleguen con tu enlace o tu QR: 0%. Si el paciente cancela o no llega, no pagas nada.</p></div>
@@ -3815,15 +4152,15 @@ function calendarioCardHTML(){
   return `<div class="card elev stack" id="calendario" style="gap:14px"><div class="section-head"><h3>Calendario</h3><span class="small muted">Google · iPhone · Outlook</span></div>
     <div class="stack" style="gap:8px"><b>1. Tus citas de Saly en tu calendario</b><p class="small muted">Cada cita aparece sola en tu calendario y se actualiza cada 30 minutos aprox.</p>
       ${feed?`<div class="row wrap" style="gap:8px"><a class="btn btn-ghost btn-sm" href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn btn-ghost btn-sm" href="${esc(webcal)}">iPhone / Mac</a><a class="btn btn-ghost btn-sm" href="https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(feed)}&name=${encodeURIComponent('Saly')}" target="_blank" rel="noopener">Outlook</a><button class="btn btn-ghost btn-sm" data-act="eqCopiar" data-v="${esc(feed)}">Copiar enlace</button></div>
-      <p class="small muted">Es un enlace privado: no lo compartas. Si lo compartiste por error, <button class="link small" data-act="calNuevo">crea uno nuevo</button> (el anterior deja de funcionar).</p>`:''}</div>
-    <div class="stack" style="gap:8px"><b>2. Que tu calendario bloquee horarios en Saly</b><p class="small muted">Si tienes una cirugía, congreso o junta en tu calendario, Saly no ofrece ese horario a pacientes. Solo leemos si estás ocupado.</p>
+      <p class="small muted">Es un enlace privado con nombres y teléfonos de tus pacientes: no lo compartas, no lo publiques y no lo agregues a un calendario que vean otras personas. Si lo compartiste por error, <button class="link small" data-act="calNuevo">crea uno nuevo</button> (el anterior deja de funcionar).</p>`:''}</div>
+    <div class="stack" style="gap:8px"><b>2. Que tu calendario bloquee horarios en Saly</b><p class="small muted">Si tienes una cirugía, congreso o junta en tu calendario, Saly no ofrece ese horario a pacientes. Solo leemos si estás ocupado; no guardamos títulos ni descripciones. Usa una dirección privada o un calendario que solo diga «ocupado», nunca uno que muestre datos de pacientes.</p>
       ${C.externo?`<div class="note">${C.estado==='error'?I.info:I.check}<span>${C.estado==='error'?`<b>No pudimos leer tu calendario.</b> ${esc(C.error||'')}`:C.estado==='ok'?`<b>Conectado.</b> ${C.bloqueos} horario(s) bloqueado(s) en los próximos meses. Revisado: ${esc(ult)}${C.error?'. '+esc(C.error):''}`:'<b>Conectado.</b> Revisando tu calendario…'}</span></div>
         <div class="row wrap" style="gap:8px"><button class="btn btn-ghost btn-sm" data-act="calSincronizar">Revisar ahora</button><button class="link small" data-act="calQuitar">Desconectar</button></div>`
       :`<div class="field"><label for="cal-url">Dirección secreta de tu calendario (iCal)</label><input class="input" id="cal-url" type="url" inputmode="url" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocomplete="off"></div>
         <button class="btn btn-primary btn-sm" data-act="calGuardar" style="align-self:flex-start">Conectar calendario</button>
         <details><summary class="small">¿Dónde encuentro esa dirección?</summary><div class="small stack" style="gap:8px;margin-top:8px">
           <p><b>Google Calendar</b> (en computadora): Configuración ⚙ → en "Configuración de mis calendarios" elige tu calendario → "Integrar el calendario" → copia la <b>Dirección secreta en formato iCal</b>.</p>
-          <p><b>iPhone / iCloud</b>: entra a icloud.com/calendar → junto a tu calendario toca el ícono de compartir → activa <b>Calendario público</b> → copia el enlace.</p>
+          <p><b>iPhone / iCloud</b>: iCloud solo comparte calendarios <b>completos y públicos</b> (cualquiera con el enlace ve títulos y detalles). No compartas tu calendario personal ni uno con citas de pacientes. Crea un calendario aparte, por ejemplo «Ocupado Saly», pon ahí solo bloques sin nombres ni detalles ("Ocupado") y comparte <b>solo ese</b> como público. Si puedes, usa Google u Outlook, que permiten compartir solo «ocupado».</p>
           <p><b>Outlook</b>: Configuración → Calendario → Calendarios compartidos → "Publicar un calendario" → elige <b>Puede ver cuándo estoy ocupado</b> → copia el enlace <b>ICS</b>.</p></div></details>`}
     </div></div>`;
 }
@@ -3844,11 +4181,32 @@ function adminPendHTML(){const a=S.adminPend||0, f=S.adminMedPend||0; if(!S.admi
   return `<button class="card row admin-pend" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${I.shield}</span><span class="grow" style="min-width:0"><b>${a?(a===1?'1 médico espera':a+' médicos esperan')+' tu revisión':''}${a&&f?' · ':''}${f?(f===1?'1 foto o video por revisar':f+' fotos o videos por revisar'):''}</b><span class="small muted" style="display:block">${a?'Revisa su cédula en la SEP y apruébalo con un toque.':'Revisa que no aparezcan pacientes y que coincida con el consultorio.'}</span></span><span class="pend-num num">${a+f}</span></button>`}
 function adminEntradaHTML(){if(!S.admin) return '';
   return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos</b><span class="small muted" style="display:block">Aprueba cédulas e identidades · solo equipo Saly</span></span>${S.adminPend?`<span class="pend-num num" aria-label="${S.adminPend} por revisar">${S.adminPend}</span>`:''}${I.chev||''}</button>`}
+
+/* ===== Casos de ayuda y saldos a favor (equipo Saly). Las transferencias se hacen fuera de la app y aquí se registra cada paso. ===== */
+async function cargarSoporteAdmin(){try{S.adminCasos=await AG.rpc('admin_casos',{p_todos:false})}catch(e){S.adminCasos=null} try{S.adminSaldos=await AG.rpc('admin_saldos_favor')}catch(e){S.adminSaldos=null}}
+const CASO_TIPO={reembolso:'Devolución',cancelacion:'Cancelación o cambio',cobro:'Cobro',asistencia:'Corrección de asistencia',transferencia:'Saldo a favor',otro:'Otro'};
+function adminSoporteHTML(){const C=S.adminCasos, K=S.adminSaldos;
+  if(C===null&&K===null) return `<div class="card empty"><p>Los casos y saldos necesitan la actualización 27 en la base.</p></div>`;
+  const casos=(C||[]).length?(C||[]).map(k=>`<article class="card elev stack" style="gap:8px"><p class="small muted">${esc(CASO_TIPO[k.tipo]||k.tipo)} · ${new Date(k.creado).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc({abierto:'nuevo',en_revision:'en revisión'}[k.estado]||k.estado)}</p>
+      <p>${esc(k.mensaje||'')}</p>${k.cita_id?`<p class="small muted">Cita ${esc(String(k.cita_id).slice(0,8))}</p>`:''}${k.cobro_id?`<p class="small muted">Saldo ${esc(String(k.cobro_id).slice(0,8))}</p>`:''}
+      <label class="field"><span class="small">Respuesta (la ve la persona)</span><textarea class="input" id="cr-${k.id}" maxlength="600">${esc(k.respuesta||'')}</textarea></label>
+      <div class="row wrap" style="gap:8px"><button class="btn btn-ghost btn-sm" data-act="casoAdm" data-v="${k.id}|en_revision">En revisión</button><button class="btn btn-primary btn-sm" data-act="casoAdm" data-v="${k.id}|resuelto">Resolver</button></div></article>`).join('')
+    :`<div class="card empty firma">${I.check}<h3>Sin casos abiertos</h3></div>`;
+  const saldos=(K||[]).length?(K||[]).map(c=>`<article class="card elev stack" style="gap:8px"><p><b>${esc(c.medico)}</b> · <span class="num">${esc(money(Number(c.monto).toFixed(2)))}</span></p>
+      <p class="small muted">${esc(cap(MESES_L[parseYmd(c.periodo_inicio).getMonth()]))} ${parseYmd(c.periodo_inicio).getFullYear()} · estado: ${esc({reconocido:'reconocido',validacion:'en validación',programada:'programada',incidencia:'incidencia'}[c.transferencia_estado||'reconocido'])}${c.transferencia_programada?` para el ${esc(fmtLarga(c.transferencia_programada))}`:''}</p>
+      <div class="row wrap" style="gap:8px"><select class="input" id="ts-${c.id}" style="flex:1;min-width:140px"><option value="validacion">En validación</option><option value="programada">Programada</option><option value="realizada">Realizada</option><option value="incidencia">Incidencia</option></select>
+        <input class="input" type="date" id="tf-${c.id}" aria-label="Fecha (programada o del banco)" style="flex:1;min-width:140px"></div>
+      <input class="input" id="tr-${c.id}" placeholder="Referencia bancaria (obligatoria si ya se hizo)" maxlength="60">
+      <input class="input" id="tn-${c.id}" placeholder="Nota para el médico (opcional)" maxlength="300">
+      <button class="btn btn-primary btn-sm" style="align-self:flex-start" data-act="transAdm" data-v="${c.id}">Registrar paso</button></article>`).join('')
+    :`<div class="card empty firma">${I.check}<h3>Sin saldos por transferir</h3></div>`;
+  return `<section class="stack" style="gap:10px"><h2>Casos de ayuda</h2>${casos}</section><section class="stack" style="gap:10px"><h2>Saldos a favor por transferir</h2><p class="small muted">La transferencia se hace desde el banco de Saly. Aquí solo se registra cada paso; «Realizada» pide la referencia y la anota en el libro del médico.</p>${saldos}</section>`}
 async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.adminData=null; S.adminErr=null; render();
   try{S.adminData=await ST.adminMedicos(S.adminTodos); if(!S.adminTodos) S.adminPend=pendCedula(S.adminData).length}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')}
   try{S.adminRep=await AG.rpc('admin_reportes',{p_todos:false})}catch(e){S.adminRep=null}
   try{S.adminEb=await AG.rpc('admin_ebooks',{p_todos:false})}catch(e){S.adminEb=null}
   try{S.adminMed=await AG.rpc('admin_medios'); S.adminMedPend=(S.adminMed||[]).length}catch(e){S.adminMed=null}
+  await cargarSoporteAdmin();
   if(S.adminPanel) render(true);
   // Desde el correo: ?admin=medicos&rev=<id> lleva directo a ese médico.
   const m=new URLSearchParams(location.search).get('rev'); if(m&&S.adminPanel){S.adminResalta=m; render(true); setTimeout(()=>{const c=document.getElementById('adm-'+m); if(c) c.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})},80)}}
@@ -3891,8 +4249,9 @@ function viewAdmin(){
   return `<section class="stack" style="gap:14px">
     <div class="row between" style="gap:8px"><h1>Revisar médicos</h1><button class="btn btn-ghost btn-sm" data-act="adminCerrar">Cerrar</button></div>
     <p class="small muted">Con la cédula aprobada${tarjetaReq()?' y su tarjeta registrada':''}, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.</p>
-    <nav class="bandejas" aria-label="Bandejas de revisión">${[['medicos','Médicos',L?L.length:null],['reportes','Reportes',(S.adminRep||[]).length],['contenido','E-books y fotos',null]].map(([k,t,n])=>`<button data-act="adminBandeja" data-v="${k}" aria-pressed="${(S.adminBandeja||'medicos')===k}">${t}${n!=null?` <span class="num bandeja-n">${n}</span>`:''}</button>`).join('')}</nav>
+    <nav class="bandejas" aria-label="Bandejas de revisión">${[['medicos','Médicos',L?L.length:null],['reportes','Reportes',(S.adminRep||[]).length],['contenido','E-books y fotos',null],['soporte','Casos y saldos',S.adminCasos?S.adminCasos.length+(S.adminSaldos||[]).length:null]].map(([k,t,n])=>`<button data-act="adminBandeja" data-v="${k}" aria-pressed="${(S.adminBandeja||'medicos')===k}">${t}${n!=null?` <span class="num bandeja-n">${n}</span>`:''}</button>`).join('')}</nav>
     ${(S.adminBandeja||'medicos')==='contenido'?`${adminEbooksHTML()}${adminMediosHTML()}`:''}
+    ${(S.adminBandeja||'medicos')==='soporte'?adminSoporteHTML():''}
     ${(S.adminBandeja||'medicos')==='medicos'?`<div class="seg" role="group" aria-label="Mostrar"><button data-act="adminFiltro" data-v="0" aria-pressed="${!S.adminTodos}">Pendientes</button><button data-act="adminFiltro" data-v="1" aria-pressed="${!!S.adminTodos}">Todos</button></div>`:''}
     ${(S.adminBandeja||'medicos')==='reportes'&&!(S.adminRep||[]).length?`<div class="card empty firma">${I.check}<h3>Sin reportes por revisar</h3><p class="small muted">Cuando un paciente o un médico reporte un perfil, aparecerá aquí.</p></div>`:''}
     ${(S.adminBandeja||'medicos')==='reportes'&&(S.adminRep||[]).length?`<section class="stack" style="gap:10px"><h2>Reportes por revisar</h2>${S.adminRep.map(r=>`<article class="card elev stack" style="gap:8px;border-left:4px solid var(--danger)">
@@ -3962,7 +4321,79 @@ function citaDocItem(c,opt){opt=opt||{}; const [k,lbl]=estadoCom(c); const g=S.d
       ${k==='por_confirmar'?(g&&g.est==='busy'?`<p class="save" role="status">Guardando…</p>`:`<div class="acts"><button class="btn btn-primary btn-sm" data-act="docAsis" data-v="${c.id}|asistio">${I.check} Asistió</button><button class="btn btn-ghost btn-sm" data-act="docAsis" data-v="${c.id}|no_asistio">No asistió</button></div>`):''}
       ${g&&g.est==='err'?`<div class="msg err" role="alert"><b>No se guardó la asistencia.</b><span>Revisa tu conexión. La cita sigue pendiente de marcar.</span><button class="btn btn-sm btn-ghost" data-act="docAsis" data-v="${c.id}|${g.v}">Reintentar</button></div>`:''}
       ${k==='pendiente'&&opt.cancelable?(S.docCancel===c.id?`<div class="confirm-box"><p class="small"><b>¿Cancelar esta cita?</b> Avisaremos al paciente y el horario quedará libre. Las cancelaciones frecuentes afectan tu calificación.</p><div class="row"><button class="btn btn-danger btn-sm" data-act="docCancelSi" data-v="${c.id}">Sí, cancelar</button><button class="btn btn-ghost btn-sm" data-act="docCancelNo">No</button></div></div>`:`<button class="link small tl-cancel" data-act="docCancel" data-v="${c.id}">Cancelar cita</button>`):''}
+    ${accionesEquipoHTML(c,k)}
     </div></article></li>`}
+
+/* ===== Acciones del equipo sobre una cita (médico o asistente con permiso de agenda) ===== */
+function docDeCita(c){const a=(typeof agendaActual==='function'&&S.recep)?agendaActual():null;
+  return (S.miDoc&&S.miDoc.id===c.doctorId)?mapDoc(S.miDoc):a&&a.doctor_id===c.doctorId?docAgenda(a):docById(c.doctorId)}
+function accionesEquipoHTML(c,k){if(!ST||!ST.proponerCambio||!recorridoOn()) return '';
+  const fut=c.estado==='confirmada'&&inicioCita(c)>Date.now(), b=[];
+  if(fut&&c.origen!=='consultorio'&&S.flags&&S.flags.propuestas) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|proponer">Proponer otro horario</button>`);
+  if(fut) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|indicar">${c.modalidad==='Videoconsulta'?'Indicaciones y enlace de video':'Indicaciones para esta cita'}</button>`);
+  if((k==='cobrable'||k==='no_asistio')&&c.asistenciaMedico) b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|corregir">Corregir asistencia</button>`);
+  if(c.asistenciaMedico==='asistio'&&c.estado==='confirmada') b.push(`<button class="link small" data-act="eqAbrir" data-v="${c.id}|seguir">Indicar seguimiento</button>`);
+  return b.length?`<div class="eq-acts">${b.join('')}</div>`:''}
+function sheetEquipo(){
+  const s=S.sheet, c=(S.citasDoc||[]).concat(S.citas||[]).find(x=>x.id===s.id); if(!c) return sheetFrame('Cita','<p class="muted">No encontramos esta cita.</p>','');
+  const d=docDeCita(c)||{nombre:'',servicios:[],modos:[]}, dt=parseYmd(c.fecha);
+  const cab=`<p class="small muted">${esc(c.paciente)} · ${esc(c.servicio||'Consulta')}</p><p><b>${esc(cap(DIAS[dt.getDay()]))} ${dt.getDate()} de ${esc(MESES_L[dt.getMonth()])}, <span class="num">${esc(c.hora)}</span></b> · ${esc(c.modalidad)}</p>`;
+  const err=s.err?`<p class="small err" role="alert">${esc(s.err)}</p>`:'';
+  if(s.modo==='proponer'){
+    if(s.hecho) return sheetFrame('Propuesta enviada',`${cab}<div class="note" role="status">${I.check}<span>Le enviamos al paciente ${s.hecho} ${s.hecho>1?'opciones':'opción'}. La cita sigue en su horario hasta que acepte. La propuesta vence en 48 horas o 2 horas antes de la cita.</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+    const libres=proximosLibres(d,24).filter(x=>x.fecha!==c.fecha||x.hora!==c.hora), sel=s.sel||[];
+    const porDia={}; libres.forEach(x=>(porDia[x.fecha]=porDia[x.fecha]||[]).push(x.hora));
+    const chips=Object.entries(porDia).slice(0,6).map(([f,hs])=>{const t=parseYmd(f);return `<div class="eq-dia"><p class="small"><b>${esc(cap(DIAS[t.getDay()]))} ${t.getDate()} ${esc(MESES[t.getMonth()])}</b></p><div class="row wrap" style="gap:6px">${hs.map(h=>{const on=sel.includes(f+'|'+h);return `<button type="button" class="chip${on?' on':''}" aria-pressed="${on}" data-act="eqSel" data-v="${f}|${h}">${esc(h)}</button>`}).join('')}</div></div>`}).join('');
+    return sheetFrame('Proponer otro horario',`<div class="stack" style="gap:14px">${cab}
+      <p class="small">Elige hasta 3 horarios libres. El paciente decide; su cita actual <b>no se mueve ni se cancela</b> hasta que acepte, y conserva servicio, precio, origen y anticipo. Los horarios no se apartan: si otro paciente toma uno, se le muestran los que sigan libres.</p>
+      ${chips||'<p class="small muted">No tienes horarios libres en los próximos días. Abre más horarios en Mi perfil.</p>'}
+      <label class="field"><span class="small">Mensaje para el paciente (opcional, sin datos clínicos)</span><input class="input" id="eq-msg" maxlength="300" value="${esc(s.msg||'')}"></label>${err}</div>`,
+      `<button class="btn btn-ghost" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="eqProponer" ${sel.length?'':'disabled'}>Enviar ${sel.length||''} ${sel.length===1?'opción':'opciones'}</button>`,null,'sheet-eq');
+  }
+  if(s.modo==='indicar'){
+    const x=s.cargado;
+    if(!x){ST.centroCita(c.id).then(r=>{if(S.sheet===s){s.cargado={texto:(r.indicaciones_cita&&r.indicaciones_cita.texto)||'',video:r.cita.video_url||'',serv:r.indicaciones_servicio};renderSheet()}}).catch(er=>{if(S.sheet===s){s.cargado={texto:'',video:''};s.err=msgErr(er);renderSheet()}}); return sheetFrame('Indicaciones','<p class="muted">Cargando…</p>','')}
+    return sheetFrame('Indicaciones para esta cita',`<form id="eqIndForm" class="stack" style="gap:12px" novalidate>${cab}
+      ${x.serv&&(x.serv.preparacion||x.serv.documentos)?`<p class="small muted">Indicaciones generales del servicio: ${esc([x.serv.preparacion,x.serv.documentos].filter(Boolean).join(' · '))}. Lo que escribas aquí se suma solo para esta cita.</p>`:'<p class="small muted">Este servicio no tiene indicaciones generales. Puedes agregarlas en Mi perfil › Servicios.</p>'}
+      <label class="field"><span class="small">Indicaciones para este paciente (preparación, qué llevar; sin diagnósticos)</span><textarea class="input" id="eq-texto" maxlength="600">${esc(x.texto)}</textarea></label>
+      ${c.modalidad==='Videoconsulta'?`<label class="field"><span class="small">Enlace de la videollamada (https://…)</span><input class="input" id="eq-video" inputmode="url" value="${esc(x.video)}" placeholder="https://meet.google.com/…"></label><p class="small muted">Saly no crea la sala: pega el enlace de tu plataforma. El paciente lo verá en su cita.</p>`:''}
+      ${err}<button class="btn btn-primary" type="submit">Guardar</button></form>`,'',null,'sheet-eq');
+  }
+  if(s.modo==='corregir'){
+    const actual=c.asistenciaMedico, nuevo=actual==='asistio'?'no_asistio':'asistio', fuera=inicioCita(c)+72*36e5<Date.now()||c.liquidada;
+    if(s.hecho) return sheetFrame('Corregir asistencia',`${cab}<div class="note" role="status">${I.check}<span>${esc(s.hecho)}</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+    return sheetFrame('Corregir asistencia',`<form id="eqCorrForm" class="stack" style="gap:12px" novalidate>${cab}
+      <p>Registraste <b>${actual==='asistio'?'Asistió':'No asistió'}</b>. Cambiar a <b>${nuevo==='asistio'?'Asistió':'No asistió'}</b>.</p>
+      <p class="small">${nuevo==='asistio'&&c.origen==='app'?'Si asistió, la cita genera la comisión de 10% + IVA y se cobra el día 10.':nuevo==='no_asistio'&&c.origen==='app'?'Si no asistió, la cita no genera comisión.':'Esta cita no genera comisión.'}</p>
+      ${fuera?`<div class="note">${I.info}<span>Ya pasaron las 72 horas o el periodo está cerrado: no cambiamos la cita directamente; enviamos una solicitud a Saly para revisarla.</span></div>`:''}
+      <label class="field"><span class="small">Motivo del cambio</span><textarea class="input" id="eq-motivo" maxlength="300" required></textarea></label>
+      <label class="check small"><input type="checkbox" id="eq-ok"> Confirmo que el registro anterior fue un error.</label>
+      ${err}<input type="hidden" id="eq-nuevo" value="${nuevo}"><button class="btn btn-primary" type="submit">${fuera?'Enviar solicitud':'Corregir'}</button></form>`,'',null,'sheet-eq');
+  }
+  if(s.modo==='seguir'){
+    if(s.hecho) return sheetFrame('Seguimiento',`${cab}<div class="note" role="status">${I.check}<span>${esc(s.hecho)}</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+    return sheetFrame('Indicar seguimiento',`<form id="eqSegForm" class="stack" style="gap:12px" novalidate>${cab}
+      <fieldset class="stack" style="gap:6px"><legend class="small">¿Necesita seguimiento?</legend><label class="check small"><input type="radio" name="eq-req" value="si" checked> Sí</label><label class="check small"><input type="radio" name="eq-req" value="no"> No requiere</label></fieldset>
+      <label class="field"><span class="small">¿Cuándo? (por ejemplo «en 2 semanas»)</span><input class="input" id="eq-periodo" maxlength="60"></label>
+      <label class="field"><span class="small">Servicio sugerido</span><select class="input" id="eq-serv">${(d.servicios||[]).map(x=>`<option value="${esc(x.id)}" ${x.id===c.servicioId?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
+      <label class="field"><span class="small">Indicaciones para el paciente (opcional, sin diagnósticos)</span><textarea class="input" id="eq-segtxt" maxlength="600"></textarea></label>
+      <p class="small muted">El paciente decide si lo reserva. Saly no reserva por él ni le ofrece descuentos por esto.</p>${err}
+      <button class="btn btn-primary" type="submit">Guardar indicación</button></form>`,'',null,'sheet-eq');
+  }
+  return '';
+}
+
+/* Indicaciones de preparación por servicio: el paciente las ve en su cita, con autor y fecha. */
+function sheetIndServ(){const s=S.sheet, d=S.miDoc?mapDoc(S.miDoc):null; if(!d) return '';
+  if(!s.lista){ST.indicacionesDe(d.id).then(l=>{if(S.sheet===s){s.lista=l||[];renderSheet()}}).catch(er=>{if(S.sheet===s){s.lista=[];s.err=msgErr(er);renderSheet()}}); return sheetFrame('Indicaciones por servicio','<p class="muted">Cargando…</p>','')}
+  const de=id=>s.lista.find(x=>x.servicio_id===id)||{};
+  return sheetFrame('Indicaciones por servicio',`<form id="indServForm" class="stack" style="gap:16px" novalidate>
+    <p class="small">Lo que escribas aquí lo ve cada paciente en su cita de ese servicio, antes de llegar. Escribe preparación y qué llevar; <b>no incluyas diagnósticos</b>. Puedes ajustar una cita en particular desde tu agenda.</p>
+    ${d.servicios.map(x=>{const i=de(x.id);return `<fieldset class="stack ind-serv" style="gap:8px" data-id="${esc(x.id)}"><legend><b>${esc(x.n)}</b></legend>
+      <label class="field"><span class="small">Preparación</span><textarea class="input" name="is-prep" maxlength="600" placeholder="Ej. Ayuno de 8 horas">${esc(i.preparacion||'')}</textarea></label>
+      <label class="field"><span class="small">Qué llevar</span><input class="input" name="is-docs" maxlength="300" value="${esc(i.documentos||'')}" placeholder="Ej. Identificación y estudios previos"></label>
+      ${i.actualizado?`<p class="small muted">Última edición: ${esc(i.actualizado_por||'')} · ${new Date(i.actualizado).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}</p>`:''}</fieldset>`}).join('')}
+    ${s.err?`<p class="small err" role="alert">${esc(s.err)}</p>`:''}<button class="btn btn-primary" type="submit">Guardar indicaciones</button></form>`,'',null,'sheet-eq')}
 function ahoraHTML(c){ if(!c) return '';
   const lugar=c.modalidad==='Videoconsulta'?'Videoconsulta':(c.lugar||'En consultorio');
   return `<section class="ahora" aria-labelledby="ahoraT"><span class="k" id="ahoraT">Siguiente cita · ${esc(relDia(c.fecha))}</span>
@@ -4010,7 +4441,29 @@ function viewDocAgenda(){
 }
 function rangoMes(off){const n=new Date();const a=new Date(n.getFullYear(),n.getMonth()+off,1),b=new Date(n.getFullYear(),n.getMonth()+off+1,0);return [ymd(a),ymd(b),MESES_L[a.getMonth()]+' '+a.getFullYear()]}
 async function cargarVentasEb(off){const [a,b]=rangoMes(off); try{const {data}=await S.sb.rpc('mis_ventas_ebook',{p_desde:a,p_hasta:b}); S.ventasEb={off,filas:data||[]}}catch(e){S.ventasEb={off,filas:[]}} if(S.tab==='pagosmed') render(true)}
-async function cargarCuenta(off){const [a,b]=rangoMes(off);S.cuenta={off,cargando:true,filas:[]};try{const filas=await ST.estadoCuenta(a,b);const cob=await ST.cobros();S.cuenta={off,filas,cobros:cob}}catch(e){S.cuenta={off,filas:[],error:true}}if(S.tab==='pagosmed')render(true)}
+
+/* Saldo a favor del médico: cada paso con su fecha solo cuando existe. La transferencia la hace Saly a mano. */
+function trazaFavorHTML(c){const e=c.transferenciaEstado||'reconocido', f=x=>x?fmtLarga(String(x).slice(0,10)):'';
+  const orden=['reconocido','validacion','programada','realizada'], i=orden.indexOf(e);
+  const pasos=[['reconocido','Saldo reconocido',''],['validacion','En validación','Revisamos tus datos bancarios y el monto.'],
+    ['programada','Transferencia programada',c.transferenciaProgramada?`Para el ${f(c.transferenciaProgramada)}.`:''],
+    ['realizada','Transferencia realizada',c.transferenciaRealizada?`${f(c.transferenciaRealizada)}${c.transferenciaRef?` · referencia ${c.transferenciaRef}`:''}.`:'']];
+  const caso=(S.casosCobro||{})[c.id];
+  return `<div class="traza" role="group" aria-label="Seguimiento de tu saldo a favor">
+    <ol>${pasos.map(([k,t,d],n)=>{const hecho=e!=='incidencia'&&n<=i; return `<li class="${hecho?'ok':''}${k===e?' act':''}"><b>${t}</b>${hecho&&d?`<span class="small muted">${esc(d)}</span>`:''}</li>`}).join('')}
+    ${e==='incidencia'?`<li class="inc act"><b>Hay una incidencia</b><span class="small">${esc(c.transferenciaNota||'Te escribiremos para resolverla.')}</span></li>`:''}</ol>
+    ${c.transferenciaNota&&e!=='incidencia'?`<p class="small muted">Nota de Saly: ${esc(c.transferenciaNota)}</p>`:''}
+    ${c.comprobantePath?'<p class="small">Comprobante registrado. Si lo necesitas, pídelo con «Pedir aclaración».</p>':''}
+    <p class="small muted">Saly hace estas transferencias manualmente; no son inmediatas. Te avisamos por correo en cada cambio.</p>
+    ${caso?`<p class="small"><b>Aclaración enviada</b> · ${esc({abierto:'recibida',en_revision:'en revisión',resuelto:'resuelta'}[caso.estado]||caso.estado)}${caso.respuesta?` — ${esc(caso.respuesta)}`:''}</p>`
+      :`<button class="link small" data-act="favorAclarar" data-v="${c.id}">Pedir aclaración</button>`}</div>`}
+
+function sheetAclarar(){const s=S.sheet;
+  if(s.hecho) return sheetFrame('Pedir aclaración',`<div class="note" role="status">${I.check}<span>${esc(s.hecho)}</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+  return sheetFrame('Pedir aclaración',`<form id="aclForm" class="stack" style="gap:12px" novalidate><p class="small">Cuéntanos qué necesitas saber de este saldo a favor (monto, fecha, comprobante). Te respondemos por correo y aquí.</p>
+    <label class="field"><span class="small">Mensaje</span><textarea class="input" id="acl-msg" maxlength="600" required></textarea></label><p class="small err" id="aclErr" role="alert" hidden></p>
+    <button class="btn btn-primary" type="submit">Enviar a Saly</button></form>`,'')}
+async function cargarCuenta(off){const [a,b]=rangoMes(off);S.cuenta={off,cargando:true,filas:[]};try{const filas=await ST.estadoCuenta(a,b);const cob=await ST.cobros();S.cuenta={off,filas,cobros:cob}; if(ST.misCasos&&cob.some(x=>x.estado==='a_favor_medico')) ST.misCasos().then(l=>{S.casosCobro={}; (l||[]).forEach(k=>{if(k.cobro_id) S.casosCobro[k.cobro_id]=k}); render(true)}).catch(()=>{})}catch(e){S.cuenta={off,filas:[],error:true}}if(S.tab==='pagosmed')render(true)}
 function viewDocPagos(){
   const d=S.miDoc; const off=S.cuentaOff||0; if(!S.cuenta||S.cuenta.off!==off){setTimeout(()=>cargarCuenta(off),0)}
   const cu=S.cuenta&&S.cuenta.off===off?S.cuenta:{cargando:true,filas:[]}; const [,,nombreMes]=rangoMes(off);
@@ -4038,7 +4491,7 @@ function viewDocPagos(){
     ${n('por_confirmar')||n('en_revision')?`<p class="small muted">${n('por_confirmar')?`${n('por_confirmar')} por marcar asistencia. `:''}${n('en_revision')?`${n('en_revision')} en revisión: tú marcaste "no asistió" y el paciente dice que sí. Saly las revisa antes del cobro.`:''}</p>`:''}
     ${f.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th class="r">Comisión</th></tr></thead><tbody>${f.map(x=>`<tr><td class="num">${esc(fmtCorta(x.fecha))} ${esc(x.hora)}</td><td>${esc(x.paciente)}${x.cubierta?' <span class="tag ok">Membresía</span>':''}${Number(x.descuento)?' <span class="tag">Tarjeta Saly</span>':''}</td><td>${esc(ESTADO_TXT[x.estado]||x.estado)}</td><td class="r num">${Number(x.comision)?money(Number(x.comision).toFixed(2)):Number(x.credito)?'+'+money(Number(x.credito).toFixed(2)):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Sin consultas en este mes.</p>'}`}
   </div>
-  ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${c.consultas} consultas${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor (transferencia pendiente)',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span></div>`).join('')}</div></div>`:''}
+  ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${c.consultas} consultas${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span>${c.estado==='a_favor_medico'&&recorridoOn()?trazaFavorHTML(c):''}</div>`).join('')}</div></div>`:''}
   <details class="card plegable"><summary><span><span class="t">Cómo se calcula</span><span class="small muted" style="display:block">10% + IVA solo por consulta atendida · tus pacientes 0% · cobro el día 10</span></span>${I.chev}</summary><div class="stack" style="gap:10px;margin-top:12px"><ul class="reglas">
     <li><b>Atendida:</b> pagas 10% + IVA del precio del servicio que quedó registrado al reservar, solo por pacientes que te encontraron en la app.</li>
     <li><b>Tus pacientes:</b> si reservan con tu enlace o tu QR, la comisión es 0%.</li>
@@ -4188,7 +4641,7 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
+  const fn={espera:sheetEspera,aclarar:sheetAclarar,indServ:sheetIndServ,centro:sheetCentro,equipo:sheetEquipo,filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -4214,7 +4667,8 @@ function refreshSheetSlots(){
   }
   if(s.type==='portal'){const b=$('#sheetBody');if(b){const y=b.scrollTop;b.innerHTML=portalBody(s);b.scrollTop=y}}
 }
-function slotsHTML(d,s){
+function slotsHTML(d,s){return slotsBase(d,s)+(esperaOn()&&!s.reprogramar&&!d.demo?`<p class="small espera-link"><button class="link small" data-act="esperaAbrir" data-v="${esc(d.id)}">¿Ningún horario te queda? Avísame si se libera uno</button></p>`:'')}
+function slotsBase(d,s){
   const hs=horasDe(d,s.fecha);
   const tit=s.fecha?`<p class="dia-elegido">${s.fecha===hoy()?'Hoy, ':''}${diaLargo(s.fecha)}</p>`:'';
   if(!hs.length) return tit+`<p class="muted small">No hay consulta este día. Elige otra fecha.</p>`;
@@ -4438,6 +4892,7 @@ function sheetDoctor(s){
   }
   const res=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
+    ${s.aviso?`<div class="note" role="status">${I.info}<span>${s.aviso}</span></div>`:''}
     <section class="pf-id" aria-labelledby="pfN">${avatar(d,'lg')}<div class="pf-id-t">
       ${d.db?'':'<span class="ej-tag">Perfil de ejemplo · datos ficticios</span>'}
       <h2 class="pf-nombre" id="pfN">${esc(d.nombre)}</h2>
@@ -4635,6 +5090,8 @@ async function confirmarCita(){
   }catch(e){s.busy=false;s.errRetry=true;s.error='No se pudo confirmar la cita. Revisa tu conexión e inténtalo de nuevo.';renderSheet();enfocaErr()}
 }
 
+// Solo «input»: «change» llega al perder el foco y repintaría el aviso justo cuando se pulsa «Reintentar».
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#donb-form')) borProgramar(); const f=e.target.closest&&e.target.closest('#eqCorrForm,#casoForm,#aclForm,#espForm'); if(f) f.querySelectorAll('#eqErr,#casoErr:not([hidden]),#aclErr:not([hidden]),#espErr:not([hidden])').forEach(x=>{if(x.id==='eqErr') x.remove(); else x.hidden=true})});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act, v=t.dataset.v;
@@ -4682,7 +5139,8 @@ document.addEventListener('click',async e=>{
     case 'rapido': {const [id,f,h]=v.split('|'); const d=docById(id); const sv0=servPrincipal(d).id; if(S.store.modo==='supabase'&&!d.db){openSheet({type:'doctor',id,serv:sv0,paso:'elegir',fecha:f,hora:null,modo:d.modos[0]});toast('Perfil de demostración: no se puede reservar.');break}
       if(!pedirCuenta('Inicia sesión o crea tu cuenta para agendar. Conservamos el horario que elegiste mientras siga libre.',{sheet:{type:'doctor',id,serv:sv0,paso:'confirmar',fecha:f,hora:h,modo:d.modos[0]}}))break; openSheet({type:'doctor',id,serv:sv0,paso:'confirmar',fecha:f,hora:h,modo:d.modos[0],paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}); break}
     case 'fecha': S.sheet.fecha=v; S.sheet.hora=null; document.querySelectorAll('.day').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#slotBox').innerHTML=slotsHTML(docById(S.sheet.id),S.sheet); updDocFoot(); break;
-    case 'hora': if(S.sheet.ocupado){S.sheet.ocupado=null;const m=$('#ocupadoMsg');if(m)m.remove()} S.sheet.hora=v; document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); updDocFoot(); break;
+    case 'hora': if(!S.sheet._medido){S.sheet._medido=1; const dm=docById(S.sheet.id); if(dm&&dm.db) medir('reserva_iniciada',{especialidad:dm.esp,modalidad:S.sheet.modo})}
+      if(S.sheet.ocupado){S.sheet.ocupado=null;const m=$('#ocupadoMsg');if(m)m.remove()} S.sheet.hora=v; document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); updDocFoot(); break;
     case 'modo': S.sheet.modo=v; document.querySelectorAll('[data-act="modo"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); break;
     case 'continuar': if(S.sheet.hora){if(S.store.modo==='supabase'&&!docById(S.sheet.id).db){toast('Perfil de demostración: no se puede reservar.');break} const sh={...S.sheet,paso:'confirmar'}; if(!pedirCuenta('Inicia sesión o crea tu cuenta para confirmar tu cita. Conservamos el horario que elegiste mientras siga libre.',{sheet:sh}))break; S.sheet.paso='confirmar';renderSheet();$('#sheetBody').scrollTop=0} break;
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
@@ -4692,6 +5150,27 @@ document.addEventListener('click',async e=>{
         if(!/^\d{6,10}$/.test(ced)){er.textContent='La cédula profesional debe tener entre 6 y 10 dígitos.';er.hidden=false;$('#d-ced').focus();break}}
       altaIr(p+n); break}
     case 'adminBandeja': S.adminBandeja=v; render(true); {const b=document.querySelector(`.bandejas [data-v="${v}"]`); if(b) b.focus()} break;
+    case 'sfFechas': S.f.disp=''; render(true); break;
+    case 'sfLinea': S.f.modo='Videoconsulta'; render(true); break;
+    case 'sfPrecio': S.f.precio=''; render(true); break;
+    case 'sfSeguro': S.f.seguro=''; render(true); break;
+    case 'sfFav': S.f.fav=false; render(true); break;
+    case 'sfCancelarAviso': t.disabled=true; try{await ST.cancelarAvisoOferta(v); S.avisosOferta=await ST.misAvisosOferta(); toast('Aviso cancelado.'); $('#results').innerHTML=resultsHTML()}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'otraVez': case 'segReservar': {const c=S.citas.find(x=>x.id===v); const d=c&&docById(c.doctorId); if(!d||d.oculto||demoBloq(d)){toast('Este profesional no está disponible ahora.'); break}
+      if(S.sheet) closeSheet(); const r=reservaDeNuevo(c,d,a==='segReservar'); openSheet(r); break}
+    case 'centroAbrir': openSheet({type:'centro',id:v}); cargarCentro(v,true); break;
+    case 'centroRecargar': cargarCentro(v,true); renderSheet(); break;
+    case 'asistire': t.disabled=true; try{await ST.confirmarAsistire(v); if(S.centro[v]) cargarCentro(v,true); toast('Listo, avisaremos a tu profesional que irás.'); S.sheet?renderSheet():render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'propAceptar': {const [pid,i]=v.split('|'); const cid=S.sheet.id; t.disabled=true; S.sheet.propErr=null;
+      S._idemProp=S._idemProp||{}; const idem=S._idemProp[pid+'|'+i]||(S._idemProp[pid+'|'+i]='pa-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+      try{const r=await ST.responderPropuesta(pid,'aceptar',Number(i),idem);
+        if(r.estado==='aceptada'){toast('Listo: tu cita cambió de horario.'); cargarCentro(cid,true)}
+        else if(r.estado==='ocupado'){S.sheet.propErr=r.libres&&r.libres.length?'Ese horario se ocupó mientras decidías. Tu cita no cambió; elige otra opción.':'Los horarios propuestos ya se ocuparon. Tu cita no cambió; puedes ver otros horarios.'; cargarCentro(cid,true)}
+        else {S.sheet.propErr=r.estado==='vencida'?'La propuesta venció. Tu cita sigue en su horario original.':'Esta propuesta ya no está disponible.'; cargarCentro(cid,true)}
+        renderSheet()}catch(err){S.sheet.propErr=msgErr(err); renderSheet()} break}
+    case 'propRechazar': {const cid=S.sheet.id; t.disabled=true; try{await ST.responderPropuesta(v,'rechazar',null,'pr-'+v); toast('Avisamos a tu profesional. Tu cita sigue igual.'); cargarCentro(cid,true); renderSheet()}catch(err){t.disabled=false; toast(msgErr(err))} break}
+    case 'casoNuevo': S.sheet.caso=true; renderSheet(); setTimeout(()=>{const x=$('#caso-msg'); x&&x.focus()},50); break;
+    case 'segResp': {const [id,dec]=v.split('|'); const cid=S.sheet.id; t.disabled=true; try{await ST.responderSeguimiento(id,dec); cargarCentro(cid,true); toast(dec==='descartado'?'Seguimiento descartado.':'Te lo recordaremos en Mis citas.')}catch(err){t.disabled=false; toast(msgErr(err))} break}
     case 'pfIr': {const x=document.getElementById(v); if(x) x.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'}); break}
     case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
     case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
@@ -4761,7 +5240,7 @@ document.addEventListener('click',async e=>{
     case 'rcDia': S.recep.fecha=sumaDias(S.recep.fecha,Number(v)); render(true); cargarRecepcion(true); break;
     case 'rcHoy': S.recep.fecha=hoy(); render(true); cargarRecepcion(true); break;
     case 'rcRecargar': cargarRecepcion(true); break;
-    case 'rcAgendar':{const a=agendaActual(); const d=docAgenda(a); openSheet({type:'recep',modo:'agendar',fecha:S.recep.fecha>=hoy()?S.recep.fecha:hoy(),serv:d.servicios[0]&&d.servicios[0].id,modalidad:d.modos[0]}); break}
+    case 'rcAgendar':{const a=agendaActual(); const d=docAgenda(a); openSheet({type:'recep',modo:'agendar',fecha:S.recep.fecha>=hoy()?S.recep.fecha:hoy(),serv:(servPrincipal(d)||{}).id,modalidad:d.modos[0]}); break}
     case 'rcBloquear': openSheet({type:'recep',modo:'bloquear',fecha:S.recep.fecha>=hoy()?S.recep.fecha:hoy(),min:60}); break;
     case 'rcMover':{const c=S.recep.citas.find(x=>x.id===v); if(!c) break; openSheet({type:'recep',modo:'mover',cita:c.id,paciente:c.paciente,fechaAnt:c.fecha,horaAnt:c.hora,fecha:c.fecha}); break}
     case 'rcHora': leerFormRecep(); S.sheet.hora=v; renderSheet(); break;
@@ -4843,10 +5322,10 @@ document.addEventListener('click',async e=>{
     case 'verCitas': closeSheet(); S.tab='citas'; S.citasTab='proximas'; render(); window.scrollTo(0,0); break;
     case 'close': closeSheet(); break;
     case 'ics': try{descargarICS(JSON.parse(v))}catch(err){toast('No se pudo crear el archivo del calendario.')} break;
-    case 'cancelar': S.confirmCancel=v; render(true); break;
+    case 'cancelar': if(S.sheet) closeSheet(); if(S.tab!=='citas'){S.tab='citas'; S.citasTab='proximas'} S.confirmCancel=v; render(true); setTimeout(()=>{const b=document.querySelector('.confirm-box'); b&&b.scrollIntoView({block:'center'})},60); break;
     case 'cancelarNo': S.confirmCancel=null; render(true); break;
     case 'cancelarSi': {const c=S.citas.find(x=>x.id===v); S.confirmCancel=null; try{if(ST.cancelar) await ST.cancelar(v); else {await ST.updateCita(v,{estado:'cancelada',canceladaEn:new Date().toISOString()}); if(c.slot) await ST.release(c.slot)} toast('Cita cancelada. El horario quedó libre.')}catch(err){toast(errTxt(err,'No se pudo cancelar. Inténtalo de nuevo.'))} render(true); break}
-    case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=docById(c.doctorId); openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
+    case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=docById(c.doctorId); openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>c.servicioId&&x.id===c.servicioId)||d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
     case 'simular': {const c=S.citas.find(x=>x.id===v); try{await ST.updateCita(v,{estado:'completada'}); if(c.slot) await ST.release(c.slot); S.citasTab='historial'; render(); toast('Consulta marcada como atendida. Ya puedes calificarla.')}catch(err){toast('No se pudo actualizar. Revisa tu conexión e inténtalo de nuevo.')} break}
     case 'opinar': openSheet({type:'opinar',citaId:v,estrellas:0,texto:''}); break;
     case 'estrella': S.sheet.texto=$('#r-txt').value; S.sheet.estrellas=Number(v); renderSheet(); break;
@@ -4911,6 +5390,25 @@ document.addEventListener('click',async e=>{
     case 'pacAsis': {const [id,val]=v.split('|'); try{await ST.confirmarAsistencia(id,val); toast(val==='asistio'?'¡Gracias! Ya puedes calificar tu consulta.':'Gracias por avisarnos.')}catch(err){toast('No se pudo guardar tu respuesta.')} break}
     case 'docAsis': {const [id,val]=v.split('|'); if(S.docGuarda&&S.docGuarda.est==='busy') break; S.docGuarda={id,est:'busy',v:val}; render(true);
       try{await ST.marcarAsistencia(id,val); S.docGuarda={id,est:'ok',v:val}; setTimeout(()=>{if(S.docGuarda&&S.docGuarda.id===id&&S.docGuarda.est==='ok'){S.docGuarda=null; if(S.tab==='agenda') render(true)}},8000)}catch(err){S.docGuarda={id,est:'err',v:val}} render(true); break}
+    case 'borReintentar': borGuardar(); break;
+    case 'borUsar': {const r=BOR.conflicto; BOR.conflicto=null; BOR.version=r.version; BOR.ultimo=r.datos; BOR.hora=r.actualizado?new Date(r.actualizado):new Date(); BOR.estado='ok'; borAplicar(r.datos); break}
+    case 'borConservar': {const r=BOR.conflicto; BOR.conflicto=null; BOR.version=r.version; BOR.estado=''; borGuardar(); break}
+    case 'esperaAbrir': {if(esInvitado()){pedirCuenta('Entra para unirte a la lista de espera.'); break} const sh=S.sheet||{}; openSheet({type:'espera',doctor:v,serv:sh.serv,modo:sh.modo}); break}
+    case 'esperaSalir': t.disabled=true; try{await ST.salirEspera(v); S.esperaCitas=null; toast('Saliste de la lista de espera.'); render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'ofertaRechazar': t.disabled=true; try{await ST.rechazarOfertaEspera(v); S.esperaCitas=null; toast('Listo, se lo ofreceremos a la siguiente persona. Sigues en la lista.'); render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'ofertaAceptar': {t.disabled=true; S._idemOf=S._idemOf||{}; const idem=S._idemOf[v]||(S._idemOf[v]='of-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+      try{const r=await ST.aceptarOfertaEspera(v,S.perfil.nombre,idem); S.esperaCitas=null;
+        toast(r.estado==='aceptada'?'¡Listo! Tu cita quedó reservada.':r.estado==='vencida'?'La oferta venció y pasó a la siguiente persona. Sigues en la lista.':'Ese horario ya no está disponible. Sigues en la lista.'); render(true)}
+      catch(err){t.disabled=false; toast(msgErr(err))} break}
+    case 'casoAdm': {const [id,est]=v.split('|'); t.disabled=true; try{await AG.rpc('admin_resolver_caso',{p_id:id,p_estado:est,p_respuesta:($('#cr-'+id).value||'').trim()}); await cargarSoporteAdmin(); render(true); toast(est==='resuelto'?'Caso resuelto.':'Marcado en revisión.')}catch(err){t.disabled=false; toast(msgErr(err))} break}
+    case 'transAdm': {t.disabled=true; try{await AG.rpc('admin_transferencia',{p_cobro:v,p_estado:$('#ts-'+v).value,p_fecha:$('#tf-'+v).value||null,p_referencia:($('#tr-'+v).value||'').trim()||null,p_nota:($('#tn-'+v).value||'').trim()||null}); await cargarSoporteAdmin(); render(true); toast('Paso registrado.')}catch(err){t.disabled=false; toast(msgErr(err))} break}
+    case 'favorAclarar': openSheet({type:'aclarar',cobro:v}); break;
+    case 'indServ': openSheet({type:'indServ'}); break;
+    case 'eqAbrir': {const [id,m]=v.split('|'); openSheet({type:'equipo',id,modo:m}); break}
+    case 'eqSel': {const sel=S.sheet.sel=S.sheet.sel||[]; const m=$('#eq-msg'); if(m) S.sheet.msg=m.value; const i=sel.indexOf(v); if(i>=0) sel.splice(i,1); else if(sel.length<3) sel.push(v); else {toast('Puedes proponer hasta 3 horarios.'); break} renderSheet(); break}
+    case 'eqProponer': {const s=S.sheet; t.disabled=true; s.err=null; const c=(S.citasDoc||[]).find(x=>x.id===s.id);
+      try{await ST.proponerCambio(s.id,s.sel.map(x=>{const [fecha,hora]=x.split('|');return {fecha,hora,modalidad:c&&c.modalidad}}),($('#eq-msg').value||'').trim()); s.hecho=s.sel.length; renderSheet()}
+      catch(err){s.err=msgErr(err); renderSheet()} break}
     case 'docCancel': S.docCancel=v; render(true); break;
     case 'docCancelNo': S.docCancel=null; render(true); break;
     case 'docCancelSi': S.docCancel=null; try{await ST.cancelarPorMedico(v); toast('Cita cancelada. El horario quedó libre.')}catch(err){toast('Esta cita ya no se puede cancelar.')} break;
@@ -4929,8 +5427,8 @@ document.addEventListener('click',async e=>{
     case 'comprar': {if(S.store&&S.store.modo==='supabase'){toast('La venta de e-books abrirá cuando el contenido esté terminado y revisado.');break} const [ids,pack]=v.split('|'); const sh={type:'compra',ids:ids.split(','),pack:pack||null}; if(!pedirCuenta('Crea tu cuenta para comprar y guardar tus e-books.',{tab:'salud',sheet:sh}))break; openSheet(sh); break}
     case 'pagarEbooks': {const ids=v.split(',').filter(Boolean); guardarCompras(ids); toast(ids.length>1?'¡Listo! Tus e-books ya están desbloqueados.':'¡Listo! Tu e-book ya está desbloqueado.'); openSheet({type:'ebook',id:ids[0]}); render(true); break}
     case 'pdf': descargarPDF(v); break;
-    case 'servAdd': {const box=$('#servEd'); const i=box.children.length; if(i>=8){toast('Máximo 8 servicios.');break} box.insertAdjacentHTML('beforeend',servRow({n:'',p:'',min:30,mem:true},i)); $('#dForm')?.classList.add('sucio'); break}
-    case 'servDel': {const r=document.querySelector(`.serv-ed[data-i="${v}"]`); r&&r.remove(); $('#dForm')?.classList.add('sucio'); break}
+    case 'servAdd': if($('#donb-form')) setTimeout(borProgramar,0); {const box=$('#servEd'); const i=box.children.length; if(i>=8){toast('Máximo 8 servicios.');break} box.insertAdjacentHTML('beforeend',servRow({n:'',p:'',min:30,mem:true},i)); $('#dForm')?.classList.add('sucio'); break}
+    case 'servDel': if($('#donb-form')) setTimeout(borProgramar,0); {const r=document.querySelector(`.serv-ed[data-i="${v}"]`); r&&r.remove(); $('#dForm')?.classList.add('sucio'); break}
     case 'portal': openSheet({type:'portal',docId:allDocs()[0].id}); break;
     case 'bloquear': case 'desbloquear': {const [f,h]=v.split('|'); const key=slotKey(S.sheet.docId,f,h);
       try{ if(a==='bloquear'){const ok=await ST.claim(key,{doctorId:S.sheet.docId,fecha:f,hora:h,tipo:'bloqueo',creada:new Date().toISOString()}); if(!ok) toast(S.store.modo==='supabase'?'Solo el médico vinculado a esta agenda puede bloquear horarios.':'Ese horario ya no está disponible.')} else await ST.release(key)}catch(err){toast('No se pudo actualizar la agenda.')} break}
@@ -4972,6 +5470,60 @@ document.addEventListener('change',e=>{
   if(id==='pt-doc'&&S.sheet){S.sheet.docId=e.target.value;refreshSheetSlots()}
 });
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='espForm'){e.preventDefault(); const s=S.sheet, er=$('#espErr'), fr=[...e.target.querySelectorAll('[name=esp-fr]:checked')].map(x=>x.value), de=$('#esp-desde').value, ha=$('#esp-hasta').value;
+    const falla=(m,f)=>{er.textContent=m; er.hidden=false; f&&f.focus()};
+    if(!fr.length) return falla('Elige al menos un horario (mañana, tarde o noche).');
+    if(!de||!ha||ha<de||ha>ymdMas(de,60)||de<hoy()) return falla('Revisa las fechas: desde hoy y hasta 60 días después.',$('#esp-hasta'));
+    if(!$('#esp-ok').checked) return falla('Marca la casilla para que podamos avisarte.',$('#esp-ok'));
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{await ST.inscribirEspera({doctor:s.doctor,servicio:$('#esp-serv').value,modalidad:$('#esp-modo').value,desde:de,hasta:ha,franjas:fr}); S.esperaCitas=null; s.hecho=true; medir('espera_inscrita',{especialidad:(docById(s.doctor)||{}).esp,modalidad:$('#esp-modo').value}); renderSheet()}
+    catch(err){b.disabled=false; falla(msgErr(err))}
+    return}
+  if(e.target.id==='aclForm'){e.preventDefault(); const s=S.sheet, m=$('#acl-msg').value.trim(), er=$('#aclErr');
+    if(m.length<5){er.textContent='Escribe tu pregunta (al menos 5 letras).'; er.hidden=false; $('#acl-msg').focus(); return}
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{const r=await ST.abrirCaso(null,'transferencia',m,s.cobro); S.casosCobro=S.casosCobro||{}; S.casosCobro[s.cobro]={estado:'abierto',...(r||{})}; s.hecho=r&&r.existente?'Ya tenías una aclaración abierta sobre este saldo; la seguimos ahí.':'Recibimos tu pregunta. Te responderemos por correo.'; renderSheet(); render(true)}
+    catch(err){b.disabled=false; er.textContent=msgErr(err); er.hidden=false}
+    return}
+  if(e.target.id==='indServForm'){e.preventDefault(); const s=S.sheet, d=mapDoc(S.miDoc), b=e.target.querySelector('[type=submit]'); b.disabled=true; s.err=null;
+    try{for(const f of e.target.querySelectorAll('.ind-serv')){const prep=f.querySelector('[name=is-prep]').value.trim(), docs=f.querySelector('[name=is-docs]').value.trim(), id=f.dataset.id, ant=s.lista.find(x=>x.servicio_id===id)||{};
+        if((ant.preparacion||'')===prep&&(ant.documentos||'')===docs) continue;
+        await ST.guardarIndicacionesServicio(d.id,id,prep||null,docs||null)}
+      toast('Indicaciones guardadas.'); closeSheet()}
+    catch(err){b.disabled=false; s.err=msgErr(err); renderSheet()}
+    return}
+  if(e.target.id==='eqIndForm'){e.preventDefault(); const s=S.sheet, v=$('#eq-video'), url=v?v.value.trim():'';
+    if(url&&!/^https:\/\/[^\s]+$/.test(url)){s.err='El enlace debe empezar con https://'; s.cargado={...s.cargado,texto:$('#eq-texto').value,video:url}; renderSheet(); return}
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{await ST.guardarIndicacionesCita(s.id,$('#eq-texto').value.trim()||null,url||null); toast('Guardado. El paciente lo verá en su cita.'); closeSheet()}catch(err){b.disabled=false; s.err=msgErr(err); s.cargado={...s.cargado,texto:$('#eq-texto').value,video:url}; renderSheet()}
+    return}
+  if(e.target.id==='eqCorrForm'){e.preventDefault(); const s=S.sheet, m=$('#eq-motivo').value.trim();
+    const avisa=(msg,foco)=>{let x=$('#eqErr'); if(!x){x=document.createElement('p'); x.id='eqErr'; x.className='small err'; x.setAttribute('role','alert'); e.target.querySelector('[type=submit]').before(x)} x.textContent=msg; foco&&foco.focus()};
+    if(m.length<5){avisa('Escribe el motivo del cambio (al menos 5 letras).',$('#eq-motivo')); return}
+    if(!$('#eq-ok').checked){avisa('Confirma que el registro anterior fue un error.',$('#eq-ok')); return}
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{const r=await ST.corregirAsistencia(s.id,$('#eq-nuevo').value,m); s.hecho=r&&r.estado==='solicitud'?'Enviamos la solicitud a Saly. La cita no cambia hasta que la revisemos; te responderemos por correo.':'Asistencia corregida. El cambio quedó registrado con tu motivo.'; s.err=null; renderSheet()}
+    catch(err){b.disabled=false; s.err=msgErr(err); renderSheet()}
+    return}
+  if(e.target.id==='eqSegForm'){e.preventDefault(); const s=S.sheet, req=e.target.querySelector('[name=eq-req]:checked').value==='si';
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{await ST.indicarSeguimiento(s.id,{requiere:req,periodo:req?$('#eq-periodo').value.trim():null,servicio:req?$('#eq-serv').value:null,indicaciones:req?$('#eq-segtxt').value.trim():null}); s.hecho=req?'Listo. El paciente verá la indicación en su cita y decidirá si la reserva.':'Guardado: no requiere seguimiento.'; s.err=null; renderSheet()}
+    catch(err){b.disabled=false; s.err=msgErr(err); renderSheet()}
+    return}
+  if(e.target.id==='casoForm'){e.preventDefault(); const er=$('#casoErr'), m=($('#caso-msg').value||'').trim(); const cid=S.sheet.id;
+    if(m.length<5){er.textContent='Cuéntanos qué pasó (al menos 5 letras).'; er.hidden=false; $('#caso-msg').focus(); return}
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{const r=await ST.abrirCaso(cid,$('#caso-tipo').value,m); S.sheet.caso=false; toast(r&&r.existente?'Ya tenías un caso abierto sobre esto; lo seguimos ahí.':'Recibimos tu caso. Te responderemos por correo y aquí.'); cargarCentro(cid,true); renderSheet()}
+    catch(err){b.disabled=false; er.textContent=msgErr(err); er.hidden=false}
+    return}
+  if(e.target.id==='avisoOfertaForm'){e.preventDefault(); const er=$('#avisoErr'), ok=$('#avisoOk');
+    if(!ok.checked){er.textContent='Marca la casilla para darnos tu permiso.'; er.hidden=false; ok.focus(); return}
+    const esp=S.f.esp&&S.f.esp!=='Todas'?S.f.esp:espPorSintoma(S.f.q||'')[0];
+    if(!pedirCuenta('Inicia sesión o crea tu cuenta para recibir el aviso. Conservamos tu búsqueda.')) return;
+    const b=e.target.querySelector('[type=submit]'); b.disabled=true;
+    try{await ST.pedirAvisoOferta(esp,S.f.modo||null); S.avisosOferta=await ST.misAvisosOferta(); medir('aviso_oferta_pedido',{especialidad:esp,modalidad:S.f.modo||''}); $('#results').innerHTML=resultsHTML(); const h=$('#sinOfT'); h&&h.setAttribute('tabindex','-1'); toast('Listo: te avisaremos por correo.')}
+    catch(err){b.disabled=false; er.textContent=msgErr(err); er.hidden=false}
+    return}
   if(e.target.id==='buscaForm'){e.preventDefault(); const q=$('#q'); if(q) q.blur(); const r=$('#resT'); if(r) r.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'}); return}
   if(e.target.id==='authForm'){e.preventDefault();submitAuth();return}
   if(e.target.id==='donb-form'||e.target.id==='dForm'){e.preventDefault(); const nuevo=e.target.id==='donb-form'; const d=leerDocForm(nuevo); if(!d) return;
