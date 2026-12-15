@@ -1,10 +1,55 @@
 # Saly · Recorrido completo del paciente y del médico
 
-**Rama:** `recorrido` (desde `main` bf1d6fa). **Producción:** sin cambios. La migración no se aplicó en ninguna base, no se envió ningún correo y no hubo cobros, transferencias ni reservas reales.
+Actualizado el 15 dic 2026 con la auditoría de fiabilidad (actualización 28, rama `fiabilidad`).
 
-**Vista previa navegable:** el artefacto «Saly · Recorrido de citas (vista previa con datos de prueba)». Es la app real de esta rama conectada a un Supabase falso con datos de prueba. Tiene una barra para cambiar entre *Paciente* y *Médica*, y un botón *Reiniciar*.
+## 0. Estado real, por capa
+
+| Capa | Estado | Evidencia |
+|---|---|---|
+| **Frontend publicado** (`main`) | Recorrido de la 27 publicado el 14 dic (`0b3358a`) y selector de consultorio (`3a472d8`). **Las correcciones de la 28 están solo en la rama `fiabilidad`**, sin publicar. Sin la 27 en la base, la app oculta lo nuevo (`recorridoOn()`). | `git log origin/main` |
+| **Base de datos de pruebas** (`vysqslajstqbqivlenni`) | **Sin verificar.** Desde este entorno no hay red hacia `supabase.co` y el navegador de la app no respondió. No se aplicó ninguna migración. | Intento de conexión rechazado por la red; navegador sin respuesta |
+| **Base de datos de producción** | Sin cambios (fuera de este encargo). | — |
+| **Funciones desplegadas** | **Sin verificar.** `notificaciones` no está desplegada desde aquí. El código pasa `deno check` (Deno 2.9.9). | `deno check supabase/functions/notificaciones/index.ts` |
+| **Programador** | **Sin configurar ni verificar.** | — |
+| **Proveedor de correo y webhook** | **Sin cuenta, sin claves, sin envío.** No se marca como validado. | — |
+| **Banderas** | En la 27 y la 28 arrancan apagadas las externas (`notificaciones_envio`, `notificaciones_prueba`, `lista_espera_citas`); `propuestas_cambio` en `true`. Probado que cada bandera apagada tiene efecto en servidor e interfaz. | `tests/sql/t28.mjs` §17, `tests/t41.mjs` |
+
+**Lo validado y dónde:** todas las reglas se probaron contra Postgres real en **PGlite**, con la cadena completa de migraciones 2…28 y con roles, privilegios por defecto, `auth.users`, `storage` y pgcrypto en el esquema `extensions` **imitando a Supabase**. La interfaz se probó con un **Supabase simulado** (`tests/mock5.js`). Ninguna de las dos cosas es el servicio real: la validación en el Supabase de pruebas está preparada (§4b) pero **pendiente**.
+
+**Vista previa navegable:** el artefacto «Saly · Recorrido de citas (vista previa con datos de prueba)». Muestra la app del 14 dic con datos simulados; no incluye las correcciones de la 28.
 
 ---
+
+## A. Auditoría de fiabilidad (actualización 28)
+
+Migración correctiva: `actualizacion-28-fiabilidad.sql`. No edita la 27: redefine funciones con la misma firma, añade columnas opcionales y tablas privadas. Se puede aplicar más de una vez (`tests/sql/repetir.mjs`).
+
+**Matriz de hallazgos** (commit de referencia de la auditoría: `51a5cdc`; correcciones en `fiabilidad`):
+
+| # | Hallazgo | Estado | Prueba local | En Supabase real |
+|---|---|---|---|---|
+| 2.1 | Un reintento podía mandar otro token con la misma clave de idempotencia | **Corregido**: token determinista (llave privada en el esquema `privado`), solicitud completa guardada en el primer intento y reutilizada; conciliación de aceptaciones tardías y de 409 | t28 casos 1–2; t_avisos (proveedor simulado con idempotencia) | Pendiente |
+| 2.1 | Eventos del webhook duplicados o antes del resultado se perdían | **Corregido**: `notif_eventos` (deduplica por `svix-id`), resultado independiente del orden (rebote > entrega > aceptado) | t28 caso 16 | Pendiente (firma real) |
+| 2.2 | El modo prueba consumía avisos reales y contaminaba métricas | **Corregido**: modo `simulacion` sin cambiar estados; métricas excluyen simulaciones y cuentas de prueba; `conciliar_avisos_prueba` (informe por defecto) | t28 caso 3 | Pendiente |
+| 2.3 | La preferencia de recordatorios no se revisaba al enviar | **Corregido**: disparador al cambiar la preferencia y revalidación en `notif_tomar` y `notif_antes_de_enviar`; textos de preferencias con el canal real | t28 caso 4; t41 §1 | Pendiente |
+| 2.4 | Citas futuras previas sin recordatorios | **Corregido**: `incorporar_citas_futuras(p_aplicar)` idempotente, sin confirmaciones retroactivas, excluye `cuentas_prueba` | t28 caso 5 | Pendiente |
+| 2.5 | Cambios mientras un aviso está pendiente | **Corregido**: invalidación + revalidación justo antes de enviar; caducidad por tipo. Si el proveedor ya aceptó el correo, queda `aceptada` con `conciliar = true` y el aviso de cambio o cancelación informa al paciente | t28 caso 6 | Pendiente |
+| 3 | `seguimiento_reservado` marcaba seguimientos ajenos | **Corregido**: se quitó el disparador amplio; `reservar_seguimiento` liga y valida (dueño, profesional, paciente, servicio, estado) en la misma transacción; cancelar devuelve a pendiente; atender cierra; `conciliar_seguimientos()` solo informa | t28 casos 7–9; t41 §3 | Pendiente |
+| 4 | El permiso de agenda permitía publicar indicaciones y decidir seguimientos | **Corregido en servidor**: recepción guarda borradores (invisibles para el paciente); solo el profesional publica e indica seguimientos; recepción conserva agenda y enlace de video | t28 caso 10; t41 §5 | Pendiente |
+| 5 | Reprogramar conservaba «confirmo que iré» | **Corregido** en el disparador de versión (todas las rutas); un cambio administrativo lo conserva | t28 caso 11 | Pendiente |
+| 5 | Cobertura: saldo completo en consulta cubierta; aceptar propuesta sin revalidar | **Corregido**: saldo 0 si está cubierta; `responder_propuesta` usa `cobertura_disponible` y devuelve `sin_cobertura` sin tocar la cita | t28 caso 12; t41 §2 | Pendiente |
+| 6 | Textos que prometían apartar el horario de la lista de espera | **Corregido** en correo, oferta, consentimiento, botón, vencimiento y resultado | t_avisos; t41 §4; t28 caso 13 | Pendiente |
+| 7 | Transferencias sin aviso real; comprobante como simple ruta | **Corregido**: aviso único por cambio de estado o fecha, sin montos ni datos bancarios; bucket privado `comprobantes` (PDF/PNG/JPG, 5 MB), políticas por rol, registro solo si el archivo existe, descarga con enlace firmado de 5 min | t28 casos 14–15; t41 §6 | Pendiente (storage real) |
+| 8 | Panel de métricas y textos | **Corregido**: bandeja «Métricas» con periodo, definición, numerador/denominador y exclusiones; promesas de correo según `notificaciones_envio` | t41 §7 | Pendiente |
+| H13 | **Nuevo.** La 27 usaba `digest()` y `gen_random_bytes()` con `search_path = public`; en Supabase pgcrypto vive en `extensions` y fallaría | **Corregido** con `sha256()` y `gen_random_uuid()` nativos | t27 y t28 con pgcrypto en `extensions` | Pendiente |
+| H14 | **Nuevo.** La validación del enlace de video de la 27 usaba `{4,290}` (Postgres admite hasta 255): fallaba con cualquier enlace | **Corregido** | t28 caso 10 | Pendiente |
+| H15 | **Nuevo.** Faltaba declarar que `notificaciones` se llama sin sesión | **Corregido**: `supabase/config.toml` con `verify_jwt = false`; la autorización la hacen el secreto del programador y la firma Svix | Revisión de código | Pendiente |
+
+**Transiciones del seguimiento:** `indicado` → (`aceptado` «lo reservo después» | `descartado`) → `reservado` (solo con `reservar_seguimiento`) → `cerrado` (cita atendida). Cancelar la cita de un seguimiento lo devuelve a `aceptado`. Reprogramarla conserva el vínculo.
+
+**Correo aceptado antes de un cambio:** no se puede retirar. Queda `aceptada` con `conciliar = true` (motivo `aceptada_tras_cambio`), y el aviso de cambio o cancelación, que tiene otra versión, se envía después.
+
+**Idempotencia de Resend:** una clave dura 24 horas. Los 4 reintentos (5, 10, 20 y 40 min) quedan dentro de ese plazo.
 
 ## 1. Qué cambió, por prioridad
 
@@ -33,10 +78,10 @@
 - **Enlaces seguros.** El token va en el fragmento `#/a/<token>`; en la base se guarda solo su huella sha256. Vence, sirve una sola vez y permite una sola acción. Abrirlo solo muestra la cita; confirmar exige pulsar un botón.
 - **Trabajador `supabase/functions/notificaciones`.** Tiene tres modos:
   - `apagado`;
-  - `prueba`: procesa la cola sin enviar nada;
-  - `real`: usa Resend con `Idempotency-Key`.
+  - `simulacion` (bandera `notificaciones_prueba`): compone los avisos sin enviarlos y **sin cambiar su estado** (registro aparte en `notif_simulaciones`);
+  - `real` (bandera `notificaciones_envio`): usa Resend con `Idempotency-Key` y la solicitud guardada del primer intento. Con `notificaciones_piloto` solo envía a las cuentas de esa lista.
 
-  Si falta una credencial, el aviso queda como fallo reintentable y se nombra qué variable falta.
+  Si el envío real está activo y falta una variable, la función no toma ningún aviso y responde con los nombres de lo que falta.
 
 ### §5 Reprogramación propuesta por el médico y cancelaciones
 - **El equipo propone de 1 a 3 horarios libres.**
@@ -64,7 +109,7 @@
   - indicaciones por servicio;
   - accesibilidad del consultorio.
 - **En la agenda, por cita:** indicaciones y enlace de video (solo `https`).
-- **«Confirmar que iré».**
+- **«Confirmar que iré».** Un cambio de fecha, hora o modalidad (por el paciente, por una propuesta aceptada o por recepción) pide confirmar de nuevo.
 
 ### §7 Agendar de nuevo y seguimiento indicado
 - **Agendar de nuevo:**
@@ -101,7 +146,7 @@
 ### §10 Lista de espera (bandera `lista_espera_citas`, apagada)
 - **Inscripción voluntaria.** Se eligen médico, servicio, modalidad, fechas (máximo 60 días) y franjas; el canal es correo. Requiere permiso explícito.
 - **Orden transparente** por antigüedad de inscripción.
-- **Una oferta por horario.** Un índice único impide ofertas simultáneas; la oferta vence a los 120 min (configurable).
+- **Una oferta por horario.** Un índice único impide ofertas simultáneas; el aviso vence a los 120 min (configurable). **No aparta el horario:** la disponibilidad se confirma al completar la reserva y otra persona puede reservarlo antes.
 - **Aceptar pasa por `reservar_cita`.** Así no se sobrevende y, si el horario ya se tomó, sale `no_disponible`.
 - Rechazar mantiene a la persona en la lista. Salir de la lista es un clic.
 - **Nunca reserva sola.**
@@ -138,34 +183,48 @@ Los eventos llevan solo claves permitidas (especialidad, modalidad, filtros, res
 | Actualización 27, cola de avisos, trabajador y webhook, enlaces de acción, propuestas, casos, indicaciones, seguimiento, borrador, corrección de asistencia, traza de transferencias, lista de espera, aviso de oferta, métricas, bandeja «Casos y saldos» | **Nuevo** |
 | Subir el comprobante de transferencia (hoy solo se registra la ruta), logo de la clínica, geolocalización real, tablero visual de métricas (hoy se consultan con la función) | **Pendiente** |
 
-## 3. Migración y configuración
+## 3. Migraciones y configuración
 
-**Archivo:** `actualizacion-27-recorrido.sql` (1,222 líneas). Se aplica después de la 26, en el editor SQL de Supabase. Primero en el proyecto de **pruebas** (`vysqslajstqbqivlenni`).
+**Archivos, en orden:**
+1. `actualizacion-27-recorrido.sql`
+2. `actualizacion-28-fiabilidad.sql`
+
+Ambas se aplican en el editor SQL de Supabase, primero en **pruebas** (`vysqslajstqbqivlenni`). Se pueden repetir. Si alguna vez se vuelve a ejecutar la 27 después de la 28, hay que volver a ejecutar la 28: la 27 reescribe funciones que la 28 corrige.
 
 **Banderas** (`config_plataforma`):
 
-| Clave | Inicio | Para qué |
-|---|---|---|
-| `notificaciones_prueba` | false | El trabajador procesa la cola sin enviar nada |
-| `notificaciones_envio` | false | Envío real (requiere Resend) |
-| `propuestas_cambio` | true | El equipo puede proponer otro horario |
-| `lista_espera_citas` | false | Lista de espera |
-| `recordatorio_horas` | [24,2] | Horas antes de la cita |
-| `propuesta_horas` | 48 | Vigencia de una propuesta |
-| `oferta_espera_minutos` | 120 | Vigencia de una oferta |
-| `correccion_asistencia_horas` | 72 | Ventana para corregir sin solicitud |
+| Clave | Inicio | Efecto en servidor | Efecto en la app |
+|---|---|---|---|
+| `notificaciones_prueba` | false | Simulación: compone sin enviar ni cambiar estados | — |
+| `notificaciones_envio` | false | Envío real (manda sobre la de prueba) | Promesas de correo y texto de preferencias |
+| `notificaciones_piloto` | null | Si es un arreglo de `user_id`, solo esas cuentas reciben correo | — |
+| `cuentas_prueba` | [] | Fuera de métricas e incorporación | — |
+| `recordatorio_horas` | [24,2] | Horas antes de la cita | Texto de preferencias |
+| `recordatorio_tolerancia_min` | 120 | Un recordatorio atrasado caduca | — |
+| `propuestas_cambio` | true | Permite proponer | Muestra «Proponer otro horario» |
+| `lista_espera_citas` | false | Inscripción y ofertas | Muestra la lista |
+| `propuesta_horas` / `oferta_espera_minutos` / `correccion_asistencia_horas` | 48 / 120 / 72 | Plazos | Textos |
+| `entorno` | (no existe) | Solo en pruebas: `"pruebas"` habilita `validacion/validar-pruebas.sql` | — |
 
-**Secretos de la función `notificaciones`** (Supabase → Edge Functions → Secrets; nunca en el chat ni en el repositorio):
+**Función `notificaciones`:**
+- "Verify JWT" **apagado** (`supabase/config.toml`). La llaman el programador y Resend sin sesión.
+- La autorización la dan `x-saly-cron` y la firma Svix. No hay que quitar esas comprobaciones.
 
-| Secreto | Para qué |
-|---|---|
-| `CRON_SECRETO` | 24 caracteres o más |
-| `APP_URL` | Por ejemplo `https://georgegm556-dev.github.io/Saly/`; en pruebas, la ruta `/pruebas/` |
-| `RESEND_API_KEY` | Clave de Resend |
-| `AVISO_DE` | Remitente con dominio verificado en Resend |
-| `RESEND_WEBHOOK_SECRET` | Firma del webhook de entregas |
+**Secretos** (Supabase → Edge Functions → Secrets; nunca en el chat ni en el repositorio). Solo nombres:
+- `CRON_SECRETO` (24 caracteres o más)
+- `APP_URL`
+- `RESEND_API_KEY`
+- `AVISO_DE` (remitente de un dominio verificado)
+- `RESEND_WEBHOOK_SECRET`
 
-**Programador** (cada 5 minutos). Ejemplo con pg_cron + pg_net, con el secreto guardado en Vault:
+Las variables `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` las pone Supabase.
+
+**Almacenamiento:**
+- La 28 crea el bucket privado `comprobantes` (PDF, PNG y JPG, máximo 5 MB) y sus políticas.
+- Leen administración, el profesional y recepción con permiso de pagos.
+- Solo administración sube y borra.
+
+**Programador** (cada 5 minutos, con el secreto en Vault):
 ```sql
 select cron.schedule('saly-notificaciones', '*/5 * * * *', $$
   select net.http_post(
@@ -174,38 +233,53 @@ select cron.schedule('saly-notificaciones', '*/5 * * * *', $$
     body := '{}'::jsonb) $$);
 ```
 
-**Webhook de Resend:** `https://<proyecto>.supabase.co/functions/v1/notificaciones?webhook=resend`, con los eventos `email.delivered`, `email.bounced` y `email.complained`.
+**Webhook de Resend:**
+- URL: `https://<proyecto>.supabase.co/functions/v1/notificaciones?webhook=resend`
+- Eventos: `email.delivered`, `email.bounced`, `email.complained`, `email.failed` y `email.delivery_delayed`.
 
 ## 4. Pruebas
 
-| Conjunto | Resultado |
-|---|---|
-| `tests/sql/t27.mjs` (Postgres real en PGlite, con la migración 2…27 completa) | **100/100** |
-| `tests/t_avisos.mjs` (redacción de avisos, firma del webhook, reintentos) | TODO BIEN |
-| t35 precio y sin oferta · t36 centro de cita · t37 equipo · t38 borrador · t39 espera, enlaces y saldo | TODO BIEN (390 px claro y 1280 px oscuro) |
-| Regresión t16–t34 | TODO BIEN, sin errores de página |
-| Calidad (contraste, desborde y foco a 320, 390 y 1280, claro y oscuro) | Sin hallazgos |
+Todas se ejecutaron sobre el commit de la rama `fiabilidad` indicado en el PR, en este entorno: Linux, Node 22, Chromium de Playwright, PGlite 0.6.3 y Deno 2.9.9.
 
-**Correspondencia con las 14 pruebas del encargo:**
-
-| # | Prueba | Dónde |
+| Conjunto | Entorno | Resultado |
 |---|---|---|
-| 1 | Filtro de precio | t35 |
-| 2 | Sesión y recarga durante la reserva | t27 SQL (idempotencia) y t16 |
-| 3 | Doble clic, reintento y sin conexión | t36 (doble clic), t38 (error y reintento), t27 SQL (`idem_key`) |
-| 4 | Horario tomado | t36 y SQL |
-| 5 | Propuesta aceptada, rechazada, vencida o en conflicto | t36 y SQL |
-| 6 | Se conservan anticipo y origen | t36 y SQL |
-| 7 | Recordatorios invalidados | SQL |
-| 8 | Fallo del proveedor y reintento sin duplicados | SQL y t_avisos |
-| 9 | Enlaces vencidos y vistas previas | t39 y SQL |
-| 10 | Volver a reservar con precio o servicio cambiado | t36 |
-| 11 | Borradores privados | t38 y SQL |
-| 12 | Corrección fuera de plazo | t37 y SQL |
-| 13 | Saldo pendiente frente a transferido | t39 y SQL |
-| 14 | Competencia por el último horario | SQL |
+| `tests/sql/t28.mjs` (16 casos de la auditoría + banderas) | PGlite con migraciones 2…28 | **94/94** |
+| `tests/sql/t27.mjs` (recorrido de la 27, ajustado a la 28) | PGlite | **101/101** |
+| `tests/sql/repetir.mjs` (volver a aplicar 27 y 28) | PGlite | Sin errores ni duplicados; misma llave privada |
+| `tests/sql/validar-local.mjs` (ensayo del guion de Supabase) | PGlite | **23/23**, sin residuos |
+| `tests/t_avisos.mjs` | Node y Deno | TODO BIEN (firma inválida rechazada, idempotencia simulada, textos sin apartado) |
+| `deno check supabase/functions/notificaciones/index.ts` | Deno 2.9.9 | Sin errores de tipos |
+| `tests/t41.mjs` (interfaz de las correcciones) | Supabase simulado; 390 px claro y 1280 px oscuro | TODO BIEN |
+| Regresión t16–t40 (reservas, anticipo, cancelación, recepción, borrador, «Agendar de nuevo», varios consultorios) | Supabase simulado | TODO BIEN (t31 y t39 actualizadas al selector de consultorio y al nuevo texto de la oferta) |
 
-Capturas en `capturas/recorrido/`.
+**Correspondencia con las 16 pruebas pedidas:** casos 1–6 y 16 → t28 (+ t_avisos); 7–9 → t28 y t41 §3; 10 → t28 y t41 §5; 11 → t28; 12 → t28 y t41 §2; 13 → t28 y t41 §4; 14 → t28; 15 → t28 y t41 §6.
+
+**Capturas** de los recorridos afectados: `capturas/fiabilidad/`. Son de la interfaz con datos simulados.
+
+**Concurrencia real** (dos sesiones a la vez): no se puede probar en PGlite, que usa una sola conexión. Queda en la validación real (§4b).
+
+## 4b. Validación en el Supabase de pruebas (preparada, pendiente)
+
+1. Abrir el panel del proyecto y comprobar que la URL dice `vysqslajstqbqivlenni`.
+2. Marcar el proyecto como pruebas:
+   ```sql
+   insert into public.config_plataforma (clave, valor) values ('entorno', '"pruebas"')
+   on conflict (clave) do update set valor = '"pruebas"';
+   ```
+3. Ejecutar `actualizacion-27-recorrido.sql` y después `actualizacion-28-fiabilidad.sql`.
+4. Ejecutar `validacion/validar-pruebas.sql`:
+   - Crea usuarios y citas sintéticos y prueba 23 puntos con el rol `authenticated` real.
+   - Termina con un error intencional que **deshace todo**.
+   - El mensaje debe decir `RESULTADO 23/23 correctas | FALLOS: ninguno`.
+5. Desplegar `notificaciones` con "Verify JWT" apagado y configurar los secretos.
+   - Llamar sin `x-saly-cron` → **401**.
+   - Llamar con el envío real activo y sin `RESEND_API_KEY` → **503** con los nombres que faltan.
+6. Proveedor (solo con un correo de prueba propio):
+   - Activar `notificaciones_piloto` con esa cuenta y reservar una cita de prueba.
+   - Comprobar: aceptación → `aceptada`; webhook `email.delivered` → `entregada`.
+   - Reenviar el webhook desde Resend → `duplicado`.
+   - Webhook con firma alterada → **401**.
+7. Concurrencia: en dos pestañas del editor SQL, reservar el mismo horario dentro de transacciones abiertas. Solo una debe confirmar.
 
 ## 5. Dependencias externas y costo de operación
 
@@ -218,33 +292,48 @@ Estimación: con unas 30 citas al día habría hasta 4 correos por cita (confirm
 
 ## 6. Activación gradual
 
-1. **Pruebas.**
-   - Aplicar la 27, publicar `notificaciones` y configurar los secretos.
-   - Encender `notificaciones_prueba` y revisar la cola en `notificaciones` (proveedor «prueba»).
-2. **Pruebas.** Encender `notificaciones_envio` con cuentas de prueba propias y verificar que el webhook marque «entregada».
-3. **Producción.** Aplicar la 27; todas las banderas externas quedan apagadas. Publicar la app: lo nuevo aparece solo, y los avisos siguen sin enviarse.
-4. Encender `notificaciones_prueba` → revisar → `notificaciones_envio`.
-5. `lista_espera_citas` al final, cuando haya médicos con agenda llena.
+| Paso | Requisitos | Éxito si… | Detener o revertir si… |
+|---|---|---|---|
+| 1. Migraciones en pruebas | 27 + 28 aplicadas en `vysqslajstqbqivlenni` | `validar-pruebas.sql` da 23/23 | Cualquier fallo: no seguir; corregir en una 29 |
+| 2. Función sin envío real | `notificaciones` desplegada, "Verify JWT" apagado, `CRON_SECRETO`, programador; `notificaciones_prueba = true` | La función responde `modo: simulacion`, los avisos siguen `en_cola` y aparecen en `notif_simulaciones` | Avisos que cambian de estado en simulación, o 5xx repetidos |
+| 3. Correo con cuentas de prueba | `RESEND_API_KEY`, `AVISO_DE` verificado, `APP_URL`, webhook; `notificaciones_piloto = ["<user_id de prueba>"]`; `notificaciones_envio = true` | Aceptado → entregado; reintento sin duplicado; firma inválida → 401 | Correos duplicados, `conciliar = true` inesperado o rebotes: `notificaciones_envio = false` |
+| 4. Piloto controlado (producción) | Pasos 1–3 en verde; 27 + 28 en producción; `incorporar_citas_futuras(false)` revisado; `conciliar_avisos_prueba(false)` = 0 o revisado; piloto con pocas cuentas reales | Durante una semana: sin quejas ni rebotes anómalos; métricas coherentes | Cualquier queja o error: `notificaciones_envio = false` |
+| 5. Ampliación | Plan de Resend adecuado al volumen (§5); `notificaciones_piloto = null`; `incorporar_citas_futuras(true)` | Recordatorios entregados/aceptados estables; sin `conciliar` | Igual que el paso 4 |
+| 6. Lista de espera | Médicos con agenda llena; `lista_espera_citas = true` | Ofertas aceptadas sin conflictos; textos sin apartado | `lista_espera_citas = false` (las inscripciones se conservan) |
 
-## 7. Reversión
-- **Sin tocar datos:** apagar banderas (`notificaciones_envio`, `notificaciones_prueba`, `lista_espera_citas`, `propuestas_cambio`).
-- **Quitar disparadores:**
-  ```sql
-  drop trigger if exists citas_version on citas;
-  drop trigger if exists citas_eventos on citas;
-  drop trigger if exists doctores_nueva_oferta on doctores;
-  drop trigger if exists citas_seguimiento on citas;
-  drop trigger if exists doctores_borrador on doctores;
-  drop trigger if exists cobros_saldo_reconocido on cobros_medicos;
-  drop trigger if exists ocupados_liberado on ocupados;
-  ```
-- **App:** volver a publicar `main` bf1d6fa. La app anterior ignora las columnas y tablas nuevas.
-- Las tablas nuevas se pueden borrar sin afectar las anteriores. Las columnas añadidas a `citas`, `doctores` y `cobros_medicos` son opcionales.
+La app puede publicarse antes o después de cada paso: sin la 27 oculta lo nuevo, y con las banderas apagadas no promete correos.
 
-## 8. Limitaciones verificables
-- **La migración no se aplicó en ninguna base.** Se probó completa en Postgres local (PGlite) con las extensiones y roles de Supabase simulados. El comportamiento de pg_cron, pg_net y Vault reales no está probado.
-- **La función Deno no se compiló aquí** (no hay Deno en este entorno). Su lógica pura (`_comun/avisos.ts`) sí está probada en Node.
-- **No se envió ningún correo.** La entrega real depende de Resend, de un dominio verificado y del webhook.
-- **La interfaz se probó con un Supabase falso** (`tests/mock5.js`) que imita las funciones nuevas. Las reglas de negocio están probadas contra el SQL real.
-- **El comprobante de transferencia** tiene la columna, pero no hay pantalla para subirlo.
-- **Las métricas** existen como función; falta su tablero visual.
+## 7. Reversión (sin borrar datos)
+
+1. **Apagar banderas**:
+   - `notificaciones_envio`
+   - `notificaciones_prueba`
+   - `lista_espera_citas`
+   - `propuestas_cambio`
+
+   Con eso se detienen los envíos y las funciones nuevas; las citas, el historial, los avisos y los seguimientos se conservan.
+2. **Detener el programador**: `select cron.unschedule('saly-notificaciones');`.
+3. **Volver a la app compatible**: publicar el commit anterior de `main`. La app ignora columnas y tablas que no conoce.
+4. **Solo si hiciera falta desactivar comportamientos automáticos** (sin borrar nada):
+   ```sql
+   alter table citas disable trigger citas_eventos;
+   alter table citas disable trigger citas_seguimiento_estado;
+   alter table perfiles disable trigger perfiles_recordatorios;
+   alter table ocupados disable trigger ocupados_liberado;
+   ```
+   Se vuelven a activar con `enable trigger`.
+
+**No se borran tablas** como parte de la reversión normal. Las tablas y columnas nuevas son opcionales para las funciones anteriores.
+
+## 8. Limitaciones pendientes (verificables)
+
+- **Supabase real:** no se aplicó ninguna migración ni se ejecutó el guion de validación.
+  - Este entorno no tiene red hacia `supabase.co`, y el navegador de la app de escritorio no respondió.
+  - Todo lo marcado «Pendiente» en la matriz espera ese paso.
+- **Proveedor:** sin cuenta, claves ni envío real. No se verificaron aceptación, entrega ni webhook con Resend. Solo hay pruebas con un proveedor simulado y firmas generadas localmente.
+- **Programador** sin configurar.
+- **Función:** pasa `deno check`, pero no se desplegó ni se llamó.
+- **Concurrencia** entre sesiones reales: sin probar (§4b, paso 7).
+- **Capturas:** son de la interfaz con datos simulados, no de un entorno real.
+- **Rama `fiabilidad`:** no está publicada en `main` (la publicación en producción quedó fuera del encargo).
+- **Avisos de respuesta a casos de ayuda:** no existen. La app ya no promete correo para eso; las respuestas se ven dentro de Saly.
