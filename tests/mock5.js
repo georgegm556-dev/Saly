@@ -138,6 +138,7 @@ const err=(c,d)=>{const e=new Error(c);e.details=d;throw e};
 const yo=()=>sess&&sess.user&&sess.user.id;
 const docDe=uid=>T.doctores.find(d=>d.user_id===uid);
 const equipo=c=>{const d=docDe(yo());return !!d&&d.id===c.doctor_id};
+const profesional=c=>equipo(c)&&!T.__recepcion;
 const hist=(c,ev,det,rol)=>{E27();T.hist27.push({cita_id:c.id,evento:ev,detalle:det||{},rol:rol||'sistema',creado:new Date().toISOString()})};
 Object.assign(rpcs,{
  registrar_evento:a=>{E27();T.ev27.push({e:a.p_evento,p:a.p_props});return null},
@@ -150,6 +151,7 @@ Object.assign(rpcs,{
    T.prop27.filter(p=>p.cita_id===c.id&&p.estado==='pendiente').forEach(p=>p.estado='retirada');
    const p={id:'pr'+(T.prop27.length+1),cita_id:c.id,quien:'El médico',opciones:a.p_opciones,mensaje:a.p_mensaje||null,estado:'pendiente',vence:new Date(Date.now()+48*36e5).toISOString(),creada:new Date().toISOString()};T.prop27.push(p);hist(c,'cambio_propuesto',{propuesta:p.id},'equipo');return p},
  responder_propuesta:a=>{E27();const p=T.prop27.find(x=>x.id===a.p_propuesta);if(!p)err('no_encontrada','No encontramos esa propuesta');const c=T.citas.find(x=>x.id===p.cita_id);if(c.user_id!==yo())err('no_permiso','Esta propuesta no es tuya');
+   if(a.p_decision==='aceptar'&&c.cubierta&&T.__sinCobertura&&p.estado==='pendiente')return{estado:'sin_cobertura',mensaje:'Ese horario queda fuera de lo que cubre tu membresía. Tu cita sigue igual; puedes elegir otro horario o hablar con tu profesional.'};
    if(p.estado==='aceptada'&&p.idem===a.p_idem)return{estado:'aceptada',cita:c};if(p.estado!=='pendiente')return{estado:p.estado};if(new Date(p.vence)<new Date()){p.estado='vencida';return{estado:'vencida'}}
    if(a.p_decision==='rechazar'){p.estado='rechazada';p.idem=a.p_idem;hist(c,'propuesta_rechazada',{},'paciente');return{estado:'rechazada'}}
    const o=p.opciones[a.p_opcion];if(!o)err('opcion_invalida','Elige uno de los horarios propuestos');const k=c.doctor_id+'_'+o.fecha+'_'+o.hora.replace(':','');
@@ -163,10 +165,22 @@ Object.assign(rpcs,{
  mis_casos:()=>{E27();return T.caso27.filter(x=>x.user_id===yo())},
  guardar_indicaciones_servicio:a=>{E27();const d=docDe(yo());if(!d||d.id!==a.p_doctor)err('no_permiso','No tienes permiso');T.ind27[a.p_doctor+'|'+a.p_servicio]={preparacion:a.p_preparacion||null,documentos:a.p_documentos||null,actualizado_por:'El médico',servicio_id:a.p_servicio,actualizado:new Date().toISOString()};return null},
  indicaciones_de:a=>{E27();return Object.entries(T.ind27).filter(([k])=>k.startsWith(a.p_doctor+'|')).map(([,v])=>v)},
- guardar_indicaciones_cita:a=>{E27();const c=T.citas.find(x=>x.id===a.p_cita);if(!c||!equipo(c))err('no_permiso','No tienes permiso');if(a.p_texto)T.indc27[c.id]={texto:a.p_texto,autor:'El médico',actualizado:new Date().toISOString()};else delete T.indc27[c.id];if(a.p_video!=null){if(a.p_video&&!/^https:\/\//.test(a.p_video))err('enlace_invalido','El enlace debe empezar con https://');c.video_url=a.p_video||null}return null},
- indicar_seguimiento:a=>{E27();const c=T.citas.find(x=>x.id===a.p_cita);if(!c||!equipo(c))err('no_permiso','No tienes permiso');if(c.asistencia_medico!=='asistio')err('sin_atencion','Primero marca que el paciente asistió');
+ guardar_indicaciones_cita:a=>{E27();const c=T.citas.find(x=>x.id===a.p_cita);if(!c||!equipo(c))err('no_permiso','No tienes permiso');const ant=T.indc27[c.id]||{};
+   if(a.p_texto!=null){if(!profesional(c)){if(a.p_texto)T.indc27[c.id]={...ant,borrador_texto:a.p_texto,borrador_por:'Recepción Laura',borrador_en:new Date().toISOString()}}
+     else if(a.p_texto)T.indc27[c.id]={texto:a.p_texto,autor:'El médico',actualizado:new Date().toISOString()};else delete T.indc27[c.id]}if(a.p_video!=null){if(a.p_video&&!/^https:\/\//.test(a.p_video))err('enlace_invalido','El enlace debe empezar con https://');c.video_url=a.p_video||null}return null},
+ indicaciones_equipo:a=>{E27();const c=T.citas.find(x=>x.id===a.p_cita);if(!c||!equipo(c))err('no_permiso','No tienes permiso');const x=T.indc27[c.id]||null;
+   return{puede_publicar:profesional(c),video_url:c.video_url||null,cita:x?{texto:x.texto||null,borrador_texto:x.borrador_texto||null,borrador_por:x.borrador_por||null}:null,servicio:T.ind27[c.doctor_id+'|'+c.servicio_id]||null}},
+ aprobar_indicaciones_cita:a=>{E27();const c=T.citas.find(x=>x.id===a.p_cita);if(!c||!profesional(c))err('solo_profesional','Solo el profesional');const x=T.indc27[c.id];if(!x||!x.borrador_texto)err('sin_borrador','No hay borrador');
+   T.indc27[c.id]={texto:x.borrador_texto,autor:'El médico (preparó '+x.borrador_por+')',actualizado:new Date().toISOString()};return null},
+ indicar_seguimiento:a=>{E27();const c=T.citas.find(x=>x.id===a.p_cita);if(!c||!equipo(c))err('no_permiso','No tienes permiso');if(!profesional(c))err('solo_profesional','Solo el profesional puede indicar un seguimiento');if(c.asistencia_medico!=='asistio')err('sin_atencion','Primero marca que el paciente asistió');
    let s=T.seg27.find(x=>x.cita_id===c.id);const v={requiere:!!a.p_requiere,periodo:a.p_periodo||null,fecha_sugerida:a.p_fecha||null,servicio_id:a.p_servicio||null,indicaciones:a.p_indicaciones||null,estado:a.p_requiere?'indicado':'cerrado',creado_por:'El médico'};
    if(s)Object.assign(s,v);else{s={id:'sg'+(T.seg27.length+1),cita_id:c.id,doctor_id:c.doctor_id,user_id:c.user_id,creado:new Date().toISOString(),...v};T.seg27.push(s)}return s},
+ reservar_seguimiento:a=>{E27();const s=T.seg27.find(x=>x.id===a.p_seguimiento&&x.user_id===yo());if(!s)err('no_encontrado','No encontramos ese seguimiento');
+   if(s.estado==='reservado'){const c=T.citas.find(x=>x.id===s.cita_reservada&&x.idem_key===a.p_idem);if(c)return c;err('ya_reservado','Ya tiene cita')}
+   const o=T.citas.find(x=>x.id===s.cita_id);const c=rpcs.reservar_cita({p_doctor:s.doctor_id,p_servicio:s.servicio_id||o.servicio_id,p_fecha:a.p_fecha,p_hora:a.p_hora,p_modalidad:a.p_modalidad,p_paciente:s.paciente||o.paciente,p_motivo:null,p_usar_membresia:a.p_usar_membresia,p_idem:a.p_idem});
+   s.estado='reservado';s.cita_reservada=c.id;(T.hist27=T.hist27||[]).push({cita_id:c.id,evento:'seguimiento_reservado',rol:'paciente',creado:new Date().toISOString(),detalle:{seguimiento:s.id}});return c},
+ comprobante_de:a=>{E27();const k=T.cobros_medicos.find(x=>x.id===a.p_cobro);const d=docDe(yo());if(!k||!d||d.id!==k.doctor_id)err('no_permiso','No tienes acceso');return{disponible:!!k.comprobante_path&&!!(T.archivos27||{})[k.comprobante_path],path:k.comprobante_path}},
+ metricas_recorrido:a=>({periodo:{desde:a.p_desde,hasta:a.p_hasta,zona:'America/Mexico_City'},excluye:{eventos_prueba:3,simulaciones:12,cuentas_prueba:2},busquedas_con_oferta:80,busquedas_sin_oferta:20,avisos_oferta_pedidos:5,reservas_iniciadas:40,reservas_confirmadas:30,citas_atendidas:24,cancelaciones:3,propuestas_enviadas:4,propuestas_aceptadas:3,recordatorios:{programados:60,aceptados:58,entregados:55,confirmaron_asistir:30},altas_iniciadas:6,perfiles_listos:2,seguimientos_indicados:10,seguimientos_reservados:4,horarios_recuperados_espera:1,casos_resueltos:5,horas_mediana_resolucion:6.5}),
  responder_seguimiento:a=>{E27();const s=T.seg27.find(x=>x.id===a.p_id&&x.user_id===yo());if(!s)err('no_encontrado','No encontramos ese seguimiento');s.estado=a.p_decision;return s},
  seguimientos_de:a=>{E27();return T.seg27.filter(s=>s.doctor_id===a.p_doctor&&s.requiere).map(s=>({...s,paciente:(T.citas.find(c=>c.id===s.cita_id)||{}).paciente}))},
  guardar_borrador_alta:a=>{E27();if(!yo())err('sin_sesion','Inicia sesión');const b=T.bor27[yo()];if(T.__fallaBorrador){T.__fallaBorrador--;err('red','Sin conexión')}
@@ -178,8 +192,8 @@ Object.assign(rpcs,{
    const antes=c.asistencia_medico;c.asistencia_medico=a.p_valor;hist(c,'asistencia_corregida',{antes,despues:a.p_valor,motivo:a.p_motivo},'equipo');return{estado:'corregida'}},
  centro_cita:a=>{E27();const c=T.citas.find(x=>x.id===a.p_cita);if(!c)err('cita_no_encontrada','No encontramos esa cita');const rol=c.user_id===yo()?'paciente':equipo(c)?'equipo':null;if(!rol)err('no_permiso','No tienes acceso');
    const d=T.doctores.find(x=>x.id===c.doctor_id)||{};const i=T.ind27[c.doctor_id+'|'+c.servicio_id];const ant=c.anticipo_estado==='pagado'?(c.anticipo||0):0;
-   return{rol,cita:{...c,saldo:Math.max(0,(c.precio||0)-(c.descuento||0)-ant),zona:'America/Mexico_City'},accesibilidad:d.accesibilidad||null,
-     indicaciones_servicio:i?{preparacion:i.preparacion,documentos:i.documentos,autor:i.actualizado_por,actualizado:i.actualizado}:null,indicaciones_cita:T.indc27[c.id]||null,
+   return{rol,cita:{...c,saldo:c.cubierta?0:Math.max(0,(c.precio||0)-(c.descuento||0)-ant),zona:'America/Mexico_City'},accesibilidad:d.accesibilidad||null,
+     indicaciones_servicio:i?{preparacion:i.preparacion,documentos:i.documentos,autor:i.actualizado_por,actualizado:i.actualizado}:null,indicaciones_cita:T.indc27[c.id]&&T.indc27[c.id].texto?{texto:T.indc27[c.id].texto,autor:T.indc27[c.id].autor,actualizado:T.indc27[c.id].actualizado}:null,
      propuesta:T.prop27.filter(p=>p.cita_id===c.id).slice(-1)[0]||null,seguimiento:T.seg27.find(s=>s.cita_id===c.id)||null,
      casos:T.caso27.filter(k=>k.cita_id===c.id&&(rol!=='paciente'||k.user_id===yo())),historial:T.hist27.filter(h=>h.cita_id===c.id)}},
  avisos_de_cita:()=>[],
