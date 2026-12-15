@@ -7,7 +7,7 @@ const R=new URL('../../', import.meta.url).pathname;
 export const PRE=`
 create publication supabase_realtime; create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth; create schema storage; create schema net; create schema if not exists extensions; create schema cron;
-create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now());
+create table auth.users(id uuid primary key, email text, aud text, role text, raw_user_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now());
 create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create or replace function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role',true),''),'anon') $$;
 create or replace function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('sub',auth.uid(),'role',auth.role()) $$;
@@ -19,6 +19,11 @@ create or replace function net.http_post(url text, body jsonb default '{}'::json
 create or replace function cron.schedule(a text,b text,c text) returns bigint language sql as $$ select 1::bigint $$;
 grant usage on schema auth, storage, net to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to anon, authenticated;   -- como en Supabase: decide RLS
+-- Como en Supabase: las tablas y funciones nuevas de public se conceden por defecto a los roles de la API; luego RLS y los revoke deciden.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+grant usage on schema public to anon, authenticated, service_role;
 grant execute on function auth.uid(), auth.role(), auth.jwt() to anon, authenticated, service_role;
 `;
 export function archivos(){
