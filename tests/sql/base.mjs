@@ -6,7 +6,7 @@ import fs from 'fs';
 const R=new URL('../../', import.meta.url).pathname;
 export const PRE=`
 create publication supabase_realtime; create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
-create schema auth; create schema storage; create schema net; create schema extensions; create schema cron;
+create schema auth; create schema storage; create schema net; create schema if not exists extensions; create schema cron;
 create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now());
 create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create or replace function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role',true),''),'anon') $$;
@@ -18,6 +18,7 @@ create or replace function storage.foldername(name text) returns text[] language
 create or replace function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb, headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000) returns bigint language sql as $$ select 1::bigint $$;
 create or replace function cron.schedule(a text,b text,c text) returns bigint language sql as $$ select 1::bigint $$;
 grant usage on schema auth, storage, net to anon, authenticated, service_role;
+grant select, insert, update, delete on storage.objects to anon, authenticated;   -- como en Supabase: decide RLS
 grant execute on function auth.uid(), auth.role(), auth.jwt() to anon, authenticated, service_role;
 `;
 export function archivos(){
@@ -26,7 +27,7 @@ export function archivos(){
 }
 export async function base({extra=[],verbose=false}={}){
   const db=new PGlite({extensions:{btree_gist,pgcrypto}});
-  await db.exec('create extension btree_gist; create extension pgcrypto;');
+  await db.exec('create schema if not exists extensions; create extension btree_gist; create extension pgcrypto schema extensions;');   // como en Supabase: pgcrypto en «extensions»
   await db.exec(PRE);
   for(const f of [...archivos(),...extra]){
     let sql=fs.readFileSync(f.startsWith('/')?f:R+f,'utf8');
