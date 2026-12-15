@@ -1195,6 +1195,17 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 .sede-it>svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)}
 .sede-it .sede-hor{display:block;margin-top:4px;color:var(--brand-ink);font-weight:600}
 .slot-sede{display:flex;flex-direction:column;gap:8px}
+.sede-pick{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sede-pick legend{font-weight:700;font-size:.95rem;margin-bottom:8px}
+.sp-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.sp-op{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px 14px;border:1.5px solid var(--ctl-line);border-radius:var(--r-m);background:var(--ctl);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.sp-op[aria-checked="true"]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--surface));box-shadow:0 0 0 1px var(--brand)}
+.sp-dot{width:18px;height:18px;flex:none;margin-top:2px;border-radius:50%;border:2px solid var(--ctl-line);display:grid;place-items:center}
+.sp-op[aria-checked="true"] .sp-dot{border-color:var(--brand)}
+.sp-op[aria-checked="true"] .sp-dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.sp-txt{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:.9rem;line-height:1.4}
+.sp-txt b{font-size:.95rem}
+.sp-prox{color:var(--brand-ink);font-weight:600}
 .slot-sede+.slot-sede{margin-top:14px}
 .slot-sede>span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .slot-sede>span svg,.sede-cita svg{width:15px;height:15px;flex:none;color:var(--brand)}
@@ -1840,9 +1851,9 @@ const lugarCita=(c,d)=>c.lugar||(d?sedeLugar(sedeEn(d,c.fecha,c.hora)):'');
 const mapsUrl=t=>`https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(t)}`;
 function diasTxt(dias){const o=[1,2,3,4,5,6,0].filter(n=>dias.includes(n)); if(o.join()==='1,2,3,4,5') return 'Lun a vie'; if(o.join()==='1,2,3,4,5,6') return 'Lun a sáb'; return o.map(n=>cap(DIAS[n])).join(', ')}
 function horasTxt(hs){if(!hs.length) return ''; const s=[...hs].sort((a,b)=>minutos(a)-minutos(b)); if(s.length===1) return s[0]; const f=minutos(s[s.length-1])+(minutos(s[1])-minutos(s[0])); return `${s[0]} a ${pad(Math.floor(f/60)%24)}:${pad(f%60)}`}
-function horasDe(doc,fecha){
+function horasDe(doc,fecha,sid){
   const dow=parseYmd(fecha).getDay(); let hs=[];
-  for(const s of sedesDe(doc)) if(s.dias.includes(dow)) hs=hs.concat(s.horas);
+  for(const s of sedesDe(doc)) if((!sid||s.id===sid)&&s.dias.includes(dow)) hs=hs.concat(s.horas);
   hs=[...new Set(hs)].sort((a,b)=>minutos(a)-minutos(b));
   if(fecha===hoy()){const now=new Date();const lim=now.getHours()*60+now.getMinutes()+60;return hs.filter(h=>minutos(h)>lim)}
   return hs;
@@ -1855,7 +1866,24 @@ function libre(doc,fecha,hora){
 function fijaOcupados(list){S.ocupados=new Map(list.map(o=>[o.id,o])); const m=new Map();
   for(const o of list){if(!o.inicio||!o.fin) continue; const a=Date.parse(o.inicio), b=Date.parse(o.fin); if(!(b>a)) continue; if(!m.has(o.doctorId)) m.set(o.doctorId,[]); m.get(o.doctorId).push([a,b])}
   S.intervalos=m}
-function libresDe(doc,fecha){return horasDe(doc,fecha).filter(h=>libre(doc,fecha,h))}
+function libresDe(doc,fecha,sid){return horasDe(doc,fecha,sid).filter(h=>libre(doc,fecha,h))}
+/* Varios consultorios: el paciente elige dónde quiere su consulta y solo ve los días y horas de ese consultorio. */
+function sedeSel(d,s){if(!multiSede(d)||s.modo==='Videoconsulta') return null; return sedesDe(d).some(x=>x.id===s.sede)?s.sede:null}
+function proximaSede(d,sid){for(const f of proximosDias(diasAgenda())){const l=libresDe(d,f,sid); if(l.length) return {fecha:f,hora:l[0]}} return null}
+function sedeInicial(d,s){if(!multiSede(d)||s.modo==='Videoconsulta'||sedeSel(d,s)) return;
+  const vieja=s.reprogramar&&S.citas.find(c=>c.id===s.reprogramar);
+  if(s.hora&&s.fecha){s.sede=sedeEn(d,s.fecha,s.hora).id; return}
+  if(vieja&&vieja.modalidad!=='Videoconsulta'){s.sede=(vieja.sede&&sedesDe(d).some(x=>x.id===vieja.sede))?vieja.sede:sedeEn(d,vieja.fecha,vieja.hora).id}
+  else {const p=proxima(d); s.sede=p?sedeEn(d,p.fecha,p.hora).id:sedesDe(d)[0].id}
+  if(!libresDe(d,s.fecha,s.sede).length){const p=proximaSede(d,s.sede); if(p){s.fecha=p.fecha; s.hora=null}}}
+function sedesPickHTML(d,s){if(!multiSede(d)||s.modo==='Videoconsulta') return '';
+  const sel=sedeSel(d,s);
+  return `<fieldset class="sede-pick"><legend>¿En qué consultorio?</legend><div class="sp-list" role="radiogroup" aria-label="Consultorio">${sedesDe(d).map((x,i)=>{const p=proximaSede(d,x.id), on=x.id===sel;
+    return `<button type="button" role="radio" class="sp-op" data-act="sedeSel" data-v="${esc(x.id)}" aria-checked="${on}">
+      <span class="sp-dot" aria-hidden="true"></span>
+      <span class="sp-txt"><b>${esc(x.hospital||x.consultorio||('Consultorio '+(i+1)))}</b>${x.hospital&&x.consultorio?`<span>${esc(x.consultorio)}</span>`:''}
+        <span class="muted">${esc([x.zona,diasTxt(x.dias)].filter(Boolean).join(' · '))}</span>
+        <span class="sp-prox">${p?`Próximo libre: ${esc(cap(fmtCorta(p.fecha)))}, <span class="num">${esc(p.hora)}</span>`:'Sin horarios libres por ahora'}</span></span></button>`}).join('')}</div></fieldset>`}
 function proxima(doc){for(const f of proximosDias(diasAgenda())){const l=libresDe(doc,f);if(l.length) return {fecha:f,hora:l[0]}}return null}
 const CATS=[['puntualidad','Puntualidad'],['trato','Trato'],['instalaciones','Instalaciones']];
 function califCats(docId){const r=S.resenas.filter(x=>x.doctorId===docId);return CATS.map(([k,l])=>{const v=r.map(x=>x[k]).filter(n=>n>=1);return {k,l,prom:v.length?v.reduce((a,b)=>a+b,0)/v.length:null}})}
@@ -4649,6 +4677,7 @@ function renderSheet(){
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
   if(s.type==='doctor'&&s.paso==='elegir'&&!same){const el=document.querySelector('.day[aria-pressed="true"]');el&&el.parentElement&&(el.parentElement.scrollLeft=el.offsetLeft-el.parentElement.offsetLeft-8)}
 }
+function repintarAgenda(){const s=S.sheet, d=docById(s.id), a=$('#agenda'); if(!a||s.type!=='doctor') return; const y=($('#sheetBody')||{}).scrollTop; const t=document.createElement('div'); t.innerHTML=agendaHTML(d,s,proximosDias(diasAgenda())); a.replaceWith(t.firstElementChild); if($('#sheetBody')) $('#sheetBody').scrollTop=y; const sel=document.querySelector('.day[aria-pressed="true"]'); sel&&sel.scrollIntoView({block:'nearest',inline:'center'}); updDocFoot()}
 function updDocFoot(){const s=S.sheet,d=docById(s.id);const f=document.querySelector('.sheet-foot');if(f&&f.querySelector('.sig'))f.innerHTML=pieElegirHTML(d,s)}
 // Franja «Siguiente paso»: dice qué falta y resume lo elegido (servicio, precio, lugar, día y hora).
 function pieElegirHTML(d,s){const sv=servDe(d,s.serv);
@@ -4671,17 +4700,17 @@ function refreshSheetSlots(){
 }
 function slotsHTML(d,s){return slotsBase(d,s)+(esperaOn()&&!s.reprogramar&&!d.demo?`<p class="small espera-link"><button class="link small" data-act="esperaAbrir" data-v="${esc(d.id)}">¿Ningún horario te queda? Avísame si se libera uno</button></p>`:'')}
 function slotsBase(d,s){
-  const hs=horasDe(d,s.fecha);
+  const sid=sedeSel(d,s), hs=horasDe(d,s.fecha,sid), sx=sid&&sedesDe(d).find(x=>x.id===sid);
   const tit=s.fecha?`<p class="dia-elegido">${s.fecha===hoy()?'Hoy, ':''}${diaLargo(s.fecha)}</p>`:'';
-  if(!hs.length) return tit+`<p class="muted small">No hay consulta este día. Elige otra fecha.</p>`;
+  if(!hs.length) return tit+`<p class="muted small">${sx?`Este consultorio no atiende este día. Atiende: ${esc(diasTxt(sx.dias))}.`:'No hay consulta este día. Elige otra fecha.'}</p>`;
   const vieja=s.reprogramar&&S.citas.find(c=>c.id===s.reprogramar);
   const btn=h=>{if(vieja&&vieja.fecha===s.fecha&&vieja.hora===h) return `<button class="slot num actual" disabled aria-label="${h}, tu horario actual">${h}<small>actual</small></button>`; const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`};
-  if(multiSede(d)&&s.modo!=='Videoconsulta'){const g=new Map(); for(const h of hs){const x=sedeEn(d,s.fecha,h); if(!g.has(x.id)) g.set(x.id,{x,hs:[]}); g.get(x.id).hs.push(h)}
+  if(!sid&&multiSede(d)&&s.modo!=='Videoconsulta'){const g=new Map(); for(const h of hs){const x=sedeEn(d,s.fecha,h); if(!g.has(x.id)) g.set(x.id,{x,hs:[]}); g.get(x.id).hs.push(h)}
     return tit+[...g.values()].map(({x,hs})=>`<div class="slot-sede"><span class="small">${I.pin}<b>${esc(sedeTxt(x)||x.zona)}</b>${x.zona?` · ${esc(x.zona)}`:''}</span><div class="slots">${hs.map(btn).join('')}</div></div>`).join('')}
   const franja=h=>{const x=parseInt(h,10); return x<12?'Mañana':x<19?'Tarde':'Noche'};
   const g=[]; for(const h of hs){const f=franja(h); let k=g.find(x=>x.f===f); if(!k){k={f,hs:[]};g.push(k)} k.hs.push(h)}
   if(g.length<2) return tit+`<div class="slots">${hs.map(btn).join('')}</div>`;
-  return tit+g.map(({f,hs})=>`<div class="slot-franja" role="group" aria-label="${f}"><span class="sf-t">${f} <span class="muted num">· ${hs.filter(h=>libre(d,s.fecha,h)).length} libres</span></span><div class="slots">${hs.map(btn).join('')}</div></div>`).join('');
+  return tit+g.map(({f,hs})=>`<div class="slot-franja" role="group" aria-label="${f}"><span class="sf-t">${f} <span class="muted num">· ${(n=>n+(n===1?' libre':' libres'))(hs.filter(h=>libre(d,s.fecha,h)).length)}</span></span><div class="slots">${hs.map(btn).join('')}</div></div>`).join('');
 }
 /* ---------- Fotos y video del perfil: «Conóceme», «Así llegas», «El lugar por dentro» ---------- */
 const RUTA_PASOS=['Fachada o entrada','Estacionamiento','Elevador o escaleras','Pasillo','Puerta del consultorio'];
@@ -4842,11 +4871,12 @@ function mesesDe(dias){if(!dias.length) return ''; const a=parseYmd(dias[0]), b=
   const t=a.getMonth()===b.getMonth()?`${M(a)} ${a.getFullYear()}`:a.getFullYear()===b.getFullYear()?`${M(a)} – ${M(b)} ${b.getFullYear()}`:`${M(a)} ${a.getFullYear()} – ${M(b)} ${b.getFullYear()}`; return t.charAt(0).toUpperCase()+t.slice(1)}
 function diaLargo(f){const dt=parseYmd(f); return `${['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][dt.getDay()]} ${dt.getDate()} de ${MESES_L[dt.getMonth()]}`}
 function agendaHTML(d,s,dias){
-  const svA=servDe(d,s.serv);
+  const svA=servDe(d,s.serv); sedeInicial(d,s); const sid=sedeSel(d,s);
   return `<section class="stack card elev" id="agenda"><h3>${s.reprogramar?'Nuevo día y hora':`<span class="pnum">2</span>${d.modos.length>1?'Modalidad, día y hora':'Día y hora'}`}</h3>${svA?`<p class="ag-serv" id="agServ"><span>${esc(svA.n)}</span><b class="num">${money(svA.p)}</b></p>`:''}${ocupadoHTML(d,s)}
       ${d.modos.length>1?`<div class="seg">${d.modos.map(m=>`<button data-act="modo" data-v="${m}" aria-pressed="${s.modo===m}">${m==='Videoconsulta'?'Videoconsulta':'En consultorio'}</button>`).join('')}</div>`:`<span class="small muted">Solo ${d.modos[0]==='Presencial'?'en consultorio':'videoconsulta'}</span>`}
+      ${sedesPickHTML(d,s)}
       <p class="dias-mes" id="diasMes">${mesesDe(dias)}</p>
-      <div class="days-wrap"><button type="button" class="days-nav prev" data-act="diasMover" data-v="-1" aria-label="Fechas anteriores">${I.back}</button><div class="days" role="group" aria-label="Fecha">${dias.map(f=>{const dt=parseYmd(f);const n=libresDe(d,f).length;return `<button class="day" data-act="fecha" data-v="${f}" aria-pressed="${s.fecha===f}" aria-label="${f===hoy()?'Hoy, ':''}${diaLargo(f)}: ${horasDe(d,f).length?(n?n+(n===1?' horario libre':' horarios libres'):'sin lugares'):'sin consulta'}" ${horasDe(d,f).length?'':'disabled'}><span>${f===hoy()?'hoy':dt.getDate()===1?MESES[dt.getMonth()]:DIAS[dt.getDay()]}</span><b class="num">${dt.getDate()}</b><small>${horasDe(d,f).length?(n?n+' libres':'lleno'):'—'}</small></button>`}).join('')}</div><button type="button" class="days-nav next" data-act="diasMover" data-v="1" aria-label="Más fechas">${I.chev}</button></div>
+      <div class="days-wrap"><button type="button" class="days-nav prev" data-act="diasMover" data-v="-1" aria-label="Fechas anteriores">${I.back}</button><div class="days" role="group" aria-label="Fecha">${dias.map(f=>{const dt=parseYmd(f);const n=libresDe(d,f,sid).length, hf=horasDe(d,f,sid).length;return `<button class="day" data-act="fecha" data-v="${f}" aria-pressed="${s.fecha===f}" aria-label="${f===hoy()?'Hoy, ':''}${diaLargo(f)}: ${hf?(n?n+(n===1?' horario libre':' horarios libres'):'sin lugares'):'sin consulta'}" ${hf?'':'disabled'}><span>${f===hoy()?'hoy':dt.getDate()===1?MESES[dt.getMonth()]:DIAS[dt.getDay()]}</span><b class="num">${dt.getDate()}</b><small>${hf?(n?n+' libres':'lleno'):'—'}</small></button>`}).join('')}</div><button type="button" class="days-nav next" data-act="diasMover" data-v="1" aria-label="Más fechas">${I.chev}</button></div>
       ${s.reprogramar?'':esMiembro()?`<p class="small muted">${I.check} Agenda preferente: ves hasta ${diasAgenda()} días.</p>`:ventaOn()?`<p class="small muted">¿Buscas una fecha más lejana? Con la membresía reservas hasta 60 días antes. <button class="link small" data-act="tab" data-v="membresia">Ver membresía</button></p>`:''}
       <div id="slotBox">${slotsHTML(d,s)}</div>
     </section>`;
@@ -5143,7 +5173,9 @@ document.addEventListener('click',async e=>{
     case 'fecha': S.sheet.fecha=v; S.sheet.hora=null; document.querySelectorAll('.day').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#slotBox').innerHTML=slotsHTML(docById(S.sheet.id),S.sheet); updDocFoot(); break;
     case 'hora': if(!S.sheet._medido){S.sheet._medido=1; const dm=docById(S.sheet.id); if(dm&&dm.db) medir('reserva_iniciada',{especialidad:dm.esp,modalidad:S.sheet.modo})}
       if(S.sheet.ocupado){S.sheet.ocupado=null;const m=$('#ocupadoMsg');if(m)m.remove()} S.sheet.hora=v; document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); updDocFoot(); break;
-    case 'modo': S.sheet.modo=v; document.querySelectorAll('[data-act="modo"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); break;
+    case 'modo': S.sheet.modo=v; document.querySelectorAll('[data-act="modo"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); repintarAgenda(); break;
+    case 'sedeSel': {const s=S.sheet, d=docById(s.id); s.sede=v; s.hora=null; if(!libresDe(d,s.fecha,v).length){const p=proximaSede(d,v); if(p) s.fecha=p.fecha}
+      repintarAgenda(); const b=document.querySelector(`[data-act="sedeSel"][data-v="${CSS.escape(v)}"]`); b&&b.focus({preventScroll:true}); break}
     case 'continuar': if(S.sheet.hora){if(S.store.modo==='supabase'&&!docById(S.sheet.id).db){toast('Perfil de demostración: no se puede reservar.');break} const sh={...S.sheet,paso:'confirmar'}; if(!pedirCuenta('Inicia sesión o crea tu cuenta para confirmar tu cita. Conservamos el horario que elegiste mientras siga libre.',{sheet:sh}))break; S.sheet.paso='confirmar';renderSheet();$('#sheetBody').scrollTop=0} break;
     case 'atrasDoc': S.sheet.paso='elegir'; renderSheet(); break;
     case 'altaPaso': {const fm=$('#donb-form'); const p=Number(fm?.dataset.paso||1), n=Number(v);
