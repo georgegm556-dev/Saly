@@ -181,8 +181,12 @@ begin
   n := n + 1; if (select count(*) from notificaciones where tipo = 'transferencia' and user_id = m) = 2 then bien := bien + 1; else fallos := fallos || 'Caso 14: avisos de transferencia duplicados o faltantes'; end if;
 
   -- Caso 15: comprobante privado
-  insert into storage.objects (bucket_id, name) values ('comprobantes', cob || '/validacion.pdf');
+  -- H16: administración sube con su propia sesión (antes, la política de fotos podía bloquear toda subida)
   perform set_config('request.jwt.claim.sub', ad::text, true); execute 'set local role authenticated';
+  begin insert into storage.objects (bucket_id, name) values ('comprobantes', cob || '/validacion.pdf'); s := 'ok'; exception when others then s := sqlerrm; end;
+  if s <> 'ok' then execute 'reset role'; insert into storage.objects (bucket_id, name) values ('comprobantes', cob || '/validacion.pdf');
+    perform set_config('request.jwt.claim.sub', ad::text, true); execute 'set local role authenticated'; end if;
+  n := n + 1; if s = 'ok' then bien := bien + 1; else fallos := fallos || ('H16: administración no pudo subir un comprobante (' || s || ')'); end if;
   perform admin_registrar_comprobante(cob, cob || '/validacion.pdf');
   execute 'reset role';
   perform set_config('request.jwt.claim.sub', x::text, true); execute 'set local role authenticated';

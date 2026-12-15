@@ -43,6 +43,8 @@ Migración correctiva: `actualizacion-28-fiabilidad.sql`. No edita la 27: redefi
 | 8 | Panel de métricas y textos | **Corregido**: bandeja «Métricas» con periodo, definición, numerador/denominador y exclusiones; promesas de correo según `notificaciones_envio` | t41 §7 | Pendiente |
 | H13 | **Nuevo.** La 27 usaba `digest()` y `gen_random_bytes()` con `search_path = public`; en Supabase pgcrypto vive en `extensions` y fallaría | **Corregido** con `sha256()` y `gen_random_uuid()` nativos | t27 y t28 con pgcrypto en `extensions` | Pendiente |
 | H14 | **Nuevo.** La validación del enlace de video de la 27 usaba `{4,290}` (Postgres admite hasta 255): fallaba con cualquier enlace | **Corregido** | t28 caso 10 | Pendiente |
+| H16 | **Nuevo, anterior a la auditoría.** La política «fotos perfil: subir las propias» (26) lee `doctores.user_id`, columna sin permiso de lectura para `authenticated` desde la 7; como las políticas de INSERT de `storage.objects` se combinan, cualquier subida con sesión (fotos, comprobantes) podía fallar | **Corregido** con `soy_medico()` SECURITY DEFINER, misma regla | t28 §18; guion real (caso H16) | Pendiente: **conviene comprobar en producción si los médicos pueden subir su foto** |
+| Rev. | Revisión independiente de la 28: subida de comprobantes de administración bloqueada; seguimiento ligable a una cita existente con una clave repetida; atascados sin límite de reintentos; enlaces de la 27 válidos tras reprogramar; propuesta aceptable tras reprogramar o con decisión vacía; correo del administrador en el libro del médico; queja que pisaba el motivo; secretos comparados sin tiempo constante; estado desconocido en el trabajador | **Corregidos** | t28 §18 (103/103), t_avisos, `deno check` | Pendiente |
 | H15 | **Nuevo.** Faltaba declarar que `notificaciones` se llama sin sesión | **Corregido**: `supabase/config.toml` con `verify_jwt = false`; la autorización la hacen el secreto del programador y la firma Svix | Revisión de código | Pendiente |
 
 **Transiciones del seguimiento:** `indicado` → (`aceptado` «lo reservo después» | `descartado`) → `reservado` (solo con `reservar_seguimiento`) → `cerrado` (cita atendida). Cancelar la cita de un seguimiento lo devuelve a `aceptado`. Reprogramarla conserva el vínculo.
@@ -243,10 +245,10 @@ Todas se ejecutaron sobre el commit de la rama `fiabilidad` indicado en el PR, e
 
 | Conjunto | Entorno | Resultado |
 |---|---|---|
-| `tests/sql/t28.mjs` (16 casos de la auditoría + banderas) | PGlite con migraciones 2…28 | **94/94** |
+| `tests/sql/t28.mjs` (16 casos de la auditoría, banderas y revisión independiente) | PGlite con migraciones 2…28 | **103/103** |
 | `tests/sql/t27.mjs` (recorrido de la 27, ajustado a la 28) | PGlite | **101/101** |
 | `tests/sql/repetir.mjs` (volver a aplicar 27 y 28) | PGlite | Sin errores ni duplicados; misma llave privada |
-| `tests/sql/validar-local.mjs` (ensayo del guion de Supabase) | PGlite | **23/23**, sin residuos |
+| `tests/sql/validar-local.mjs` (ensayo del guion de Supabase) | PGlite | **24/24**, sin residuos |
 | `tests/t_avisos.mjs` | Node y Deno | TODO BIEN (firma inválida rechazada, idempotencia simulada, textos sin apartado) |
 | `deno check supabase/functions/notificaciones/index.ts` | Deno 2.9.9 | Sin errores de tipos |
 | `tests/t41.mjs` (interfaz de las correcciones) | Supabase simulado; 390 px claro y 1280 px oscuro | TODO BIEN |
@@ -268,9 +270,9 @@ Todas se ejecutaron sobre el commit de la rama `fiabilidad` indicado en el PR, e
    ```
 3. Ejecutar `actualizacion-27-recorrido.sql` y después `actualizacion-28-fiabilidad.sql`.
 4. Ejecutar `validacion/validar-pruebas.sql`:
-   - Crea usuarios y citas sintéticos y prueba 23 puntos con el rol `authenticated` real.
+   - Crea usuarios y citas sintéticos y prueba 24 puntos con el rol `authenticated` real.
    - Termina con un error intencional que **deshace todo**.
-   - El mensaje debe decir `RESULTADO 23/23 correctas | FALLOS: ninguno`.
+   - El mensaje debe decir `RESULTADO 24/24 correctas | FALLOS: ninguno`.
 5. Desplegar `notificaciones` con "Verify JWT" apagado y configurar los secretos.
    - Llamar sin `x-saly-cron` → **401**.
    - Llamar con el envío real activo y sin `RESEND_API_KEY` → **503** con los nombres que faltan.
@@ -294,7 +296,7 @@ Estimación: con unas 30 citas al día habría hasta 4 correos por cita (confirm
 
 | Paso | Requisitos | Éxito si… | Detener o revertir si… |
 |---|---|---|---|
-| 1. Migraciones en pruebas | 27 + 28 aplicadas en `vysqslajstqbqivlenni` | `validar-pruebas.sql` da 23/23 | Cualquier fallo: no seguir; corregir en una 29 |
+| 1. Migraciones en pruebas | 27 + 28 aplicadas en `vysqslajstqbqivlenni` | `validar-pruebas.sql` da 24/24 | Cualquier fallo: no seguir; corregir en una 29 |
 | 2. Función sin envío real | `notificaciones` desplegada, "Verify JWT" apagado, `CRON_SECRETO`, programador; `notificaciones_prueba = true` | La función responde `modo: simulacion`, los avisos siguen `en_cola` y aparecen en `notif_simulaciones` | Avisos que cambian de estado en simulación, o 5xx repetidos |
 | 3. Correo con cuentas de prueba | `RESEND_API_KEY`, `AVISO_DE` verificado, `APP_URL`, webhook; `notificaciones_piloto = ["<user_id de prueba>"]`; `notificaciones_envio = true` | Aceptado → entregado; reintento sin duplicado; firma inválida → 401 | Correos duplicados, `conciliar = true` inesperado o rebotes: `notificaciones_envio = false` |
 | 4. Piloto controlado (producción) | Pasos 1–3 en verde; 27 + 28 en producción; `incorporar_citas_futuras(false)` revisado; `conciliar_avisos_prueba(false)` = 0 o revisado; piloto con pocas cuentas reales | Durante una semana: sin quejas ni rebotes anómalos; métricas coherentes | Cualquier queja o error: `notificaciones_envio = false` |

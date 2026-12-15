@@ -313,7 +313,7 @@ await uno(`select notif_evento('svix-2', 'em-17', 'entregado', now() - interval 
 ok((await estado(n16b.id)).estado === 'fallida', 'un rebote gana aunque la entrega llegue después');
 await uno(`select notif_evento('svix-4', 'em-16', 'rechazado', now()) r`);
 const q16 = await estado(n16.id);
-ok(q16.estado === 'entregada' && q16.motivo === 'queja_destinatario', 'una queja no deshace la entrega; queda anotada');
+ok(q16.estado === 'entregada' && (await uno(`select queja from notificaciones where id = $1`, [n16.id])).queja === true, 'una queja no deshace la entrega; queda anotada aparte');
 
 console.log('17. Banderas y estado para la app');
 ok((await rpc(U.p1, `select estado_avisos() r`)).data.r.correo_activo === true, 'la app sabe si el correo real está activo');
@@ -325,6 +325,45 @@ t = (await uno(`select notif_tomar(100) r`)).r;
 ok(t.avisos.length > 0 && t.avisos.every(x => x.user_id === U.p1), 'en piloto solo salen avisos de las cuentas autorizadas');
 const met = (await rpc(U.ad, `select metricas_recorrido(hoy_mx() - 30, hoy_mx() + 30) r`)).data.r;
 ok(met.excluye.simulaciones >= 1 && met.periodo.zona === 'America/Mexico_City', 'las métricas declaran periodo y lo que excluyen');
+
+console.log('18. Revisión independiente');
+// (a) administración sube comprobantes con su propio rol (la política no puede leer cobros_medicos directamente)
+let subeAdm; try { await como(db, U.ad, () => q(`insert into storage.objects (bucket_id, name) values ('comprobantes', $1)`, [cob + '/admin.pdf'])); subeAdm = 'ok'; } catch (e) { subeAdm = e.message; }
+ok(subeAdm === 'ok', 'administración puede subir un comprobante con su sesión');
+let subeMal; try { await como(db, U.ad, () => q(`insert into storage.objects (bucket_id, name) values ('comprobantes', $1)`, ['00000000-0000-0000-0000-000000000000/x.pdf'])); subeMal = 'ok'; } catch (e) { subeMal = 'denegado'; }
+ok(subeMal === 'denegado', 'no se sube a la carpeta de un cobro inexistente');
+// (b) un seguimiento no puede ligarse a una cita existente reutilizando una clave
+const o2 = await pasada('Paciente P1', 's1');
+const s2 = (await indicar(o2, 's1')).data.r;
+const vieja = (await reservar(U.p1, F.h, '09:30')).data;
+const reuse = await rpc(U.p1, `select * from reservar_seguimiento($1, $2::date, '09:30', 'Presencial', false, $3)`, [s2.id, F.h, vieja.idem_key]);
+ok(reuse.error === 'reserva_no_coincide' && (await est(s2.id)).estado === 'indicado', 'reutilizar la clave de otra cita no marca el seguimiento');
+// (c) un aviso atascado con los intentos agotados no se reenvía para siempre
+await flag('notificaciones_piloto', null);
+const c18 = (await reservar(U.p2, F.f, '10:00')).data;
+const n18 = await uno(`select id from notificaciones where cita_id = $1 and tipo = 'reserva_confirmada'`, [c18.id]);
+await q(`update notificaciones set estado = 'enviando', intentos = max_intentos, actualizada = now() - interval '11 minutes' where id = $1`, [n18.id]);
+await uno(`select notif_tomar(50) r`);
+const e18 = await uno(`select estado, conciliar from notificaciones where id = $1`, [n18.id]);
+ok(e18.estado === 'fallida' && e18.conciliar === true, 'atascado sin intentos: queda fallida para conciliar');
+// (d) un enlace de una versión anterior no confirma el horario nuevo
+const c19 = (await reservar(U.p2, F.g, '09:30')).data;
+await q(`update notificaciones set programada = now() - interval '1 minute' where cita_id = $1 and tipo = 'recordatorio'`, [c19.id]);
+const t19 = (await uno(`select notif_tomar(50) r`)).r.avisos.find(x => x.tipo === 'recordatorio' && x.fecha === F.g && x.hora === '09:30');
+await rpc(U.p2, `select * from reprogramar_cita($1, $2::date, '10:30', 'Presencial')`, [c19.id, F.g]);
+ok(t19 && (await rpc(null, `select enlace_usar($1, 'confirmar_asistir') r`, [t19.token])).error === 'cita_cambiada', 'el enlace del horario anterior no confirma el nuevo');
+// (e) una propuesta queda superada si el paciente reprogramó después
+const c20 = (await reservar(U.p2, F.f, '12:00')).data;
+const p20 = (await rpc(U.m, `select proponer_cambio($1, $2::jsonb, null) r`, [c20.id, JSON.stringify([{fecha: F.f, hora: '17:00'}])])).data.r;
+await rpc(U.p2, `select * from reprogramar_cita($1, $2::date, '16:00', 'Presencial')`, [c20.id, F.f]);
+const r20 = (await rpc(U.p2, `select responder_propuesta($1, 'aceptar', 0, 'sup-1') r`, [p20.id])).data.r;
+ok(r20.estado === 'retirada' && (await uno(`select hora from citas where id = $1`, [c20.id])).hora === '16:00', 'una propuesta anterior a una reprogramación ya no aplica');
+ok((await rpc(U.p2, `select responder_propuesta($1, null, 0, 'sup-2') r`, [p20.id])).error === 'decision_invalida', 'una decisión vacía se rechaza');
+// (f) el libro del médico no guarda el correo del administrador; la solicitud se redacta al cerrarse
+await rpc(U.ad, `select admin_transferencia($1, 'realizada', null, 'SPEI-9', null) r`, [cob]);
+ok(!JSON.stringify(await q(`select * from movimientos_medico where cobro_id = $1`, [cob])).includes('@'), 'el movimiento no guarda el correo del administrador');
+const red = await uno(`select solicitud from notif_solicitudes where notificacion_id = $1`, [conf.id]);
+ok(red && red.solicitud.redactada && !('html' in red.solicitud) && !('para' in red.solicitud), 'la solicitud cerrada ya no guarda enlace ni destinatario');
 
 console.log(`\n${n - fallos.length}/${n} comprobaciones correctas`);
 console.log(fallos.length ? 'FALLOS ' + JSON.stringify(fallos) : 'TODO BIEN');

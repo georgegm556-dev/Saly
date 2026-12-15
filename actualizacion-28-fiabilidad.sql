@@ -19,6 +19,7 @@
 --  H13 (nuevo) La 27 usaba digest()/gen_random_bytes() de pgcrypto con search_path = public;
 --      en Supabase pgcrypto vive en el esquema «extensions» y esas llamadas fallarían.
 --      Aquí se usa sha256() y gen_random_uuid(), nativos de Postgres.
+--  H16 (nuevo) Política de fotos de la 26 que leía una columna sin permiso; rompía subidas con sesión.
 --  H14 (nuevo) La validación del enlace de video de la 27 usaba la repetición {4,290}; Postgres solo
 --      admite hasta 255 y la función fallaba con cualquier enlace. Corregida en guardar_indicaciones_cita.
 --
@@ -49,8 +50,9 @@ language sql immutable set search_path = pg_catalog as $$
 $$;
 revoke all on function public.huella_sha256(text) from public, anon, authenticated;
 
--- Token de un aviso: siempre el mismo para el mismo aviso (los reintentos llevan el mismo enlace),
--- imposible de adivinar sin la llave privada, y nunca guardado en claro.
+-- Token de un aviso: siempre el mismo para el mismo aviso (los reintentos llevan el mismo enlace) e imposible
+-- de adivinar sin la llave privada. En enlaces_accion solo se guarda su huella; la solicitud guardada (solo
+-- legible con la llave de servicio) lo contiene mientras puede reintentarse y se redacta al cerrarse el envío.
 create or replace function public.token_aviso(p_id bigint, p_clave text) returns text
 language sql stable security definer set search_path = public, pg_temp as $$
   select left(encode(sha256((select valor from privado.llaves where nombre = 'enlaces')
@@ -71,8 +73,11 @@ $$;
 revoke all on function public.es_cuenta_prueba(uuid) from public, anon, authenticated;
 
 -- ---------- 1. Cola: columnas, tipos y tablas privadas ----------
+alter table public.enlaces_accion add column if not exists notificacion_id bigint;
+alter table public.enlaces_accion add column if not exists version integer;
 alter table public.notificaciones add column if not exists caduca timestamptz;
 alter table public.notificaciones add column if not exists conciliar boolean not null default false;
+alter table public.notificaciones add column if not exists queja boolean not null default false;
 alter table public.notificaciones drop constraint if exists notificaciones_tipo_check;
 alter table public.notificaciones add constraint notificaciones_tipo_check check (tipo in
   ('reserva_confirmada','recordatorio','propuesta_cambio','cambio_aceptado','cancelacion','accion_requerida',
@@ -210,7 +215,10 @@ begin
   end if;
 
   -- Real. Recupera «enviando» atascados (el siguiente intento reutiliza la misma solicitud y clave).
-  update notificaciones set estado = 'en_cola', actualizada = now()
+  update notificaciones set estado = case when intentos >= max_intentos then 'fallida' else 'en_cola' end,
+         conciliar = (intentos >= max_intentos) or conciliar,
+         ultimo_error = case when intentos >= max_intentos then 'sin respuesta del trabajador tras agotar intentos' else ultimo_error end,
+         actualizada = now()
    where estado = 'enviando' and actualizada < now() - interval '10 minutes';
   update notificaciones set estado = 'omitida', motivo = 'caducada', actualizada = now()
    where estado = 'en_cola' and caduca is not null and caduca < now();
@@ -232,8 +240,8 @@ begin
     if n.cita_id is not null then
       v_token := token_aviso(n.id, n.clave);
       v_vence := case when n.tipo = 'recordatorio' then c.inicio else least(now() + interval '7 days', c.fin + interval '1 day') end;
-      insert into enlaces_accion (huella, cita_id, user_id, accion, vence)
-      values (huella_sha256(v_token), n.cita_id, n.user_id, case when n.tipo = 'recordatorio' then 'confirmar_asistir' else 'ver' end, v_vence)
+      insert into enlaces_accion (huella, cita_id, user_id, accion, vence, notificacion_id, version)
+      values (huella_sha256(v_token), n.cita_id, n.user_id, case when n.tipo = 'recordatorio' then 'confirmar_asistir' else 'ver' end, v_vence, n.id, n.version)
       on conflict (huella) do nothing;      -- mismo aviso → mismo enlace y misma vigencia
     end if;
     select email into v_para from auth.users where id = n.user_id;
@@ -258,6 +266,14 @@ begin
   return v;
 end $$;
 revoke all on function public.notif_guardar_solicitud(bigint, jsonb) from public, anon, authenticated;
+
+-- Al cerrarse un envío ya no hace falta el cuerpo con el enlace: queda solo lo necesario para conciliar.
+create or replace function public.notif_redactar(p_id bigint) returns void
+language sql volatile security definer set search_path = public, pg_temp as $$
+  update notif_solicitudes set solicitud = (solicitud - 'html' - 'texto' - 'para') || jsonb_build_object('redactada', now())
+   where notificacion_id = p_id and not solicitud ? 'redactada'
+$$;
+revoke all on function public.notif_redactar(bigint) from public, anon, authenticated;
 
 -- Última revisión justo antes de llamar al proveedor.
 create or replace function public.notif_antes_de_enviar(p_id bigint) returns text
@@ -296,8 +312,7 @@ begin
      where proveedor_id = p_proveedor_id and estado = 'aceptada';
   end if;
   if coalesce(v_queja, false) then
-    update notificaciones set motivo = 'queja_destinatario', actualizada = now()
-     where proveedor_id = p_proveedor_id and coalesce(motivo, '') <> 'queja_destinatario';
+    update notificaciones set queja = true, actualizada = now() where proveedor_id = p_proveedor_id and not queja;
   end if;
 end $$;
 revoke all on function public.notif_aplicar_eventos(text) from public, anon, authenticated;
@@ -320,6 +335,7 @@ begin
            motivo = case when n.estado = 'invalidada' then 'aceptada_tras_cambio' else motivo end,
            actualizada = now() where id = p_id;
     perform notif_aplicar_eventos(p_proveedor_id);
+    perform notif_redactar(p_id);
     return 'aceptada';
   end if;
   if n.estado <> 'enviando' then return n.estado; end if;
@@ -330,6 +346,7 @@ begin
   end if;
   update notificaciones set estado = 'fallida', ultimo_error = left(p_error, 300),
          conciliar = coalesce(p_error, '') ilike '%idempot%', actualizada = now() where id = p_id;
+  perform notif_redactar(p_id);
   return 'fallida';
 end $$;
 revoke all on function public.notif_resultado(bigint, boolean, text, text, text, boolean) from public, anon, authenticated;
@@ -383,8 +400,9 @@ begin
   select * into c from citas where id = e.cita_id for update;
   if c.estado <> 'confirmada' or c.inicio <= now() then perform hd_error('cita_cerrada', 'Esta cita ya no admite confirmación.'); end if;
   -- El enlace es de una versión concreta: si la cita cambió, hay que confirmar el nuevo horario desde la app.
-  if exists (select 1 from notificaciones x where x.cita_id = c.id and x.tipo = 'recordatorio' and x.version <> c.version
-               and token_aviso(x.id, x.clave) = p_token) then
+  if (e.version is not null and e.version <> c.version)
+     -- Enlaces de la 27 (sin versión): no valen si la cita cambió de horario después de crearlos.
+     or (e.version is null and exists (select 1 from historial_cita h where h.cita_id = c.id and h.evento = 'horario_cambiado' and h.creado > e.creado)) then
     perform hd_error('cita_cambiada', 'Tu cita cambió de horario. Confirma el nuevo horario desde Saly.');
   end if;
   update citas set confirmo_asistir = coalesce(confirmo_asistir, now()) where id = c.id;
@@ -571,11 +589,19 @@ create or replace function public.responder_propuesta(p_propuesta uuid, p_decisi
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare p propuestas_cambio; c citas; d doctores; o jsonb; v jsonb; i timestamptz; f timestamptz; k text; libres jsonb := '[]'::jsonb; x jsonb;
 begin
+  if p_decision is null or p_decision not in ('aceptar','rechazar') then perform hd_error('decision_invalida', 'Respuesta no válida.'); end if;
+  if auth.uid() is null then perform hd_error('sin_sesion', 'Inicia sesión.'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('titular:' || auth.uid()::text, 0));   -- igual que reprogramar_cita
   select * into p from propuestas_cambio where id = p_propuesta for update;
   if not found then perform hd_error('no_encontrada', 'No encontramos esa propuesta.'); end if;
   select * into c from citas where id = p.cita_id for update;
   if c.user_id is distinct from auth.uid() then perform hd_error('no_permiso', 'Esta propuesta no es tuya.'); end if;
   if p.estado = 'aceptada' and p.respuesta_idem = p_idem then return jsonb_build_object('estado', 'aceptada', 'cita', to_jsonb(c)); end if;
+  -- Si la cita cambió de horario después de la propuesta, la propuesta ya no aplica.
+  if p.estado = 'pendiente' and exists (select 1 from historial_cita h where h.cita_id = c.id and h.evento = 'horario_cambiado' and h.creado > p.creada) then
+    update propuestas_cambio set estado = 'retirada', respondida_en = now() where id = p.id;
+    return jsonb_build_object('estado', 'retirada');
+  end if;
   if p.estado = 'rechazada' and p_decision = 'rechazar' then return jsonb_build_object('estado', 'rechazada'); end if;
   if p.estado <> 'pendiente' then return jsonb_build_object('estado', p.estado); end if;
   if p.vence < now() then
@@ -594,7 +620,7 @@ begin
   end if;
   if c.estado <> 'confirmada' or c.inicio <= now() or c.liquidada then perform hd_error('cita_cerrada', 'Esta cita ya no se puede cambiar.'); end if;
   o := p.opciones -> p_opcion;
-  select * into d from doctores where id = c.doctor_id;
+  d := doctor_reservable(c.doctor_id);
   perform set_config('saly.ventana', '120', true);
   select a.serv, a.inicio, a.fin into v, i, f from validar_agenda(d, c.servicio_id, (o->>'fecha')::date, o->>'hora', coalesce(o->>'modalidad', c.modalidad)) a;
   perform set_config('saly.ventana', '', true);
@@ -743,6 +769,7 @@ alter table public.seguimientos add column if not exists reservado_en timestampt
 update public.seguimientos s set paciente = c.paciente from citas c where c.id = s.cita_id and s.paciente is null;
 
 drop trigger if exists citas_seguimiento on public.citas;      -- la asociación amplia por médico deja de existir
+create unique index if not exists seguimientos_una_cita on public.seguimientos(cita_reservada) where cita_reservada is not null and reservado_en is not null;
 
 create or replace function public.indicar_seguimiento(p_cita uuid, p_requiere boolean, p_periodo text, p_fecha date,
                                                       p_servicio text, p_indicaciones text)
@@ -802,6 +829,13 @@ begin
   v_serv := coalesce(s.servicio_id, o.servicio_id);
   c := reservar_cita(s.doctor_id, v_serv, p_fecha, p_hora, p_modalidad, coalesce(s.paciente, o.paciente), null,
                      coalesce(p_usar_membresia, false), p_idem, 'app');
+  -- reservar_cita devuelve una cita existente si la clave se repite: debe ser una cita nueva, de este horario,
+  -- no la de origen ni una ya ligada a otro seguimiento.
+  if c.id = s.cita_id or c.fecha <> p_fecha or c.hora <> p_hora or c.estado <> 'confirmada'
+     or c.creada < now()                                -- now() = inicio de esta transacción: la cita debe nacer aquí
+     or exists (select 1 from seguimientos z where z.cita_reservada = c.id and z.id <> s.id) then
+    perform hd_error('reserva_no_coincide', 'La reserva no coincide con el seguimiento indicado.');
+  end if;
   if c.doctor_id <> s.doctor_id or c.servicio_id <> v_serv or c.paciente <> coalesce(s.paciente, o.paciente) then
     perform hd_error('reserva_no_coincide', 'La reserva no coincide con el seguimiento indicado.');
   end if;
@@ -906,7 +940,7 @@ begin
   if p_estado = 'programada' and p_fecha is null then perform hd_error('sin_fecha', 'Indica la fecha programada.'); end if;
   if p_estado = 'realizada' then
     if nullif(btrim(p_referencia), '') is null then perform hd_error('sin_referencia', 'Indica la referencia bancaria.'); end if;
-    perform registrar_transferencia(c.id, btrim(p_referencia), coalesce((select email from auth.users where id = auth.uid()), 'admin'));
+    perform registrar_transferencia(c.id, btrim(p_referencia), 'admin:' || auth.uid()::text);   -- sin el correo del administrador
   end if;
   -- Relevante: cambia el estado, o cambia la fecha programada.
   v_cambio := c.transferencia_estado is distinct from p_estado
@@ -946,13 +980,41 @@ end $$;
 revoke all on function public.puede_ver_comprobante(text) from public, anon;
 grant execute on function public.puede_ver_comprobante(text) to authenticated;
 
+-- La política corre con el rol de quien sube: la comprobación del cobro va en una función SECURITY DEFINER
+-- (administración no lee cobros_medicos directamente).
+create or replace function public.puede_subir_comprobante(p_nombre text) returns boolean
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  if not es_admin() then return false; end if;
+  return exists (select 1 from cobros_medicos c where c.id::text = split_part(p_nombre, '/', 1));
+end $$;
+revoke all on function public.puede_subir_comprobante(text) from public, anon;
+grant execute on function public.puede_subir_comprobante(text) to authenticated;
+
+-- H16 (nuevo, anterior a esta auditoría): la política «fotos perfil: subir las propias» de la 26 lee
+-- doctores.user_id, columna que la 7 dejó sin permiso de lectura para authenticated. Las políticas de INSERT
+-- de storage.objects se combinan, así que cualquier subida con sesión podía fallar con «permission denied
+-- for table doctores». Se reescribe con una función SECURITY DEFINER, misma regla.
+create or replace function public.soy_medico() returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from doctores d where d.user_id = auth.uid())
+$$;
+revoke all on function public.soy_medico() from public, anon;
+grant execute on function public.soy_medico() to authenticated;
+drop policy if exists "fotos perfil: subir las propias" on storage.objects;
+create policy "fotos perfil: subir las propias" on storage.objects for insert to authenticated
+  with check (bucket_id = 'fotos-perfil' and (storage.foldername(name))[1] = auth.uid()::text and public.soy_medico());
+
 drop policy if exists "comprobantes: leer autorizados" on storage.objects;
 create policy "comprobantes: leer autorizados" on storage.objects for select to authenticated
   using (bucket_id = 'comprobantes' and public.puede_ver_comprobante(name));
 drop policy if exists "comprobantes: subir administración" on storage.objects;
 create policy "comprobantes: subir administración" on storage.objects for insert to authenticated
-  with check (bucket_id = 'comprobantes' and public.es_admin()
-              and exists (select 1 from public.cobros_medicos c where c.id::text = split_part(name, '/', 1)));
+  with check (bucket_id = 'comprobantes' and public.puede_subir_comprobante(name));
+drop policy if exists "comprobantes: reemplazar administración" on storage.objects;
+create policy "comprobantes: reemplazar administración" on storage.objects for update to authenticated
+  using (bucket_id = 'comprobantes' and public.es_admin())
+  with check (bucket_id = 'comprobantes' and public.puede_subir_comprobante(name));
 drop policy if exists "comprobantes: borrar administración" on storage.objects;
 create policy "comprobantes: borrar administración" on storage.objects for delete to authenticated
   using (bucket_id = 'comprobantes' and public.es_admin());

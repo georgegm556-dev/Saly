@@ -17,7 +17,7 @@
 //
 // Secretos: CRON_SECRETO, APP_URL, RESEND_API_KEY, AVISO_DE (remitente verificado), RESEND_WEBHOOK_SECRET.
 import { createClient } from "npm:@supabase/supabase-js@2.99.3";
-import { EVENTOS, firmaValida, reintentable, solicitudDe, type Aviso, type Solicitud } from "../_comun/avisos.ts";
+import { EVENTOS, firmaValida, igualSeguro, reintentable, solicitudDe, type Aviso, type Solicitud } from "../_comun/avisos.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "Content-Type": "application/json" } });
@@ -65,13 +65,14 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false }, 405);
   if (new URL(req.url).searchParams.get("webhook") === "resend") return webhook(req);
   const sec = Deno.env.get("CRON_SECRETO") ?? "";
-  if (sec.length < 24 || req.headers.get("x-saly-cron") !== sec) return json({ ok: false }, 401);
+  if (sec.length < 24 || !igualSeguro(req.headers.get("x-saly-cron") ?? "", sec)) return json({ ok: false }, 401);
 
   await admin.rpc("vencer_propuestas");
   await admin.rpc("vencer_ofertas_espera");
 
   // Con el envío real activo pero sin configuración completa, no se toma nada (no se gastan intentos).
-  const { data: est } = await admin.rpc("estado_avisos");
+  const { data: est, error: errEst } = await admin.rpc("estado_avisos");
+  if (errEst) return json({ ok: false, error: "estado" }, 503);   // sin saber el modo, no se toma nada
   const falta = faltantes();
   if ((est as { correo_activo?: boolean } | null)?.correo_activo && falta.length) {
     return json({ ok: false, modo: "real", falta }, 503);

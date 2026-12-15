@@ -85,6 +85,14 @@ export const EVENTOS: Record<string, string> = {
   "email.failed": "fallido", "email.delivery_delayed": "retrasado",
 };
 
+// Comparación en tiempo constante (secretos y firmas).
+export function igualSeguro(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return d === 0;
+}
+
 // Resend firma sus webhooks con Svix: HMAC-SHA256 de "id.timestamp.cuerpo" con el secreto (whsec_…).
 export async function firmaValida(secreto: string, id: string, ts: string, cuerpo: string, firmas: string): Promise<boolean> {
   if (!secreto || !id || !ts || !firmas) return false;
@@ -93,5 +101,5 @@ export async function firmaValida(secreto: string, id: string, ts: string, cuerp
   const k = await crypto.subtle.importKey("raw", llave, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`${id}.${ts}.${cuerpo}`)));
   const esperada = btoa(String.fromCharCode(...sig));
-  return firmas.split(" ").some((f) => f.split(",")[1] === esperada);
+  return firmas.split(" ").some((f) => igualSeguro(f.split(",")[1] ?? "", esperada));
 }
