@@ -183,7 +183,8 @@ Los eventos llevan solo claves permitidas (especialidad, modalidad, filtros, res
 | `reservar_cita`, `reprogramar_cita`, `cancelar_*`, cobros, anticipo, comisión | **Existente, sin cambios** |
 | Tarjeta de cita, «Agendar de nuevo», agenda del médico, Pagos, alta en etapas, ayuda de calendario, filtro y orden por precio | **Ampliado** |
 | Actualización 27, cola de avisos, trabajador y webhook, enlaces de acción, propuestas, casos, indicaciones, seguimiento, borrador, corrección de asistencia, traza de transferencias, lista de espera, aviso de oferta, métricas, bandeja «Casos y saldos» | **Nuevo** |
-| Subir el comprobante de transferencia (hoy solo se registra la ruta), logo de la clínica, geolocalización real, tablero visual de métricas (hoy se consultan con la función) | **Pendiente** |
+| Comprobantes privados (subida, verificación y descarga firmada) y panel de métricas | **Nuevo en la 28** |
+| Logo de la clínica, geolocalización real | **Pendiente** |
 
 ## 3. Migraciones y configuración
 
