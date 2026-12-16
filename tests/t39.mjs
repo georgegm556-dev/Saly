@@ -71,7 +71,7 @@ const f2=new Date(Date.now()+2*864e5).toISOString().slice(0,10);
 await T(f=>{const e=__T.esp27[0];e.estado='ofertada';e.oferta={id:'of1',fecha:f,hora:'11:00',estado:'enviada',vence:new Date(Date.now()+90*6e4).toISOString()};__save()},f2);
 await T(()=>{S.tab='citas';S.citasTab='proximas';S.esperaCitas=null;render()});await esc(800);
 out.oferta=await texto('.espera');
-ok(/Se liberó un horario/.test(out.oferta)&&/antes de las/.test(out.oferta),'no muestra la oferta con su vencimiento');
+ok(/Hay un horario disponible/.test(out.oferta)&&/vence a las/.test(out.oferta)&&/La disponibilidad se confirma al completar la reserva/.test(out.oferta),'no muestra la oferta con su vencimiento y sin apartado');
 await foto('3-oferta');
 await T(()=>{const x=document.querySelector('[data-act=ofertaAceptar]');x.click();x.click()});await esc(900);
 out.citasW=await T(()=>__T.citas.filter(c=>c.id.startsWith('w')).map(c=>({f:c.fecha,h:c.hora,p:c.precio})));
