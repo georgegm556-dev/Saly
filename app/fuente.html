@@ -114,6 +114,17 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
   --disabled:.45;
   --ease-out:cubic-bezier(.2,.8,.2,1); --ease-pop:cubic-bezier(.2,.8,.2,1);
   --dur:.16s;               /* transiciones de estado: 120–180 ms */
+  --dur-1:.14s; --dur-2:.2s; /* respuesta al tocar · entradas y apertura (140–220 ms) */
+  /* — Profundidad (dic 2026): tres niveles — fondo papel · superficies principales · acentos — */
+  --card:#FFFFFF;          /* tarjetas de médicos y paneles */
+  --raised:#FFFFFF;        /* buscador, controles y hojas: un plano arriba */
+  --hair:rgba(34,43,56,.09);/* separador fino dentro de una superficie */
+  --e-1:0 0 0 1px rgba(34,43,56,.06),0 1px 2px rgba(34,43,56,.05),0 4px 12px -4px rgba(34,43,56,.10);  /* en reposo */
+  --e-2:0 0 0 1px rgba(34,43,56,.05),0 2px 4px rgba(34,43,56,.05),0 14px 30px -10px rgba(34,43,56,.22); /* destacado: buscador, agenda */
+  --e-3:var(--shadow);     /* flotante: hojas, avisos */
+  --subraya:color-mix(in srgb,var(--oat) 72%,transparent); /* acento avena bajo el título */
+  --ini-a:#E3E8F6; --ini-b:#F3E8CF;   /* fondo de iniciales cuando no hay foto */
+  --pic-o:var(--brand); --pic-t:#D2DBF3; --pic-t-sel:#5874C4; /* pictogramas: contorno, relleno y relleno sobre selección */
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -126,6 +137,12 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
   --hero-a:#0C1016; --hero-b:#252F4B; --hero-c:#314C9C;
   --scrim:rgba(0,0,0,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+  --card:#1A1F29; --raised:#232A37; --hair:rgba(255,255,255,.07);
+  --e-1:0 0 0 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.4);
+  --e-2:0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.04),0 16px 32px -12px rgba(0,0,0,.7);
+  --subraya:color-mix(in srgb,var(--oat) 34%,transparent);
+  --ini-a:#27304A; --ini-b:#352F24;
+  --pic-o:#C4D0FF; --pic-t:#34426E; --pic-t-sel:#8EA3E6;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   color-scheme:dark;
@@ -138,6 +155,12 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
   --hero-a:#0C1016; --hero-b:#252F4B; --hero-c:#314C9C;
   --scrim:rgba(0,0,0,.6);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+  --card:#1A1F29; --raised:#232A37; --hair:rgba(255,255,255,.07);
+  --e-1:0 0 0 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.4);
+  --e-2:0 0 0 1px rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.04),0 16px 32px -12px rgba(0,0,0,.7);
+  --subraya:color-mix(in srgb,var(--oat) 34%,transparent);
+  --ini-a:#27304A; --ini-b:#352F24;
+  --pic-o:#C4D0FF; --pic-t:#34426E; --pic-t-sel:#8EA3E6;
 }}
 /* Layout: una sola columna tipo app móvil (máx. 560px), banda de bienvenida con el cian de la marca, navegación inferior y hojas deslizables para detalle y reserva.
    Paleta tomada del logo original: cian #4A6FA5 y gris #81878A; el cian oscuro se usa en botones para que el texto blanco sea legible. */
@@ -352,7 +375,7 @@ button.hora:hover{border-color:var(--brand);color:var(--brand-ink)}
 .mas-it>svg:last-child{width:18px;height:18px;flex:none;color:var(--muted)}
 .mas-it.prox{border-style:dashed;background:none}
 .mas-it.prox .li-ic{background:var(--surface-2);color:var(--muted)}
-@media (min-width:768px){.mas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:768px) and (min-height:560px){.mas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media (min-width:640px){.dc-horas{grid-template-columns:repeat(6,minmax(0,1fr))}.dc-horas li:nth-child(n+4){display:list-item}}
 /* — Retrato del profesional: foto real, ligeramente vertical, esquinas suaves; si falta, iniciales — */
@@ -1600,6 +1623,284 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 }
 /* Portadas angostas con ilustración: el subtítulo cede su lugar para que la burbuja se lea */
 @container (max-width:200px){.con-motivo small{display:none}.cv-motivo{margin:6px 0 8px}.cv-motivo .ilu-bur{max-width:92%}.cv-2.con-motivo .cv-motivo .ilu-bur{max-width:74%}}
+
+/* ===================================================================================================
+   PROFUNDIDAD Y PRESENCIA (dic 2026) · capa final del sistema
+   Tres niveles: fondo papel (cálido) · superficies principales (médicos, buscador, reserva) · acentos de marca.
+   Profundidad discreta con --e-1 / --e-2 en lugar de bordes del mismo peso. Solo usa variables de :root.
+   =================================================================================================== */
+/* — Encabezado: logo a la izquierda, acceso a la derecha, mismo margen que el contenido — */
+/* (sin backdrop-filter: haría que la barra inferior, que vive dentro del encabezado, se fijara al encabezado) */
+.top{background:color-mix(in srgb,var(--bg) 96%,var(--card));border-bottom:1px solid var(--hair)}
+.top{padding-block:8px}
+.top-row{min-height:44px}
+.top-row #cuentaBtn{margin-left:auto;border-radius:var(--r-pill);padding-inline:18px;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--brand) 55%,transparent)}
+.top-row .demo-pill:not([hidden])+#cuentaBtn{margin-left:0}
+
+/* — Superficies — */
+.card{border-color:transparent;background:var(--card);box-shadow:var(--e-1);border-radius:var(--r-l)}
+.card.elev{border-color:transparent;box-shadow:var(--e-1)}
+.card.empty{box-shadow:none;border:1px dashed var(--ctl-line);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.sheet{box-shadow:var(--e-3);border-radius:24px 24px 0 0}
+.sheet-head{background:var(--raised);border-bottom-color:var(--hair)}
+.sheet-foot{background:var(--raised);border-top-color:var(--hair)}
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
+  .nav{background:color-mix(in srgb,var(--raised) 92%,transparent);-webkit-backdrop-filter:saturate(1.3) blur(12px);backdrop-filter:saturate(1.3) blur(12px);border-top-color:var(--hair);box-shadow:0 -6px 20px -14px rgba(34,43,56,.35)}
+  .nav button[aria-current="page"] .nav-ic{background:var(--brand-soft);border-radius:var(--r-pill)}
+}
+.vf.pend{border-top:0;padding-top:0}
+
+/* — Portada / Inicio — */
+.portada .display{text-wrap:balance}
+.subraya{background:linear-gradient(transparent 64%,var(--subraya) 64%,var(--subraya) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .04em}
+.buscador-l{font-weight:700;letter-spacing:.005em}
+.buscador-campo .input{background:var(--raised);border:1px solid var(--ctl-line);border-radius:16px;box-shadow:var(--e-2);transition:box-shadow var(--dur-2) var(--ease-out),border-color var(--dur-1)}
+.buscador-campo .input:hover{border-color:color-mix(in srgb,var(--brand) 55%,var(--ctl-line))}
+.buscador-campo .input:focus{outline:none;border-color:var(--brand);box-shadow:var(--e-2),0 0 0 4px color-mix(in srgb,var(--brand) 22%,transparent)}
+.buscador-campo:focus-within>svg{color:var(--brand-ink)}
+.buscador-campo>svg{transition:color var(--dur-1)}
+.buscador-campo .btn{border-radius:12px}
+.confianza{flex-direction:row;flex-wrap:wrap;gap:4px 16px;font-size:.8125rem;color:var(--muted)}
+.confianza li{align-items:center;gap:6px}
+.confianza svg{width:16px;height:16px;margin:0}
+.solo-amplio{display:none}
+
+/* Especialidad: cabecera con acceso a todas, siempre visible */
+.esp-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:-2px}
+.h-lado{font-family:var(--f-body);font-size:.8125rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0}
+.esp-todas{position:relative;font-weight:700;color:var(--brand-ink);min-height:28px;padding:0 2px;white-space:nowrap}
+.esp-todas::before{content:"";position:absolute;inset:-8px -6px}
+.esp-todas .num{font-weight:600;color:var(--muted)}
+
+/* — Pictogramas de especialidad: tesela de 56 px, dibujo de 32 px a dos tonos (Health Icons) — */
+.chips.esp-row{gap:4px;padding:4px 2px 6px;scroll-padding-inline:2px}
+.chip.esp-chip{width:72px;gap:7px;padding:0;font-size:.78rem;line-height:1.15;color:var(--ink);font-weight:500}
+.esp-ic{position:relative;width:56px;height:56px;border-radius:18px;background:var(--raised);color:var(--brand-ink);box-shadow:var(--e-1);display:grid;place-items:center;
+  transition:transform var(--dur-1) var(--ease-out),box-shadow var(--dur-2) var(--ease-out),background-color var(--dur-1)}
+.esp-ic .pic{width:32px;height:32px;display:block;overflow:visible}
+.esp-ic svg.ph{width:26px;height:26px}
+.chip.esp-chip[aria-pressed="true"] .esp-ic{background:var(--brand);color:var(--on-brand);box-shadow:0 8px 18px -8px color-mix(in srgb,var(--brand) 75%,transparent);--pic-o:var(--on-brand);--pic-t:var(--pic-t-sel)}
+/* Selección: forma (marca de verificación y barra bajo la etiqueta), no solo color */
+.chip.esp-chip[aria-pressed="true"] .esp-ic::before{right:-4px;bottom:-4px;top:auto;width:22px;height:22px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.chip.esp-chip[aria-pressed="true"] .esp-ic::after{right:1px;bottom:1px;width:12px;height:12px}
+.chip.esp-chip[aria-pressed="true"] .esp-l{font-weight:700;box-shadow:inset 0 -2px 0 var(--brand)}
+.chip.esp-chip:focus-visible{outline:none}
+.chip.esp-chip:focus-visible .esp-ic{outline:3px solid color-mix(in srgb,var(--brand) 75%,transparent);outline-offset:3px}
+.chip.esp-chip:disabled,.chip.esp-chip[aria-disabled="true"]{opacity:1;cursor:not-allowed;color:var(--muted)}
+.chip.esp-chip:disabled .esp-ic,.chip.esp-chip[aria-disabled="true"] .esp-ic{background:var(--surface-2);box-shadow:none;filter:grayscale(1);opacity:.55}
+.chip.esp-chip:active .esp-ic{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){.chip.esp-chip:not(:disabled):hover .esp-ic{transform:translateY(-2px);box-shadow:var(--e-2)}.chip.esp-chip[aria-pressed="true"]:hover .esp-ic{box-shadow:0 10px 22px -8px color-mix(in srgb,var(--brand) 80%,transparent)}}
+.chips.esp-row.abierta{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:14px 4px}
+
+/* Filtros: acompañan al buscador, no compiten */
+.filters{gap:8px}
+.fpill{background:var(--raised);border-color:var(--ctl-line);border-radius:var(--r-pill);padding:7px 14px;min-height:40px;font-weight:600;color:var(--ink);transition:background-color var(--dur-1),border-color var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1)}
+.fpill[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.fpill:active{transform:scale(.97)}
+.filtros-btn svg{color:var(--brand-ink)}
+@media (hover:hover) and (pointer:fine){.fpill:not([aria-pressed="true"]):not(.filtros-btn):hover{border-color:var(--brand);color:var(--brand-ink)}}
+
+/* Resultados */
+.res-cont{margin:-6px 0 0}
+.resultados{position:relative}
+.res-n{position:absolute;right:0;top:.55rem;margin:0}
+#results{gap:14px}
+#results.res-act>.dc{animation:resEntra var(--dur-2) var(--ease-out) both}
+#results.res-act>.dc:nth-child(2){animation-delay:30ms}#results.res-act>.dc:nth-child(3){animation-delay:60ms}#results.res-act>.dc:nth-child(4){animation-delay:90ms}
+@keyframes resEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* — Tarjeta del profesional — */
+.dc{border:0;background:var(--card);box-shadow:var(--e-1);border-radius:20px;padding:16px;gap:12px;transition:box-shadow var(--dur-2) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.dc:not(.dc-ej):hover{box-shadow:var(--e-2)}}
+.dc-id{gap:14px;padding-right:0}
+.dc-nombre{padding-right:38px}
+.dc-txt{gap:4px}
+.avatar{font-family:var(--f-title);font-weight:600;letter-spacing:.01em;background:linear-gradient(155deg,var(--ini-a),var(--ini-b));color:var(--brand-ink)}
+.avatar:has(img){background:var(--surface-2)}
+.avatar.retrato{width:68px;height:84px;border-radius:16px;font-size:1.375rem}
+.avatar.retrato:has(img),.avatar.lg:has(img){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 6px 14px -8px rgba(34,43,56,.5)}
+.dc-nombre{font-size:1.125rem;line-height:1.22;text-wrap:balance;overflow-wrap:break-word;hyphens:manual}
+.dc-esp{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:.9375rem;color:var(--ink)}
+.dc-esp-n{font-weight:600;color:var(--brand-ink)}
+.dc-exp{color:var(--muted);font-weight:500;white-space:nowrap}
+.dc-exp::before{content:"·";margin-right:6px}
+.dc-verif{gap:2px 12px;align-items:center;margin-top:1px}
+.dc-op{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:var(--fs-xs)}
+.dc-op .muted{font-weight:500}
+.dc-lugar{font-size:.875rem;color:var(--muted);margin-top:2px}
+.dc-lugar svg{width:15px;height:15px;margin-top:3px}
+.dc-extra{display:flex;flex-wrap:wrap;gap:2px 16px;margin:-2px 0 0;font-size:.8125rem;line-height:1.35;color:var(--muted)}
+.dc-x{display:inline-flex;align-items:center;gap:5px}
+.dc-x svg{width:14px;height:14px;flex:none}
+.dc .fav-btn{top:8px;right:8px;width:44px;height:44px;border:0;background:transparent;color:var(--muted);transition:color var(--dur-1),background-color var(--dur-1),transform var(--dur-1)}
+.dc .fav-btn[aria-pressed="true"]{color:var(--heart);background:color-mix(in srgb,var(--heart) 10%,transparent)}
+@media (hover:hover) and (pointer:fine){.dc .fav-btn:hover{color:var(--heart);background:color-mix(in srgb,var(--heart) 8%,transparent)}}
+.fav-btn.pop svg{animation:latido .28s var(--ease-out)}
+@keyframes latido{40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.dc-serv{background:none;border-radius:0;padding:12px 0 0;border-top:1px solid var(--hair);align-items:baseline;gap:14px}
+.dc-serv-n{font-size:.875rem;color:var(--muted);line-height:1.3;overflow-wrap:break-word}
+.dc-precio{font-family:var(--f-title);font-size:1.3125rem;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.dc-disp{gap:8px}
+.dc-prox{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:.875rem;color:var(--ink)}
+.dc-prox .dc-cal{flex:none;font-weight:700;min-height:0;padding:0}
+.dc-horas{display:flex;gap:8px;overflow:hidden}
+.dc-horas li{flex:1 1 0;min-width:0}
+.dc-horas li:nth-child(n+4){display:list-item}
+.dc-horas li:nth-child(n+5){display:none}
+.hora{min-height:50px;border:0;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);gap:0;transition:background-color var(--dur-1),color var(--dur-1),transform var(--dur-1)}
+.hora small{color:inherit;opacity:.85;font-weight:600}
+.hora .num{font-size:1rem}
+button.hora:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){button.hora:hover{background:var(--brand);color:var(--on-brand)}}
+.hora.ej{background:transparent;border:1px dashed var(--ctl-line);color:var(--muted);opacity:1}
+.dc-sin{color:var(--muted)}
+/* Perfiles de ejemplo: claramente secundarios (sin elevación, borde punteado) */
+.dc-ej{box-shadow:none;border:1px dashed var(--ctl-line);background:color-mix(in srgb,var(--card) 55%,transparent)}
+.dc .demo-nota{border-radius:12px}
+.ej-sep{margin-top:10px}
+
+/* — Perfil del profesional — */
+.doc-sheet .sheet-body{background:var(--bg)}
+.pf-id{gap:16px;padding:16px 60px 16px 16px;background:var(--card);border-radius:22px;box-shadow:var(--e-1)}
+.pf-id .fav-btn{top:12px;right:12px}
+.pf-id-t{gap:5px}
+.pf-c,.pf-b{gap:14px}
+.avatar.lg{width:96px;height:120px;border-radius:20px;font-size:1.75rem}
+.pf-nombre{font-family:var(--f-title);font-size:clamp(1.375rem,1.2rem + .8vw,1.75rem);line-height:1.12;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:break-word}
+.pf-id .dc-esp{font-size:1rem}
+.pf-id .fav-btn{border:0;background:var(--raised);box-shadow:var(--e-1)}
+.pf-id .fav-btn[aria-pressed="true"]{color:var(--heart)}
+.pf-ir{gap:6px;padding:4px 2px}
+.pf-ir button{border:1px solid var(--ctl-line);background:var(--raised);border-radius:var(--r-pill);min-height:40px;transition:background-color var(--dur-1),border-color var(--dur-1),color var(--dur-1)}
+.pf-ir button:hover{background:var(--brand-soft)}
+.pf .section-head h3,#agenda>h3{font-family:var(--f-title);font-size:1.125rem;letter-spacing:-.01em}
+.pnum{background:var(--brand);color:var(--on-brand)}
+.serv{border:1px solid transparent;background:var(--raised);box-shadow:var(--e-1);border-radius:14px;padding:13px 14px;transition:box-shadow var(--dur-1),border-color var(--dur-1),background-color var(--dur-1)}
+.serv.on,.opt:has(input:checked){background:var(--brand-soft);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.serv .price{font-family:var(--f-title);font-size:1.125rem}
+#agenda.card{background:var(--raised);box-shadow:var(--e-2);border-radius:20px}
+.ag-serv{background:var(--brand-soft);border-radius:12px}
+.day{background:var(--raised);border-color:var(--ctl-line);transition:background-color var(--dur-1),border-color var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1)}
+.day[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.day[aria-pressed="true"] small,.day[aria-pressed="true"] span{color:inherit}
+.slot{background:var(--raised);border-color:var(--ctl-line);border-radius:12px;min-height:46px;transition:background-color var(--dur-1),border-color var(--dur-1),box-shadow var(--dur-1),transform var(--dur-1)}
+.slot:not(:disabled):active,.day:not(:disabled):active{transform:scale(.96)}
+.slot[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+@media (hover:hover) and (pointer:fine){.slot:not(:disabled):not([aria-pressed="true"]):hover,.day:not(:disabled):not([aria-pressed="true"]):hover{border-color:var(--brand);background:var(--brand-soft)}}
+.pf-c .kv,.pf-c>.card.elev{background:none;box-shadow:none}
+.pf-sec::before{background:var(--oat);width:22px}
+
+.sede-it .link{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;margin:-12px -6px}
+/* — Avisos y confirmaciones — */
+.toast{border-radius:14px;box-shadow:var(--e-3)}
+.note{border-radius:14px}
+
+
+/* — Bienestar: destacado y portadas por tema — */
+.tema-nut{--cv-bg:#F4E8CC;--cv-ink:#3B2C0B;--cv-acc:#6B4E12;--cv-t2:#E8C780}
+.tema-cli{--cv-bg:#E3E8F6;--cv-ink:#1F2B4D;--cv-acc:#314C9C;--cv-t2:#B9C7EE}
+.tema-men{--cv-bg:#222B38;--cv-ink:#F8F5F0;--cv-acc:#ADBFFF;--cv-t2:#3B4A72}
+.tema-vid{--cv-bg:#314C9C;--cv-ink:#FFFFFF;--cv-acc:#E8C780;--cv-t2:#F4E8CC}
+.tema-fit{--cv-bg:#FBF8F2;--cv-ink:#222B38;--cv-acc:#314C9C;--cv-t2:#E8C780}
+.cover.cv-t{background:var(--cv-bg);color:var(--cv-ink);border:0;box-shadow:inset 0 0 0 1px rgba(34,43,56,.08),0 1px 2px rgba(34,43,56,.06),0 8px 18px -10px rgba(34,43,56,.35);padding:12px 12px 11px;gap:3px;isolation:isolate;border-radius:14px}
+.cv-t .cover-tipo{color:var(--cv-acc);font-size:.6rem}
+.cv-t b{margin-top:4px;font-family:var(--f-title);font-weight:700;font-size:clamp(1.02rem,.92rem + .45vw,1.22rem);line-height:1.06;letter-spacing:-.01em;color:var(--cv-ink);max-width:100%}
+.cv-t small{color:var(--cv-ink);opacity:.82;max-width:68%}
+.cv-t .cover-marca,.cv-t .cv-autor{margin-top:auto;color:var(--cv-ink)}
+.cv-pic,.cv-ilu{position:absolute;z-index:-1;pointer-events:none}
+.cv-pic{right:-9%;bottom:-7%;width:74%;aspect-ratio:1;--pic-o:var(--cv-acc);--pic-t:var(--cv-t2)}
+.cv-pic .pic{width:100%;height:100%;display:block;overflow:visible}
+.tema-men .cv-pic,.tema-vid .cv-pic{opacity:.95}
+.cv-ilu{right:-10%;bottom:7%;width:76%;aspect-ratio:1;background:var(--cv-t2);-webkit-mask:var(--burbuja) center/100% 100% no-repeat;mask:var(--burbuja) center/100% 100% no-repeat}
+.cv-ilu .ilu{position:absolute;left:12%;right:8%;top:10%;bottom:24%;display:block}
+.cv-ilu .ilu svg{width:100%;height:100%;display:block}
+.cover.mini.cv-t{padding:5px;border-radius:8px}.cover.mini.cv-t b{font-size:.46rem}.cover.mini .cv-pic{right:-18%;bottom:-14%}
+.cover.lg.cv-t b{font-size:1.05rem}
+.eb-card .cover.cv-t{transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2)}
+@media (hover:hover) and (pointer:fine){.eb-card:hover .cover.cv-t{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(34,43,56,.08),0 14px 28px -12px rgba(34,43,56,.45)}}
+/* Destacado: texto y composición en una sola pieza */
+.ed-dest{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0;overflow:hidden;border:0;border-radius:22px;background:var(--card);box-shadow:var(--e-1);transition:box-shadow var(--dur-2) var(--ease-out)}
+.ed-dest:hover{border:0;box-shadow:var(--e-2)}
+.ed-dest-vis{position:relative;display:block;height:132px;background:var(--cv-bg);isolation:isolate;overflow:hidden}
+.ed-dest-vis .cv-pic{right:6%;bottom:-26%;width:auto;height:150%;z-index:0}
+.ed-dest-vis .cv-ilu{right:6%;bottom:-10%;width:auto;height:130%;z-index:0}
+.ed-dest-vis::before{content:"";position:absolute;left:20px;top:18px;width:46px;height:40px;background:var(--cv-t2);-webkit-mask:var(--burbuja) center/100% 100% no-repeat;mask:var(--burbuja) center/100% 100% no-repeat;opacity:.9}
+.ed-dest-txt{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px}
+.ed-dest-t{text-wrap:balance}
+.ed-estado{white-space:nowrap}
+@media (min-width:768px) and (min-height:560px){
+  .ed-dest{grid-template-columns:minmax(0,1fr) minmax(220px,36%);}
+  .ed-dest-vis{order:2;height:auto;min-height:200px}
+  .ed-dest-txt{padding:26px 28px;justify-content:center}
+  .ed-dest-vis .cv-pic{right:-6%;bottom:-14%;height:118%}
+  .ed-dest-vis .cv-ilu{right:-2%;bottom:-6%;height:112%}
+}
+@media (prefers-reduced-motion:reduce){.eb-card .cover.cv-t,.ed-dest{transition:none}.eb-card:hover .cover.cv-t{transform:none}}
+
+/* — Tableta y computadora — */
+@media (min-width:768px) and (min-height:560px){
+  .solo-amplio{display:inline}
+  .portada .display{max-width:15ch}
+}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  .portada{column-gap:64px}
+  .portada-vis::before{display:none}
+  .portada-vis .ilu{filter:drop-shadow(0 18px 30px rgba(34,43,56,.12))}
+  .filtros-lado{background:var(--card);box-shadow:var(--e-1);border:0;border-radius:20px}
+  .filtros-lado .chips.esp-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 4px}
+  .filtros-lado .esp-ic{width:52px;height:52px;border-radius:16px}
+  .filtros-lado .esp-ic .pic{width:30px;height:30px}
+  .dc{padding:20px 22px;border-radius:22px}
+  .dc .fav-btn{top:12px;right:calc(22px + 288px + 28px)}
+  .dc-nombre{padding-right:40px}
+  .dc-disp{border-left:1px solid var(--hair)}
+  .dc-horas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dc-horas li:nth-child(n+4){display:list-item}
+  .dc-serv{padding-top:12px}
+  .avatar.retrato{width:92px;height:115px;border-radius:18px}
+}
+
+@media (min-width:1100px) and (hover:hover) and (pointer:fine) and (max-width:1279px){.dc .fav-btn{right:calc(22px + 248px + 22px)}}
+/* — Teléfono: el primer profesional útil antes de la barra inferior (390 × 844) — */
+@media (max-width:767px){
+  main{gap:14px;padding-top:10px}
+  .portada{gap:0;padding:2px 0 0}
+  .portada-txt{gap:8px}
+  .buscador-l{margin-top:4px}
+  .portada .display{font-size:clamp(1.625rem,1.1rem + 2.4vw,2rem);line-height:1.06;max-width:none;letter-spacing:-.028em}
+  .portada-apoyo{display:none}
+  .buscador{margin-top:2px;gap:6px}
+  .buscador-campo .input{min-height:52px}
+  .buscador-campo .btn{min-height:42px}
+  .directorio{gap:10px}
+  .portada+*{margin-top:-2px}
+  .filtros-lado{display:flex;flex-direction:column;gap:6px}
+  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 4px}
+  .filters::-webkit-scrollbar{display:none}
+  .f-sec{display:none}
+  .chips.esp-row{margin-inline:-16px;padding-inline:14px}
+  .esp-row:not(.abierta){padding-right:30px}
+  .confianza{gap:2px 14px}
+  .res-t{font-size:1.375rem}
+  .resultados{gap:10px}
+}
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){.f-sec{display:none}}
+@media (max-width:360px){
+  .chip.esp-chip{width:66px}
+  .esp-ic{width:52px;height:52px;border-radius:16px}
+  .esp-ic .pic{width:30px;height:30px}
+  .dc{padding:14px}
+  .dc-id{gap:12px}
+  .avatar.retrato{width:60px;height:75px;border-radius:14px}
+}
+
+/* — Movimiento reducido: sin desplazamientos ni rebotes; los cambios de estado son inmediatos — */
+@media (prefers-reduced-motion:reduce){
+  #results.res-act>.dc,.fav-btn.pop svg{animation:none}
+  .esp-ic,.dc,.hora,.fpill,.slot,.day,.serv,.buscador-campo .input,.pf-ir button,.dc .fav-btn{transition:none}
+  .chip.esp-chip:active .esp-ic,.fpill:active,button.hora:active,.slot:active,.day:active{transform:none}
+  @media (hover:hover) and (pointer:fine){.chip.esp-chip:not(:disabled):hover .esp-ic{transform:none}}
+}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -2783,35 +3084,43 @@ function demoNota(d){return `<div class="demo-nota"><span class="small"><b>Ejemp
 function modosTxt(d){const p=d.modos.includes('Presencial'), v=d.modos.includes('Videoconsulta'); return p&&v?'En consultorio y en línea':v?'Solo en línea':'En consultorio'}
 function verifHTML(d){if(!d.db) return '';
   return (d.verificado!==false?`<span class="vf ok">${I.verified}Cédula verificada</span>`:'')+(d.identidadOk===false?`<span class="vf pend" title="Su cédula ya fue verificada en la SEP; falta confirmar su identidad en una llamada con Saly.">${I.info}Identidad por confirmar</span>`:'')}
+// Lugar en una línea: zona y consultorio; la modalidad solo se agrega cuando cambia algo («también en línea», «solo en línea»).
+function lugarCorto(d,lugar){const p=d.modos.includes('Presencial'), v=d.modos.includes('Videoconsulta');
+  return !p&&v?'Solo en línea':`${esc(lugar)||'En consultorio'}${v?' · también en línea':''}`}
 function docCard(d,variante='lista'){
+  // Orden de lectura: identidad → especialidad → confianza → servicio y precio → próxima disponibilidad.
   const c=calif(d.id), ej=!d.db, bloq=demoBloq(d), sv=servPrincipal(d);
   const libres=proximosLibres(d,6), fav=(S.perfil.favoritos||[]).includes(d.id);
   const lugar=[d.zona,sede(d)].filter(Boolean).join(' · ');
-  const seg=d.seguros.slice(0,3), segMas=d.seguros.length-seg.length;
+  const seg=d.seguros.slice(0,2), segMas=d.seguros.length-seg.length;
+  const zonasExtra=multiSede(d)?[...new Set(d.sedesExtra.map(x=>x.zona).filter(Boolean))].join(', '):'';
   const cuando=x=>`${x.fecha===hoy()?'Hoy':relDia(x.fecha)==='Mañana'?'Mañana':cap(DIAS[parseYmd(x.fecha).getDay()])+' '+parseYmd(x.fecha).getDate()}`;
   const hora=x=>bloq?`<li><span class="hora ej"><small>${cuando(x)}</small><span class="num">${x.hora}</span></span></li>`
     :`<li><button class="hora" data-act="rapido" data-v="${d.id}|${x.fecha}|${x.hora}" aria-label="Agendar ${x.fecha===hoy()?'hoy':diaLargo(x.fecha)} a las ${x.hora} con ${esc(d.nombre)}"><small>${cuando(x)}</small><span class="num">${x.hora}</span></button></li>`;
   const prox=libres[0];
+  const conf=verifHTML(d)+(d.destacado?`<span class="tag dest">${I.star}Destacado</span>`:'')+(c?`<span class="dc-op">${estrellaProm(c)}<span class="muted">(${c.n} ${c.n===1?'opinión':'opiniones'})</span></span>`:'');
+  const extra=[multiSede(d)?`${I.hosp}<span>+${d.sedesExtra.length} consultorio${d.sedesExtra.length>1?'s':''}${zonasExtra?' en '+esc(zonasExtra):''}</span>`:'',
+    variante==='lista'&&seg.length?`${I.shield}<span>Acepta ${seg.map(esc).join(', ')}${segMas>0?` y ${segMas} más`:''}</span>`:''].filter(Boolean);
   return `<article class="dc dc-${variante} ${ej?'dc-ej':''}" aria-labelledby="dcn-${esc(d.id)}">
     <div class="dc-id">
       ${avatar(d,'retrato')}
       <div class="dc-txt">
         ${ej?'<span class="ej-tag">Perfil de ejemplo</span>':''}
         <h3 class="dc-nombre" id="dcn-${esc(d.id)}"><button class="dc-abrir" data-act="doctor" data-v="${d.id}">${esc(d.nombre)}<span class="sr-only">: ver perfil${ej?' de ejemplo':''}</span></button></h3>
-        <p class="dc-esp">${esc(d.esp)}${d.exp?` · ${d.exp} años de experiencia`:''}</p>
-        ${verifHTML(d)||d.destacado?`<p class="dc-verif">${verifHTML(d)}${d.destacado?`<span class="tag dest">${I.star}Destacado</span>`:''}</p>`:''}
-        <p class="dc-lugar">${I.pin}<span>${lugar?esc(lugar)+' · ':''}${modosTxt(d)}</span></p>${multiSede(d)?`<p class="dc-lugar dc-sedes">${I.hosp}<span>+${d.sedesExtra.length} consultorio${d.sedesExtra.length>1?'s':''} más: ${esc([...new Set(d.sedesExtra.map(x=>x.zona).filter(Boolean))].join(', '))}</span></p>`:''}
-        ${c?`<p class="dc-op">${estrellaProm(c)}<span class="muted">· ${c.n} ${c.n===1?'opinión':'opiniones'}</span></p>`:''}
-        ${variante==='lista'&&seg.length?`<p class="dc-seg"><span class="muted">Acepta</span> ${seg.map(esc).join(', ')}${segMas>0?` y ${segMas} más`:''}</p>`:''}
+        <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${d.exp} años<span class="sr-only"> de experiencia</span></span>`:''}</p>
+        ${conf?`<p class="dc-verif">${conf}</p>`:''}
+        <p class="dc-lugar">${I.pin}<span>${lugarCorto(d,d.zona||sede(d)||'')}</span></p>
       </div>
     </div>
     <button class="fav-btn" data-act="fav" data-v="${d.id}" aria-pressed="${fav}" aria-label="${fav?'Quitar':'Guardar'} a ${esc(d.nombre)} ${fav?'de':'en'} favoritos">${heart(fav)}</button>
-    ${sv?`<p class="dc-serv"><span>${esc(sv.n)}</span><b class="num">${money(sv.p)}</b></p>`:''}
+    ${sv?`<p class="dc-serv"><span class="dc-serv-n">${esc(sv.n)}</span><b class="num dc-precio">${money(sv.p)}</b></p>`:''}
     <div class="dc-disp">
-      ${prox?`<p class="dc-prox">${bloq?'Horarios de ejemplo':`Próxima disponibilidad: <b>${prox.fecha===hoy()?'hoy':diaLargo(prox.fecha)}, ${prox.hora}</b>`}</p>
-      <ul class="dc-horas" aria-label="Próximos horarios">${libres.map(hora).join('')}</ul>`:'<p class="dc-prox muted">Sin horarios en las próximas 2 semanas</p>'}
-      ${bloq?demoNota(d):`<button class="btn btn-ghost btn-sm dc-cal" data-act="doctor" data-v="${d.id}">${I.cal}<span>Ver calendario</span></button>`}
+      ${prox?`<p class="dc-prox"><span>${bloq?'Horarios de ejemplo':`Próximo: <b>${prox.fecha===hoy()?'hoy':diaLargo(prox.fecha)}, ${prox.hora}</b>`}</span>${bloq?'':`<button class="link small dc-cal" data-act="doctor" data-v="${d.id}">Ver calendario</button>`}</p>
+      <ul class="dc-horas" aria-label="Próximos horarios">${libres.map(hora).join('')}</ul>`
+      :`<p class="dc-prox dc-sin"><span class="muted">Sin horarios en las próximas 2 semanas</span>${bloq?'':`<button class="link small dc-cal" data-act="doctor" data-v="${d.id}">Ver perfil</button>`}</p>`}
+      ${bloq?demoNota(d):''}
     </div>
+    ${extra.length?`<p class="dc-extra">${extra.map(x=>`<span class="dc-x">${x}</span>`).join('')}</p>`:''}
   </article>`;
 }
 function insigniasHTML(d){return (d.db&&d.identidadOk===false?`<span class="tag" title="Su cédula ya fue verificada en la SEP; falta confirmar su identidad en una llamada con Saly.">${I.info} Identidad por confirmar</span>`:'')+(d.espOk?`<span class="tag blue">${I.verified} Especialidad verificada</span>`:'')+(d.consejoOk?`<span class="tag blue">${I.shield} Certificado por su consejo</span>`:'')+(d.consultorioOk?`<span class="tag blue">${I.pin} Consultorio verificado</span>`:'')}
@@ -2837,7 +3146,7 @@ function resultsHTML(){
   const nota='Muestran cómo se ve un profesional en Saly; sus datos son ficticios y no se pueden reservar.';
   medirBusqueda(reales.length);
   if(!reales.length) return pre+filtroModoHTML()+(S.store&&S.store.modo==='supabase'?sinOfertaHTML():'')+`<p class="res-cont small" title="Aún no hay profesionales disponibles con esta búsqueda"><b>Perfiles de ejemplo</b> <span class="muted">· datos ficticios${ej.some(demoBloq)?', no se reservan':''}</span></p>`+ej.map(d=>docCard(d)).join('');
-  return pre+filtroModoHTML()+`<p class="res-cont small num"><b>${reales.length}</b> ${reales.length===1?'profesional disponible':'profesionales disponibles'}${ej.length?` <span class="muted">· sin contar ${ej.length} ${ej.length===1?'perfil':'perfiles'} de ejemplo</span>`:''}</p>`
+  return pre+filtroModoHTML()+`<p class="res-cont res-n small num"><b>${reales.length}</b> ${reales.length===1?'disponible':'disponibles'}${ej.length?`<span class="sr-only"> · sin contar ${ej.length} ${ej.length===1?'perfil':'perfiles'} de ejemplo</span>`:''}</p>`
     +reales.map(d=>docCard(d)).join('')
     +(ej.length?`<div class="ej-sep"><h3>Perfiles de ejemplo</h3><p class="small muted">${nota}</p></div>`+ej.map(d=>docCard(d)).join(''):'');
 }
@@ -2905,19 +3214,26 @@ function temaCardHTML(){const t=temaElegido();
   return `<div class="card elev stack" style="gap:10px"><div><b>Apariencia</b><span class="small muted" style="display:block">Automático sigue el modo de tu teléfono.</span></div>
     <div class="seg tema-seg" role="radiogroup" aria-label="Apariencia">${op('auto','Automático')}${op('claro','Claro')}${op('oscuro','Oscuro')}</div></div>`}
 function tapIcono(b){return; if(!b||sinMovimiento()) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} clearTimeout(b._tapT); b._tapT=setTimeout(()=>b.classList.remove('tap'),1150)}
+/* Pictogramas de especialidad: dibujos de Health Icons (CC0) a dos tonos, en iconos/especialidades.svg (ver ilustraciones/CREDITOS.md).
+   Navegación y acciones siguen con Phosphor; «Todas» es navegación, por eso conserva su ícono de cuadrícula. */
+const ICONOS_BASE=/\/pruebas\//.test(location.pathname)?'../iconos/':'iconos/';
+const ESP_PIC={"Medicina General": "medicina-general", "Pediatría": "pediatria", "Ginecología": "ginecologia", "Odontología": "odontologia", "Ortodoncia": "ortodoncia", "Psicología": "psicologia", "Psiquiatría": "psiquiatria", "Dermatología": "dermatologia", "Nutrición": "nutricion", "Cardiología": "cardiologia", "Oftalmología": "oftalmologia", "Optometría": "optometria", "Ortopedia y Traumatología": "ortopedia-y-traumatologia", "Otorrinolaringología": "otorrinolaringologia", "Audiología": "audiologia", "Urología": "urologia", "Nefrología": "nefrologia", "Gastroenterología": "gastroenterologia", "Proctología": "proctologia", "Endocrinología": "endocrinologia", "Neurología": "neurologia", "Neurocirugía": "neurocirugia", "Medicina Interna": "medicina-interna", "Medicina Familiar": "medicina-familiar", "Alergología": "alergologia", "Angiología": "angiologia", "Neumología": "neumologia", "Reumatología": "reumatologia", "Fisioterapia": "fisioterapia", "Oncología": "oncologia", "Geriatría": "geriatria", "Cirugía General": "cirugia-general", "Cirugía Plástica": "cirugia-plastica", "Medicina Estética": "medicina-estetica", "Medicina del Deporte": "medicina-del-deporte", "Podología": "podologia", "Algología": "algologia", "Hematología": "hematologia", "Infectología": "infectologia", "Genética": "genetica"};
+const picto=e=>ESP_PIC[e]?`<svg class="pic" aria-hidden="true" focusable="false"><use href="${ICONOS_BASE}especialidades.svg#${ESP_PIC[e]}"/></svg>`:phIc(ESP_IC_NOMBRE[e]||'first-aid');
 function espChip(e){
-  return `<button class="chip esp-chip" data-act="esp" data-v="${esc(e)}" aria-pressed="${S.f.esp===e}" aria-label="${esc(e)}"><span class="esp-ic">${phIc(ESP_IC_NOMBRE[e]||'first-aid')}</span><span>${esc(ESP_CORTO[e]||e)}</span></button>`}
+  return `<button class="chip esp-chip" data-act="esp" data-v="${esc(e)}" aria-pressed="${S.f.esp===e}" aria-label="${esc(e)}"><span class="esp-ic">${e==='Todas'?phIc('squares-four'):picto(e)}</span><span class="esp-l">${esc(ESP_CORTO[e]||e)}</span></button>`}
 const ESP_VISIBLES=8;
 function espRowHTML(){
   const todas=especialidades(); let l;
   // Cerrada: la especialidad elegida va primero, junto a "Todas", para que siempre se vea.
   if(S.espTodas) l=todas; else {const sel=S.f.esp&&S.f.esp!=='Todas'?S.f.esp:null; l=todas.filter(x=>x!==sel).slice(0,ESP_VISIBLES+(sel?0:1)); if(sel) l.splice(1,0,sel)}
-  const mas=`<button class="chip esp-chip mas" data-act="espMas" aria-expanded="${!!S.espTodas}"><span class="esp-ic">${S.espTodas?I.caretUp:I.dots}</span><span>${S.espTodas?'Ver menos':'Ver todas ('+(todas.length-1)+')'}</span></button>`;
-  return `<div class="chips esp-row ${S.espTodas?'abierta':''}" id="espRow" role="group" aria-label="Especialidad">${l.map(espChip).join('')}${mas}</div>`}
+  return `<div class="esp-cab"><h2 class="h-lado" id="espT">Especialidad</h2><button class="link small esp-todas" data-act="espMas" aria-expanded="${!!S.espTodas}" aria-controls="espRow">${S.espTodas?'Ver menos':'Ver todas <span class="num">('+(todas.length-1)+')</span>'}</button></div>
+  <div class="chips esp-row ${S.espTodas?'abierta':''}" id="espRow" role="group" aria-labelledby="espT">${l.map(espChip).join('')}</div>`}
 // Filtros activos (sin contar especialidad ni búsqueda, que se ven en su propia fila)
 const filtrosActivos=()=>[S.f.disp,S.f.fav,S.f.precio,S.f.seguro,S.f.modo].filter(Boolean).length;
 function filtrosContHTML(pc){const n=filtrosActivos(); return `<span class="f-cont num ${pc?'pc':''}" ${n?'':'hidden'} aria-label="${n} ${n===1?'filtro activo':'filtros activos'}">${n}</span>`}
-function refrescaTrasFiltro(){const r=$('#results'); if(r) r.innerHTML=resultsHTML(); refrescaFiltros()}
+function refrescaTrasFiltro(){const r=$('#results'); if(r) r.innerHTML=resultsHTML(); refrescaFiltros(); animaRes()}
+// Resultados que se actualizan: entran con un desplazamiento corto (200 ms). Nada si el teléfono pide reducir movimiento.
+function animaRes(){const r=$('#results'); if(!r||sinMovimiento()) return; r.classList.remove('res-act'); void r.offsetWidth; r.classList.add('res-act'); clearTimeout(animaRes._t); animaRes._t=setTimeout(()=>r.classList.remove('res-act'),600)}
 function sheetFiltros(){
   const n=filtrarDoctores().length, sel=(id,opts,val)=>`<select class="input" id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${val===v?'selected':''}>${t}</option>`).join('')}</select>`;
   const body=`<div class="stack" style="gap:18px">
@@ -2939,13 +3255,13 @@ function viewDescubrir(){
   const vid=S.f.modo==='Videoconsulta';
   return `<section class="portada" aria-labelledby="portadaT">
     <div class="portada-txt">
-      <h1 id="portadaT" class="display">Tu próxima consulta,<br> con todo claro.</h1>
+      <h1 id="portadaT" class="display">Tu próxima consulta,<br> <span class="subraya">con todo claro.</span></h1>
       <p class="portada-apoyo">Elige profesional, revisa el precio y encuentra un horario.</p>
       <form class="buscador" role="search" id="buscaForm" novalidate>
-        <label class="buscador-l" for="q">Busca por especialidad, síntoma o nombre del profesional</label>
+        <label class="buscador-l" for="q">Busca especialidad, síntoma o profesional</label>
         <div class="buscador-campo">${I.search}<input class="input" id="q" type="search" placeholder="Ej. pediatra, migraña" value="${esc(S.f.q)}" autocomplete="off" enterkeyhint="search"><button class="btn btn-primary" type="submit">Buscar</button></div>
       </form>
-      <ul class="confianza" aria-label="Cobertura y confianza"><li>${I.pin}<span>Consultorios en Ciudad de México y consultas en línea</span></li><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li>${I.cal}<span>Horarios reales de cada consultorio</span></li></ul>
+      <ul class="confianza" aria-label="Cobertura y confianza"><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li>${I.cal}<span>Horarios reales<span class="solo-amplio"> de cada consultorio</span></span></li><li>${I.pin}<span>CDMX y en línea</span></li></ul>
     </div>
     <div class="portada-vis" aria-hidden="true">${ilus('inicio','ilu-portada')}</div>
   </section>
@@ -2956,15 +3272,14 @@ function viewDescubrir(){
   ${calificarAvisoHTML()}
   <div class="directorio" id="directorio">
     <aside class="filtros-lado" aria-label="Especialidad y filtros">
-      <h2 class="h-lado solo-pc">Especialidad</h2>
       ${espRowHTML()}
       <div class="filtros-tit solo-pc"><h2 class="h-lado">Filtros</h2>${filtrosContHTML(true)}</div>
       <div class="filters">
         <button class="fpill filtros-btn" data-act="filtrosPanel" aria-haspopup="dialog">${I.sliders}<span>Filtros</span>${filtrosContHTML()}</button>
         <button class="fpill" data-act="disp" data-v="hoy" aria-pressed="${S.f.disp==='hoy'}">${S.f.disp==='hoy'?I.check:''}Hoy</button>
         <button class="fpill" data-act="disp" data-v="semana" aria-pressed="${S.f.disp==='semana'}">${S.f.disp==='semana'?I.check:''}Esta semana</button>
-        <button class="fpill" data-act="soloVideo" aria-pressed="${vid}">${vid?I.check:I.video}En línea</button>
-        <button class="fpill" data-act="favFiltro" aria-pressed="${S.f.fav}">${heart(S.f.fav)}Favoritos</button>
+        <button class="fpill f-sec" data-act="soloVideo" aria-pressed="${vid}">${vid?I.check:I.video}En línea</button>
+        <button class="fpill f-sec" data-act="favFiltro" aria-pressed="${S.f.fav}">${heart(S.f.fav)}Favoritos</button>
       </div>
       <div class="filtros-mas" id="filtrosMas" role="group" aria-label="Más filtros">
         <label class="f-campo"><span>Precio de la consulta</span><select class="input ${S.f.precio?'on':''}" id="f-precio"><option value="">Cualquier precio</option>${[600,800,1000].map(x=>`<option value="${x}" ${String(S.f.precio)===String(x)?'selected':''}>Hasta ${money(x)}</option>`).join('')}</select></label>
@@ -2974,7 +3289,7 @@ function viewDescubrir(){
         <button class="link small quitar-f" data-act="quitarFiltros" ${filtrosActivos()?'':'hidden'}>Quitar filtros</button>
       </div>
     </aside>
-    <section class="resultados" aria-labelledby="resT"><h2 class="h-sec" id="resT">Profesionales</h2><div class="stack" id="results">${resultsHTML()}</div></section>
+    <section class="resultados" aria-labelledby="resT"><h2 class="h-sec res-t" id="resT">Profesionales</h2><div class="stack" id="results">${resultsHTML()}</div></section>
   </div>
   ${puntosMiniHTML()}
   ${destacadosHTML()}
@@ -3515,8 +3830,18 @@ const MOTIVO_EBOOK={'duerme-mejor':'sueno','fitness-total-12':'movimiento'};
 // Portadas: una familia editorial con 5 composiciones (menta, durazno, marfil, petróleo y columnas).
 // La composición sale del identificador, así dos portadas vecinas no se ven iguales con solo otro título.
 const cvVar=id=>{const i=EBOOKS.findIndex(x=>x.id===id); if(i>=0) return i%5+1; let h=0; for(const ch of String(id||'')) h=(h*31+ch.charCodeAt(0))>>>0; return h%5+1};
-function portadaHTML(o,cls){const m=MOTIVO_EBOOK[o.id]; return `<div class="cover cv-${cvVar(o.id||o.t)} ${m?'con-motivo':''} ${cls||''}" aria-hidden="true"><span class="cv-forma"></span><span class="cover-tipo">${esc(o.tipo)}</span>${m?`<span class="cv-motivo">${ilus(m)}</span>`:''}<b>${esc(o.t)}</b>${o.st?`<small>${esc(o.st)}</small>`:''}${o.autor?`<span class="cv-autor">${esc(o.autor)}</span>`:`<span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span>`}</div>`}
-function portada(e,cls=''){return portadaHTML({id:e.id,tipo:TIPOS_EBOOK[e.tipo].n,t:e.t,st:e.st},cls)}
+/* Portadas por tema (dic 2026): cada tema tiene su papel, su tinta y un motivo con significado.
+   Motivos: pictogramas de Health Icons (CC0) a dos tonos (iconos/bienestar.svg) o, donde encaja, una escena de DrawKit
+   dentro de la burbuja de Saly. Ninguna escena ni personaje se dibuja con código. */
+const TEMA_PORT={nutricion:'nut',clinica:'cli',mental:'men',vida:'vid',fitness:'fit'};
+const MOTIVO_PORT={'plato-saludable':'plato','menus-4-semanas':'verduras','diabetes-dia-a-dia':'glucosa','hipertension-sal':'sin-sal','ansiedad-30':'mente','burnout':'calma','embarazo-lactancia':'embarazo','loncheras-ninos':'frutas','fuerza-50':'pesas','nutricion-deportiva':'correr'};
+const MOTIVO_CAT={nutricion:'plato',clinica:'glucosa',mental:'mente',fitness:'correr',vida:'calma'};
+const motivoPic=k=>`<svg class="pic" aria-hidden="true" focusable="false"><use href="${ICONOS_BASE}bienestar.svg#${k}"/></svg>`;
+function motivoDe(id,cat){const dk=MOTIVO_EBOOK[id]; if(dk) return `<span class="cv-ilu">${ilus(dk)}</span>`; const k=MOTIVO_PORT[id]||MOTIVO_CAT[cat]; return k?`<span class="cv-pic">${motivoPic(k)}</span>`:''}
+function portadaHTML(o,cls){const tema=TEMA_PORT[o.cat];
+  if(tema) return `<div class="cover cv-t tema-${tema} ${cls||''}" aria-hidden="true">${motivoDe(o.id,o.cat)}<span class="cover-tipo">${esc(o.tipo)}</span><b>${esc(o.t)}</b>${o.st?`<small>${esc(o.st)}</small>`:''}${o.autor?`<span class="cv-autor">${esc(o.autor)}</span>`:`<span class="cover-marca"><span class="logo-iso" style="width:14px;height:12px"></span>Saly</span>`}</div>`;
+  const m=MOTIVO_EBOOK[o.id]; return `<div class="cover cv-${cvVar(o.id||o.t)} ${m?'con-motivo':''} ${cls||''}" aria-hidden="true"><span class="cv-forma"></span><span class="cover-tipo">${esc(o.tipo)}</span>${m?`<span class="cv-motivo">${ilus(m)}</span>`:''}<b>${esc(o.t)}</b>${o.st?`<small>${esc(o.st)}</small>`:''}${o.autor?`<span class="cv-autor">${esc(o.autor)}</span>`:`<span class="cover-marca"><span class="logo-iso" style="width:16px;height:14px"></span>Saly</span>`}</div>`}
+function portada(e,cls=''){return portadaHTML({id:e.id,cat:e.cat,tipo:TIPOS_EBOOK[e.tipo].n,t:e.t,st:e.st},cls)}
 function ebookCard(e){const c=catDe(e.cat); const mio=tengo(e.id);
   return `<button class="eb-card" data-act="ebook" data-v="${e.id}">${portada(e)}
     <span class="eb-info"><span class="cat-tag">${esc(c.n)}</span>
@@ -3532,7 +3857,7 @@ function viewSalud(){
   const dest=packs&&arts[0];
   return `<section class="ed-cab firma" aria-labelledby="salT"><p class="ed-kicker">Lecturas de salud</p><h1 class="display ed-h" id="salT">Bienestar</h1><p class="portada-apoyo">Artículos gratuitos y guías para entender tu salud. Los e-books se pueden leer en vista previa mientras se preparan para la venta.</p>
     <div class="buscador-campo">${I.search}<input class="input" id="salq" type="search" placeholder="Ej. diabetes, ansiedad, sueño" value="${esc(S.sal.q)}" aria-label="Buscar en Bienestar"></div></section>
-  ${dest?`<button class="ed-dest" data-act="articulo" data-v="${dest.id}"><span class="ed-dest-k">Lectura destacada · gratis</span><b class="ed-dest-t">${esc(dest.t)}</b><span class="ed-dest-r">${esc(dest.r)}</span><span class="small muted">${esc(catDe(dest.cat).n)} · ${dest.min} min de lectura · Texto de Saly · Revisión médica: pendiente de asignar</span></button>`:''}
+  ${dest?`<button class="ed-dest tema-${TEMA_PORT[dest.cat]||'cli'}" data-act="articulo" data-v="${dest.id}"><span class="ed-dest-vis" aria-hidden="true">${motivoDe(dest.ebook,dest.cat)}</span><span class="ed-dest-txt"><span class="ed-dest-k">Lectura destacada · gratis</span><b class="ed-dest-t">${esc(dest.t)}</b><span class="ed-dest-r">${esc(dest.r)}</span><span class="small muted">${esc(catDe(dest.cat).n)} · ${dest.min} min de lectura · Texto de Saly · <span class="ed-estado">Revisión médica: pendiente de asignar</span></span></span></button>`:''}
   <div class="chips" role="group" aria-label="Tema"><button class="chip" data-act="salcat" data-v="todo" aria-pressed="${S.sal.cat==='todo'}">Todo</button>${SALUD_CATS.map(c=>`<button class="chip" data-act="salcat" data-v="${c.id}" aria-pressed="${S.sal.cat===c.id}">${esc(c.n)}</button>`).join('')}</div>
   <div class="filters"><select class="input ${S.sal.target?'on':''}" id="sal-target" aria-label="Para quién"><option value="">Para todos</option>${SALUD_TARGETS.map(x=>`<option ${S.sal.target===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
   ${!ventaOn()?'':esMiembro()?`<div class="note" style="background:var(--brand-soft)">${I.card.replace('<svg','<svg style="color:var(--brand)"')}<span>Como miembro tienes <b>${DESC_MIEMBRO*100}% de descuento</b> en todos los e-books y programas.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left;width:100%">${I.info}<span>Con una membresía tienes <b>${DESC_MIEMBRO*100}% de descuento</b> en todos los e-books. <b style="color:var(--blue)">Ver planes</b></span></button>`}
@@ -4928,7 +5253,7 @@ function sheetDoctor(s){
     <section class="pf-id" aria-labelledby="pfN">${avatar(d,'lg')}<div class="pf-id-t">
       ${d.db?'':'<span class="ej-tag">Perfil de ejemplo · datos ficticios</span>'}
       <h2 class="pf-nombre" id="pfN">${esc(d.nombre)}</h2>
-      <p class="dc-esp">${esc(d.esp)}${d.exp?` · ${d.exp} años de experiencia`:''}</p>
+      <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${d.exp} años de experiencia</span>`:''}</p>
       ${verifHTML(d)?`<p class="dc-verif">${verifHTML(d)}</p>`:''}
       <p class="dc-lugar">${I.pin}<span>${[d.zona,sede(d)].filter(Boolean).map(esc).join(' · ')}${d.zona||sede(d)?' · ':''}${modosTxt(d)}</span></p>
       <p class="dc-op">${c?`${estrellaProm(c)}<span class="muted">· ${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="muted">Sin opiniones aún</span>'}</p>
@@ -5141,7 +5466,7 @@ document.addEventListener('click',async e=>{
     case 'fVer': closeSheet(); {const y=window.scrollY; render(); window.scrollTo(0,y); const r=$('#results'); if(r){const top=r.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||60)-8; if(top<scrollY||r.getBoundingClientRect().top>innerHeight*.6) window.scrollTo({top,behavior:sinMovimiento()?'auto':'smooth'})}} break;
     case 'quitarFiltros': {Object.assign(S.f,{disp:'',fav:false,precio:'',seguro:'',modo:'',orden:'recomendados'}); const y=window.scrollY; render(); window.scrollTo(0,y); const fb=$('.filtros-btn'); fb&&fb.focus({preventScroll:true}); break}
     case 'diasMover': {const w=t.parentElement&&t.parentElement.querySelector('.days'); if(w) w.scrollBy({left:Number(v)*Math.max(160,w.clientWidth*.8),behavior:sinMovimiento()?'auto':'smooth'}); break}
-    case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML();
+    case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); animaRes();
       // Si eligió desde "Ver todas": se cierra la lista, su especialidad queda primero y se ven los médicos sin bajar.
       if(S.espTodas){S.espTodas=false; const r=$('#espRow'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow'); n.scrollLeft=0;
         const nb=n.querySelector(`[data-act="esp"][data-v="${CSS.escape(v)}"]`); if(nb) setTimeout(()=>tapIcono(nb),30);
@@ -5160,10 +5485,10 @@ document.addEventListener('click',async e=>{
     case 'sedeDel': {const r=document.querySelector(`.sede-ed[data-k="${CSS.escape(v)}"]`); if(r) r.remove(); document.querySelectorAll('.sede-ed .sede-num').forEach((b,i)=>b.textContent='Consultorio '+(i+2));
       const ad=document.querySelector('[data-act="sedeAdd"]'); if(ad) ad.hidden=false; $('#dForm')?.classList.add('sucio'); break}
     case 'verGenerales': S.f={q:'',esp:'Medicina General',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
-    case 'disp': S.f.disp=S.f.disp===v?'':v; render(true); break;
+    case 'disp': S.f.disp=S.f.disp===v?'':v; render(true); animaRes(); break;
     case 'favFiltro': if(!pedirCuenta('Crea tu cuenta para guardar y ver tus médicos favoritos.',null))break; S.f.fav=!S.f.fav; render(true); break;
     case 'fav': {if(!pedirCuenta('Crea tu cuenta para guardar a tus médicos favoritos.',{fav:v}))break; const favs=new Set(S.perfil.favoritos||[]); const on=!favs.has(v); on?favs.add(v):favs.delete(v);
-      document.querySelectorAll(`[data-act="fav"][data-v="${v}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.innerHTML=heart(on)});
+      document.querySelectorAll(`[data-act="fav"][data-v="${v}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.innerHTML=heart(on);if(on&&!sinMovimiento()){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
       try{await ST.savePerfil({...S.perfil,favoritos:[...favs]}); toast(on?'Guardado en tus favoritos.':'Quitado de tus favoritos.')}catch(err){toast('No se pudo guardar el favorito.')} break}
     case 'svtipo': S.sv.tipo=v; render(); break;
     case 'citastab': S.citasTab=v; S.confirmCancel=null; render(); break;

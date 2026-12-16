@@ -1,0 +1,210 @@
+[
+ {
+  "id": "p-ana",
+  "nombre": "Dra. Ana López Ruiz",
+  "especialidad": "Medicina General",
+  "cedula": "12345678",
+  "universidad": "UNAM",
+  "experiencia": 12,
+  "zona": "Tlalpan",
+  "direccion": "Calzada de Tlalpan 4000, Tlalpan, CDMX",
+  "consultorio": "Consultorio 304",
+  "modos": [
+   "Presencial",
+   "Videoconsulta"
+  ],
+  "seguros": [
+   "GNP",
+   "AXA",
+   "MetLife",
+   "Bupa"
+  ],
+  "idiomas": [
+   "Español"
+  ],
+  "dias": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "horas": [
+   "09:00",
+   "10:00",
+   "11:30",
+   "16:00",
+   "17:00",
+   "18:30"
+  ],
+  "bio": "Atención para adultos: chequeos preventivos, control de enfermedades crónicas y lectura de estudios de laboratorio.",
+  "servicios": [
+   {
+    "id": "s0",
+    "n": "Consulta de medicina general",
+    "p": 900,
+    "min": 30
+   },
+   {
+    "id": "s1",
+    "n": "Revisión de estudios",
+    "p": 500,
+    "min": 20
+   }
+  ],
+  "padecimientos": [
+   "Hipertensión",
+   "Diabetes tipo 2",
+   "Chequeo anual"
+  ],
+  "foto_url": "tests/foto-prueba.jpg",
+  "verificado": true,
+  "tarjeta_ok": true,
+  "suspendido": false,
+  "esp_verificada": true,
+  "sedes": [
+   {
+    "id": "c1",
+    "hospital": "Hospital Ángeles Acoxpa",
+    "consultorio": "Consultorio 512",
+    "direccion": "Calz. Acoxpa 430, Coapa, CDMX",
+    "zona": "Coapa",
+    "dias": [
+     2,
+     4
+    ],
+    "horas": [
+     "09:00",
+     "10:00"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "p-maria",
+  "nombre": "Dra. María Fernanda de los Ángeles Castañeda Villaseñor",
+  "especialidad": "Pediatría",
+  "cedula": "23456789",
+  "universidad": "Universidad La Salle",
+  "experiencia": 8,
+  "zona": "Coyoacán",
+  "direccion": "Av. Miguel Ángel de Quevedo 687, Coyoacán, CDMX",
+  "modos": [
+   "Presencial"
+  ],
+  "seguros": [
+   "GNP"
+  ],
+  "idiomas": [
+   "Español",
+   "Inglés"
+  ],
+  "dias": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "horas": [
+   "09:30",
+   "11:00",
+   "12:30",
+   "16:00"
+  ],
+  "bio": "Control del niño sano, vacunación y enfermedades comunes de la infancia.",
+  "servicios": [
+   {
+    "id": "s0",
+    "n": "Consulta pediátrica de primera vez con valoración del desarrollo",
+    "p": 1150,
+    "min": 40
+   }
+  ],
+  "padecimientos": [
+   "Control del niño sano"
+  ],
+  "verificado": true,
+  "tarjeta_ok": true,
+  "suspendido": false
+ },
+ {
+  "id": "p-jorge",
+  "nombre": "Dr. Jorge Salinas",
+  "especialidad": "Cardiología",
+  "cedula": "34567890",
+  "universidad": "IPN",
+  "experiencia": 20,
+  "zona": "Benito Juárez",
+  "direccion": "Av. Insurgentes Sur 1012, Del Valle, CDMX",
+  "modos": [
+   "Presencial"
+  ],
+  "seguros": [],
+  "idiomas": [
+   "Español"
+  ],
+  "dias": [],
+  "horas": [],
+  "bio": "Prevención cardiovascular e hipertensión.",
+  "servicios": [
+   {
+    "id": "s0",
+    "n": "Consulta de cardiología",
+    "p": 1300,
+    "min": 40
+   }
+  ],
+  "padecimientos": [],
+  "verificado": true,
+  "tarjeta_ok": true,
+  "suspendido": false,
+  "identidad_ok": false
+ },
+ {
+  "id": "p-sara",
+  "nombre": "Psic. Sara Núñez",
+  "especialidad": "Psicología",
+  "cedula": "45678901",
+  "universidad": "Universidad Iberoamericana",
+  "experiencia": 6,
+  "zona": "Narvarte",
+  "direccion": "Av. Universidad 820, Narvarte, CDMX",
+  "modos": [
+   "Videoconsulta"
+  ],
+  "seguros": [],
+  "idiomas": [
+   "Español"
+  ],
+  "dias": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "horas": [
+   "08:00",
+   "13:00",
+   "19:00"
+  ],
+  "bio": "Terapia cognitivo-conductual para ansiedad y estrés.",
+  "servicios": [
+   {
+    "id": "s0",
+    "n": "Sesión de psicoterapia",
+    "p": 750,
+    "min": 50
+   }
+  ],
+  "padecimientos": [
+   "Ansiedad"
+  ],
+  "verificado": true,
+  "tarjeta_ok": true,
+  "suspendido": false
+ }
+]
