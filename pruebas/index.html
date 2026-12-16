@@ -1666,6 +1666,7 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 .solo-amplio{display:none}
 
 /* Especialidad: cabecera con acceso a todas, siempre visible */
+.esp-bloque{display:contents}
 .esp-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:-2px}
 .h-lado{font-family:var(--f-body);font-size:.8125rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0}
 .esp-todas{position:relative;font-weight:700;color:var(--brand-ink);min-height:28px;padding:0 2px;white-space:nowrap}
@@ -3226,8 +3227,8 @@ function espRowHTML(){
   const todas=especialidades(); let l;
   // Cerrada: la especialidad elegida va primero, junto a "Todas", para que siempre se vea.
   if(S.espTodas) l=todas; else {const sel=S.f.esp&&S.f.esp!=='Todas'?S.f.esp:null; l=todas.filter(x=>x!==sel).slice(0,ESP_VISIBLES+(sel?0:1)); if(sel) l.splice(1,0,sel)}
-  return `<div class="esp-cab"><h2 class="h-lado" id="espT">Especialidad</h2><button class="link small esp-todas" data-act="espMas" aria-expanded="${!!S.espTodas}" aria-controls="espRow">${S.espTodas?'Ver menos':'Ver todas <span class="num">('+(todas.length-1)+')</span>'}</button></div>
-  <div class="chips esp-row ${S.espTodas?'abierta':''}" id="espRow" role="group" aria-labelledby="espT">${l.map(espChip).join('')}</div>`}
+  return `<div class="esp-bloque" id="espBloque"><div class="esp-cab"><h2 class="h-lado" id="espT">Especialidad</h2><button class="link small esp-todas" data-act="espMas" aria-expanded="${!!S.espTodas}" aria-controls="espRow">${S.espTodas?'Ver menos':'Ver todas <span class="num">('+(todas.length-1)+')</span>'}</button></div>
+  <div class="chips esp-row ${S.espTodas?'abierta':''}" id="espRow" role="group" aria-labelledby="espT">${l.map(espChip).join('')}</div></div>`}
 // Filtros activos (sin contar especialidad ni búsqueda, que se ven en su propia fila)
 const filtrosActivos=()=>[S.f.disp,S.f.fav,S.f.precio,S.f.seguro,S.f.modo].filter(Boolean).length;
 function filtrosContHTML(pc){const n=filtrosActivos(); return `<span class="f-cont num ${pc?'pc':''}" ${n?'':'hidden'} aria-label="${n} ${n===1?'filtro activo':'filtros activos'}">${n}</span>`}
@@ -5458,7 +5459,8 @@ document.addEventListener('click',async e=>{
     case 'tab': if(SUBPAG.includes(v)&&!SUBPAG.includes(S.tab)){S.volverA=S.tab; if(!S._subPush){try{history.pushState({hdSub:1},'');S._subPush=true}catch(e){}}}
       if(!SUBPAG.includes(v)&&S._subPush){S._subPush=false; try{history.replaceState(null,'')}catch(e){}}
       S.tab=v; S.confirmCancel=null; if(v==='pagosmed') S.cuenta=null; closeSheet(); render(); window.scrollTo(0,0); break;
-    case 'espMas': S.espTodas=!S.espTodas; $('#espRow').outerHTML=espRowHTML(); break;
+    // Se reemplaza el bloque completo (cabecera y fila) para no duplicar la cabecera; el foco vuelve al mismo botón
+    case 'espMas': S.espTodas=!S.espTodas; $('#espBloque').outerHTML=espRowHTML(); $('#espBloque .esp-todas')?.focus({preventScroll:true}); break;
     case 'filtrosPanel': openSheet({type:'filtros'}); break;
     case 'fDisp': S.f.disp=v; renderSheet(); refrescaTrasFiltro(); break;
     case 'fFav': S.f.fav=!S.f.fav; renderSheet(); refrescaTrasFiltro(); break;
@@ -5468,7 +5470,7 @@ document.addEventListener('click',async e=>{
     case 'diasMover': {const w=t.parentElement&&t.parentElement.querySelector('.days'); if(w) w.scrollBy({left:Number(v)*Math.max(160,w.clientWidth*.8),behavior:sinMovimiento()?'auto':'smooth'}); break}
     case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); animaRes();
       // Si eligió desde "Ver todas": se cierra la lista, su especialidad queda primero y se ven los médicos sin bajar.
-      if(S.espTodas){S.espTodas=false; const r=$('#espRow'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow'); n.scrollLeft=0;
+      if(S.espTodas){S.espTodas=false; const r=$('#espBloque'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow'); n.scrollLeft=0;
         const nb=n.querySelector(`[data-act="esp"][data-v="${CSS.escape(v)}"]`); if(nb) setTimeout(()=>tapIcono(nb),30);
         const y=n.getBoundingClientRect().top, top=y+scrollY-90; if(y<70||y>innerHeight*.45) window.scrollTo({top:Math.max(0,top),behavior:sinMovimiento()?'auto':'smooth'})}}
       break;
