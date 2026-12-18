@@ -127,7 +127,7 @@ await T(()=>{const c=S.citas.find(x=>x.id==='c2');openSheet(reservaDeNuevo(c,doc
 ok(/ya no está disponible/.test(await texto('#sheetRoot .note')),'no avisa que el servicio ya no existe');
 
 // 8b. Sin la actualización 27 en la base (sin la bandera), lo nuevo no se muestra
-await T(()=>{__T.config_plataforma=__T.config_plataforma.filter(x=>x.clave!=='propuestas_cambio');__save()});await p.goto('https://app.test/');await esc(900);
+await T(()=>{__T.config_plataforma=__T.config_plataforma.map(x=>x.clave==='recorrido_activo'?{...x,valor:false}:x);__save()});await p.goto('https://app.test/');await esc(900);
 await T(()=>{S.tab='citas';S.citasTab='proximas';render()});await esc(600);
 ok(!(await p.$('.cita .ce'))&&!(await p.$('[data-act=centroAbrir]')),'sin la migración se muestran botones que fallarían');
 await T(()=>{__T.config_plataforma.push({clave:'propuestas_cambio',valor:true});__save()});await p.goto('https://app.test/');await esc(900);

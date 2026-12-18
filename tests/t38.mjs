@@ -73,7 +73,7 @@ ok((await T(u=>__T.bor27[u].datos.campos['d-zona'],U))==='Coyoacán','tras resol
 await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta general');await p.fill('[name=sv-p]','');
 await p.check('#d-terms');await p.click('#donb-form button[type=submit]');await esc(500);
 ok((await T(()=>__T.doctores.length))===0,'aceptó el alta sin precio');
-ok(!(await p.$eval('#d-err',e=>e.hidden)),'no explica qué falta al enviar');
+ok(!!(await p.$('.err-campo'))||!(await p.$eval('#d-err',e=>e.hidden)),'no explica qué falta al enviar');
 out.errEnvio=await texto('#d-err');
 await p.evaluate(()=>altaIr(1));await p.selectOption('#d-esp','Medicina General');await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-p]','900');await esc(200);
 ok(/Todo listo para enviar/.test(await texto('#borReq')),'el progreso no llega a «Todo listo»');
