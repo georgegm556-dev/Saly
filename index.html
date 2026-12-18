@@ -1730,6 +1730,7 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 .dc-esp-n{font-weight:600;color:var(--brand-ink)}
 .dc-exp{color:var(--muted);font-weight:500;white-space:nowrap}
 .dc-exp::before{content:"·";margin-right:6px}
+.pf-id .dc-esp{flex-direction:column;align-items:flex-start;gap:2px}.pf-id .dc-exp::before{content:none}
 .dc-verif{gap:2px 12px;align-items:center;margin-top:1px}
 .dc-op{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:var(--fs-xs)}
 .dc-op .muted{font-weight:500}
@@ -2096,7 +2097,7 @@ async function prepararFoto(file){
 function iniciales(n){return String(n||'?').replace(/^(Dra?\.|Psic\.|L\.N\.|Mtr[oa]\.|Lic\.)\s*/i,'').split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()}
 function mapDoc(r){const serv=(r.servicios&&r.servicios.length)?r.servicios:[{id:'s0',n:'Consulta',p:500,min:30,mem:true}];
   return {id:r.id,db:true,nombre:r.nombre,ini:iniciales(r.nombre),color:r.color||'#314C9C',esp:ESP_ALIAS[r.especialidad]||r.especialidad,cedula:r.cedula,uni:r.universidad||'—',exp:r.experiencia||0,
-    zona:r.zona,dir:r.direccion,hospital:r.hospital||null,consultorio:r.consultorio||null,km:null,seguros:r.seguros||[],modos:r.modos&&r.modos.length?r.modos:['Presencial'],idiomas:r.idiomas&&r.idiomas.length?r.idiomas:['Español'],
+    zona:r.zona||'',dir:r.direccion||'',hospital:r.hospital||null,consultorio:r.consultorio||null,km:null,seguros:r.seguros||[],modos:r.modos&&r.modos.length?r.modos:['Presencial'],idiomas:r.idiomas&&r.idiomas.length?r.idiomas:['Español'],
     dias:r.dias||[],horas:r.horas||[],sedesExtra:Array.isArray(r.sedes)?r.sedes:[],bio:r.bio||'',servicios:serv,pad:r.padecimientos||[],precio:servPrincipal({servicios:serv}).p,
     foto:r.fotoUrl||null,web:r.web||null,redes:r.redes||{},
     identidadOk:r.identidadOk!==false,espOk:!!r.espVerificada,consejoOk:!!r.consejoVerificado,consultorioOk:!!r.consultorioVerificado,recomendados:Array.isArray(r.recomendados)?r.recomendados:[],
@@ -4188,7 +4189,7 @@ function leerDocForm(nuevo){
   if(!servicios.length) return err('Agrega al menos un servicio con su precio.',document.querySelector('.serv-ed [name=sv-n]'));
   if(nuevo&&!$('#d-terms').checked) return err('Para continuar, acepta los términos para médicos.','#d-terms');
   const ex=Number(v('d-exp'));
-  return {hospital:v('d-hosp').slice(0,120)||null,consultorio:v('d-cons').slice(0,120),web:web||null,redes,nombre,cedula:ced,especialidad:v('d-esp'),universidad:v('d-uni')||null,experiencia:Number.isFinite(ex)&&v('d-exp')!==''?ex:null,telefono:tel||null,zona:v('d-zona'),direccion:v('d-dir'),
+  return {hospital:v('d-hosp').slice(0,120)||null,consultorio:v('d-cons').slice(0,120),web:web||null,redes,nombre,cedula:ced,especialidad:v('d-esp'),universidad:v('d-uni')||null,experiencia:Number.isFinite(ex)&&v('d-exp')!==''?ex:null,telefono:tel||null,zona:v('d-zona')||null,direccion:v('d-dir')||null,
     modos,seguros:[...document.querySelectorAll('input[name="d-seg"]:checked')].map(i=>i.value),dias,horas,sedes,bio:v('d-bio')||null,servicios,
     padecimientos:v('d-pad').split(',').map(x=>x.trim()).filter(Boolean).slice(0,15),
     ...($('#d-acc')?{accesibilidad:v('d-acc').slice(0,300)||null}:{})};

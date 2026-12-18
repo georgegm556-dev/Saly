@@ -93,6 +93,11 @@ ok(/no_permiso/.test(vx.error || ''), 'otro paciente: sin acceso');
 r = await rpc(U.r, `select motivo from citas where id = $1`, [c1.id]); ok(!r.data, 'recepción no lee citas directamente (RLS)');
 r = await rpc(U.p2, `select * from cancelar_cita($1)`, [c1.id]); ok(/cita_no_encontrada/.test(r.error || ''), 'otro paciente no cancela una cita ajena');
 
+console.log('F41 · Solo videoconsulta sin consultorio');
+r = await rpc(U.m2, `insert into doctores (id, user_id, nombre, especialidad, cedula, modos, dias, horas, servicios, terminos_aceptados) values ('psi-linea', $1, 'Psic. En Línea', 'Psicología', '87654321', '["Videoconsulta"]', '[1]', '["10:00"]', '[{"id":"s0","n":"Sesión","p":700,"min":50}]', now())`, [U.m2]);
+ok(!r.error, 'perfil solo en línea sin zona ni dirección (' + (r.error || 'ok') + ')');
+r = await rpc(U.m2, `update doctores set modos = '["Presencial"]' where id = 'psi-linea'`);
+ok(/doctores_zona_check|check/.test(r.error || ''), 'si atiende en consultorio, zona y dirección vuelven a ser obligatorias');
 console.log('Repetible: aplicar 29 otra vez');
 const fs = await import('fs');
 try { await db.exec(fs.readFileSync(new URL('../../actualizacion-29-recorridos.sql', import.meta.url), 'utf8')); ok(true, 'segunda aplicación'); }

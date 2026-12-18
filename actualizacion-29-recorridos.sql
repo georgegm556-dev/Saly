@@ -9,6 +9,7 @@
 --   F40      Identidad histórica: cada cita guarda nombre y especialidad del profesional al reservarse.
 --   F09      Recepción: centro_cita ya no entrega indicaciones clínicas ni el detalle del seguimiento a quien
 --            no es el paciente o el profesional titular (recepción y administración ven solo lo administrativo).
+--   F41      Solo videoconsulta: zona y dirección dejan de ser obligatorias si el perfil no atiende en consultorio.
 --   Banderas Capacidad por VALOR: esquema_version = 29 y recorrido_activo (apagado). La sola existencia de una clave
 --            ya no enciende nada. «propuestas_cambio» no se crea aquí: activarla es un paso explícito.
 --
@@ -176,6 +177,18 @@ begin
 end $$;
 revoke all on function public.centro_cita(uuid) from public, anon;
 grant execute on function public.centro_cita(uuid) to authenticated;
+
+
+-- ---------- 5. Solo videoconsulta: sin consultorio obligatorio (F41) ----------
+-- Zona y dirección siguen obligatorias para quien atiende en consultorio; un perfil solo en línea puede no tenerlas.
+alter table public.doctores alter column zona drop not null;
+alter table public.doctores alter column direccion drop not null;
+alter table public.doctores drop constraint if exists doctores_zona_check;
+alter table public.doctores drop constraint if exists doctores_direccion_check;
+alter table public.doctores add constraint doctores_zona_check
+  check ((zona is null and not (modos ? 'Presencial')) or coalesce(char_length(zona) between 2 and 80, false));
+alter table public.doctores add constraint doctores_direccion_check
+  check ((direccion is null and not (modos ? 'Presencial')) or coalesce(char_length(direccion) between 5 and 200, false));
 
 -- ---------- Revisión ----------
 select 'actualizacion 29' as que,
