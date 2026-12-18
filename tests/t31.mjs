@@ -55,14 +55,17 @@ await foto('2-tarjeta');
 await p.click('.dc:has-text("Pablo Dos Sedes") .dc-abrir');await esc(600);
 out.donde=await T(()=>[...document.querySelectorAll('.sheet .sede-it')].map(x=>x.innerText.replace(/\s+/g,' ')));
 ok(out.donde.length===2&&/Lun a vie · 09:00 a 14:00/.test(out.donde[0])&&/Hospital Ángeles Pedregal/.test(out.donde[1])&&/Mié, Sáb · 16:00 a 19:00/.test(out.donde[1]),'"Dónde atiende" no lista los dos consultorios: '+JSON.stringify(out.donde));
-// miércoles: horarios agrupados por consultorio
-const mie=await T(()=>{const d=[...document.querySelectorAll('.sheet .day[data-v]')].find(b=>parseYmd(b.dataset.v).getDay()===3);return d&&d.dataset.v});
-ok(!!mie,'no hay miércoles en la agenda');
+// Desde el selector de consultorio: el paciente elige el hospital y solo ve sus días y horas
+ok(await T(()=>document.querySelectorAll('.sheet [data-act=sedeSel]').length===2),'no aparece el selector de los dos consultorios');
+const sedeH=await T(()=>[...document.querySelectorAll('.sheet [data-act=sedeSel]')].find(b=>/Hospital Ángeles Pedregal/.test(b.innerText))?.dataset.v);
+await p.click(`.sheet [data-act=sedeSel][data-v="${sedeH}"]`);await esc(300);
+const mie=await T(()=>{const d=[...document.querySelectorAll('.sheet .day[data-v]:not([disabled])')].find(b=>parseYmd(b.dataset.v).getDay()===3);return d&&d.dataset.v});
+ok(!!mie,'no hay miércoles en la agenda del hospital');
 await p.click(`.sheet .day[data-v="${mie}"]`);await esc(300);
-out.grupos=await T(()=>[...document.querySelectorAll('#slotBox .slot-sede')].map(g=>g.querySelector('span').innerText.replace(/\s+/g,' ')+' → '+g.querySelectorAll('.slot').length));
-ok(out.grupos.length===2&&/Consultorio 12/.test(out.grupos[0])&&/Hospital Ángeles Pedregal/.test(out.grupos[1]),'los horarios del miércoles no salen agrupados por consultorio: '+JSON.stringify(out.grupos));
+out.grupos=await T(()=>[...document.querySelectorAll('#slotBox .slot')].map(b=>b.dataset.v||b.textContent.trim()));
+ok(out.grupos.includes('16:30')&&!out.grupos.some(h=>h<'14:00'),'el miércoles del hospital muestra horas de otro consultorio: '+JSON.stringify(out.grupos));
 await p.locator('#slotBox').scrollIntoViewIfNeeded();await foto('3-horarios');
-await p.click('#slotBox .slot-sede:nth-of-type(2) .slot[data-v="16:30"]');await p.click('#ctaDoc');await esc(300);
+await p.click('#slotBox .slot[data-v="16:30"]');await p.click('#ctaDoc');await esc(300);
 out.lugar=await T(()=>[...document.querySelectorAll('.sheet dt')].find(x=>x.textContent==='Lugar')?.nextElementSibling.textContent);
 ok(/Hospital Ángeles Pedregal · Consultorio 520, Camino a Santa Teresa/.test(out.lugar||''),'al confirmar el lugar no es el segundo consultorio: '+out.lugar);
 await foto('4-confirmar');

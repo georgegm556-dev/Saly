@@ -1,0 +1,16 @@
+# Saly · configuración de funciones para el CLI de Supabase (supabase functions deploy).
+# En el panel equivale a apagar "Verify JWT" en Settings de cada función.
+# Estas funciones las llaman servicios sin sesión de usuario (programador, Stripe, Resend);
+# su autorización la hace cada función: secreto del programador, firma de Stripe o firma Svix de Resend.
+
+[functions.notificaciones]
+verify_jwt = false
+
+[functions.pagos]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.cobrar-comisiones]
+verify_jwt = false
