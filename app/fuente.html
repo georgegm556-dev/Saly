@@ -2165,10 +2165,23 @@ function horasDe(doc,fecha,sid){
   if(fecha===hoy()){const now=new Date();const lim=now.getHours()*60+now.getMinutes()+60;return hs.filter(h=>minutos(h)>lim)}
   return hs;
 }
-function libre(doc,fecha,hora){
-  if(S.ocupados.has(slotKey(doc.id,fecha,hora))) return false;
+/* F35 · Disponibilidad por intervalo completo: un horario está libre solo si TODO el servicio [inicio, inicio + duración)
+   cabe en un bloque continuo de la agenda (descansos y fin de jornada incluidos) y no se cruza con ningún intervalo ocupado
+   del mismo profesional, en cualquier consultorio o modalidad. La misma regla vive en el servidor (bloque_cubre + exclusión).
+   F37 · Al reprogramar, la propia cita no cuenta como ocupada. */
+function ctxDisp(doc){const s=S.sheet; let dur=(servPrincipal(doc)||{}).min||30, excl=null;
+  if(s&&s.type==='doctor'&&s.id===doc.id){const sv=servDe(doc,s.serv); if(sv&&sv.min) dur=sv.min; if(s.reprogramar) excl=S.citas.find(c=>c.id===s.reprogramar)||null}
+  return {dur:Number(dur)||30,excl}}
+function cabeEnBloque(doc,fecha,hora,dur){const dow=parseYmd(fecha).getDay();
+  const sd=sedesDe(doc).find(x=>x.dias.map(Number).includes(dow)&&x.horas.includes(hora)); if(!sd) return false;
+  const ms=[...new Set(sd.horas.map(minutos))].sort((a,b)=>a-b); let paso=0; for(let i=1;i<ms.length;i++){const g=ms[i]-ms[i-1]; if(g>0&&(!paso||g<paso)) paso=g} paso=paso||30;
+  const h=minutos(hora), set=new Set(ms); for(let t=h;t<h+dur;t+=paso) if(!set.has(t)) return false; return true}
+function libre(doc,fecha,hora,cx){cx=cx||ctxDisp(doc);
+  const k=slotKey(doc.id,fecha,hora); if(S.ocupados.has(k)&&!(cx.excl&&cx.excl.slot===k)) return false;
+  if(!cabeEnBloque(doc,fecha,hora,cx.dur)) return false;
   const iv=S.intervalos&&S.intervalos.get(doc.id); if(!iv) return true;
-  const t=instante(fecha,hora); return !iv.some(([a,b])=>t>=a&&t<b);
+  const ea=cx.excl&&Date.parse(cx.excl.inicio||''), eb=cx.excl&&Date.parse(cx.excl.fin||'');
+  const t=instante(fecha,hora), t2=t+cx.dur*60e3; return !iv.some(([a,b])=>!(a===ea&&b===eb)&&t<b&&a<t2);
 }
 function fijaOcupados(list){S.ocupados=new Map(list.map(o=>[o.id,o])); const m=new Map();
   for(const o of list){if(!o.inicio||!o.fin) continue; const a=Date.parse(o.inicio), b=Date.parse(o.fin); if(!(b>a)) continue; if(!m.has(o.doctorId)) m.set(o.doctorId,[]); m.get(o.doctorId).push([a,b])}
@@ -2311,8 +2324,9 @@ function SupabaseStore(sb,user){
   const L={perfil:[],citas:[],ocupados:[],resenas:[],doctores:[],midoc:[],citasdoc:[]};
   const chk=({data,error})=>{if(error) throw error; return data};
   const fail=()=>toast('No se pudo sincronizar. Revisa tu conexión.');
-  // Si la base de datos aún no tiene una columna nueva, se reintenta sin ella en lugar de fallar.
-  const safe=async(fn,payload)=>{let r=await fn(payload);let n=0;while(r.error&&r.error.code==='PGRST204'&&n++<6){const m=/the '([^']+)' column/.exec(r.error.message||'');if(!m)break;delete payload[m[1]];r=await fn(payload)}return r};
+  // Si el servidor no conoce un campo (versión de base anterior), NO se descarta en silencio: se avisa qué falta y no se
+  // anuncia «guardado». La app no reintenta con menos datos.
+  const safe=async(fn,payload)=>{const r=await fn(payload); if(r.error&&['PGRST204','42703'].includes(r.error.code)){const m=/'([^']+)' column|column "([^"]+)"/.exec(r.error.message||''); const er=new Error('backend_incompleto'); er.code='backend_incompleto'; er.campo=m&&(m[1]||m[2]); return {error:er}} return r};
   const fetchers={
     perfil:async()=>{const d=chk(await sb.from('perfiles').select('*').eq('id',me).maybeSingle());if(!d) return null;const p=toCamel(d);delete p.id;return p},
     citas:async()=>chk(await sb.from('citas').select('*').eq('user_id',me)).map(toCamel),
@@ -2322,7 +2336,9 @@ function SupabaseStore(sb,user){
     midoc:async()=>{const {data,error}=await sb.rpc('mi_doctor');if(error){if(error.code==='PGRST202'||error.code==='42883')return null;throw error}return data&&data[0]?toCamel(data[0]):null},
     citasdoc:async()=>{const id=S.miDoc&&S.miDoc.id;if(!id)return [];return chk(await sb.from('citas').select('*').eq('doctor_id',id)).map(toCamel)}
   };
-  const refetch=async k=>{try{const v=await fetchers[k]();L[k].forEach(f=>f(v))}catch(e){fail()}};
+  const listo={};
+  const refetch=async k=>{try{const v=await fetchers[k](); if(S.cargaErr) delete S.cargaErr[k]; listo[k]=true; L[k].forEach(f=>f(v))}
+    catch(e){(S.cargaErr||(S.cargaErr={}))[k]=e||true; if(!listo[k]){listo[k]=true; L[k].forEach(f=>f(k==='perfil'||k==='midoc'?null:[]))} else fail(); if(S.ready) render(true)}};
   const ch=sb.channel('hd-'+me)
     // Señales públicas: dicen qué tabla cambió, sin datos; la app vuelve a leer con sus permisos.
     .on('postgres_changes',{event:'*',schema:'public',table:'senales'},p=>{const t=p.new&&p.new.tabla;if(t==='ocupados')refetch('ocupados');else if(t==='resenas')refetch('resenas');else if(t==='doctores'){refetch('doctores');if(rol==='medico')refetch('midoc')}})
@@ -2391,7 +2407,7 @@ async centroCita(id){const c=st.citas.find(x=>x.id===id); if(!c) throw new Error
     async reservar(r){const args={p_doctor:r.doctorId,p_servicio:r.servicioId,p_fecha:r.fecha,p_hora:r.hora,p_modalidad:r.modalidad,p_paciente:r.paciente,p_motivo:r.motivo||null,p_usar_membresia:!!r.membresia,p_idem:r.idem,...(r.origen==='enlace_medico'?{p_origen:'enlace_medico'}:{})};
       let {data,error}=await sb.rpc('reservar_cita',args);
       // Si la base aún no tiene la actualización 9, reserva sin el origen.
-      if(error&&args.p_origen&&['PGRST202','42883'].includes(error.code)){delete args.p_origen;({data,error}=await sb.rpc('reservar_cita',args))}
+      if(error&&args.p_origen&&['PGRST202','42883'].includes(error.code)){const er=new Error('backend_incompleto'); er.code='backend_incompleto'; throw er}   // sin p_origen se perdería el 0 %: no se reintenta
       await Promise.all([refetch('citas'),refetch('ocupados')]); if(error) throw error; return toCamel(data)},
     async reprogramar(id,r){const {data,error}=await sb.rpc('reprogramar_cita',{p_cita:id,p_fecha:r.fecha,p_hora:r.hora,p_modalidad:r.modalidad});
       await Promise.all([refetch('citas'),refetch('ocupados')]); if(error) throw error; return toCamel(data)},
@@ -2481,7 +2497,7 @@ async function leerFlags(sb){
   const {data,error}=await sb.from('config_plataforma').select('clave,valor');
   if(error) return {cobertura:false,venta:false,anticipo:false};   // sin la actualización 7: apagado por seguridad
   const v=k=>(data.find(x=>x.clave===k)||{}).valor===true; const num=(k,d)=>{const x=Number((data.find(y=>y.clave===k)||{}).valor);return x>0?x:d};
-  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),esperaCitas:v('lista_espera_citas'),correo:v('notificaciones_envio'),recHoras:(data.find(x=>x.clave==='recordatorio_horas')||{}).valor||[24,2],recorrido:data.some(x=>x.clave==='propuestas_cambio'),propuestas:v('propuestas_cambio'),ofertaMin:num('oferta_espera_minutos',120),ebooksVenta:v('ebooks_venta_activa'),tarjetaReq:v('tarjeta_requerida')}}
+  return {cobertura:v('cobertura_membresia'),venta:v('venta_membresias'),anticipo:v('anticipo_activo'),montoAnticipo:num('anticipo_monto',200),lealtad:v('lealtad_activa'),pctLealtad:num('lealtad_pct_consulta',0.10),diasGeneral:num('agenda_dias_general',14),diasSocio:num('agenda_dias_socio',60),esperaCitas:v('lista_espera_citas'),correo:v('notificaciones_envio'),recHoras:(data.find(x=>x.clave==='recordatorio_horas')||{}).valor||[24,2],recorrido:v('recorrido_activo')&&num('esquema_version',0)>=29,propuestas:v('propuestas_cambio'),ofertaMin:num('oferta_espera_minutos',120),ebooksVenta:v('ebooks_venta_activa'),tarjetaReq:v('tarjeta_requerida')}}
 function GuestStore(sb){
   const L={ocupados:[],resenas:[],doctores:[]};
   const fetchers={
@@ -2489,12 +2505,14 @@ function GuestStore(sb){
     resenas:async()=>(await leerResenas(sb)).map(toCamel),
     doctores:async()=>(await leerDoctores(sb)).map(toCamel)
   };
-  const refetch=async k=>{try{const v=await fetchers[k]();L[k].forEach(f=>f(v))}catch(e){L[k].forEach(f=>f([]))}};
+  const listo={};
+  const refetch=async k=>{try{const v=await fetchers[k](); if(S.cargaErr) delete S.cargaErr[k]; listo[k]=true; L[k].forEach(f=>f(v))}
+    catch(e){(S.cargaErr||(S.cargaErr={}))[k]=e||true; if(!listo[k]){listo[k]=true; L[k].forEach(f=>f([]))} if(S.ready) render(true)}};
   const ch=sb.channel('hd-invitado').on('postgres_changes',{event:'*',schema:'public',table:'senales'},p=>{const t=p.new&&p.new.tabla;if(t==='ocupados'||t==='resenas')refetch(t);else if(t==='doctores')refetch('doctores')})
     .on('postgres_changes',{event:'*',schema:'public',table:'ocupados'},()=>refetch('ocupados'))
     .on('postgres_changes',{event:'*',schema:'public',table:'resenas'},()=>refetch('resenas'));
   const on=k=>cb=>{L[k].push(cb);refetch(k)}; const no=async()=>{throw {code:'login'}};
-  return {modo:'supabase', invitado:true, uid:null, rol:'paciente', flags:()=>leerFlags(sb),
+  return {modo:'supabase', invitado:true, uid:null, rol:'paciente', flags:()=>leerFlags(sb), refresh:k=>refetch(k),
     go(){ch.subscribe()}, stop(){try{sb.removeChannel(ch)}catch(e){} for(const k in L) L[k]=[]},
     onPerfil:cb=>setTimeout(()=>cb(null),0), onCitas:cb=>setTimeout(()=>cb([]),0), onOcupados:on('ocupados'), onResenas:on('resenas'), onDoctores:on('doctores'),
     savePerfil:no, addCita:no, updateCita:no, claim:no, release:no, addResena:no, responder:no, borrarTodo:no};
@@ -2735,7 +2753,7 @@ function abrirEnlace(){const id=S.abrirDoc; if(!id||S.sheet||S.rol==='medico'||S
   S.abrirDoc=null; const x=proxima(d); S.tab='descubrir';
   openSheet({type:'doctor',id,serv:(servPrincipal(d)||{}).id||'s0',paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil.nombre,metodo:'consultorio'})}
 // Mensajes para los códigos que devuelve el servidor.
-const ERR_TXT={solo_profesional:'Solo el profesional puede publicar esto. Quedó como borrador para que lo revise.',ya_reservado:'Este seguimiento ya tiene una cita.',seguimiento_cerrado:'Este seguimiento ya no está pendiente.',reserva_no_coincide:'La reserva no coincide con el seguimiento indicado.',archivo_inexistente:'No encontramos el archivo. Vuelve a subirlo.',ruta_invalida:'El archivo debe ser PDF, PNG o JPG.',tipo_archivo:'El comprobante debe ser PDF, PNG o JPG.',archivo_grande:'El archivo pesa más de 5 MB.',sin_borrador:'No hay un borrador pendiente.',cita_cambiada:'Tu cita cambió de horario. Confirma el nuevo horario desde Saly.',horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medio_invalido:'No pudimos guardar esa foto. Inténtalo de nuevo.',video_invalido:'Pega el enlace de un video de YouTube.',falta_resumen:'Escribe el resumen del video.',falta_instruccion:'Escribe qué hace el paciente en este paso.',texto_largo:'El texto puede tener máximo 90 caracteres.',demasiados:'Tienes muchas fotos esperando revisión. Espera a que las revisemos.',medico_no_disponible:'Este profesional no está disponible para reservar en este momento.',
+const ERR_TXT={backend_incompleto:'El servidor todavía no admite este cambio. No se guardó nada; tus datos siguen aquí.',solo_profesional:'Solo el profesional puede publicar esto. Quedó como borrador para que lo revise.',ya_reservado:'Este seguimiento ya tiene una cita.',seguimiento_cerrado:'Este seguimiento ya no está pendiente.',reserva_no_coincide:'La reserva no coincide con el seguimiento indicado.',archivo_inexistente:'No encontramos el archivo. Vuelve a subirlo.',ruta_invalida:'El archivo debe ser PDF, PNG o JPG.',tipo_archivo:'El comprobante debe ser PDF, PNG o JPG.',archivo_grande:'El archivo pesa más de 5 MB.',sin_borrador:'No hay un borrador pendiente.',cita_cambiada:'Tu cita cambió de horario. Confirma el nuevo horario desde Saly.',horario_ocupado:'Ese horario acaba de ocuparse. Elige otro.',medio_invalido:'No pudimos guardar esa foto. Inténtalo de nuevo.',video_invalido:'Pega el enlace de un video de YouTube.',falta_resumen:'Escribe el resumen del video.',falta_instruccion:'Escribe qué hace el paciente en este paso.',texto_largo:'El texto puede tener máximo 90 caracteres.',demasiados:'Tienes muchas fotos esperando revisión. Espera a que las revisemos.',medico_no_disponible:'Este profesional no está disponible para reservar en este momento.',
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
@@ -2898,6 +2916,10 @@ function animaSiCambia(soft){const k=(S.rol||'')+'|'+(S.pantalla||'')+'|'+S.tab;
 function render(soft){
   if(!S.ready) return;
   const v=$('#view'); renderCuentaBtn(); renderPie();
+  const ce=S.cargaErr&&(S.cargaErr.perfil||S.cargaErr.midoc);
+  if(ce&&S.pantalla!=='auth'){$('#nav').hidden=true; v.innerHTML=`<section class="card stack err-carga" role="alert" aria-labelledby="ecT"><h1 id="ecT" class="h-sec">No pudimos cargar tu cuenta</h1>
+    <p>Es un problema de conexión o del servidor, no de tus datos: no se borró nada. Vuelve a intentarlo en un momento.</p>
+    <div class="row wrap" style="gap:8px"><button class="btn btn-primary" data-act="reintentarCarga">Reintentar</button><button class="btn btn-ghost" data-act="logout">Cerrar sesión</button></div></section>`; return}
   v.dataset.vista=S.rol==='medico'&&S.miDoc&&!S.adminPanel?'medico':'';
   revisarAdmin();
   if(S.adminPanel&&S.admin){$('#nav').hidden=true; v.innerHTML=viewAdmin(); if(!soft) window.scrollTo(0,0); return}
@@ -3166,6 +3188,7 @@ function resultsHTML(){
   const reales=r.filter(d=>d.db), ej=r.filter(d=>!d.db);
   const nota='Muestran cómo se ve un profesional en Saly; sus datos son ficticios y no se pueden reservar.';
   medirBusqueda(reales.length);
+  if(!reales.length&&S.cargaErr&&S.cargaErr.doctores) return pre+`<div class="msg err" role="alert"><b>No pudimos cargar a los profesionales.</b><span>Es un problema de conexión; no significa que no haya oferta.</span><button class="btn btn-sm btn-ghost" data-act="reintentarCarga">Reintentar</button></div>`;
   if(!reales.length) return pre+filtroModoHTML()+(S.store&&S.store.modo==='supabase'?sinOfertaHTML():'')+`<p class="res-cont small" title="Aún no hay profesionales disponibles con esta búsqueda"><b>Perfiles de ejemplo</b> <span class="muted">· datos ficticios${ej.some(demoBloq)?', no se reservan':''}</span></p>`+ej.map(d=>docCard(d)).join('');
   return pre+filtroModoHTML()+`<p class="res-cont res-n small num"><b>${reales.length}</b> ${reales.length===1?'disponible':'disponibles'}${ej.length?`<span class="sr-only"> · sin contar ${ej.length} ${ej.length===1?'perfil':'perfiles'} de ejemplo</span>`:''}</p>`
     +reales.map(d=>docCard(d)).join('')
@@ -4015,6 +4038,7 @@ function docFormHTML(d,nuevo){
         <div class="field" style="flex:1;min-width:100px"><label for="d-fin">Hasta</label><input class="input" id="d-fin" type="time" value="${fin}" step="900"></div>
         <div class="field" style="flex:1;min-width:110px"><label for="d-dur">Cada cita</label><select class="input" id="d-dur">${[20,30,40,45,50,60].map(m=>`<option value="${m}" ${m===dur?'selected':''}>${m} min</option>`).join('')}</select></div>
       </div>
+      ${horasEdHTML(horas.length?horas:horasDesde(ini,fin,dur),ini,fin,dur)}
     </div>
     <div class="card elev stack" id="sedesCard"${et(3)}><div class="section-head"><h3>Otros consultorios</h3></div>
       <p class="small muted" style="margin-top:-4px">¿Das consulta en más de un lugar? Agrega cada consultorio con sus días y su horario. El paciente elige dónde al agendar.</p>
@@ -4033,9 +4057,25 @@ function docFormHTML(d,nuevo){
   </form>`;
 }
 function altaIr(p){const fm=$('#donb-form'); if(!fm) return; p=Math.max(1,Math.min(4,p)); S.altaPaso=p; fm.dataset.paso=p; const er=$('#d-err'); if(er) er.hidden=true; const h=fm.querySelector(`[data-etapa="${p}"] h3`); if(h){h.setAttribute('tabindex','-1'); h.focus({preventScroll:true})} fm.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})}
+/* F01 · Horarios exactos: la lista que ven los pacientes se edita como casillas. Editar presentación, teléfono o foto
+   no la toca; cambiar Desde/Hasta/Cada cita propone la lista nueva conservando los descansos y avisa qué cambia.
+   Las citas ya agendadas nunca se mueven por esto. */
+function horasEdHTML(sel,ini,fin,dur){const cand=horasDesde(ini,fin,dur), todas=[...new Set([...cand,...sel])].sort((a,b)=>minutos(a)-minutos(b));
+  return `<fieldset class="field horas-ed" id="horasEd" data-orig="${esc(JSON.stringify(sel))}"><legend class="label">Horarios que verán los pacientes</legend>
+    <p class="small muted" id="horasAyuda">Desmarca la hora de comida o los descansos. Tus citas ya agendadas no se mueven.</p>
+    <div class="row wrap horas-chips" aria-describedby="horasAyuda">${todas.map(h=>`<label class="chip-check"><input type="checkbox" name="d-hora" value="${h}" ${sel.includes(h)?'checked':''}><span class="num">${horaClara(h)}</span></label>`).join('')}</div>
+    <p class="small" id="horasAviso" role="status" aria-live="polite"></p></fieldset>`}
+// Formato inequívoco (24 h) con aviso discreto para horas nocturnas; nunca se corrige la hora del médico.
+function horaClara(h){const m=minutos(h); return m<6*60||m>=22*60?`${h} <span class="muted small">(noche)</span>`:h}
+function horasRegen(){const box=$('#horasEd'); if(!box) return; const v=id=>($('#'+id)||{}).value||'';
+  const antes=[...box.querySelectorAll('input[name=d-hora]')], quitadas=new Set(antes.filter(i=>!i.checked).map(i=>i.value)), orig=JSON.parse(box.dataset.orig||'[]');
+  const cand=horasDesde(v('d-ini')||'09:00',v('d-fin')||'14:00',Number(v('d-dur'))||30), sel=cand.filter(h=>!quitadas.has(h));
+  box.querySelector('.horas-chips').innerHTML=cand.map(h=>`<label class="chip-check"><input type="checkbox" name="d-hora" value="${h}" ${sel.includes(h)?'checked':''}><span class="num">${horaClara(h)}</span></label>`).join('');
+  const nuevas=sel.filter(h=>!orig.includes(h)), fuera=orig.filter(h=>!sel.includes(h));
+  $('#horasAviso').textContent=!nuevas.length&&!fuera.length?'':`Al guardar: ${nuevas.length?`${nuevas.length} ${nuevas.length===1?'horario nuevo':'horarios nuevos'}`:''}${nuevas.length&&fuera.length?' y ':''}${fuera.length?`${fuera.length} ${fuera.length===1?'horario retirado':'horarios retirados'} (${fuera.slice(0,4).join(', ')}${fuera.length>4?'…':''})`:''}. Las citas ya agendadas se conservan.`}
 function sedeRow(x,i,dur){const k=x.id||('n'+Date.now().toString(36)+i); const hs=x.horas||[]; dur=dur||30;
   const ini=hs[0]||'16:00', fin=hs.length?pad(Math.floor((minutos(hs[hs.length-1])+dur)/60))+':'+pad((minutos(hs[hs.length-1])+dur)%60):'19:00';
-  return `<div class="sede-ed" data-k="${esc(k)}" data-id="${esc(x.id||'')}"><div class="row between" style="align-items:center"><b class="sede-num">Consultorio ${i+2}</b><button type="button" class="icon-btn" data-act="sedeDel" data-v="${esc(k)}" aria-label="Quitar este consultorio">${I.trash}</button></div>
+  return `<div class="sede-ed" data-k="${esc(k)}" data-id="${esc(x.id||'')}" data-horas="${esc(JSON.stringify(hs))}" data-ini0="${ini}" data-fin0="${fin}" data-dur0="${dur}"><div class="row between" style="align-items:center"><b class="sede-num">Consultorio ${i+2}</b><button type="button" class="icon-btn" data-act="sedeDel" data-v="${esc(k)}" aria-label="Quitar este consultorio">${I.trash}</button></div>
     <div class="field"><label>Hospital o torre médica <span class="muted">(opcional)</span></label><input class="input" name="sd-hosp" value="${esc(x.hospital||'')}" list="hosp-sug" placeholder="Ej. Torre Médica Sur"></div>
     <div class="field"><label>Consultorio</label><input class="input" name="sd-cons" value="${esc(x.consultorio||'')}" placeholder="Ej. Consultorio 402"></div>
     <div class="field"><label>Colonia</label><input class="input" name="sd-zona" value="${esc(x.zona||'')}" placeholder="Coyoacán"></div>
@@ -4044,42 +4084,77 @@ function sedeRow(x,i,dur){const k=x.id||('n'+Date.now().toString(36)+i); const h
     <div class="row wrap" style="gap:10px"><div class="field" style="flex:1;min-width:100px"><label>Desde</label><input class="input" name="sd-ini" type="time" value="${ini}" step="900"></div><div class="field" style="flex:1;min-width:100px"><label>Hasta</label><input class="input" name="sd-fin" type="time" value="${fin}" step="900"></div></div>
   </div>`}
 function servRow(x,i){return `<div class="serv-ed" data-i="${i}" data-id="${esc(x.id||'')}"><input class="input" name="sv-n" placeholder="${i===0?'Primera consulta':'Ej. Consulta de seguimiento'}" value="${esc(x.n||'')}" aria-label="Nombre del servicio">
-  <div class="row" style="gap:8px"><div class="ebf-precio" style="flex:1;min-width:0"><input class="input" name="sv-p" inputmode="numeric" placeholder="Precio" value="${esc(x.p||'')}" aria-label="Precio en pesos"></div>
+  <div class="row" style="gap:8px"><div class="ebf-precio" style="flex:1;min-width:0"><input class="input" name="sv-p" inputmode="numeric" placeholder="Precio en pesos" value="${esc(x.p||'')}" aria-label="Precio en pesos enteros"></div>
   <select class="input" name="sv-min" aria-label="Duración" style="flex:1">${[15,20,30,40,45,50,60,90].map(m=>`<option value="${m}" ${m===(x.min||30)?'selected':''}>${m} min</option>`).join('')}</select>
   ${i>0?`<button type="button" class="icon-btn" data-act="servDel" data-v="${i}" aria-label="Quitar servicio">${I.trash}</button>`:''}</div>
   <label class="small row" style="gap:6px"><input type="checkbox" name="sv-mem" ${x.mem!==false?'checked':''} style="accent-color:var(--brand)"> Acepta membresía</label></div>`}
+// Horas de otro consultorio: si no se cambió su horario, se conservan exactas (con sus descansos).
+function horasSede(r,q,dur){const orig=JSON.parse(r.dataset.horas||'[]');
+  if(orig.length&&q('sd-ini')===r.dataset.ini0&&q('sd-fin')===r.dataset.fin0&&String(dur)===r.dataset.dur0) return orig;
+  return horasDesde(q('sd-ini')||'16:00',q('sd-fin')||'19:00',dur)}
+/* F03 · Precio en pesos enteros, sin reinterpretar: 900 y 1,500 son válidos; 900.5, 900.50, 1.500, vacío o negativos no. */
+function precioPesos(txt){const s=String(txt||'').trim().replace(/^\$\s*/,'');
+  if(!s) return {err:'Escribe el precio en pesos.'};
+  if(/[.]/.test(s)) return {err:'Escribe pesos enteros, sin centavos (por ejemplo 900).'};
+  if(!/^(\d{1,3}(,\d{3})+|\d+)$/.test(s)) return {err:'Usa solo números (por ejemplo 900 o 1,500).'};
+  const p=Number(s.replace(/,/g,'')); if(p<100||p>50000) return {err:'El precio debe estar entre $100 y $50,000.'};
+  return {p}}
+// F02 · Identificador nuevo y único: nunca reutiliza el de un servicio quitado (las citas lo conservan).
+const servIdNuevo=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* F14/F16 · Error junto al campo: se marca, se anuncia, se abre su etapa y se enfoca. La etapa sale del DOM, no del texto. */
+function errCampo(el,msg){const fm=$('#donb-form')||$('#dForm'); if(!fm) return null;
+  fm.querySelectorAll('[aria-invalid="true"]').forEach(x=>{x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby')}); fm.querySelectorAll('.err-campo').forEach(x=>x.remove());
+  const er=$('#d-err'); if(er) er.hidden=true;
+  if(!el){if(er){er.textContent=msg; er.hidden=false; er.scrollIntoView({block:'center'})} return null}
+  const et=el.closest('[data-etapa]'); if(et&&$('#donb-form')) altaIr(Number(et.dataset.etapa));
+  const id='errc-'+(el.id||el.name||'campo').replace(/[^a-z0-9-]/gi,''); const p=document.createElement('p'); p.className='err-campo small'; p.id=id; p.setAttribute('role','alert'); p.textContent=msg;
+  const ancla=el.closest('.field,.serv-ed,.sede-ed,fieldset,label')||el; ancla.insertAdjacentElement('afterend',p);
+  if(el.matches('input,select,textarea')){el.setAttribute('aria-invalid','true'); el.setAttribute('aria-describedby',id)}
+  requestAnimationFrame(()=>{el.focus({preventScroll:true}); el.scrollIntoView({block:'center'})}); return null}
 function leerDocForm(nuevo){
-  const v=id=>($('#'+id)||{}).value?.trim()||''; const err=m=>{const fm=$('#donb-form'); if(fm){const p=/nombre|cédula/i.test(m)?1:/teléfono|consultorio|colonia|modalidad|día|horario/i.test(m)?3:4; altaIr(p)} const e=$('#d-err');e.textContent=m;e.hidden=false;e.scrollIntoView({block:'center'});return null};
+  const v=id=>($('#'+id)||{}).value?.trim()||''; const err=(m,el)=>errCampo(typeof el==='string'?$(el):el,m);
   const nombre=v('d-nombre'), ced=v('d-ced').replace(/\D/g,''), tel=v('d-tel').replace(/\D/g,'');
-  if(nuevo&&nombre.length<5) return err('Escribe tu nombre completo, por ejemplo "Dra. Ana López Ruiz".');
-  if(nuevo&&!/^\d{6,10}$/.test(ced)) return err('La cédula profesional debe tener entre 6 y 10 dígitos.');
-  if(tel&&tel.length!==10) return err('El teléfono debe tener 10 dígitos.');
-  if(v('d-cons').length<1) return err('Escribe tu número o nombre de consultorio, por ejemplo "Consultorio 504, Torre B".');
-  if(v('d-zona').length<2||v('d-dir').length<5) return err('Escribe la colonia y la dirección de tu consultorio.');
-  const modos=[...document.querySelectorAll('input[name="d-modo"]:checked')].map(i=>i.value); if(!modos.length) return err('Elige al menos una modalidad.');
-  const dias=[...document.querySelectorAll('input[name="d-dia"]:checked')].map(i=>Number(i.value)); if(!dias.length) return err('Elige al menos un día de consulta.');
-  const dur=Number(v('d-dur')); const horas=horasDesde(v('d-ini')||'09:00',v('d-fin')||'14:00',dur); if(!horas.length) return err('Revisa tu horario: la hora de fin debe ser posterior a la de inicio.');
+  if(nuevo&&nombre.length<5) return err('Escribe tu nombre completo, por ejemplo "Dra. Ana López Ruiz".','#d-nombre');
+  if(nuevo&&!/^\d{6,10}$/.test(ced)) return err('La cédula profesional debe tener entre 6 y 10 dígitos.','#d-ced');
+  if(tel&&tel.length!==10) return err('El teléfono debe tener 10 dígitos.','#d-tel');
+  const web=normWeb(v('d-web')); if(web===null) return err('Revisa tu página web. Ejemplo: www.miconsultorio.com','#d-web');
+  const redes={}; for(const [k,l,dom] of REDES){const r=normRed(v('d-red-'+k),dom); if(r===null) return err(`Revisa tu ${l}: escribe tu usuario (por ejemplo @dra.ana) o el enlace completo.`,'#d-red-'+k); if(r) redes[k]=r}
+  // F41 · Solo videoconsulta: no se exige un consultorio al que acudiría el paciente.
+  const soloVideo=[...document.querySelectorAll('input[name="d-modo"]:checked')].map(i=>i.value).join()==='Videoconsulta';
+  if(!soloVideo&&v('d-cons').length<1) return err('Escribe tu número o nombre de consultorio, por ejemplo "Consultorio 504, Torre B".','#d-cons');
+  if(!soloVideo&&v('d-zona').length<2) return err('Escribe la colonia de tu consultorio.','#d-zona');
+  if(!soloVideo&&v('d-dir').length<5) return err('Escribe la dirección completa de tu consultorio.','#d-dir');
+  const modos=[...document.querySelectorAll('input[name="d-modo"]:checked')].map(i=>i.value); if(!modos.length) return err('Elige al menos una modalidad.',document.querySelector('input[name="d-modo"]'));
+  const dias=[...document.querySelectorAll('input[name="d-dia"]:checked')].map(i=>Number(i.value)); if(!dias.length) return err('Elige al menos un día de consulta.',document.querySelector('input[name="d-dia"]'));
+  const dur=Number(v('d-dur')); if(!horasDesde(v('d-ini')||'09:00',v('d-fin')||'14:00',dur).length) return err('Revisa tu horario: la hora de fin debe ser posterior a la de inicio.','#d-fin');
+  const chips=[...document.querySelectorAll('input[name="d-hora"]')];
+  const horas=(chips.length?chips.filter(i=>i.checked).map(i=>i.value):horasDesde(v('d-ini')||'09:00',v('d-fin')||'14:00',dur)).sort((a,b)=>minutos(a)-minutos(b));
+  if(!horas.length) return err('Deja al menos un horario marcado.',chips[0]||'#d-ini');
   // Otros consultorios: cada uno con sus datos, días y horario, sin cruzarse con los demás.
   const rangos=[{n:1,dias,a:minutos(v('d-ini')||'09:00'),b:minutos(v('d-fin')||'14:00')}], sedes=[];
   const filas=[...document.querySelectorAll('.sede-ed')];
   for(let i=0;i<filas.length;i++){const r=filas[i], q=n=>(r.querySelector(`[name="${n}"]`)||{}).value?.trim()||'', num=i+2;
     const sd={hospital:q('sd-hosp').slice(0,120)||null,consultorio:q('sd-cons').slice(0,120),zona:q('sd-zona').slice(0,60),direccion:q('sd-dir').slice(0,200),
-      dias:[...r.querySelectorAll(`input[name="sd-dia-${CSS.escape(r.dataset.k)}"]:checked`)].map(x=>Number(x.value)),horas:horasDesde(q('sd-ini')||'16:00',q('sd-fin')||'19:00',dur)};
+      dias:[...r.querySelectorAll(`input[name="sd-dia-${CSS.escape(r.dataset.k)}"]:checked`)].map(x=>Number(x.value)),horas:horasSede(r,q,dur)};
     if(r.dataset.id) sd.id=r.dataset.id;
-    if(!sd.consultorio||sd.zona.length<2||sd.direccion.length<5) return err(`Al consultorio ${num} le falta el consultorio, la colonia o la dirección.`);
-    if(!sd.dias.length) return err(`Elige qué días atiendes en el consultorio ${num}.`);
-    if(!sd.horas.length) return err(`Revisa el horario del consultorio ${num}: la hora de fin debe ser posterior a la de inicio.`);
+    if(!sd.consultorio) return err(`Escribe el consultorio ${num}.`,r.querySelector('[name=sd-cons]'));
+    if(sd.zona.length<2) return err(`Escribe la colonia del consultorio ${num}.`,r.querySelector('[name=sd-zona]'));
+    if(sd.direccion.length<5) return err(`Escribe la dirección del consultorio ${num}.`,r.querySelector('[name=sd-dir]'));
+    if(!sd.dias.length) return err(`Elige qué días atiendes en el consultorio ${num}.`,r.querySelector('input[type=checkbox]'));
+    if(!sd.horas.length) return err(`Revisa el horario del consultorio ${num}: la hora de fin debe ser posterior a la de inicio.`,r.querySelector('[name=sd-fin]'));
     const ra={n:num,dias:sd.dias,a:minutos(q('sd-ini')||'16:00'),b:minutos(q('sd-fin')||'19:00')};
-    for(const o of rangos){const dc=o.dias.filter(x=>ra.dias.includes(x)); if(dc.length&&ra.a<o.b&&o.a<ra.b) return err(`El consultorio ${num} se cruza con el ${o.n} los ${DIAS[dc[0]]}. Cada horario debe estar en un solo consultorio.`)}
+    for(const o of rangos){const dc=o.dias.filter(x=>ra.dias.includes(x)); if(dc.length&&ra.a<o.b&&o.a<ra.b) return err(`El consultorio ${num} se cruza con el ${o.n} los ${DIAS[dc[0]]}. Cada horario debe estar en un solo consultorio.`,r.querySelector('[name=sd-ini]'))}
     rangos.push(ra); sedes.push(sd)}
   // Cada servicio conserva su identificador al editar, quitar o reordenar: las citas, las indicaciones y los seguimientos lo usan.
-  const svFilas=[...document.querySelectorAll('.serv-ed')], usados=new Set(svFilas.map(r=>r.dataset.id).filter(Boolean)); let sig=0; const nuevoId=()=>{while(usados.has('s'+sig)) sig++; usados.add('s'+sig); return 's'+sig};
-  const servicios=svFilas.map((r,i)=>({id:r.dataset.id||nuevoId(),n:r.querySelector('[name=sv-n]').value.trim(),p:Number(r.querySelector('[name=sv-p]').value.replace(/\D/g,'')),min:Number(r.querySelector('[name=sv-min]').value),mem:r.querySelector('[name=sv-mem]').checked})).filter(x=>x.n||x.p);
-  if(!servicios.length||servicios.some(x=>x.n.length<3||!(x.p>=100&&x.p<=50000))) return err('Cada servicio necesita nombre y un precio entre $100 y $50,000.');
-  if(nuevo&&!$('#d-terms').checked) return err('Para continuar, acepta los términos para médicos.');
+  const servicios=[];
+  for(const r of document.querySelectorAll('.serv-ed')){const n=r.querySelector('[name=sv-n]'), pr=r.querySelector('[name=sv-p]');
+    if(!n.value.trim()&&!pr.value.trim()) continue;
+    if(n.value.trim().length<3) return err('Escribe el nombre del servicio (mínimo 3 letras).',n);
+    const pp=precioPesos(pr.value); if(pp.err) return err(pp.err,pr);
+    servicios.push({id:r.dataset.id||(r.dataset.id=servIdNuevo()),n:n.value.trim(),p:pp.p,min:Number(r.querySelector('[name=sv-min]').value),mem:r.querySelector('[name=sv-mem]').checked})}
+  if(!servicios.length) return err('Agrega al menos un servicio con su precio.',document.querySelector('.serv-ed [name=sv-n]'));
+  if(nuevo&&!$('#d-terms').checked) return err('Para continuar, acepta los términos para médicos.','#d-terms');
   const ex=Number(v('d-exp'));
-  const web=normWeb(v('d-web')); if(web===null) return err('Revisa tu página web. Ejemplo: www.miconsultorio.com');
-  const redes={}; for(const [k,l,dom] of REDES){const r=normRed(v('d-red-'+k),dom); if(r===null) return err(`Revisa tu ${l}: escribe tu usuario (por ejemplo @dra.ana) o el enlace completo.`); if(r) redes[k]=r}
   return {hospital:v('d-hosp').slice(0,120)||null,consultorio:v('d-cons').slice(0,120),web:web||null,redes,nombre,cedula:ced,especialidad:v('d-esp'),universidad:v('d-uni')||null,experiencia:Number.isFinite(ex)&&v('d-exp')!==''?ex:null,telefono:tel||null,zona:v('d-zona'),direccion:v('d-dir'),
     modos,seguros:[...document.querySelectorAll('input[name="d-seg"]:checked')].map(i=>i.value),dias,horas,sedes,bio:v('d-bio')||null,servicios,
     padecimientos:v('d-pad').split(',').map(x=>x.trim()).filter(Boolean).slice(0,15),
@@ -4094,11 +4169,22 @@ const BOR_NO=new Set(['d-terms']);
 function borReset(){clearTimeout(BOR.t); Object.assign(BOR,{t:null,version:0,estado:'',hora:null,enCurso:false,otra:false,conflicto:null,cargado:false,aplicado:false,ultimo:null})}
 function borDatos(){const fm=$('#donb-form'); if(!fm) return null; const campos={}, grupos={};
   fm.querySelectorAll('input[id],select[id],textarea[id]').forEach(x=>{if(BOR_NO.has(x.id)||x.type==='file'||x.type==='hidden'||x.closest('.serv-ed')) return; campos[x.id]=x.type==='checkbox'?x.checked:x.value});
-  ['d-modo','d-dia','d-seg'].forEach(n=>grupos[n]=[...fm.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value));
+  ['d-modo','d-dia','d-seg','d-hora'].forEach(n=>grupos[n]=[...fm.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value));
+  const sedes=[...fm.querySelectorAll('.sede-ed')].map(r=>{const q=n=>(r.querySelector(`[name="${n}"]`)||{}).value||'';
+    return {id:r.dataset.id||'',k:r.dataset.k,hospital:q('sd-hosp'),consultorio:q('sd-cons'),zona:q('sd-zona'),direccion:q('sd-dir'),ini:q('sd-ini'),fin:q('sd-fin'),horas:JSON.parse(r.dataset.horas||'[]'),
+      dias:[...r.querySelectorAll('input[type=checkbox]:checked')].map(i=>Number(i.value))}});
   const servicios=[...fm.querySelectorAll('.serv-ed')].map(r=>({id:r.dataset.id||'',n:r.querySelector('[name=sv-n]').value,p:r.querySelector('[name=sv-p]').value,min:r.querySelector('[name=sv-min]').value,mem:r.querySelector('[name=sv-mem]').checked}));
-  return {campos,grupos,servicios,paso:Number(fm.dataset.paso||1)}}
+  return {campos,grupos,servicios,sedes,paso:Number(fm.dataset.paso||1)}}
 function borAplicar(d){const fm=$('#donb-form'); if(!fm||!d) return;
   Object.entries(d.campos||{}).forEach(([id,v])=>{const x=document.getElementById(id); if(!x||x.disabled) return; if(x.type==='checkbox') x.checked=!!v; else x.value=v});
+  if(d.grupos&&d.grupos['d-hora']&&$('#horasEd')){const v=id=>($('#'+id)||{}).value||'', sel=d.grupos['d-hora'];
+    const todas=[...new Set([...horasDesde(v('d-ini')||'09:00',v('d-fin')||'14:00',Number(v('d-dur'))||30),...sel])].sort((a,b)=>minutos(a)-minutos(b));
+    $('#horasEd .horas-chips').innerHTML=todas.map(h=>`<label class="chip-check"><input type="checkbox" name="d-hora" value="${h}"><span class="num">${horaClara(h)}</span></label>`).join('')}
+  if(Array.isArray(d.sedes)&&$('#sedesEd')){const dur=Number(($('#d-dur')||{}).value)||30;
+    $('#sedesEd').innerHTML=d.sedes.slice(0,3).map((x,i)=>sedeRow({...x,id:x.id||undefined},i,dur)).join('');
+    $('#sedesEd').querySelectorAll('.sede-ed').forEach((r,i)=>{const x=d.sedes[i]; if(x.ini) r.querySelector('[name=sd-ini]').value=x.ini; if(x.fin) r.querySelector('[name=sd-fin]').value=x.fin;
+      r.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=(x.dias||[]).includes(Number(c.value)))});
+    const ad=document.querySelector('[data-act="sedeAdd"]'); if(ad) ad.hidden=d.sedes.length>=3}
   Object.entries(d.grupos||{}).forEach(([n,vs])=>fm.querySelectorAll(`input[name="${n}"]`).forEach(i=>i.checked=vs.includes(i.value)));
   if(d.servicios&&d.servicios.length){const box=$('#servEd'); box.innerHTML=d.servicios.slice(0,8).map((x,i)=>servRow({...x,id:x.id||undefined},i)).join('');
     box.querySelectorAll('.serv-ed').forEach((r,i)=>{const x=d.servicios[i]; r.querySelector('[name=sv-min]').value=x.min||30; r.querySelector('[name=sv-mem]').checked=!!x.mem})}
@@ -5092,7 +5178,9 @@ function slotsBase(d,s){
   const tit=s.fecha?`<p class="dia-elegido">${s.fecha===hoy()?'Hoy, ':''}${diaLargo(s.fecha)}</p>`:'';
   if(!hs.length) return tit+`<p class="muted small">${sx?`Este consultorio no atiende este día. Atiende: ${esc(diasTxt(sx.dias))}.`:'No hay consulta este día. Elige otra fecha.'}</p>`;
   const vieja=s.reprogramar&&S.citas.find(c=>c.id===s.reprogramar);
-  const btn=h=>{if(vieja&&vieja.fecha===s.fecha&&vieja.hora===h) return `<button class="slot num actual" disabled aria-label="${h}, tu horario actual">${h}<small>actual</small></button>`; const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`};
+  const btn=h=>{if(vieja&&vieja.fecha===s.fecha&&vieja.hora===h){if(s.modo===vieja.modalidad) return `<button class="slot num actual" disabled aria-label="${h}, tu horario actual">${h}<small>actual</small></button>`;
+      return `<button class="slot num actual" data-act="hora" data-v="${h}" aria-pressed="${s.hora===h}" aria-label="${h}, tu horario actual, ahora por ${s.modo==='Videoconsulta'?'videoconsulta':'consulta en consultorio'}">${h}<small>actual</small></button>`}
+    const ok=libre(d,s.fecha,h);return `<button class="slot num" data-act="hora" data-v="${h}" ${ok?'':'disabled aria-label="'+h+' ocupado"'} aria-pressed="${s.hora===h}">${h}</button>`};
   if(!sid&&multiSede(d)&&s.modo!=='Videoconsulta'){const g=new Map(); for(const h of hs){const x=sedeEn(d,s.fecha,h); if(!g.has(x.id)) g.set(x.id,{x,hs:[]}); g.get(x.id).hs.push(h)}
     return tit+[...g.values()].map(({x,hs})=>`<div class="slot-sede"><span class="small">${I.pin}<b>${esc(sedeTxt(x)||x.zona)}</b>${x.zona?` · ${esc(x.zona)}`:''}</span><div class="slots">${hs.map(btn).join('')}</div></div>`).join('')}
   const franja=h=>{const x=parseInt(h,10); return x<12?'Mañana':x<19?'Tarde':'Noche'};
@@ -5466,8 +5554,9 @@ function errorFijoHTML(txt,act,v,sub){ if(!txt) return '';
   return `<div class="msg err" role="alert" id="errFijo"><b>${esc(txt)}</b><span>${esc(sub||'Tus datos siguen aquí; no se hizo ningún cargo.')}</span><button class="btn btn-sm btn-ghost" data-act="${act}"${v?` data-v="${esc(v)}"`:''}>Reintentar</button></div>`}
 function enfocaErr(){requestAnimationFrame(()=>{const m=$('#errFijo'); if(m){m.scrollIntoView({block:'center'}); m.setAttribute('tabindex','-1'); m.focus({preventScroll:true})}})}
 function marcarOcupado(s,d){
-  try{const k=slotKey(d.id,s.fecha,s.hora); if(!S.ocupados.has(k)) S.ocupados.set(k,{id:k,doctorId:d.id,fecha:s.fecha,hora:s.hora})}catch(e){}
-  s.ocupado={fecha:s.fecha,hora:s.hora}; s.paso='elegir'; s.hora=null; s.idem=null; s.error=''; renderSheet();
+  s.ocupado={fecha:s.fecha,hora:s.hora}; s.paso='elegir'; s.hora=null; s.idem=null; s.error='';
+  try{S.store.refresh&&S.store.refresh('ocupados')}catch(e){}
+  renderSheet();
   requestAnimationFrame(()=>{const m=$('#ocupadoMsg'); if(m){m.scrollIntoView({block:'center'}); m.setAttribute('tabindex','-1'); m.focus({preventScroll:true})}})}
 async function confirmarCita(){
   const s=S.sheet; const d=docById(s.id); const sv=servDe(d,s.serv);
@@ -5514,7 +5603,7 @@ async function confirmarCita(){
 // Solo «input»: «change» llega al perder el foco y repintaría el aviso justo cuando se pulsa «Reintentar».
 document.addEventListener('change',async e=>{const id=e.target&&e.target.dataset&&e.target.dataset.comprobante; if(!id||!e.target.files||!e.target.files[0]) return;
   e.target.disabled=true; try{await ST.subirComprobante(id,e.target.files[0]); toast('Comprobante guardado. El profesional ya puede descargarlo.')}catch(err){toast(msgErr(err))} e.target.disabled=false; e.target.value=''});
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#donb-form')) borProgramar(); const f=e.target.closest&&e.target.closest('#eqCorrForm,#casoForm,#aclForm,#espForm'); if(f) f.querySelectorAll('#eqErr,#casoErr:not([hidden]),#aclErr:not([hidden]),#espErr:not([hidden])').forEach(x=>{if(x.id==='eqErr') x.remove(); else x.hidden=true})});
+document.addEventListener('input',e=>{if(['d-ini','d-fin','d-dur'].includes(e.target.id)) horasRegen(); if(e.target.closest&&e.target.closest('#donb-form,#dForm')) $('#dForm')?.classList.add('sucio'); if(e.target.closest&&e.target.closest('#donb-form')) borProgramar(); const f=e.target.closest&&e.target.closest('#eqCorrForm,#casoForm,#aclForm,#espForm'); if(f) f.querySelectorAll('#eqErr,#casoErr:not([hidden]),#aclErr:not([hidden]),#espErr:not([hidden])').forEach(x=>{if(x.id==='eqErr') x.remove(); else x.hidden=true})});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act, v=t.dataset.v;
@@ -5546,6 +5635,7 @@ document.addEventListener('click',async e=>{
     case 'verPass': {const i=$('#a-pass'); if(!i) break; const ver=i.type==='password'; i.type=ver?'text':'password'; t.setAttribute('aria-pressed',ver); t.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); t.innerHTML=ver?OJO.ocultar:OJO.ver; break}
     case 'bienvOk': lsSet('saly_bienv_'+S.miDoc.id,'1'); render(true); break;
     case 'irFoto': {const b=document.querySelector('[data-act="tab"][data-v="perfilmed"]'); if(b) b.click(); setTimeout(()=>{const f=$('#fotoPrev'); if(f){f.scrollIntoView({block:'center',behavior:sinMovimiento()?'auto':'smooth'}); f.closest('.card')?.classList.add('resalta'); setTimeout(()=>f.closest('.card')?.classList.remove('resalta'),1800)}},350); break}
+    case 'reintentarCarga': {const ks=Object.keys(S.cargaErr||{}); ks.forEach(k=>{try{S.store.refresh&&S.store.refresh(k)}catch(e){}}); toast('Reintentando…'); break}
     case 'sedeAdd': {const box=$('#sedesEd'); if(!box) break; const n=box.querySelectorAll('.sede-ed').length; if(n>=3) break;
       box.insertAdjacentHTML('beforeend',sedeRow({},n,Number(($('#d-dur')||{}).value)||30)); if(n+1>=3) t.hidden=true; $('#dForm')?.classList.add('sucio');
       box.lastElementChild.querySelector('[name=sd-cons]')?.focus(); break}
@@ -5565,7 +5655,11 @@ document.addEventListener('click',async e=>{
     case 'fecha': S.sheet.fecha=v; S.sheet.hora=null; document.querySelectorAll('.day').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#slotBox').innerHTML=slotsHTML(docById(S.sheet.id),S.sheet); updDocFoot(); break;
     case 'hora': if(!S.sheet._medido){S.sheet._medido=1; const dm=docById(S.sheet.id); if(dm&&dm.db) medir('reserva_iniciada',{especialidad:dm.esp,modalidad:S.sheet.modo})}
       if(S.sheet.ocupado){S.sheet.ocupado=null;const m=$('#ocupadoMsg');if(m)m.remove()} S.sheet.hora=v; document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); updDocFoot(); break;
-    case 'modo': S.sheet.modo=v; document.querySelectorAll('[data-act="modo"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); repintarAgenda(); break;
+    case 'modo': {S.sheet.modo=v; document.querySelectorAll('[data-act="modo"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+      const vj=S.sheet.reprogramar&&S.citas.find(c=>c.id===S.sheet.reprogramar);
+      if(vj&&v!==vj.modalidad&&S.sheet.fecha===vj.fecha&&!S.sheet.hora) S.sheet.hora=vj.hora;   // misma fecha y hora, otra modalidad
+      if(vj&&v===vj.modalidad&&S.sheet.fecha===vj.fecha&&S.sheet.hora===vj.hora) S.sheet.hora=null;
+      repintarAgenda(); break}
     case 'sedeSel': {const s=S.sheet, d=docById(s.id); s.sede=v; s.hora=null; if(!libresDe(d,s.fecha,v).length){const p=proximaSede(d,v); if(p) s.fecha=p.fecha}
       repintarAgenda(); const b=document.querySelector(`[data-act="sedeSel"][data-v="${CSS.escape(v)}"]`); b&&b.focus({preventScroll:true}); break}
     case 'continuar': if(S.sheet.hora){if(S.store.modo==='supabase'&&!docById(S.sheet.id).db){toast('Perfil de demostración: no se puede reservar.');break} const sh={...S.sheet,paso:'confirmar'}; if(!pedirCuenta('Inicia sesión o crea tu cuenta para confirmar tu cita. Conservamos el horario que elegiste mientras siga libre.',{sheet:sh}))break; S.sheet.paso='confirmar';renderSheet();$('#sheetBody').scrollTop=0} break;
@@ -5858,8 +5952,8 @@ document.addEventListener('click',async e=>{
     case 'comprar': {if(S.store&&S.store.modo==='supabase'){toast('La venta de e-books abrirá cuando el contenido esté terminado y revisado.');break} const [ids,pack]=v.split('|'); const sh={type:'compra',ids:ids.split(','),pack:pack||null}; if(!pedirCuenta('Crea tu cuenta para comprar y guardar tus e-books.',{tab:'salud',sheet:sh}))break; openSheet(sh); break}
     case 'pagarEbooks': {const ids=v.split(',').filter(Boolean); guardarCompras(ids); toast(ids.length>1?'¡Listo! Tus e-books ya están desbloqueados.':'¡Listo! Tu e-book ya está desbloqueado.'); openSheet({type:'ebook',id:ids[0]}); render(true); break}
     case 'pdf': descargarPDF(v); break;
-    case 'servAdd': if($('#donb-form')) setTimeout(borProgramar,0); {const box=$('#servEd'); const i=box.children.length; if(i>=8){toast('Máximo 8 servicios.');break} box.insertAdjacentHTML('beforeend',servRow({n:'',p:'',min:30,mem:true},i)); $('#dForm')?.classList.add('sucio'); break}
-    case 'servDel': if($('#donb-form')) setTimeout(borProgramar,0); {const r=document.querySelector(`.serv-ed[data-i="${v}"]`); r&&r.remove(); $('#dForm')?.classList.add('sucio'); break}
+    case 'servAdd': if($('#donb-form')) setTimeout(borProgramar,0); {const box=$('#servEd'); const i=box.children.length; if(i>=8){toast('Máximo 8 servicios.');break} box.insertAdjacentHTML('beforeend',servRow({n:'',p:'',min:30,mem:true},i)); $('#dForm')?.classList.add('sucio'); box.lastElementChild.querySelector('[name=sv-n]')?.focus(); break}
+    case 'servDel': if($('#donb-form')) setTimeout(borProgramar,0); {const r=t.closest('.serv-ed'); const sig=r&&(r.nextElementSibling||r.previousElementSibling); r&&r.remove(); $('#dForm')?.classList.add('sucio'); sig?.querySelector('input')?.focus(); break}
     case 'portal': openSheet({type:'portal',docId:allDocs()[0].id}); break;
     case 'bloquear': case 'desbloquear': {const [f,h]=v.split('|'); const key=slotKey(S.sheet.docId,f,h);
       try{ if(a==='bloquear'){const ok=await ST.claim(key,{doctorId:S.sheet.docId,fecha:f,hora:h,tipo:'bloqueo',creada:new Date().toISOString()}); if(!ok) toast(S.store.modo==='supabase'?'Solo el médico vinculado a esta agenda puede bloquear horarios.':'Ese horario ya no está disponible.')} else await ST.release(key)}catch(err){toast('No se pudo actualizar la agenda.')} break}
@@ -5897,7 +5991,9 @@ document.addEventListener('change',e=>{
       const lb=document.querySelector('label[for="v-foto"]'); if(lb) lb.innerHTML=`${I.user} Cambiar foto`}).catch(er=>toast(er.message)); e.target.value=''}
   if(id==='d-foto'){const f=e.target.files&&e.target.files[0]; if(!f) return; prepararFoto(f).then(r=>{S.foto=r;const pv=$('#fotoPrev');if(pv){pv.querySelector('img')?.remove();const im=document.createElement('img');im.src=r.preview;im.alt='Tu foto de perfil';pv.appendChild(im)}toast('Foto lista. Se guardará al guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
   if(e.target.name==='rol'){document.querySelectorAll('.rol').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));if(S.auth)S.auth.rol=e.target.value}
-  if(e.target.name==='serv'&&S.sheet){S.sheet.serv=e.target.value;document.querySelectorAll('.serv').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));updDocFoot(); const ag=$('#agServ'), d=docById(S.sheet.id), sv=d&&servDe(d,S.sheet.serv); if(ag&&sv) ag.innerHTML=`<span>${esc(sv.n)}</span><b class="num">${money(sv.p)}</b>`}
+  if(e.target.name==='serv'&&S.sheet){S.sheet.serv=e.target.value;document.querySelectorAll('.serv').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));updDocFoot(); const ag=$('#agServ'), d=docById(S.sheet.id), sv=d&&servDe(d,S.sheet.serv); if(ag&&sv) ag.innerHTML=`<span>${esc(sv.n)}</span><b class="num">${money(sv.p)}</b>`;
+    // F35 · Otra duración cambia qué horarios caben: se recalculan y, si el elegido ya no cabe, se avisa sin perder lo demás
+    if(d&&S.sheet.hora&&!libre(d,S.sheet.fecha,S.sheet.hora)){S.sheet.hora=null; toast('Ese horario no alcanza para la duración de este servicio. Elige otro.')} repintarAgenda()}
   if(id==='pt-doc'&&S.sheet){S.sheet.docId=e.target.value;refreshSheetSlots()}
 });
 document.addEventListener('submit',async e=>{
@@ -5959,13 +6055,16 @@ document.addEventListener('submit',async e=>{
   if(e.target.id==='authForm'){e.preventDefault();submitAuth();return}
   if(e.target.id==='donb-form'||e.target.id==='dForm'){e.preventDefault(); const nuevo=e.target.id==='donb-form'; const d=leerDocForm(nuevo); if(!d) return;
     const btn=e.target.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent='Guardando…';
-    try{ if(S.foto&&S.foto.blob){try{d.fotoUrl=await ST.subirFoto(S.foto.blob)}catch(er){toast('No se pudo subir la foto. Se guardó lo demás.')}} else if(S.foto&&S.foto.quitar){d.fotoUrl=null;ST.borrarFoto()}
-         S.foto=null;
+    let fotoFallo=false;
+    try{ if(S.foto&&S.foto.blob){try{d.fotoUrl=await ST.subirFoto(S.foto.blob)}catch(er){fotoFallo=true}} else if(S.foto&&S.foto.quitar){d.fotoUrl=null;ST.borrarFoto()}
+         if(!fotoFallo) S.foto=null;   // si falló, la foto elegida se conserva para reintentar
+         if(fotoFallo) toast('No se pudo subir la foto: sigue elegida para intentarlo otra vez. Lo demás se guardará.');
          if(nuevo){await ST.saveDoctor({...d,id:slugDoc(d.nombre),terminosAceptados:new Date().toISOString(),color:['#314C9C','#2E6DA4','#6B5B95','#3F5E8C','#5B7A3A','#9C4D7A'][Math.floor(Math.random()*6)]},true); window.scrollTo(0,0); toast(tarjetaReq()?'¡Perfil creado! Ahora registra tu tarjeta.':'¡Perfil creado! Revisaremos tu cédula para publicarlo.')}
          else {await ST.saveDoctor({...d,id:S.miDoc.id},false); e.target.classList.remove('sucio'); toast('Cambios guardados.')} }
     catch(err){const m=$('#d-err');
       if(err&&err.code==='23505'&&/cedula/.test((err.message||'')+(err.details||''))){m.innerHTML='<b>Esta cédula ya tiene un perfil en Saly.</b> Si es tuya, avísanos: lo revisamos y, si alguien la usó sin permiso, pausamos ese perfil. <button type="button" class="btn btn-primary btn-sm" data-act="reclamarCedula" style="margin-top:8px">Es mi cédula: avisar a Saly</button>'}
-      else m.textContent=err&&err.code==='23505'?'Ya existe un perfil de médico con esta cuenta.':'No se pudo guardar. Revisa tus datos e inténtalo de nuevo.';
+      else if(err&&err.code==='backend_incompleto') m.textContent=`No se guardó: el servidor todavía no admite ${err.campo?`el campo «${err.campo}»`:'uno de estos campos'}. Tus datos siguen aquí.`;
+      else m.textContent=err&&err.code==='23505'?'Ya existe un perfil de médico con esta cuenta.':errTxt(err,'No se pudo guardar. Revisa tus datos e inténtalo de nuevo. Tus cambios siguen aquí.');
       m.hidden=false}
     finally{btn.disabled=false; btn.textContent=nuevo?'Crear mi perfil de médico':'Guardar cambios'} return}
   if(e.target.id!=='onbForm') return; e.preventDefault();
