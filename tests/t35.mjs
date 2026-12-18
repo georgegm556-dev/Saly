@@ -48,9 +48,9 @@ await p.keyboard.press('Escape');await esc(300);await T(()=>{S.f.orden='recomend
 
 // 2. Búsqueda sin oferta real
 await T(()=>{S.f.esp='Cardiología';S.f.modo='Videoconsulta';render(true)});await esc(400);
-out.sinOferta=await T(()=>{const s=document.querySelector('.sin-oferta');return s?{h:s.querySelector('h3').textContent.replace(/\s+/g,' '),alt:[...s.querySelectorAll('[data-act^=sf]')].map(b=>b.textContent),esp:[...s.querySelectorAll('[data-act=esp]')].map(b=>b.dataset.v),form:!!s.querySelector('#avisoOfertaForm'),reservable:document.querySelectorAll('#results .dc button.hora').length}:null});
+out.sinOferta=await T(()=>{const s=document.querySelector('.sin-oferta');return s?{h:s.querySelector('h3').textContent.replace(/\s+/g,' '),alt:[...s.querySelectorAll('[data-act^=sf]')].map(b=>b.textContent),esp:[...s.querySelectorAll('[data-act=altEsp]')].map(b=>b.dataset.v),cuentas:[...s.querySelectorAll('[data-act=altEsp]')].map(b=>[b.dataset.v,Number(b.querySelector('.num')?.textContent),docsRealesCon({esp:b.dataset.v,q:''}).length]),form:!!s.querySelector('#avisoOfertaForm'),reservable:document.querySelectorAll('#results .dc button.hora').length}:null});
 ok(out.sinOferta&&/Cardiología/.test(out.sinOferta.h)&&/en línea/.test(out.sinOferta.h),'no explica qué falta');
-ok(out.sinOferta&&out.sinOferta.esp.includes('Medicina General'),'no muestra especialidades con oferta real');
+ok(out.sinOferta&&out.sinOferta.cuentas.every(([,a,b])=>a===b&&a>0),'F05: el conteo de una alternativa no coincide con lo que se mostrará');
 ok(out.sinOferta&&out.sinOferta.reservable===0,'los ejemplos permiten reservar');
 ok(await T(()=>S.f.esp==='Cardiología'&&S.f.modo==='Videoconsulta'),'se perdieron los filtros');
 await foto('sin-oferta');

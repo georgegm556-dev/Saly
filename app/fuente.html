@@ -2107,7 +2107,7 @@ const PROVEEDORES = [
   {id:'lab-si', nombre:'Laboratorio Salud Integral', tipo:'Laboratorio', zona:'Roma Norte', km:1.5, horario:'Lun a sáb · 7:00 a 15:00', servicios:['Química sanguínea','Perfil tiroideo','Hemograma completo','Examen general de orina'], rango:'$180 – $1,200'},
   {id:'img-coy', nombre:'Centro de Imagen Coyoacán', tipo:'Imagen diagnóstica', zona:'Del Carmen', km:4.6, horario:'Lun a dom · 8:00 a 20:00', servicios:['Rayos X','Ultrasonido','Resonancia magnética','Tomografía'], rango:'$450 – $9,800'},
   {id:'hsp-se', nombre:'Hospital Santa Elena', tipo:'Hospital', zona:'Santa Fe', km:11.2, horario:'Urgencias 24 h', servicios:['Urgencias','Consulta médica','Cirugía','Hospitalización'], rango:'$800 – $42,000'},
-  {id:'hsp-av', nombre:'Hospital Ángeles del Valle', tipo:'Hospital', zona:'Del Valle', km:3.2, horario:'Urgencias 24 h', servicios:['Urgencias','Especialidades','Cirugía','Hospitalización'], rango:'$800 – $38,000'},
+  {id:'hsp-av', nombre:'Hospital Ficticio del Valle', tipo:'Hospital', zona:'Del Valle', km:3.2, horario:'Urgencias 24 h', servicios:['Urgencias','Especialidades','Cirugía','Hospitalización'], rango:'$800 – $38,000'},
   {id:'lab-cent', nombre:'Laboratorio Clínico Central', tipo:'Laboratorio', zona:'Condesa', km:2.2, horario:'Lun a dom · 6:30 a 14:00', servicios:['Perfil de lípidos','Glucosa y HbA1c','Prueba de embarazo','Perfil hormonal'], rango:'$150 – $1,800'}
 ];
 const PLANES = {
@@ -2521,12 +2521,24 @@ const INVITADO={nombre:'',telefono:'',email:'',plan:null,socio:null,miembros:[],
 const esInvitado=()=>!S.perfil||!!S.perfil._invitado;
 // Se puede navegar sin cuenta: en Supabase sin sesión, o en modo demo sin perfil creado.
 const puedeNavegarSinCuenta=()=>S.store&&(S.store.invitado||S.store.modo!=='supabase');
-function guardarPendiente(x){S.pendiente=x;try{x?sessionStorage.setItem('hd-pendiente',JSON.stringify(x)):sessionStorage.removeItem('hd-pendiente')}catch(e){}}
-function leerPendiente(){try{const x=JSON.parse(sessionStorage.getItem('hd-pendiente')||'null');return x&&Date.now()-x.t<30*60e3?x:null}catch(e){return null}}
+// Se guarda solo lo necesario para retomar (profesional, servicio, consultorio, modalidad, fecha y hora), nunca el motivo ni
+// el paciente; en sessionStorage y en localStorage (para la pestaña que abre el enlace de confirmación del correo). Vence a los 30 min.
+function guardarPendiente(x){if(x&&x.sheet){const {motivo,paciente,error,busy,idem,...resto}=x.sheet; x={...x,sheet:resto}}
+  S.pendiente=x; try{const j=x?JSON.stringify(x):null; for(const st of [sessionStorage,localStorage]) j?st.setItem('hd-pendiente',j):st.removeItem('hd-pendiente')}catch(e){}}
+function leerPendiente(){try{const x=JSON.parse(sessionStorage.getItem('hd-pendiente')||localStorage.getItem('hd-pendiente')||'null');return x&&Date.now()-x.t<30*60e3?x:null}catch(e){return null}}
+function pendienteHTML(){const x=S.pendiente||leerPendiente(), s=x&&x.sheet; if(!s||s.type!=='doctor'||!s.hora) return '';
+  const d=docById(s.id); if(!d) return ''; const sv=servDe(d,s.serv);
+  return `<div class="card elev stack pend-res" style="gap:6px" aria-labelledby="pendT"><b id="pendT">Tu selección</b>
+    <dl class="kv"><dt>Profesional</dt><dd>${esc(d.nombre)}</dd><dt>Servicio</dt><dd>${esc(sv.n)} · <span class="num">${money(sv.p)}</span></dd>
+    <dt>${s.modo==='Videoconsulta'?'Modalidad':'Lugar'}</dt><dd>${s.modo==='Videoconsulta'?'Videoconsulta':esc(sedeLugar(sedeEn(d,s.fecha,s.hora)))}</dd>
+    <dt>Cuándo</dt><dd>${esc(cap(fmtLarga(s.fecha)))}, <span class="num">${esc(s.hora)}</span></dd></dl>
+    <p class="small muted">Todavía no está apartado. Al entrar revisamos que siga libre y confirmas en el siguiente paso.</p></div>`}
 // Pide cuenta solo cuando hace falta. motivo: texto que se muestra; pendiente: lo que se retoma al entrar.
+const conSesionSinPerfil=()=>!!(S.store&&S.store.modo==='supabase'&&!S.store.invitado&&esInvitado());
 function pedirCuenta(motivo,pendiente,rol){
   if(!esInvitado()) return true;
   closeSheet(); guardarPendiente(pendiente?{...pendiente,t:Date.now()}:null);
+  if(conSesionSinPerfil()){S.motivoOnb='Ya iniciaste sesión. Completa tu perfil para continuar: tu nombre y el aviso de privacidad.'; S.pantalla='onb'; render(); window.scrollTo(0,0); return false}
   if(S.store.modo==='supabase'){S.auth={modo:rol==='medico'?'crear':'entrar',motivo,rol}; S.pantalla='auth'}
   else {S.motivoOnb=motivo; S.pantalla='onb'}
   render(); window.scrollTo(0,0); return false;
@@ -2534,7 +2546,11 @@ function pedirCuenta(motivo,pendiente,rol){
 function retomarPendiente(){
   const x=S.pendiente||leerPendiente(); if(!x||esInvitado()) return; guardarPendiente(null);
   if(x.tab){S.tab=x.tab;render()}
-  if(x.sheet){const sh={...x.sheet,paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'};if(sh.type!=='doctor'||docById(sh.id))setTimeout(()=>{openSheet(sh);if(sh.paso==='confirmar')toast('Listo, ya puedes confirmar tu cita.')},150)}
+  if(x.sheet){const sh={...x.sheet,paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}; const d=sh.type==='doctor'&&docById(sh.id);
+    // F22 · Revalidar: si el horario ya no está libre, se vuelve a la agenda con aviso y alternativas, sin perder profesional ni servicio
+    if(d&&sh.hora&&!libre(d,sh.fecha,sh.hora,{dur:(servDe(d,sh.serv)||{}).min||30,excl:null})){sh.ocupado={fecha:sh.fecha,hora:sh.hora}; sh.hora=null; sh.paso='elegir'}
+    if(sh.type!=='doctor'||d) setTimeout(()=>{openSheet(sh);if(sh.paso==='confirmar')toast('Listo: el horario sigue libre. Confirma tu cita.')},150)
+    else if(sh.type==='doctor') toast('Ese profesional ya no tiene agenda disponible. Busca otra opción.')}
   if(x.fav){setTimeout(()=>document.querySelector(`[data-act="fav"][data-v="${x.fav}"]`)?.click(),300)}
 }
 
@@ -2611,15 +2627,15 @@ function caminoHTML(L,demo){const m=metaPuntos(L), meta=m.sig||premiosDisp(L)[0]
   if(!demo&&!m.sig) return '';
   return `<div class="stack ${demo?'demo-camino':''}" style="gap:8px">${demo?'':`<b class="small">Tu camino a ${esc(meta.titulo)}</b>`}
     <div class="camino ${tot>6?'muchas':''}" style="--n:${tot};${demo&&tot<=6?'justify-content:center':''}">${Array.from({length:tot},(_,i)=>i<llenas?`<span class="camino-m on" style="--i:${i}" title="Consulta ${i+1}">${moneda()}</span>`:`<span class="camino-m" title="Consulta ${i+1}">${i+1}</span>`).join('')}<span class="camino-meta">${I.check.replace('<svg','<svg style="width:14px;height:14px"')}${esc(meta.titulo.replace(/^(\$?\d+%?) en (una?|tu próxima) /,'$1 '))}</span></div>
-    ${demo?'':`<span class="small muted">Cada moneda es una consulta atendida (${pc} puntos).</span>`}</div>`}
+    ${demo?'':`<span class="small muted">Cada moneda es una consulta atendida (${pl(pc,'punto','puntos')}).</span>`}</div>`}
 function sheetPuntosDemo(s){const n=s.paso||0, total=3;
   const esc0=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>1. Agenda en Saly y asiste a tu consulta</h3>
       <div class="demo-cita"><span class="avatar sm" style="background:var(--brand-soft);color:var(--brand)">AL</span><span style="min-width:0;flex:1"><b>Dra. Ana López</b><span class="small muted" style="display:block">Medicina general · Hoy, 10:00</span></span></div>
       <span class="demo-ok">${I.check} Tu médico marca que asististe</span></div>`;
-  const esc1=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>2. Cada consulta te da ${porConsulta()} puntos</h3>
+  const esc1=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>2. Cada consulta te da ${pl(porConsulta(),'punto','puntos')}</h3>
       <div><span class="demo-num num" id="demoN">0</span><span class="small muted" style="display:block">puntos Saly</span></div>
       ${caminoHTML(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{tipo:'consulta10',titulo:'10% en tu próxima consulta',puntos:100,disponible:true}]},true)}
-      <p class="small muted">${(()=>{const pr=premiosDisp(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{puntos:100,disponible:true}]})[0], n=Math.ceil((pr?pr.puntos:100)/porConsulta()); return `Con ${n} consultas ya tienes ${n*porConsulta()} puntos.`})()}</p></div>`;
+      <p class="small muted">${(()=>{const pr=premiosDisp(S.lealtad&&S.lealtad.premios?S.lealtad:{premios:[{puntos:100,disponible:true}]})[0], n=Math.ceil((pr?pr.puntos:100)/porConsulta()); return `Con ${pl(n,'consulta','consultas')} ya tienes ${pl(n*porConsulta(),'punto','puntos')}.`})()}</p></div>`;
   const esc2=`<div class="demo-esc"><span class="etiqueta-ej">Ejemplo</span><h3>3. Canjéalos por el premio que quieras</h3>
       <div class="premio puede" style="width:min(340px,100%);text-align:left"><span class="premio-c">100<small>puntos</small></span><span class="grow" style="min-width:0;flex:1"><b>10% en tu próxima consulta</b><span class="small muted" style="display:block">Hasta $150 · lo paga Saly</span></span><span class="btn btn-primary btn-sm demo-canjear" aria-hidden="true">Canjear</span></div>
       <div class="demo-precio"><s>$700</s><b class="num">$630</b></div><p class="small muted">En una consulta de $700 ahorras <b>$70</b>. Tu médico recibe su precio completo.</p></div>`;
@@ -2645,8 +2661,8 @@ function destacadoCardHTML(){const m=S.miDest;
     <div class="dest-pts" aria-hidden="true">${Array.from({length:m.meta},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
     ${m.bloqueado?'<p class="small">El equipo de Saly pausó tu lugar como destacado. Escríbenos si crees que es un error.</p>'
      :m.destacado?`<p class="small"><b>¡Felicidades!</b> Sales en el carrusel de Inicio${m.tiene_foto?'':' (cuando subas tu foto)'}, primero en las búsquedas de tu especialidad y con insignia en tu perfil${m.hasta?`, por lo menos hasta el ${esc(fecha(m.hasta))}`:''}.</p>${m.tiene_foto?'':'<p class="small" style="color:var(--warn,#B26B00)"><b>Sube tu foto de perfil</b> para aparecer en el carrusel de Inicio.</p>'}`
-     :`<p class="small">Te ${faltan===1?'falta <b>1 paciente nuevo</b>':`faltan <b>${faltan} pacientes nuevos</b>`} para ser médico destacado: saldrías en el carrusel de Inicio, primero en las búsquedas de tu especialidad y con insignia en tu perfil.</p>`}
-    <p class="small muted">Cuenta cada paciente que agenda por primera vez en Saly con tu enlace y asiste a su consulta, en los últimos ${m.dias} días. Por ellos no pagas comisión.</p></div>`}
+     :`<p class="small">Te ${faltan===1?'falta <b>1 paciente nuevo</b>':`faltan <b>${pl(faltan,'paciente','pacientes')} nuevos</b>`} para ser médico destacado: saldrías en el carrusel de Inicio, primero en las búsquedas de tu especialidad y con insignia en tu perfil.</p>`}
+    <p class="small muted">Cuenta cada paciente que agenda por primera vez en Saly con tu enlace y asiste a su consulta, en los últimos ${pl(m.dias,'día','días')}. Por ellos no pagas comisión.</p></div>`}
 function pintaDestacado(){const e=document.getElementById('destCard'); if(!e) return; const t=document.createElement('div'); t.innerHTML=destacadoCardHTML(); e.replaceWith(...t.childNodes)}
 async function cargaDestacado(){if(S._destBusy||!ST||!ST.miDestacado||(S.miDest&&Date.now()-(S._destT||0)<60000)) return; S._destBusy=true; S._destT=Date.now(); try{const r=await ST.miDestacado(); if(r) S.miDest=r}catch(e){} S._destBusy=false; pintaDestacado()}
 function puntosCardHTML(){const L=S.lealtad;
@@ -2661,8 +2677,8 @@ function puntosCardHTML(){const L=S.lealtad;
     <div class="pc-head">${moneda()}<div style="min-width:0;flex:1"><span class="small">Tus puntos Saly</span><b class="pc-num num" data-cuenta="${m.p}">${fmtPts(m.p)}</b>
       ${m.sig?`<span class="pc-bar" aria-hidden="true"><i style="width:${m.pct}%"></i></span><span class="small" style="display:block;margin-top:4px">Te faltan <b>${fmtPts(m.sig.puntos-m.p)}</b> para ${esc(m.sig.titulo)}</span>`:m.ya?'<span class="small" style="display:block;margin-top:4px"><b>¡Ya puedes canjear un premio!</b></span>':''}</div></div>
     ${caminoHTML(L)}
-    <div class="row wrap" style="gap:8px 12px;align-items:center"><p class="small muted" style="flex:1 1 250px;min-width:0">Ganas <b>${porConsulta()} puntos</b> por cada consulta que agendas en Saly y a la que asistes${ebVentaOn()?`, y <b>1 punto por cada $${Number(L.pesos_por_punto)||20}</b> que pagas en e-books`:''}. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
-    ${verifOn()&&!verificado()?`<button class="note verif-nota" data-act="verificar">${I.shield}<span>Verifica tu perfil y gana <b>${ptsVerif()} puntos</b> de una vez.</span>${I.chev}</button>`:''}
+    <div class="row wrap" style="gap:8px 12px;align-items:center"><p class="small muted" style="flex:1 1 250px;min-width:0">Ganas <b>${pl(porConsulta(),'punto','puntos')}</b> por cada consulta que agendas en Saly y a la que asistes${ebVentaOn()?`, y <b>1 punto por cada $${Number(L.pesos_por_punto)||20}</b> que pagas en e-books`:''}. Canjéalos por el premio que tú elijas.</p><button class="btn btn-soft btn-sm" style="flex:none" data-act="puntosDemo">Ver cómo funciona</button></div>
+    ${verifOn()&&!verificado()?`<button class="note verif-nota" data-act="verificar">${I.shield}<span>Verifica tu perfil y gana <b>${pl(ptsVerif(),'punto','puntos')}</b> de una vez.</span>${I.chev}</button>`:''}
     <h3 style="margin-top:2px">Canjea tus puntos</h3><div class="premios">${premios}</div>
     ${cups.length?`<h3>Tus premios</h3><div class="list cupones">${cups.map(u=>`<div><span class="grow"><b>${esc(u.titulo)}</b><span class="small muted" style="display:block">${u.estado==='reservado'?'Aplicado a una cita próxima':/^consulta/.test(u.tipo)?'Úsalo en una cita agendada en Saly, desde Mis citas':/^ebook/.test(u.tipo)?'Se aplica solo al comprar un e-book':'Muy pronto'} · vence ${esc(fechaCorta(u.vence))}</span></span>${u.estado==='reservado'?'<span class="tag">Aplicado</span>':'<span class="tag ok">Disponible</span>'}</div>`).join('')}</div>`:''}
     ${hist.length?`<details class="small"><summary><b>Movimientos</b></summary><div class="hist">${hist.map(h=>`<div><span style="min-width:0">${esc(h.texto)}<span class="muted" style="display:block">${esc(fechaCorta(h.fecha))}</span></span><span class="num ${h.puntos>0?'mas':'muted'}" style="white-space:nowrap">${h.puntos>0?'+':'−'}${fmtPts(Math.abs(h.puntos))}</span></div>`).join('')}</div></details>`:''}
@@ -2716,7 +2732,7 @@ function verifCardHTML(){
 }
 function sheetVerificar(s){
   const P=S.perfil, prev=(s.foto&&s.foto.preview)||miFoto(), ini=iniciales(P.nombre);
-  return sheetFrame('Verifica tu perfil',`<p class="muted small">Es opcional y toma un minuto. Con tu perfil verificado, tu médico y su recepción saben que eres tú desde que agendas${lealtadOn()?`, y ganas <b>${ptsVerif()} puntos Saly</b>`:''}.</p>
+  return sheetFrame('Verifica tu perfil',`<p class="muted small">Es opcional y toma un minuto. Con tu perfil verificado, tu médico y su recepción saben que eres tú desde que agendas${lealtadOn()?`, y ganas <b>${pl(ptsVerif(),'punto','puntos')} Saly</b>`:''}.</p>
     <div class="foto-ed"><div class="avatar xl" id="vFotoPrev" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}${prev?`<img src="${esc(prev)}" alt="Tu foto">`:''}</div>
       <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="v-foto" style="cursor:pointer;align-self:flex-start">${I.user} ${prev?'Cambiar foto':'Subir foto'}</label><input type="file" id="v-foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
         <span class="small muted">Tú, de frente y con buena luz. Sin lentes oscuros ni filtros.</span></div></div>
@@ -2731,7 +2747,7 @@ function pacFotoHTML(c){const p=c.pacienteFoto||c.foto; const u=p&&fotoPac(p); r
 function puntosAvisoHTML(d,s){
   if(!lealtadOn()||s.reprogramar||origenPara(d.id)==='enlace_medico') return '';
   const L=S.lealtad, ok=L&&L.activa&&L.modelo==='puntos';
-  return `<div class="note pts-note">${moneda()}<span>Esta consulta te suma <b>${porConsulta()} puntos Saly</b> cuando asistas.${ok?` Hoy tienes ${fmtPts(ptsDe(L))}.`:''}</span></div>`}
+  return `<div class="note pts-note">${moneda()}<span>Esta consulta te suma <b>${pl(porConsulta(),'punto','puntos')} Saly</b> cuando asistas.${ok?` Hoy tienes ${fmtPts(ptsDe(L))}.`:''}</span></div>`}
 function tarjetaSalyHTML(){const L=S.lealtad; if(!L||!L.activa) return '';
   if(L.modelo==='puntos') return puntosCardHTML();
   const n=Number(L.sellos)||0, niv=L.niveles||[], sig=niv.find(x=>x.nivel>n);
@@ -2817,7 +2833,7 @@ async function bootSupabase(){
   window.addEventListener('hashchange',()=>{if(/^#\/a\/[0-9a-f]{48}$/.test(location.hash)) location.reload()});   // enlace abierto con Saly ya cargada
   {const m=/^#\/a\/([0-9a-f]{48})$/.exec(location.hash||''); if(m){verEnlace(sb,m[1]);return}}
   sb.auth.onAuthStateChange((ev,session)=>{
-    if(ev==='SIGNED_OUT'||(session&&ST&&ST.uid&&ST.uid!==session.user.id)) borReset();   // el borrador de una cuenta nunca pasa a otra
+    if(ev==='SIGNED_OUT'||(session&&ST&&ST.uid&&ST.uid!==session.user.id)){borReset(); S.foto=null; S.cargaErr=null; if(ev==='SIGNED_OUT') guardarPendiente(null); S.f.fav=false}   // nada de una cuenta pasa a otra
     if(ev==='PASSWORD_RECOVERY'){S.auth={modo:'nueva'};showAuth();return}
     if(session&&!(S.auth&&S.auth.modo==='nueva')&&(!ST||ST.uid!==session.user.id)){S.pantalla=null;start(SupabaseStore(sb,session.user))}
     if(!session&&ev==='SIGNED_OUT'){closeSheet();S.pantalla=null;S.auth=null;S.miDoc=undefined;start(GuestStore(sb))}
@@ -2977,6 +2993,7 @@ function viewAuth(){
   return `<section class="stack angosto" style="gap:18px">
     ${S.store&&S.store.invitado?`<button class="link small" data-act="seguirSinCuenta" style="align-self:flex-start">${I.back.replace('<svg','<svg style="width:16px;height:16px;vertical-align:-3px"')} Seguir explorando sin cuenta</button>`:''}
     ${a.motivo?`<div class="note">${I.info}<span>${esc(a.motivo)}</span></div>`:''}
+    ${pendienteHTML()}
     <div class="stack firma" style="gap:8px"><h1>${t[0]}</h1>
       <p class="muted">${a.modo==='crear'&&a.rol==='asistente'?'Con tu cuenta manejas la agenda del médico desde cualquier celular o computadora.':a.modo==='crear'?'Con tu cuenta agendas citas, guardas a tus médicos favoritos y ves tu historial desde cualquier dispositivo.':a.modo==='olvide'?'Te enviaremos un enlace para crear una nueva contraseña.':a.modo==='nueva'?'Usa al menos 8 caracteres.':'Accede a tus citas y a tus médicos favoritos.'}</p></div>
     <form id="authForm" class="card elev stack" novalidate>
@@ -3025,7 +3042,7 @@ function viewOnboarding(){
     <form id="onbForm" class="card elev stack" novalidate>
       <div class="field"><label for="o-nombre">Nombre completo</label><input class="input" id="o-nombre" autocomplete="name" value="${esc(S.nombreSugerido)}" required></div>
       <div class="field"><label for="o-tel">Teléfono celular</label><input class="input" id="o-tel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
-      <div class="field"><label for="o-mail">Correo electrónico <span class="muted">(opcional)</span></label><input class="input" id="o-mail" type="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(S.store&&S.store.email||'')}"></div>
+      <div class="field"><label for="o-mail">Correo de contacto <span class="muted">(opcional; no cambia tu correo de acceso)</span></label><input class="input" id="o-mail" type="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(S.store&&S.store.email||'')}"></div>
       <label class="opt"><input type="checkbox" id="o-aviso"><span class="small">Leí y acepto el <button type="button" class="link" data-act="aviso">aviso de privacidad</button> y autorizo el uso de mis datos para agendar y gestionar mis consultas.</span></label>
       <p class="err" id="o-err" hidden></p>
       <button class="btn btn-primary btn-block" type="submit">Crear mi perfil</button><p class="small muted auth-seg">${I.shield}<span>Tu información se guarda de forma privada.</span></p>
@@ -3086,6 +3103,9 @@ const URGENTE=/(dolor|duele|opresion|aprieta)\b.{0,30}\bpecho|falta de aire|me f
 const CRISIS=/suicid|quitarme la vida|quiero morir|hacerme dano|lastimarme/;
 const OJO={ver:'<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg>',ocultar:'<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></svg>'};
 const sinAcentos=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// F24 · Singular y plural: «1 año», «2 años», «1 artículo»…
+const pl=(n,s,p)=>`${n} ${Number(n)===1?s:p}`;
+const buscable=t=>sinAcentos(t).replace(/\s+/g,' ').trim();   // F13: «sueno» encuentra «sueño», «mendez» encuentra «Méndez»
 function espPorSintoma(q){const t=sinAcentos(q).trim(); if(t.length<3) return [];
   const porNombre=t.length>=5?ESP_LISTA.filter(e=>{const r=sinAcentos(e).replace(/ y .*/,''); const ps=r.split(' '); const raiz=(ps[ps.length-1]==='general'?ps[0]:ps[ps.length-1]).slice(0,6); return raiz.length>=5&&t.split(/\s+/).some(w=>w.length>=5&&(w.startsWith(raiz)||raiz.startsWith(w.slice(0,6))))}):[];
   return [...new Set([...SINTOMAS.filter(([re])=>re.test(t)).map(([,e])=>e),...porNombre])]}
@@ -3103,15 +3123,14 @@ function reputacion(d){const c=calif(d.id); const base=3.8, k=5;
   const x=proxima(d); if(x){const dias=(citaTime({fecha:x.fecha,hora:x.hora})-Date.now())/864e5; r+=Math.max(0,.4-dias*.05)} else r-=1;
   return r}
 function filtrarDoctores(){
-  const {q,esp,seguro,modo,orden,disp,precio,fav}=S.f; const t=q.trim().toLowerCase(); const favs=S.perfil.favoritos||[];
+  const {q,esp,seguro,modo,orden,disp,precio,fav}=S.f; const t=buscable(q); const favs=S.perfil.favoritos||[];
   const semana=proximosDias(7); const porSint=espPorSintoma(q);
   let r=allDocs().filter(d=>!d.oculto).filter(d=>(esp==='Todas'||d.esp===esp)&&(!seguro||d.seguros.includes(seguro))&&(!modo||d.modos.includes(modo))
-    &&(!t||(d.nombre+' '+d.esp+' '+d.zona+' '+(d.hospital||'')+' '+(d.sedesExtra||[]).map(x=>(x.zona||'')+' '+(x.hospital||'')).join(' ')+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).toLowerCase().includes(t)||porSint.includes(d.esp))
+    &&(!t||buscable(d.nombre+' '+d.esp+' '+d.zona+' '+(d.hospital||'')+' '+(d.sedesExtra||[]).map(x=>(x.zona||'')+' '+(x.hospital||'')).join(' ')+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).includes(t)||porSint.includes(d.esp))
     &&(!precio||precioPrincipal(d)<=Number(precio))&&(!fav||favs.includes(d.id))
     &&(disp!=='hoy'||libresDe(d,hoy()).length>0)&&(disp!=='semana'||semana.some(f=>libresDe(d,f).length>0)));
   const p=d=>{const x=proxima(d);return x?citaTime({fecha:x.fecha,hora:x.hora}):Infinity};
   if(orden==='precio') r.sort((a,b)=>precioPrincipal(a)-precioPrincipal(b));
-  else if(orden==='distancia') r.sort((a,b)=>(a.km??99)-(b.km??99));
   else if(orden==='calificacion') r.sort((a,b)=>((calif(b.id)||{prom:0}).prom)-((calif(a.id)||{prom:0}).prom));
   else if(orden==='disponible') r.sort((a,b)=>p(a)-p(b));
   else {const R=new Map(r.map(d=>[d.id,reputacion(d)])); r.sort((a,b)=>(!!b.destacado-!!a.destacado)||(R.get(b.id)-R.get(a.id)))}
@@ -3150,7 +3169,7 @@ function docCard(d,variante='lista'){
       <div class="dc-txt">
         ${ej?'<span class="ej-tag">Perfil de ejemplo</span>':''}
         <h3 class="dc-nombre" id="dcn-${esc(d.id)}"><button class="dc-abrir" data-act="doctor" data-v="${d.id}">${esc(d.nombre)}<span class="sr-only">: ver perfil${ej?' de ejemplo':''}</span></button></h3>
-        <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${d.exp} años<span class="sr-only"> de experiencia</span></span>`:''}</p>
+        <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')}<span class="sr-only"> de experiencia</span></span>`:''}</p>
         ${conf?`<p class="dc-verif">${conf}</p>`:''}
         <p class="dc-lugar">${I.pin}<span>${lugarCorto(d,d.zona||sede(d)||'')}</span></p>
       </div>
@@ -3198,9 +3217,9 @@ function resultsHTML(){
 /* ===== Búsquedas sin oferta real =====
    Explica qué falta, conserva lo elegido y ofrece solo alternativas reales que el paciente decide (nunca cambia
    de especialidad por su cuenta). El aviso de nueva oferta no es la lista de espera de un horario: no aparta nada. */
-function docsRealesCon(f){const g={...S.f,...f}; const t=(g.q||'').trim().toLowerCase(), por=espPorSintoma(g.q||''), sem=proximosDias(7);
+function docsRealesCon(f){const g={...S.f,...f}; const t=buscable(g.q||''), por=espPorSintoma(g.q||''), sem=proximosDias(7);
   return allDocs().filter(d=>d.db&&!d.oculto&&(g.esp==='Todas'||!g.esp||d.esp===g.esp)&&(!g.seguro||d.seguros.includes(g.seguro))&&(!g.modo||d.modos.includes(g.modo))
-    &&(!t||(d.nombre+' '+d.esp+' '+d.zona+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).toLowerCase().includes(t)||por.includes(d.esp))
+    &&(!t||buscable(d.nombre+' '+d.esp+' '+d.zona+' '+(d.hospital||'')+' '+(d.sedesExtra||[]).map(x=>(x.zona||'')+' '+(x.hospital||'')).join(' ')+' '+d.pad.join(' ')+' '+d.servicios.map(x=>x.n).join(' ')).includes(t)||por.includes(d.esp))
     &&(!g.precio||precioPrincipal(d)<=Number(g.precio))&&(!g.fav||(S.perfil.favoritos||[]).includes(d.id))
     &&(g.disp!=='hoy'||libresDe(d,hoy()).length>0)&&(g.disp!=='semana'||sem.some(x=>libresDe(d,x).length>0)))}
 function sinOfertaHTML(){
@@ -3215,7 +3234,7 @@ function sinOfertaHTML(){
   if(f.precio){const n=docsRealesCon({precio:''}).length; if(n) alt.push(['sfPrecio',`Sin tope de precio (${n})`])}
   if(f.seguro){const n=docsRealesCon({seguro:''}).length; if(n) alt.push(['sfSeguro',`Sin filtro de seguro (${n})`])}
   if(f.fav){const n=docsRealesCon({fav:false}).length; if(n) alt.push(['sfFav',`Fuera de favoritos (${n})`])}
-  const conOferta=[...allDocs().filter(d=>d.db&&!d.oculto).reduce((m,d)=>m.set(d.esp,(m.get(d.esp)||0)+1),new Map())].sort((a,b)=>b[1]-a[1]);
+  const conOferta=[...new Set(allDocs().filter(d=>d.db&&!d.oculto).map(d=>d.esp))].filter(e2=>e2!==esp).map(e2=>[e2,docsRealesCon({esp:e2,q:''}).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   const av=(S.avisosOferta||[]).find(a=>a.estado==='activo'&&esp&&a.especialidad===esp&&(a.modalidad||'')===(f.modo||''));
   return `<section class="card sin-oferta firma" aria-labelledby="sinOfT">
     <h3 id="sinOfT">Aún no hay profesionales en Saly para ${que}${motivo?` <span class="muted">(${motivo})</span>`:''}</h3>
@@ -3226,8 +3245,8 @@ function sinOfertaHTML(){
         <label class="opt" style="align-items:flex-start"><input type="checkbox" id="avisoOk"><span class="small">Acepto que Saly me avise por correo cuando haya ${esc(esp)}${f.modo?` ${f.modo==='Videoconsulta'?'en línea':'en consultorio'}`:''}. Es un aviso único; no reserva ni aparta horarios y puedo cancelarlo cuando quiera.</span></label>
         <p class="small err" id="avisoErr" role="alert" hidden></p>
         <button class="btn btn-primary btn-sm" type="submit" style="align-self:flex-start">Avísame cuando haya oferta</button></form>`):''}
-    ${conOferta.length?`<div class="stack" style="gap:6px"><p class="small"><b>Especialidades que ya tienen profesionales reales</b> <span class="muted">· tú eliges si cambiar</span></p>
-      <div class="row wrap" style="gap:6px">${conOferta.map(([e2,n])=>`<button class="fpill" data-act="esp" data-v="${esc(e2)}">${esc(ESP_CORTO[e2]||e2)} <span class="num muted">${n}</span></button>`).join('')}</div></div>`:''}
+    ${conOferta.length?`<div class="stack" style="gap:6px"><p class="small"><b>Especialidades que ya tienen profesionales reales</b> <span class="muted">· no es una recomendación médica; al elegir una cambiamos la especialidad${t?` y quitamos «${esc(t)}» de la búsqueda`:''}, y conservamos tus demás filtros</span></p>
+      <div class="row wrap" style="gap:6px">${conOferta.map(([e2,n])=>`<button class="fpill" data-act="altEsp" data-v="${esc(e2)}">${esc(ESP_CORTO[e2]||e2)} <span class="num muted">${n}</span></button>`).join('')}</div></div>`:''}
   </section>`;
 }
 // Medición privada: sesión aleatoria por dispositivo, sin búsqueda escrita, nombre ni motivo.
@@ -3277,6 +3296,21 @@ const filtrosActivos=()=>[S.f.disp,S.f.fav,S.f.precio,S.f.seguro,S.f.modo].filte
 function filtrosContHTML(pc){const n=filtrosActivos(); return `<span class="f-cont num ${pc?'pc':''}" ${n?'':'hidden'} aria-label="${n} ${n===1?'filtro activo':'filtros activos'}">${n}</span>`}
 function refrescaTrasFiltro(){const r=$('#results'); if(r) r.innerHTML=resultsHTML(); refrescaFiltros(); animaRes()}
 // Resultados que se actualizan: entran con un desplazamiento corto (200 ms). Nada si el teléfono pide reducir movimiento.
+// Volver al directorio desde otra pantalla: cierra lo abierto, aplica la búsqueda y lleva el foco a los resultados.
+// F40 · Identidad mínima de una cita cuyo profesional ya no aparece en el directorio: nombre y especialidad guardados al
+// reservar (actualización 29). No se muestra el perfil privado; servicio, precio y lugar salen de la propia cita.
+function docHistorico(c){return {nombre:c.doctorNombre||'Profesional',esp:c.doctorEspecialidad||'',zona:'',dir:'',retirado:true,servicios:[],modos:[],seguros:[],pad:[]}}
+addEventListener('beforeunload',ev=>{if(document.querySelector('#dForm.sucio')){ev.preventDefault(); ev.returnValue=''}});
+// Diálogo propio (no window.confirm): Guardar, Descartar o Seguir editando.
+function confirmarSalida(){const f=$('#dForm'); if(!f||!f.classList.contains('sucio')) return true;
+  if($('#salidaDlg')) return false;
+  f.insertAdjacentHTML('afterbegin',`<div class="msg err" role="alertdialog" aria-labelledby="salT" id="salidaDlg" tabindex="-1"><b id="salT">Tienes cambios sin guardar en tu perfil.</b>
+    <div class="row wrap" style="gap:8px"><button type="submit" class="btn btn-primary btn-sm">Guardar</button><button type="button" class="btn btn-ghost btn-sm" data-act="salidaDescartar">Descartar cambios</button><button type="button" class="btn btn-ghost btn-sm" data-act="salidaSeguir">Seguir editando</button></div></div>`);
+  const d=$('#salidaDlg'); d.scrollIntoView({block:'center'}); d.focus(); return false}
+function irDirectorio(o){closeSheet(); S.tab='descubrir'; S.pantalla=null;
+  if(o.limpiar) Object.assign(S.f,{q:'',seguro:'',modo:'',disp:'',precio:'',fav:false});
+  if(o.esp) S.f.esp=o.esp; render(); if(o.aviso) toast(o.aviso);
+  requestAnimationFrame(()=>{const h=$('#resT'); if(h){h.setAttribute('tabindex','-1'); h.scrollIntoView({block:'start'}); h.focus({preventScroll:true})}})}
 function animaRes(){const r=$('#results'); if(!r||sinMovimiento()) return; r.classList.remove('res-act'); void r.offsetWidth; r.classList.add('res-act'); clearTimeout(animaRes._t); animaRes._t=setTimeout(()=>r.classList.remove('res-act'),600)}
 function sheetFiltros(){
   const n=filtrarDoctores().length, sel=(id,opts,val)=>`<select class="input" id="${id}">${opts.map(([v,t])=>`<option value="${v}" ${val===v?'selected':''}>${t}</option>`).join('')}</select>`;
@@ -3372,18 +3406,17 @@ document.addEventListener('scroll',ev=>{const w=ev.target; if(!(w instanceof Ele
 addEventListener('popstate',()=>{if(S._ignoraPop){S._ignoraPop=false;return} if(S._hojaPush&&S.sheet){ if(S.sheet.type==='doctor'&&(S.sheet.paso==='confirmar'||S.sheet.paso==='anticipo')&&!S.sheet.busy){S.sheet.paso='elegir'; S.sheet.error=null; renderSheet(); try{history.pushState({hdHoja:1},'')}catch(e){} return} S._hojaPush=false;S._porAtras=true;closeSheet();S._porAtras=false;return} S._hojaPush=false; if(S._subPush&&SUBPAG.includes(S.tab)){S._subPush=false; S.tab=S.volverA&&!SUBPAG.includes(S.volverA)?S.volverA:'descubrir'; closeSheet(); render(); window.scrollTo(0,0)}});
 function viewServicios(){
   const tipos=['Todos','Laboratorio','Imagen diagnóstica','Hospital'];
-  const t=S.sv.q.trim().toLowerCase();
-  const r=PROVEEDORES.filter(p=>(S.sv.tipo==='Todos'||p.tipo===S.sv.tipo)&&(!t||(p.nombre+' '+p.servicios.join(' ')+' '+p.zona).toLowerCase().includes(t))).sort((a,b)=>(a.km??99)-(b.km??99));
+  const t=buscable(S.sv.q);
+  const r=PROVEEDORES.filter(p=>(S.sv.tipo==='Todos'||p.tipo===S.sv.tipo)&&(!t||buscable(p.nombre+' '+p.servicios.join(' ')+' '+p.zona).includes(t))).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const miembro=!!S.perfil.plan;
-  return `${volverHTML()}<section class="stack" style="gap:6px"><h1>Laboratorios y estudios</h1><p class="muted">Laboratorios, imagen y hospitales cerca de ti.</p></section>
-  ${!ventaOn()?`<div class="note">${I.info}<span>Directorio informativo: precios aproximados publicados por cada lugar. Confirma costos y disponibilidad directamente con ellos.</span></div>`:miembro?`<div class="note">${I.info}<span>Como miembro tienes <b>15% de descuento</b>. Muestra tu credencial digital al llegar.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left">${I.info}<span>Con una membresía obtienes 15% de descuento en estudios. <b style="color:var(--blue)">Ver planes</b></span></button>`}
+  return `${volverHTML()}<section class="stack" style="gap:6px"><h1>Laboratorios y estudios</h1><p class="muted">Así se verá el directorio de laboratorios, imagen y hospitales.</p></section>
+  ${!ventaOn()?`<div class="note">${I.info}<span><b>Directorio de ejemplo.</b> Nombres, horarios y precios son ilustrativos y no están verificados: no los uses para decidir. No calculamos distancias ni pedimos tu ubicación.</span></div>`:miembro?`<div class="note">${I.info}<span>Como miembro tienes <b>15% de descuento</b>. Muestra tu credencial digital al llegar.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left">${I.info}<span>Con una membresía obtienes 15% de descuento en estudios. <b style="color:var(--blue)">Ver planes</b></span></button>`}
   <div class="search">${I.search}<input class="input" id="sq" type="search" placeholder="Ej. hemograma, resonancia, hospital" value="${esc(S.sv.q)}" aria-label="Buscar servicio"></div>
   <div class="chips">${tipos.map(x=>`<button class="chip" data-act="svtipo" data-v="${esc(x)}" aria-pressed="${S.sv.tipo===x}">${esc(x)}</button>`).join('')}</div>
   <div class="stack" id="svres">${r.length?r.map(p=>`<article class="card elev stack" style="gap:10px">
-      <div class="row between" style="align-items:flex-start"><div style="min-width:0"><h3>${esc(p.nombre)}</h3><p class="small muted">${esc(p.tipo)} · ${esc(p.zona)} · ${p.km} km</p></div>${miembro&&ventaOn()?'<span class="tag ok">−15%</span>':''}</div>
+      <div class="row between" style="align-items:flex-start"><div style="min-width:0"><h3>${esc(p.nombre)}</h3><p class="small muted"><span class="ej-tag">Ejemplo</span> ${esc(p.tipo)} · ${esc(p.zona)}</p></div>${miembro&&ventaOn()?'<span class="tag ok">−15%</span>':''}</div>
       <p class="small"><b>Servicios:</b> ${p.servicios.map(esc).join(', ')}</p>
       <div class="row between wrap"><span class="small muted">${esc(p.horario)}</span><span class="small num"><b>${esc(p.rango)}</b></span></div>
-      <a class="btn btn-ghost btn-sm" href="https://www.google.com/maps/search/${encodeURIComponent(p.nombre+' '+p.zona+' CDMX')}" target="_blank" rel="noopener">${I.pin} Cómo llegar</a>
     </article>`).join(''):`<div class="card empty">${I.search}<h3>Sin resultados</h3><p class="muted small">Prueba con otro estudio o tipo de servicio.</p></div>`}</div>`;
 }
 
@@ -3429,7 +3462,7 @@ function pagoTxt(c){
 // La app todavía no crea salas de video: el profesional comparte su propio enlace.
 const VIDEO_TXT='El profesional te enviará el enlace de la videollamada antes de la cita. La app todavía no crea la sala de video.';
 function citaCard(c){
-  const d=docById(c.doctorId)||{nombre:'Profesional',esp:'',zona:'',dir:''};
+  const d=docById(c.doctorId)||docHistorico(c);
   const dt=parseYmd(c.fecha); const [lbl,cls]=estadoDe(c);
   const futura=c.estado==='confirmada'&&citaTime(c)>Date.now();
   const yaOpino=S.resenas.some(r=>r.citaId===c.id);
@@ -3463,7 +3496,7 @@ function citaCard(c){
    Orden por antigüedad de inscripción; una oferta por horario y por persona; la oferta vence; aceptar usa la reserva normal.
    Nunca reserva sola. Salir es un clic. */
 function sheetEspera(){const s=S.sheet, d=docById(s.doctor); if(!d) return '';
-  if(s.hecho) return sheetFrame('Lista de espera',`<div class="note" role="status">${I.check}<span>Listo, estás en la lista. Si se libera un horario que te sirva lo verás en Mis citas${correoOn()?' y te escribiremos por correo':''}. La oferta dura ${S.flags.ofertaMin||120} minutos, pero no aparta el horario: la disponibilidad se confirma al completar la reserva. Puedes salir cuando quieras.</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
+  if(s.hecho) return sheetFrame('Lista de espera',`<div class="note" role="status">${I.check}<span>Listo, estás en la lista. Si se libera un horario que te sirva lo verás en Mis citas${correoOn()?' y te escribiremos por correo':''}. La oferta dura ${pl(S.flags.ofertaMin||120,'minuto','minutos')}, pero no aparta el horario: la disponibilidad se confirma al completar la reserva. Puedes salir cuando quieras.</span></div>`,`<button class="btn btn-primary grow" data-act="close">Listo</button>`);
   const sv=servDe(d,s.serv)||servPrincipal(d), hoyF=hoy(), hasta=ymdMas(hoyF,14);
   return sheetFrame('Avísame si se libera un horario',`<form id="espForm" class="stack" style="gap:12px" novalidate>
     <p class="small"><b>${esc(d.nombre)}</b> · ${esc(sv.n)} · ${esc(money(sv.p))}</p>
@@ -3532,7 +3565,7 @@ function citaEstadoHTML(c){
 }
 function sheetCentro(){
   const s=S.sheet, c=S.citas.find(x=>x.id===s.id), x=S.centro[s.id]; if(!c) return sheetFrame('Tu cita','<p class="muted">No encontramos esta cita.</p>','');
-  const d=docById(c.doctorId)||{nombre:'Profesional',esp:''};
+  const d=docById(c.doctorId)||docHistorico(c);
   if(!x||(!x.d&&!x.err)) {cargarCentro(c.id); return sheetFrame('Tu cita','<div class="card empty" role="status"><p class="muted">Cargando los detalles…</p></div>','')}
   if(x.err) return sheetFrame('Tu cita',`<div class="note" role="alert">${I.info}<span>${esc(x.err)}</span></div><button class="btn btn-ghost btn-sm" data-act="centroRecargar" data-v="${c.id}">Reintentar</button>`,'');
   const D=x.d, k=D.cita, dt=parseYmd(k.fecha), futura=k.estado==='confirmada'&&citaTime(k)>Date.now();
@@ -3569,7 +3602,7 @@ function sheetCentro(){
     <p class="small muted">Estado: ${esc({indicado:'por decidir',aceptado:'aceptado, por reservar',descartado:'descartado',reservado:'ya reservaste',cerrado:'cerrado'}[seg.estado]||seg.estado)}</p>
     ${['indicado','aceptado'].includes(seg.estado)?`<div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="segReservar" data-v="${c.id}">Reservar seguimiento</button>${seg.estado==='indicado'?`<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|aceptado">Lo reservo después</button>`:''}<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|descartado">Descartar</button></div>`:''}`);
   else if(seg&&!seg.requiere) body+=`<p class="small muted">Tu profesional indicó que no requieres seguimiento.</p>`;
-  if(k.estado==='cancelada') body+=sec('¿Y ahora?',`<div class="row wrap" style="gap:8px">${docById(c.doctorId)&&!demoBloq(d)?`<button class="btn btn-primary btn-sm" data-act="otraVez" data-v="${c.id}">Buscar otro horario con ${esc(d.nombre)}</button>`:''}<button class="btn btn-ghost btn-sm" data-act="esp" data-v="${esc(d.esp)}">Ver otros profesionales de ${esc(d.esp)}</button></div>`);
+  if(k.estado==='cancelada') body+=sec('¿Y ahora?',`<div class="row wrap" style="gap:8px">${docById(c.doctorId)&&!demoBloq(d)?`<button class="btn btn-primary btn-sm" data-act="otraVez" data-v="${c.id}">Buscar otro horario con ${esc(d.nombre)}</button>`:''}<button class="btn btn-ghost btn-sm" data-act="irEsp" data-v="${esc(d.esp)}">Ver otros profesionales de ${esc(d.esp)}</button></div>`);
   const casos=D.casos||[];
   body+=sec('¿Algo salió mal?',casos.length?casos.map(k2=>`<p class="small"><b>Caso ${esc({reembolso:'de devolución',cancelacion:'de cancelación',cobro:'de cobro',asistencia:'de asistencia',transferencia:'de transferencia',otro:''}[k2.tipo]||'')}</b> · ${esc({abierto:'recibido',en_revision:'en revisión',resuelto:'resuelto'}[k2.estado]||k2.estado)}${k2.respuesta?`<br>${esc(k2.respuesta)}`:''}</p>`).join('')
     :(s.caso?`<form id="casoForm" class="stack" style="gap:8px" novalidate><label class="field"><span class="small">Tipo</span><select class="input" id="caso-tipo">${(k.estado==='cancelada'&&k.anticipo?[['reembolso','Devolución de mi anticipo']]:[]).concat([['cancelacion','Cancelación o cambio'],['cobro','Cobro o pago'],['otro','Otra cosa']]).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>
@@ -3587,8 +3620,8 @@ const EVENTO_TXT={reservada:'Reservaste la cita',horario_cambiado:'Cambió el ho
 function viewCitas(){
   if(lealtadOn()) setTimeout(()=>cargarLealtad(),0);
   if(esInvitado()) return `<section class="stack" style="gap:6px"><h1>Mis citas</h1><p class="muted">Aquí verás tus próximas citas y tu historial.</p></section>
-    <div class="card elev empty">${I.cal}<h3>Entra para ver tus citas</h3><p class="small muted">Puedes buscar médicos y ver sus horarios sin cuenta. Solo te pedimos entrar al momento de agendar.</p>
-    <div class="row" style="gap:8px;justify-content:center"><button class="btn btn-primary btn-sm" data-act="entrar">Entrar</button><button class="btn btn-ghost btn-sm" data-act="tab" data-v="descubrir">Buscar médico</button></div></div>`;
+    <div class="card elev empty">${I.cal}${conSesionSinPerfil()?`<h3>Completa tu perfil para ver tus citas</h3><p class="small muted">Ya iniciaste sesión; falta tu nombre y aceptar el aviso de privacidad.</p>`:`<h3>Entra para ver tus citas</h3><p class="small muted">Puedes buscar médicos y ver sus horarios sin cuenta. Solo te pedimos entrar al momento de agendar.</p>`}
+    <div class="row" style="gap:8px;justify-content:center">${conSesionSinPerfil()?`<button class="btn btn-primary btn-sm" data-act="completarPerfil">Completar perfil</button>`:`<button class="btn btn-primary btn-sm" data-act="entrar">Entrar</button>`}<button class="btn btn-ghost btn-sm" data-act="tab" data-v="descubrir">Buscar médico</button></div></div>`;
   const list=S.citasTab==='proximas'?citasProximas():citasHistorial();
   if(ST&&ST.mediosDe&&S.citasTab==='proximas') setTimeout(()=>list.forEach(c=>{const dd=docById(c.doctorId); if(dd&&dd.db) cargarMedios(c.doctorId)}),0);
   if(S.store&&S.store.modo==='supabase') setTimeout(()=>list.slice(0,6).forEach(c=>cargarCentro(c.id)),0);
@@ -3713,7 +3746,7 @@ function viewPerfil(){
   </div>`}</div>
   ${temaCardHTML()}
   ${S.store.modo==='supabase'?`<button class="btn btn-ghost btn-block" data-act="logout">Cerrar sesión</button>`:''}
-  <p class="small muted">${S.store.modo==='supabase'?'Tu cuenta está protegida con contraseña y tus datos viajan cifrados. Nadie más puede ver tu perfil ni tus citas.':S.store.modo==='nube'?'Tus datos se sincronizan de forma privada con tu cuenta: nadie más puede ver tu perfil ni tus citas.':'Tus datos se guardan solo en este dispositivo.'}</p>`;
+  <p class="small muted">${S.store.modo==='supabase'?'Tu cuenta está protegida con contraseña y tus datos viajan cifrados. Tus citas las ven tú, el profesional con quien reservas y, si tiene, su equipo de agenda (sin el motivo); el equipo de Saly solo cuando hace falta para soporte o revisiones de asistencia.':S.store.modo==='nube'?'Tus datos se sincronizan de forma privada con tu cuenta: nadie más puede ver tu perfil ni tus citas.':'Tus datos se guardan solo en este dispositivo.'}</p>`;
 }
 
 /* ============ Salud y nutrición: contenido ============
@@ -3894,8 +3927,8 @@ function ebookCard(e){const c=catDe(e.cat); const mio=tengo(e.id);
     <span class="eb-precio">${mio?'<span class="tag ok">Comprado</span>':`${esMiembro()?`<s class="small muted">${money(e.precio)}</s> `:''}<b class="num">${money(precioFinal(e.precio))}</b>`}</span>${mio?'':`<span class="eb-estado">${S.store&&S.store.modo==='supabase'?'Muestra · venta próximamente':'Muestra gratis'}</span>`}</span></button>`}
 function ebookFila(e){const c=catDe(e.cat); const mio=tengo(e.id);
   return `<button class="card elev eb-fila" data-act="ebook" data-v="${e.id}">${portada(e,'mini')}<span class="stack" style="gap:2px;flex:1;min-width:0"><span class="cat-tag">${esc(c.n)}</span><b>${esc(e.t)}</b><span class="small muted">${esc(TIPOS_EBOOK[e.tipo].n)} · ${e.pags}&nbsp;pág. · ${mio?'Ya es tuyo':money(precioFinal(e.precio))}</span></span>${I.chev}</button>`}
-function filtrarSalud(){const {cat,target,q}=S.sal; const t=(q||'').trim().toLowerCase();
-  const ok=x=>(cat==='todo'||x.cat===cat)&&(!t||(x.t+' '+(x.st||'')+' '+(x.desc||x.r||'')+' '+(x.target||[]).join(' ')).toLowerCase().includes(t));
+function filtrarSalud(){const {cat,target,q}=S.sal; const t=buscable(q);
+  const ok=x=>(cat==='todo'||x.cat===cat)&&(!t||buscable(x.t+' '+(x.st||'')+' '+(x.desc||x.r||'')+' '+(x.target||[]).join(' ')).includes(t));
   return {ebooks:EBOOKS.filter(e=>ok(e)&&(!target||e.target.includes(target))), arts:ARTICULOS.filter(a=>ok(a)&&!target)}}
 function viewSalud(){
   S.sal=S.sal||{cat:'todo',target:'',q:''}; const {ebooks,arts}=filtrarSalud(); const packs=S.sal.cat==='todo'&&!S.sal.target&&!S.sal.q;
@@ -3913,7 +3946,7 @@ function viewSalud(){
     return `<article class="card elev stack pack"><div class="row between" style="align-items:flex-start"><div style="min-width:0"><h3>${esc(pk.t)}</h3><p class="small muted">${items.map(e=>esc(e.t)).join(' · ')}</p></div><span class="tag ok">Ahorras ${money(suma-pk.precio)}</span></div>
       <div class="pack-covers">${items.map(e=>portada(e,'mini')).join('')}</div>
       <div class="row between"><span><s class="small muted num">${money(suma)}</s> <b class="num price">${money(precioFinal(pk.precio))}</b></span>${todos?'<span class="tag ok">Ya los tienes</span>':S.store&&S.store.modo==='supabase'?'<span class="tag">Muy pronto a la venta</span>':`<button class="btn btn-primary btn-sm" data-act="comprar" data-v="${pk.ids.join(',')}|${pk.id}">Comprar paquete</button>`}</div></article>`}).join('')}</div></section>`:''}
-  ${arts.length?`<section class="stack"><div class="section-head"><h2>Artículos gratis</h2><span class="small muted">${arts.length} artículos</span></div><div class="art-grid">
+  ${arts.length?`<section class="stack"><div class="section-head"><h2>Artículos gratis</h2><span class="small muted">${pl(arts.length,'artículo','artículos')}</span></div><div class="art-grid">
     ${arts.map((a,i)=>{const c=catDe(a.cat);return `<button class="card elev art" data-act="articulo" data-v="${a.id}"><span class="art-num num" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span class="stack" style="gap:4px;min-width:0"><span class="cat-tag">${esc(c.n)} · ${a.min} min de lectura</span><b>${esc(a.t)}</b><span class="small muted">${esc(a.r)}</span></span>${I.chev}</button>`}).join('')}</div></section>`:''}
   <p class="small muted">La información de esta sección es general y no sustituye la consulta con un profesional de la salud.</p>`;
 }
@@ -4108,7 +4141,7 @@ function errCampo(el,msg){const fm=$('#donb-form')||$('#dForm'); if(!fm) return 
   if(!el){if(er){er.textContent=msg; er.hidden=false; er.scrollIntoView({block:'center'})} return null}
   const et=el.closest('[data-etapa]'); if(et&&$('#donb-form')) altaIr(Number(et.dataset.etapa));
   const id='errc-'+(el.id||el.name||'campo').replace(/[^a-z0-9-]/gi,''); const p=document.createElement('p'); p.className='err-campo small'; p.id=id; p.setAttribute('role','alert'); p.textContent=msg;
-  const ancla=el.closest('.field,.serv-ed,.sede-ed,fieldset,label')||el; ancla.insertAdjacentElement('afterend',p);
+  const fila=el.closest('.serv-ed,.sede-ed'); if(fila&&!el.closest('.sede-ed .field')) fila.appendChild(p); else (el.closest('.field,fieldset,label')||el).insertAdjacentElement('afterend',p);
   if(el.matches('input,select,textarea')){el.setAttribute('aria-invalid','true'); el.setAttribute('aria-describedby',id)}
   requestAnimationFrame(()=>{el.focus({preventScroll:true}); el.scrollIntoView({block:'center'})}); return null}
 function leerDocForm(nuevo){
@@ -4269,7 +4302,7 @@ function seccionEbooksMed(filtroCat){
   if(!S.sb) return '';
   if(S.ebooksMed===undefined){setTimeout(()=>cargarEbooksMed(),0); return ''}
   let l=S.ebooksMed||[]; if(filtroCat&&filtroCat!=='todo') l=l.filter(e=>e.tema===filtroCat);
-  const q=(S.sal&&S.sal.q||'').trim().toLowerCase(); if(q) l=l.filter(e=>(e.titulo+' '+e.descripcion+' '+e.autor).toLowerCase().includes(q));
+  const q=buscable(S.sal&&S.sal.q||''); if(q) l=l.filter(e=>buscable(e.titulo+' '+e.descripcion+' '+e.autor).includes(q));
   if(!l.length) return '';
   return `<section class="stack"><div class="section-head"><h2>Escritos por médicos de Saly</h2><span class="small muted">Especialistas verificados</span></div><div class="eb-grid">${l.map(ebookMedCard).join('')}</div></section>`;
 }
@@ -4285,7 +4318,7 @@ function sheetEbookMed(s){
     <div class="card elev"><dl class="kv"><dt>Autor</dt><dd>${esc(e.autor)}</dd>${e.paginas?`<dt>Extensión</dt><dd>${e.paginas} páginas</dd>`:''}<dt>Cómo lo recibes</dt><dd>Lectura en la app y PDF</dd><dt>Revisado por</dt><dd>Equipo de Saly</dd></dl></div>
     ${mio?`<div class="note" style="background:var(--brand-soft)">${I.check}<span>Ya es tuyo. Tu copia lleva tu nombre: es para uso personal.</span></div>`:''}
     ${!mio&&p&&p.descuento>0?`<div class="note">${I.card}<span><s class="muted">${money(p.precio)}</s> <b>${money(p.total)}</b> · ${esc((p.motivo||'').replace(/de tu Tarjeta Saly/,'con tus puntos Saly'))}</span></div>`:''}
-    ${!mio&&ptsEbook(p&&p.total!==undefined?p.total:e.precio,e.doctor_id)>0?`<div class="note pts-note">${moneda()}<span>Esta compra te suma <b>${ptsEbook(p&&p.total!==undefined?p.total:e.precio,e.doctor_id)} puntos Saly</b> (1 por cada $${Number(S.lealtad&&S.lealtad.pesos_por_punto)||20} que pagas).</span></div>`:''}
+    ${!mio&&ptsEbook(p&&p.total!==undefined?p.total:e.precio,e.doctor_id)>0?`<div class="note pts-note">${moneda()}<span>Esta compra te suma <b>${pl(ptsEbook(p&&p.total!==undefined?p.total:e.precio,e.doctor_id),'punto','puntos')} Saly</b> (1 por cada $${Number(S.lealtad&&S.lealtad.pesos_por_punto)||20} que pagas).</span></div>`:''}
     <p class="small muted">Contenido informativo escrito por un profesional verificado. No sustituye una consulta.</p>`;
   const foot=mio?`<button class="btn btn-ghost" data-act="ebmLeer" data-v="${e.id}|descargar">Descargar PDF</button><button class="btn btn-primary" style="flex:1" data-act="ebmLeer" data-v="${e.id}|leer">Leer</button>`
     :!ebVentaOn()?`<p class="small muted grow">Venta disponible pronto</p><b class="num price">${money(e.precio)}</b>`
@@ -4995,7 +5028,7 @@ function viewDocPagos(){
     ${n('por_confirmar')||n('en_revision')?`<p class="small muted">${n('por_confirmar')?`${n('por_confirmar')} por marcar asistencia. `:''}${n('en_revision')?`${n('en_revision')} en revisión: tú marcaste "no asistió" y el paciente dice que sí. Saly las revisa antes del cobro.`:''}</p>`:''}
     ${f.length?`<div class="tabla"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Estado</th><th class="r">Comisión</th></tr></thead><tbody>${f.map(x=>`<tr><td class="num">${esc(fmtCorta(x.fecha))} ${esc(x.hora)}</td><td>${esc(x.paciente)}${x.cubierta?' <span class="tag ok">Membresía</span>':''}${Number(x.descuento)?' <span class="tag">Tarjeta Saly</span>':''}</td><td>${esc(ESTADO_TXT[x.estado]||x.estado)}</td><td class="r num">${Number(x.comision)?money(Number(x.comision).toFixed(2)):Number(x.credito)?'+'+money(Number(x.credito).toFixed(2)):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Sin consultas en este mes.</p>'}`}
   </div>
-  ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div class="cobro-fila"><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${c.consultas} consultas${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span>${c.estado==='a_favor_medico'&&recorridoOn()?trazaFavorHTML(c):''}</div>`).join('')}</div></div>`:''}
+  ${cu.cobros&&cu.cobros.length?`<div class="card elev stack"><h3>Cobros anteriores</h3><div class="list">${cu.cobros.map(c=>`<div class="cobro-fila"><span class="grow"><b style="text-transform:capitalize">${esc(MESES_L[parseYmd(c.periodoInicio).getMonth()])} ${parseYmd(c.periodoInicio).getFullYear()}</b><span class="small muted" style="display:block">${pl(c.consultas,'consulta','consultas')}${c.error?' · '+esc(c.error):''}</span></span><span class="num"><b>${money(Math.abs(Number(c.neto)).toFixed(2))}</b><span class="small muted" style="display:block;text-align:right">${({pagado:'Pagado',fallido:'Rechazado: actualiza tu tarjeta',pendiente:'Por cobrar',procesando:'En proceso',requiere_accion:'Requiere confirmar en tu banco',a_favor_medico:'A tu favor',sin_cargo:'Sin cargo',arrastrado:'Pasa al siguiente mes',en_revision:'En revisión'})[c.estado]||c.estado}</span></span>${c.estado==='a_favor_medico'&&recorridoOn()?trazaFavorHTML(c):''}</div>`).join('')}</div></div>`:''}
   <details class="card plegable"><summary><span><span class="t">Cómo se calcula</span><span class="small muted" style="display:block">10% + IVA solo por consulta atendida · tus pacientes 0% · cobro el día 10</span></span>${I.chev}</summary><div class="stack" style="gap:10px;margin-top:12px"><ul class="reglas">
     <li><b>Atendida:</b> pagas 10% + IVA del precio del servicio que quedó registrado al reservar, solo por pacientes que te encontraron en la app.</li>
     <li><b>Tus pacientes:</b> si reservan con tu enlace o tu QR, la comisión es 0%.</li>
@@ -5353,7 +5386,7 @@ function agendaHTML(d,s,dias){
       ${sedesPickHTML(d,s)}
       <p class="dias-mes" id="diasMes">${mesesDe(dias)}</p>
       <div class="days-wrap"><button type="button" class="days-nav prev" data-act="diasMover" data-v="-1" aria-label="Fechas anteriores">${I.back}</button><div class="days" role="group" aria-label="Fecha">${dias.map(f=>{const dt=parseYmd(f);const n=libresDe(d,f,sid).length, hf=horasDe(d,f,sid).length;return `<button class="day" data-act="fecha" data-v="${f}" aria-pressed="${s.fecha===f}" aria-label="${f===hoy()?'Hoy, ':''}${diaLargo(f)}: ${hf?(n?n+(n===1?' horario libre':' horarios libres'):'sin lugares'):'sin consulta'}" ${hf?'':'disabled'}><span>${f===hoy()?'hoy':dt.getDate()===1?MESES[dt.getMonth()]:DIAS[dt.getDay()]}</span><b class="num">${dt.getDate()}</b><small>${hf?(n?n+' libres':'lleno'):'—'}</small></button>`}).join('')}</div><button type="button" class="days-nav next" data-act="diasMover" data-v="1" aria-label="Más fechas">${I.chev}</button></div>
-      ${s.reprogramar?'':esMiembro()?`<p class="small muted">${I.check} Agenda preferente: ves hasta ${diasAgenda()} días.</p>`:ventaOn()?`<p class="small muted">¿Buscas una fecha más lejana? Con la membresía reservas hasta 60 días antes. <button class="link small" data-act="tab" data-v="membresia">Ver membresía</button></p>`:''}
+      ${s.reprogramar?'':esMiembro()?`<p class="small muted">${I.check} Agenda preferente: ves hasta ${pl(diasAgenda(),'día','días')}.</p>`:ventaOn()?`<p class="small muted">¿Buscas una fecha más lejana? Con la membresía reservas hasta 60 días antes. <button class="link small" data-act="tab" data-v="membresia">Ver membresía</button></p>`:''}
       <div id="slotBox">${slotsHTML(d,s)}</div>
     </section>`;
 }
@@ -5377,18 +5410,19 @@ function sheetDoctor(s){
     return sheetFrame('Confirma tu cita',`${pasos(2)}
       <div class="card elev row">${avatar(d,'sm')}<div style="min-width:0;flex:1"><b>${esc(d.nombre)}</b><p class="small muted">${esc(d.esp)}</p></div></div>
       <div class="card elev"><dl class="kv"><dt>Servicio</dt><dd>${esc(sv.n)}</dd><dt>Fecha</dt><dd>${esc(cap(fmtLarga(s.fecha)))}</dd><dt>Hora</dt><dd class="num">${esc(s.hora)}</dd><dt>Modalidad</dt><dd>${esc(s.modo)}</dd><dt>${s.modo==='Videoconsulta'?'Acceso':'Lugar'}</dt><dd>${s.modo==='Videoconsulta'?VIDEO_TXT:esc(sedeLugar(sedeEn(d,s.fecha,s.hora)))}</dd></dl></div>
+      ${s.reprogramar?`<div class="card elev"><dl class="kv"><dt>Paciente</dt><dd>${esc(s.paciente||'')}</dd><dt>Motivo</dt><dd>${s.motivo?esc(s.motivo):'<span class="muted">Sin motivo</span>'}</dd></dl><p class="small muted">Al cambiar el horario o la modalidad, el paciente y el motivo se conservan. Si necesitas cambiarlos, cancela y reserva de nuevo.</p></div>`:`
       <div class="field"><label for="b-pac">¿Quién es el paciente?</label><select class="input" id="b-pac" ${s.seguimiento?'disabled':''}>${(s.seguimiento?[s.paciente]:pacientes).map(p=>`<option ${s.paciente===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
-      <div class="field"><label for="b-mot">Motivo de la consulta <span class="muted">(opcional)</span></label><textarea class="input" id="b-mot" maxlength="300" placeholder="Ej. revisión anual, dolor de cabeza frecuente">${esc(s.motivo||'')}</textarea><span class="small muted">Solo lo verá tu médico.</span></div>
+      <div class="field"><label for="b-mot">Motivo de la consulta <span class="muted">(opcional)</span></label><textarea class="input" id="b-mot" maxlength="300" placeholder="Ej. revisión anual, dolor de cabeza frecuente">${esc(s.motivo||'')}</textarea><span class="small muted">Solo lo verá el profesional; su equipo de agenda no.</span></div>`}
       <section class="pago-box" aria-labelledby="pagoT"><h3 id="pagoT">Cómo se paga</h3>
       <div class="field">
         ${coberturaOn()?`        <label class="opt"><input type="radio" name="metodo" value="membresia" ${s.metodo==='membresia'?'checked':''} ${rest?'':'disabled'}><span><b>Usar mi membresía</b><span class="small muted" style="display:block">${!sv.mem?'Este servicio no está incluido en la membresía':P.plan?(rest?`Te ${rest===1?'queda 1 consulta':'quedan '+rest+' consultas'} este mes · $0`:'Ya usaste tus consultas de este mes'):'Activa un plan desde '+money(precioPlan('individual'))+' al mes'}</span></span></label>`:''}
-        <label class="opt"><input type="radio" name="metodo" value="consultorio" ${s.metodo==='consultorio'?'checked':''}><span><b>Pagar en consultorio</b><span class="small muted" style="display:block">${money(sv.p)} MXN · efectivo o tarjeta${d.seguros.length?' · acepta '+esc(d.seguros.join(', ')):''}</span></span></label>
+        <label class="opt"><input type="radio" name="metodo" value="consultorio" ${s.metodo==='consultorio'?'checked':''}><span><b>${s.modo==='Videoconsulta'?'Pagar directamente al profesional':'Pagar en consultorio'}</b><span class="small muted" style="display:block">${money(sv.p)} MXN · ${s.modo==='Videoconsulta'?'el profesional te indica cómo pagar (por ejemplo, transferencia) junto con el enlace de la videollamada':'efectivo o tarjeta'}${d.seguros.length?' · acepta '+esc(d.seguros.join(', ')):''}</span></span></label>
       </div>
       <dl class="pago-reglas">${anticipoOn()&&d.identidadOk!==false&&!s.reprogramar&&s.metodo!=='membresia'?`<dt>Hoy</dt><dd>Anticipo de <b class="num">${money(Math.min(montoAnticipo(),sv.p))}</b> con tarjeta para apartar tu horario.</dd><dt>En consulta</dt><dd class="num">${money(Math.max(0,sv.p-montoAnticipo()))}</dd><dt>Si cancelas</dt><dd>${politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:Math.min(montoAnticipo(),sv.p)})}</dd>`:`<dt>Hoy</dt><dd>No pagas nada en Saly.</dd><dt>En consulta</dt><dd>${s.metodo==='membresia'?'Incluida en tu membresía':`<span class="num">${money(sv.p)}</span>`}</dd><dt>Si cancelas</dt><dd>${politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:0})}</dd>`}</dl>
       </section>
       ${puntosAvisoHTML(d,s)}
       ${errorFijoHTML(s.error,s.errRetry?'confirmar':null)}
-      <p class="small muted">Al confirmar, compartes tu nombre y motivo solo con ${esc(d.nombre)}.</p>`,
+      <p class="small muted">Al confirmar, ${esc(d.nombre)} y su equipo de agenda ven tu nombre y el horario; el motivo solo lo ve ${esc(d.nombre)}.</p>`,
       `<div class="grow"><span class="small muted">Siguiente: confirma · Total</span><div class="price num">${s.metodo==='membresia'?'$0':money(sv.p)}</div></div><button class="btn btn-primary" data-act="confirmar" ${s.busy?'disabled':''}>${s.busy?'Confirmando…':(s.reprogramar?'Confirmar cambio':'Confirmar cita')}</button>`,'atrasDoc');
   }
   const dias=proximosDias(diasAgenda());
@@ -5404,7 +5438,7 @@ function sheetDoctor(s){
     <section class="pf-id" aria-labelledby="pfN">${avatar(d,'lg')}<div class="pf-id-t">
       ${d.db?'':'<span class="ej-tag">Perfil de ejemplo · datos ficticios</span>'}
       <h2 class="pf-nombre" id="pfN">${esc(d.nombre)}</h2>
-      <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${d.exp} años de experiencia</span>`:''}</p>
+      <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')} de experiencia</span>`:''}</p>
       ${verifHTML(d)?`<p class="dc-verif">${verifHTML(d)}</p>`:''}
       <p class="dc-lugar">${I.pin}<span>${[d.zona,sede(d)].filter(Boolean).map(esc).join(' · ')}${d.zona||sede(d)?' · ':''}${modosTxt(d)}</span></p>
       <p class="dc-op">${c?`${estrellaProm(c)}<span class="muted">· ${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="muted">Sin opiniones aún</span>'}</p>
@@ -5415,7 +5449,7 @@ function sheetDoctor(s){
     <section class="stack" style="gap:8px" id="pfServ"><div class="section-head"><h3><span class="pnum">1</span>Elige la consulta</h3><span class="small muted">Servicios y precios</span></div>
       <div class="serv-list" role="radiogroup" aria-label="Servicio">${d.servicios.filter(x=>!s.seguimiento||x.id===s.serv).map(x=>`<label class="serv ${s.serv===x.id?'on':''}"><input type="radio" name="serv" value="${x.id}" ${s.serv===x.id?'checked':''}><span class="grow"><b>${esc(x.n)}</b><span class="small muted" style="display:block">${x.min} min${x.mem&&coberturaOn()?' · incluida en membresía':''}</span></span><span class="price num">${money(x.p)}</span></label>`).join('')}</div>
     </section>
-    </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="close">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:agendaHTML(d,s,dias)}</aside>
+    </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="verReales" data-v="${esc(d.id)}">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:agendaHTML(d,s,dias)}</aside>
     <div class="pf-c"><h2 class="pf-sec" id="pfSobre">Sobre ${d.nombre.startsWith('Dra.')?'la doctora':d.nombre.startsWith('Dr.')?'el doctor':'el profesional'}</h2>
     <div class="card elev"><dl class="kv">
       <dt>Cédula profesional</dt><dd class="num">${esc(d.cedula)}</dd><dt>Formación</dt><dd>${esc(d.uni)}</dd><dt>Experiencia</dt><dd>${d.exp?d.exp+' años':'—'}</dd><dt>Idiomas</dt><dd>${esc(d.idiomas.join(', '))}</dd>
@@ -5464,7 +5498,7 @@ function sheetPerfil(){
   return sheetFrame('Mis datos',`<form id="pForm" class="stack" novalidate>
     <div class="field"><label for="p-nom">Nombre completo</label><input class="input" id="p-nom" value="${esc(P.nombre)}" autocomplete="name"></div>
     <div class="field"><label for="p-tel">Teléfono celular</label><input class="input" id="p-tel" value="${esc(P.telefono||'')}" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
-    <div class="field"><label for="p-mail">Correo electrónico</label><input class="input" id="p-mail" type="email" value="${esc(P.email||'')}" autocomplete="email"></div>
+    <div class="field"><label for="p-mail">Correo de contacto</label><input class="input" id="p-mail" type="email" value="${esc(P.email||'')}" autocomplete="email" aria-describedby="p-mail-ayuda"><span class="small muted" id="p-mail-ayuda">Para avisos sobre tus citas. No cambia el correo con el que entras${S.store&&S.store.email?` (${esc(S.store.email)})`:''}.</span></div>
     <p class="err" id="p-err" hidden></p></form>`,
     `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="guardarPerfil">Guardar</button>`);
 }
@@ -5499,8 +5533,8 @@ function sheetBorrar(){
 function sheetOpinar(s){
   const c=S.citas.find(x=>x.id===s.citaId); const d=docById(c.doctorId);
   return sheetFrame('Califica tu consulta',`<div class="card elev row">${avatar(d,'sm')}<div><b>${esc(d.nombre)}</b><p class="small muted">${esc(fmtLarga(c.fecha))}</p></div></div>
-    <div class="field"><span class="label">Calificación general</span><div class="rate" role="group" aria-label="Calificación general">${[1,2,3,4,5].map(n=>`<button data-act="estrella" data-v="${n}" class="${n<=(s.estrellas||0)?'on':''}" aria-label="${n} estrellas">${I.star}</button>`).join('')}</div></div>
-    <div class="card cats">${CATS.map(([k,l])=>`<div class="cat-row"><span>${l}</span><div class="rate sm" role="group" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button data-act="cat" data-v="${k}|${n}" class="${n<=(s[k]||0)?'on':''}" aria-label="${l}: ${n} de 5">${I.star}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="field"><span class="label">Calificación general</span><div class="rate" role="radiogroup" aria-label="Calificación general">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===(s.estrellas||0)}" data-act="estrella" data-v="${n}" class="${n<=(s.estrellas||0)?'on':''}" aria-label="${pl(n,'estrella','estrellas')} de 5">${I.star}</button>`).join('')}</div><span class="small muted" aria-live="polite">${s.estrellas?`Elegiste ${pl(s.estrellas,'estrella','estrellas')} de 5`:'Sin elegir'}</span></div>
+    <div class="card cats">${CATS.map(([k,l])=>`<div class="cat-row"><span>${l}</span><div class="rate sm" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===(s[k]||0)}" data-act="cat" data-v="${k}|${n}" class="${n<=(s[k]||0)?'on':''}" aria-label="${l}: ${n} de 5">${I.star}</button>`).join('')}</div></div>`).join('')}</div>
     <div class="field"><label for="r-txt">Cuéntanos tu experiencia <span class="muted">(opcional)</span></label><textarea class="input" id="r-txt" maxlength="400" placeholder="Puntualidad, trato, claridad de la explicación…">${esc(s.texto||'')}</textarea></div>
     <p class="small muted">Tu opinión se publica como “Paciente verificado”, sin tu nombre.</p>`,
     `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="publicarResena" ${s.estrellas?'':'disabled'}>Publicar opinión</button>`);
@@ -5560,7 +5594,7 @@ function marcarOcupado(s,d){
   requestAnimationFrame(()=>{const m=$('#ocupadoMsg'); if(m){m.scrollIntoView({block:'center'}); m.setAttribute('tabindex','-1'); m.focus({preventScroll:true})}})}
 async function confirmarCita(){
   const s=S.sheet; const d=docById(s.id); const sv=servDe(d,s.serv);
-  s.paciente=$('#b-pac').value; s.motivo=$('#b-mot').value.trim();
+  if($('#b-pac')) s.paciente=$('#b-pac').value; if($('#b-mot')) s.motivo=$('#b-mot').value.trim();   // al reprogramar no se editan
   const m=document.querySelector('input[name="metodo"]:checked'); s.metodo=m?m.value:'consultorio';
   if(s.metodo==='membresia'&&!coberturaOn()) s.metodo='consultorio';
   if(s.metodo==='membresia'&&!sv.mem){s.error='Este servicio no está incluido en la membresía.';renderSheet();return}
@@ -5610,7 +5644,10 @@ document.addEventListener('click',async e=>{
   if(a==='scrim'){if(e.target===t) closeSheet();return}
   switch(a){
     case 'volver': if(S._subPush){history.back()}else{S.tab=S.volverA||'descubrir'; render(); window.scrollTo(0,0)} break;
-    case 'tab': if(SUBPAG.includes(v)&&!SUBPAG.includes(S.tab)){S.volverA=S.tab; if(!S._subPush){try{history.pushState({hdSub:1},'');S._subPush=true}catch(e){}}}
+    case 'salidaDescartar': {const f=$('#dForm'); f&&f.classList.remove('sucio'); $('#salidaDlg')?.remove(); if(S._tabPend){const tv=S._tabPend; S._tabPend=null; document.querySelector(`[data-act="tab"][data-v="${tv}"]`)?.click()} else render(); break}
+    case 'salidaSeguir': $('#salidaDlg')?.remove(); S._tabPend=null; $('#dForm')?.querySelector('input:not([disabled]),textarea')?.focus(); break;
+    case 'tab': if(v!==S.tab&&document.querySelector('#dForm.sucio')){S._tabPend=v; confirmarSalida(); break}
+      if(SUBPAG.includes(v)&&!SUBPAG.includes(S.tab)){S.volverA=S.tab; if(!S._subPush){try{history.pushState({hdSub:1},'');S._subPush=true}catch(e){}}}
       if(!SUBPAG.includes(v)&&S._subPush){S._subPush=false; try{history.replaceState(null,'')}catch(e){}}
       S.tab=v; S.confirmCancel=null; if(v==='pagosmed') S.cuenta=null; closeSheet(); render(); window.scrollTo(0,0); break;
     // Se reemplaza el bloque completo (cabecera y fila) para no duplicar la cabecera; el foco vuelve al mismo botón
@@ -5635,6 +5672,11 @@ document.addEventListener('click',async e=>{
     case 'verPass': {const i=$('#a-pass'); if(!i) break; const ver=i.type==='password'; i.type=ver?'text':'password'; t.setAttribute('aria-pressed',ver); t.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); t.innerHTML=ver?OJO.ocultar:OJO.ver; break}
     case 'bienvOk': lsSet('saly_bienv_'+S.miDoc.id,'1'); render(true); break;
     case 'irFoto': {const b=document.querySelector('[data-act="tab"][data-v="perfilmed"]'); if(b) b.click(); setTimeout(()=>{const f=$('#fotoPrev'); if(f){f.scrollIntoView({block:'center',behavior:sinMovimiento()?'auto':'smooth'}); f.closest('.card')?.classList.add('resalta'); setTimeout(()=>f.closest('.card')?.classList.remove('resalta'),1800)}},350); break}
+    case 'completarPerfil': S.motivoOnb='Completa tu perfil: tu nombre y el aviso de privacidad.'; S.pantalla='onb'; render(); window.scrollTo(0,0); break;
+    case 'altEsp': {const q0=S.f.q; S.f.esp=v; S.f.q=''; render(true); animaRes(); toast(`Mostramos ${ESP_CORTO[v]||v}${q0?`; quitamos «${q0}» de la búsqueda`:''}.`); break}
+    case 'irEsp': irDirectorio({esp:v,limpiar:true,aviso:`Profesionales de ${ESP_CORTO[v]||v} con horarios reales.`}); break;
+    case 'verReales': {const dd=docById(v), e2=dd&&dd.esp, hay=e2&&allDocs().some(x=>x.db&&!x.oculto&&x.esp===e2);
+      irDirectorio({esp:hay?e2:'Todas',limpiar:true,aviso:hay?`Profesionales reales de ${ESP_CORTO[e2]||e2}.`:`Aún no hay profesionales reales de ${e2?ESP_CORTO[e2]||e2:'esa especialidad'}; te mostramos todos los que sí se pueden reservar.`}); break}
     case 'reintentarCarga': {const ks=Object.keys(S.cargaErr||{}); ks.forEach(k=>{try{S.store.refresh&&S.store.refresh(k)}catch(e){}}); toast('Reintentando…'); break}
     case 'sedeAdd': {const box=$('#sedesEd'); if(!box) break; const n=box.querySelectorAll('.sede-ed').length; if(n>=3) break;
       box.insertAdjacentHTML('beforeend',sedeRow({},n,Number(($('#d-dur')||{}).value)||30)); if(n+1>=3) t.hidden=true; $('#dForm')?.classList.add('sucio');
@@ -5823,7 +5865,7 @@ document.addEventListener('click',async e=>{
     case 'demoPaso': if(S.sheet&&S.sheet.type==='puntosDemo'){S.sheet.paso=Math.max(0,Math.min(2,Number(v)||0)); renderSheet()} break;
     case 'ptsCerrar': {const pop=document.querySelector('.pts-pop'); if(pop) pop.remove(); break}
     case 'canjear': {const pr=((S.lealtad&&S.lealtad.premios)||[]).find(x=>x.tipo===v); if(!pr) break;
-      if(!confirmar2(t,`Toca de nuevo para canjear ${fmtPts(pr.puntos)} puntos por ${pr.titulo}.`)) break;
+      if(!confirmar2(t,`Toca de nuevo para canjear ${pl(fmtPts(pr.puntos),'punto','puntos')} por ${pr.titulo}.`)) break;
       t.disabled=true; try{const r=await ST.canjear(v); S.lealtad={...r,_t:Date.now()}; render(true); pintaPuntos(); toast(`¡Listo! Canjeaste ${pr.titulo}.`+(/^consulta/.test(v)?' Úsalo desde Mis citas.':''))}
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo canjear. Inténtalo de nuevo.'))} break}
     case 'usarCupon':{const u=cuponConsulta(); if(!u){toast(ERR_TXT.cupon_invalido);break}
@@ -5849,8 +5891,8 @@ document.addEventListener('click',async e=>{
     case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=docById(c.doctorId); openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>c.servicioId&&x.id===c.servicioId)||d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
     case 'simular': {const c=S.citas.find(x=>x.id===v); try{await ST.updateCita(v,{estado:'completada'}); if(c.slot) await ST.release(c.slot); S.citasTab='historial'; render(); toast('Consulta marcada como atendida. Ya puedes calificarla.')}catch(err){toast('No se pudo actualizar. Revisa tu conexión e inténtalo de nuevo.')} break}
     case 'opinar': openSheet({type:'opinar',citaId:v,estrellas:0,texto:''}); break;
-    case 'estrella': S.sheet.texto=$('#r-txt').value; S.sheet.estrellas=Number(v); renderSheet(); break;
-    case 'cat': {const [k,n]=v.split('|'); S.sheet.texto=$('#r-txt').value; S.sheet[k]=Number(n); renderSheet(); break}
+    case 'estrella': S.sheet.texto=$('#r-txt').value; S.sheet.estrellas=Number(v); renderSheet(); $(`[data-act="estrella"][data-v="${v}"]`)?.focus(); break;
+    case 'cat': {const [k,n]=v.split('|'); S.sheet.texto=$('#r-txt').value; S.sheet[k]=Number(n); renderSheet(); document.querySelector(`[data-act="cat"][data-v="${CSS.escape(v)}"]`)?.focus(); break}
     case 'publicarResena': {const s=S.sheet; const c=S.citas.find(x=>x.id===s.citaId); try{await ST.addResena({doctorId:c.doctorId,citaId:c.id,estrellas:s.estrellas,puntualidad:s.puntualidad||null,trato:s.trato||null,instalaciones:s.instalaciones||null,texto:$('#r-txt').value.trim().slice(0,400),fecha:hoy()}); closeSheet(); toast('¡Gracias! Tu opinión ya está publicada.')}catch(err){console.error('publicarResena',err); toast('No se pudo publicar. Inténtalo de nuevo.')} break}
     case 'plan': if(!ventaOn()){toast('Las membresías abrirán pronto.');break} if(!pedirCuenta('Crea tu cuenta para activar tu membresía.',{tab:'membresia',sheet:{type:'plan',plan:v}}))break; openSheet({type:'plan',plan:v}); break;
     case 'portalPago': try{t.disabled=true;const r=await llamarPagos({accion:'portal'});if(r.url) location.href=r.url}catch(err){toast(err.message)}finally{t.disabled=false} break;

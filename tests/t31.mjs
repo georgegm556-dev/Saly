@@ -29,7 +29,7 @@ await p.check('.sede-ed input[value="3"]');await p.check('.sede-ed input[value="
 await p.evaluate(()=>altaIr(4));await p.fill('[name=sv-n]','Consulta');await p.fill('[name=sv-p]','700');await p.evaluate(()=>altaIr(4));await p.check('#d-terms');
 await p.evaluate(()=>altaIr(3));await p.locator('#sedesCard').scrollIntoViewIfNeeded();await foto('1-form-segundo');await p.evaluate(()=>altaIr(4));
 await p.click('#donb-form button[type=submit]');await esc(500);
-out.cruce=await T(()=>document.querySelector('#d-err')?.textContent);
+out.cruce=await T(()=>document.querySelector('.err-campo')?.textContent||document.querySelector('#d-err')?.textContent);
 ok(/se cruza con el 1/.test(out.cruce||''),'no avisa que el consultorio 2 se cruza con el principal: '+out.cruce);
 // lo arregla: el miércoles en la tarde
 await p.fill('.sede-ed [name=sd-ini]','16:00');await p.fill('.sede-ed [name=sd-fin]','19:00');
@@ -50,7 +50,7 @@ await p.fill('#o-nombre','Luis Paciente');await p.check('#o-aviso');await p.clic
 await p.click('[data-act=tab][data-v=descubrir]');await esc(300);await p.fill('#q','Pedregal');await esc(400);
 out.busca=await T(()=>[...document.querySelectorAll('.dc')].map(x=>x.innerText.replace(/\s+/g,' ')).filter(t=>/Pablo Dos Sedes/.test(t)));
 ok(out.busca.length===1,'buscar "Pedregal" no encuentra al médico por su segundo consultorio');
-ok(/\+1 consultorio más: Jardines del Pedregal/.test(out.busca[0]||''),'la tarjeta no dice "+1 consultorio más": '+out.busca[0]);
+ok(/\+1 consultorio en Jardines del Pedregal/.test(out.busca[0]||''),'la tarjeta no dice "+1 consultorio en …": '+out.busca[0]);
 await foto('2-tarjeta');
 await p.click('.dc:has-text("Pablo Dos Sedes") .dc-abrir');await esc(600);
 out.donde=await T(()=>[...document.querySelectorAll('.sheet .sede-it')].map(x=>x.innerText.replace(/\s+/g,' ')));

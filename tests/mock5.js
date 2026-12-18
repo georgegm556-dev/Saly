@@ -1,6 +1,6 @@
 (function(){
-const K='mockdb';const T0=JSON.parse(sessionStorage.getItem(K)||'null')||{perfiles:[],citas:[],ocupados:[],resenas:[],doctores:[],cobros_medicos:[],config_plataforma:[{clave:'cobertura_membresia',valor:false},{clave:'venta_membresias',valor:false},{clave:'propuestas_cambio',valor:true}],senales:[]};
-const T=Object.assign({config_plataforma:[{clave:'cobertura_membresia',valor:false},{clave:'venta_membresias',valor:false},{clave:'propuestas_cambio',valor:true}],senales:[],verificaciones_medico:[],lista_espera:[],medios_medico:[]},T0);if(!T.medios_medico)T.medios_medico=[];
+const K='mockdb';const T0=JSON.parse(sessionStorage.getItem(K)||'null')||{perfiles:[],citas:[],ocupados:[],resenas:[],doctores:[],cobros_medicos:[],config_plataforma:[{clave:'cobertura_membresia',valor:false},{clave:'venta_membresias',valor:false},{clave:'propuestas_cambio',valor:true},{clave:'recorrido_activo',valor:true},{clave:'esquema_version',valor:29}],senales:[]};
+const T=Object.assign({config_plataforma:[{clave:'cobertura_membresia',valor:false},{clave:'venta_membresias',valor:false},{clave:'propuestas_cambio',valor:true},{clave:'recorrido_activo',valor:true},{clave:'esquema_version',valor:29}],senales:[],verificaciones_medico:[],lista_espera:[],medios_medico:[]},T0);if(!T.medios_medico)T.medios_medico=[];
 const save=()=>sessionStorage.setItem(K,JSON.stringify(T));
 let sess=JSON.parse(sessionStorage.getItem('sess')||'null');const subs=[];
 const uidOf=e=>'u-'+e.replace(/[^a-z]/g,'');
