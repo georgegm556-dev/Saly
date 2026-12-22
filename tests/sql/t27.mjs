@@ -2,7 +2,7 @@
 // Uso:  cd tests/sql && npm install && node t27.mjs
 import {base, como} from './base.mjs';
 
-const db = await base({extra: ['actualizacion-27-recorrido.sql']});
+const db = await base();   // carga todas las actualizaciones en orden (27 y 28 incluidas)
 const fallos = []; let n = 0;
 const ok = (cond, msg) => { n++; if (!cond) { fallos.push(msg); console.log('  ✗', msg); } };
 const q = async (sql, p) => (await db.query(sql, p)).rows;
@@ -111,10 +111,11 @@ ok(directo === 'denegado', 'las tablas nuevas no se leen directamente');
 console.log('6. Cola de avisos: modo apagado, prueba, fallos y reintentos');
 const apagado = await uno(`select notif_tomar(10) r`);
 ok(apagado.r.modo === 'apagado' && apagado.r.avisos.length === 0, 'con las banderas apagadas no se toma nada');
-await q(`update config_plataforma set valor = 'true' where clave = 'notificaciones_prueba'`);
+// (Desde la 28 el modo simulación no toca la cola; la mecánica de reintentos se prueba en modo real sin proveedor: ver t28.)
+await q(`update config_plataforma set valor = 'true' where clave = 'notificaciones_envio'`);
 const t1 = await uno(`select notif_tomar(50) r`);
-ok(t1.r.modo === 'prueba' && t1.r.avisos.length >= 1, 'en modo prueba se toman los avisos listos');
-ok(t1.r.avisos.every(a => !('motivo' in a) && !JSON.stringify(a).includes('Consulta general')), 'los avisos no llevan motivo ni servicio');
+ok(t1.r.modo === 'real' && t1.r.avisos.length >= 1, 'en modo real se toman los avisos listos');
+ok(t1.r.avisos.every(a => !('motivo' in a) && !JSON.stringify(a).includes('Dolor') && !('servicio' in a)), 'los avisos no llevan motivo ni servicio');
 const a0 = t1.r.avisos[0];
 ok((await uno(`select estado from notificaciones where id = $1`, [a0.id])).estado === 'enviando', 'queda «enviando»');
 const f1 = await uno(`select notif_resultado($1, false, 'prueba', null, 'timeout', true) r`, [a0.id]);
@@ -189,8 +190,11 @@ const seg = await rpc(U.m, `select indicar_seguimiento($1, true, 'en 3 meses', n
 ok(seg.data && seg.data.r.estado === 'indicado', 'el médico indica seguimiento tras la atención');
 const segP = await rpc(U.p2, `select responder_seguimiento($1, 'aceptado') r`, [seg.data.r.id]);
 ok(segP.data && segP.data.r.estado === 'aceptado', 'el paciente lo acepta');
+// Desde la 28: una reserva ordinaria NO cumple el seguimiento; se reserva con reservar_seguimiento.
 const rnew = await reservar(U.p2, '16:00', 'idem-p2-0003', F.g);
-ok((await uno(`select estado, cita_reservada from seguimientos where id = $1`, [seg.data.r.id])).cita_reservada === rnew.data.id, 'al reservar queda «reservado» y ligado a la nueva cita');
+ok((await uno(`select estado from seguimientos where id = $1`, [seg.data.r.id])).estado === 'aceptado', 'una reserva ordinaria no marca el seguimiento');
+const rseg = await rpc(U.p2, `select * from reservar_seguimiento($1, $2::date, '11:00', 'Presencial', false, 'idem-seg-0001')`, [seg.data.r.id, F.g]);
+ok((await uno(`select estado, cita_reservada from seguimientos where id = $1`, [seg.data.r.id])).cita_reservada === rseg.data.id, 'al reservar el seguimiento queda «reservado» y ligado a esa cita');
 
 console.log('12. Dinero a favor: reconocido ≠ transferido');
 await q(`insert into cobros_medicos (doctor_id, periodo_inicio, periodo_fin, neto, estado) values ('ana-lopez', '2026-11-01', '2026-11-30', -540, 'a_favor_medico')`);
