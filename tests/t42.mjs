@@ -113,6 +113,15 @@ ok(!out.f08.select&&!out.f08.texto&&out.f08.lectura,'F08: al reprogramar se mues
 await foto('4-reprogramar-modalidad');
 await T(()=>closeSheet());await esc(200);
 
+// F40 · médica retirada del directorio con una cita futura: la vista Citas no se rompe y conserva el nombre
+// (fallo encontrado con sesiones reales en el Supabase de pruebas el 21 dic: calTexto leía docById(...).nombre)
+await T(id=>{const c=__T.citas.find(x=>x.id===id); c.doctor_nombre='Dra. Ana López Ruiz'; c.doctor_especialidad='Medicina General'; const d=__T.doctores.find(x=>x.id===c.doctor_id); d._v=d.verificado; d.verificado=false; __save()},C.id);
+await p.goto('https://app.test/');await esc(900);const e40=errs.length;await p.click('[data-act=tab][data-v=citas]');await esc(600);
+out.f40=await T(id=>({enDir:!!docById(__T.citas.find(x=>x.id===id).doctor_id), card:(document.querySelector(`[data-act=cancelar][data-v="${id}"]`)?.closest('.card,article,.cita')||document.body).innerText.includes('Dra. Ana López Ruiz'), reprog:!!document.querySelector(`[data-act=reprogramar][data-v="${id}"]`)}),C.id);
+ok(errs.length===e40&&!out.f40.enDir&&out.f40.card,'F40: con la médica retirada la vista Citas falla o pierde el nombre: '+JSON.stringify(out.f40)+' '+errs.slice(e40).join(' | '));
+await T(id=>{const c=__T.citas.find(x=>x.id===id); const d=__T.doctores.find(x=>x.id===c.doctor_id); d.verificado=d._v; delete d._v; __save()},C.id);
+await p.goto('https://app.test/');await esc(900);
+
 // ---------- Descubrimiento: acentos, plural y vuelta coherente ----------
 await T(()=>{S.tab='salud';S.sal={...(S.sal||{}),q:'sueno',cat:'todo'};render()});await esc(400);
 out.sueno=await T(()=>{const r=filtrarSalud();return r.ebooks.length+r.arts.length});

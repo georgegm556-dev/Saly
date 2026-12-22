@@ -3693,7 +3693,7 @@ function viewMembresia(){
   </div>
   ${P.plan==='familiar'?`<div class="card elev stack">
     <div class="section-head"><h3>Miembros de la familia</h3><span class="small muted num">${miembros.length} de ${plan.miembros}</span></div>
-    <div class="list">${miembros.map((m,i)=>`<div><div class="avatar sm" style="background:var(--brand-soft);color:var(--brand-ink)">${esc((m.nombre||'?').split(' ').map(x=>x[0]).slice(0,2).join(''))}</div><div class="grow"><b>${esc(m.nombre)}</b><p class="small muted">${esc(m.parentesco)}${m.edad?' · '+esc(m.edad)+' años':''}</p></div>${i>0?`<button class="icon-btn" data-act="quitarMiembro" data-v="${i-1}" aria-label="Quitar a ${esc(m.nombre)}">${I.trash}</button>`:''}</div>`).join('')}</div>
+    <div class="list">${miembros.map((m,i)=>`<div><div class="avatar sm" style="background:var(--brand-soft);color:var(--brand-ink)">${esc((m.nombre||'?').split(' ').map(x=>x[0]).slice(0,2).join(''))}</div><div class="grow"><b>${esc(m.nombre)}</b><p class="small muted">${esc(m.parentesco)}${m.edad?' · '+(/^\d+$/.test(String(m.edad))?pl(+m.edad,'año','años'):esc(m.edad)+' años'):''}</p></div>${i>0?`<button class="icon-btn" data-act="quitarMiembro" data-v="${i-1}" aria-label="Quitar a ${esc(m.nombre)}">${I.trash}</button>`:''}</div>`).join('')}</div>
     ${miembros.length<plan.miembros?`<button class="btn btn-soft btn-sm" data-act="addMiembro">${I.family} Agregar miembro</button>`:''}
   </div>`:''}
   <h2>Planes disponibles</h2>
@@ -5453,7 +5453,7 @@ function sheetDoctor(s){
     </div><aside class="pf-side">${demoBloq(d)?`<section class="stack card elev" id="agenda"><h3>Perfil de demostración</h3><p class="small">Este perfil muestra cómo se verá un profesional en la app. Su nombre, horarios y precios son ficticios y <b>no se puede reservar</b>.</p>${allDocs().some(x=>x.db&&!x.oculto)?'<button class="btn btn-primary btn-sm" data-act="verReales" data-v="${esc(d.id)}">Ver profesionales reales</button>':'<p class="small muted">Pronto verás aquí profesionales verificados de tu zona.</p>'}</section>`:agendaHTML(d,s,dias)}</aside>
     <div class="pf-c"><h2 class="pf-sec" id="pfSobre">Sobre ${d.nombre.startsWith('Dra.')?'la doctora':d.nombre.startsWith('Dr.')?'el doctor':'el profesional'}</h2>
     <div class="card elev"><dl class="kv">
-      <dt>Cédula profesional</dt><dd class="num">${esc(d.cedula)}</dd><dt>Formación</dt><dd>${esc(d.uni)}</dd><dt>Experiencia</dt><dd>${d.exp?d.exp+' años':'—'}</dd><dt>Idiomas</dt><dd>${esc(d.idiomas.join(', '))}</dd>
+      <dt>Cédula profesional</dt><dd class="num">${esc(d.cedula)}</dd><dt>Formación</dt><dd>${esc(d.uni)}</dd><dt>Experiencia</dt><dd>${d.exp?pl(d.exp,'año','años'):'—'}</dd><dt>Idiomas</dt><dd>${esc(d.idiomas.join(', '))}</dd>
     </dl></div>
     <p>${esc(d.bio)}</p>
     ${!d.db&&(d.web||Object.keys(d.redesEj||{}).length)?`<section class="stack" style="gap:8px"><div class="section-head"><h3>Encuéntrame en</h3><span class="small muted">Enlaces de ejemplo</span></div><div class="links">${d.web?`<button class="lnk" data-act="lnkEjemplo">${I.globe}<span>${esc(d.web.replace(/^https:\/\/(www\.)?/,''))}</span></button>`:''}${REDES.filter(([k])=>d.redesEj[k]).map(([k,l])=>`<button class="lnk" data-act="lnkEjemplo">${redIc(k)}<span>${l} · @${esc(d.redesEj[k])}</span></button>`).join('')}</div></section>`:''}
@@ -5532,7 +5532,7 @@ function sheetBorrar(){
     `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-danger grow" data-act="borrarSi">Eliminar todo</button>`);
 }
 function sheetOpinar(s){
-  const c=S.citas.find(x=>x.id===s.citaId); const d=docById(c.doctorId);
+  const c=S.citas.find(x=>x.id===s.citaId); const d=docById(c.doctorId)||docHistorico(c);
   return sheetFrame('Califica tu consulta',`<div class="card elev row">${avatar(d,'sm')}<div><b>${esc(d.nombre)}</b><p class="small muted">${esc(fmtLarga(c.fecha))}</p></div></div>
     <div class="field"><span class="label">Calificación general</span><div class="rate" role="radiogroup" aria-label="Calificación general">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===(s.estrellas||0)}" data-act="estrella" data-v="${n}" class="${n<=(s.estrellas||0)?'on':''}" aria-label="${pl(n,'estrella','estrellas')} de 5">${I.star}</button>`).join('')}</div><span class="small muted" aria-live="polite">${s.estrellas?`Elegiste ${pl(s.estrellas,'estrella','estrellas')} de 5`:'Sin elegir'}</span></div>
     <div class="card cats">${CATS.map(([k,l])=>`<div class="cat-row"><span>${l}</span><div class="rate sm" role="radiogroup" aria-label="${l}">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===(s[k]||0)}" data-act="cat" data-v="${k}|${n}" class="${n<=(s[k]||0)?'on':''}" aria-label="${l}: ${n} de 5">${I.star}</button>`).join('')}</div></div>`).join('')}</div>
@@ -5568,8 +5568,8 @@ function sheetPortal(s){return sheetFrame(S.rol==='medico'?'Horarios y opiniones
 function toast(msg){const r=$('#toastRoot');r.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>r.innerHTML='',2800)}
 function calFechas(c){const [H,M]=c.hora.split(':').map(Number);const st=parseYmd(c.fecha);st.setHours(H,M,0,0);const en=new Date(st.getTime()+(c.min||30)*60000);
   const f=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;return [f(st),f(en)]}
-function calTexto(c){const d=docById(c.doctorId); const sd=c.modalidad==='Videoconsulta'?null:(c.sede||sedeEn(d,c.fecha,c.hora).id); const ru=sd&&rutaDe(d.id,sd).length?` Cómo llegar, con fotos: ${location.origin+location.pathname}?llegar=${encodeURIComponent(d.id+'.'+sd)}`:'';
-  return {titulo:`Cita con ${d.nombre} · Saly`,detalle:`${c.servicio||d.esp} · ${c.modalidad}. Folio ${c.folio||''}. ${c.modalidad==='Videoconsulta'?'El profesional te enviará el enlace de la videollamada.':'Llega 10 minutos antes.'}${ru}`,lugar:c.modalidad==='Videoconsulta'?'Videoconsulta (el profesional te envía el enlace)':lugarCita(c,d)}}
+function calTexto(c){const d=docById(c.doctorId)||docHistorico(c); const sd=c.modalidad==='Videoconsulta'||d.retirado?null:(c.sede||sedeEn(d,c.fecha,c.hora).id); const ru=sd&&rutaDe(d.id,sd).length?` Cómo llegar, con fotos: ${location.origin+location.pathname}?llegar=${encodeURIComponent(d.id+'.'+sd)}`:'';
+  return {titulo:`Cita con ${d.nombre} · Saly`,detalle:`${c.servicio||d.esp} · ${c.modalidad}. Folio ${c.folio||''}. ${c.modalidad==='Videoconsulta'?'El profesional te enviará el enlace de la videollamada.':'Llega 10 minutos antes.'}${ru}`,lugar:c.modalidad==='Videoconsulta'?'Videoconsulta (el profesional te envía el enlace)':lugarCita(c,d.retirado?null:d)}}
 function calendarioHTML(c){
   const [a,b]=calFechas(c); const t=calTexto(c);
   const g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.titulo)+'&dates='+a+'/'+b+'&ctz=America/Mexico_City&details='+encodeURIComponent(t.detalle)+'&location='+encodeURIComponent(t.lugar);
@@ -5889,7 +5889,7 @@ document.addEventListener('click',async e=>{
     case 'cancelar': if(S.sheet) closeSheet(); if(S.tab!=='citas'){S.tab='citas'; S.citasTab='proximas'} S.confirmCancel=v; render(true); setTimeout(()=>{const b=document.querySelector('.confirm-box'); b&&b.scrollIntoView({block:'center'})},60); break;
     case 'cancelarNo': S.confirmCancel=null; render(true); break;
     case 'cancelarSi': {const c=S.citas.find(x=>x.id===v); S.confirmCancel=null; try{if(ST.cancelar) await ST.cancelar(v); else {await ST.updateCita(v,{estado:'cancelada',canceladaEn:new Date().toISOString()}); if(c.slot) await ST.release(c.slot)} toast('Cita cancelada. El horario quedó libre.')}catch(err){toast(errTxt(err,'No se pudo cancelar. Inténtalo de nuevo.'))} render(true); break}
-    case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=docById(c.doctorId); openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>c.servicioId&&x.id===c.servicioId)||d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
+    case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=c&&docById(c.doctorId); if(!d||d.oculto||demoBloq(d)){toast('Este profesional ya no recibe cambios en Saly. Puedes cancelar la cita sin costo.'); break} openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>c.servicioId&&x.id===c.servicioId)||d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
     case 'simular': {const c=S.citas.find(x=>x.id===v); try{await ST.updateCita(v,{estado:'completada'}); if(c.slot) await ST.release(c.slot); S.citasTab='historial'; render(); toast('Consulta marcada como atendida. Ya puedes calificarla.')}catch(err){toast('No se pudo actualizar. Revisa tu conexión e inténtalo de nuevo.')} break}
     case 'opinar': openSheet({type:'opinar',citaId:v,estrellas:0,texto:''}); break;
     case 'estrella': S.sheet.texto=$('#r-txt').value; S.sheet.estrellas=Number(v); renderSheet(); $(`[data-act="estrella"][data-v="${v}"]`)?.focus(); break;
