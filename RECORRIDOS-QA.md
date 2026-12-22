@@ -7,7 +7,8 @@ Rama `recorridos-qa` (incluye la rama `fiabilidad`, actualización 28). Base de 
 
 | Capa | Estado |
 |---|---|
-| Código de la app (`app/fuente.html` → `index.html`, `pruebas/index.html`) | Corregido en la rama. **No publicado**: GitHub Pages publica `main` y ese despliegue actualiza a la vez la app pública y la de pruebas (no hay workflow propio; ver §6). |
+| Código de la app (`app/fuente.html` → `index.html`, `pruebas/index.html`) | **Publicado el 21 dic** por autorización de la responsable: se fusionó la rama en `main`, y GitHub Pages actualiza a la vez la app pública y la de pruebas. |
+| Supabase de **producción** `kzajozfetwfmbxojgnol` | Estaba en la 26. El 21 dic, con autorización, se aplicaron 27, 28 y 29 en una sola transacción (`validacion/produccion/aplicar-27-28-29.sql`), desde el commit `946c5ea` y con huellas sha256. Antes se ensayó el paso de 26 a 29 en local (`tests/sql/ensayo-26-a-29.mjs`). Resultado: esquema 29, todo lo nuevo apagado y `propuestas_cambio` retirada. `lealtad_activa` y `tarjeta_requerida` conservan sus valores. Siguen 5 médicos, 20 citas y 10 cuentas, y todas las citas tienen el nombre del profesional. La extensión `http` ya se retiró. |
 | Supabase de pruebas `vysqslajstqbqivlenni` | **Actualizaciones 8 a 29 aplicadas de verdad** (antes estaba en la 7). `validar-29-qa.sql` en el servidor real: **8/8**. Todo lo nuevo vuelve a estar apagado (`recorrido_activo = false`). |
 | Pruebas con sesiones reales de paciente y médico | **Hechas el 21 dic** con dos sesiones de Auth genuinas y aisladas contra el Supabase de pruebas (ver §4b). Encontraron un fallo nuevo (F40, la vista Citas se rompía), ya corregido. Sin recepción ni segundo paciente. |
 | Pruebas de servidor sobre Postgres local (PGlite, **simulado**) | t27 101/101, t28 todo bien, **t29 39/39**, ensayo de `validar-29-qa.sql` 8/8. |
