@@ -4,7 +4,7 @@
 
 **Comparación antes y después:** artefacto «Saly · sistema integral, antes y después» en claude.ai; las capturas completas están en `capturas/integral/antes` y `capturas/integral/despues`.
 
-**Estado:** sin publicar. GitHub Pages publica `main`, y una sola fusión actualiza a la vez la app pública y la de pruebas. Por eso, para revisar, se usa una vista previa de la rama cargada dentro de la app de pruebas (§12).
+**Estado:** publicado el 25 dic 2026 por autorización de la responsable: la rama se fusionó en `main` (commit `5e346ec`) y GitHub Pages actualizó a la vez la app pública y la de pruebas. Se comprobó en producción, como visitante, que cargan los 5 profesionales reales, su perfil y sus horarios, sin errores. Las pruebas con sesiones reales siguen pendientes (§10).
 
 **Fuente única:** `app/fuente.html`. De ahí salen `index.html` y `pruebas/index.html` con `herramientas/publicar.py build`.
 
@@ -174,7 +174,7 @@ Leyenda:
 
 ## 11. Recursos pendientes
 
-- Retratos reales y autorizados de los profesionales sin foto.
+- Retratos reales y autorizados de los profesionales sin foto. Hay además al menos un perfil en producción cuya «foto» es el logo de su clínica (Dr. Juan Manuel Pantoja Alcantar); el logo debería ir en un lugar secundario y el retrato en la foto.
 - Revisión editorial y autoría verdadera para una colección pequeña de Bienestar.
 - Revisión jurídica separada de los textos legales; no se tocaron.
 
