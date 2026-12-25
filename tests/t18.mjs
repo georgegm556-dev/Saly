@@ -38,6 +38,7 @@ await p.click('[data-act=tab][data-v=pagosmed]');await p.waitForTimeout(400);
 out.pagosTexto=await T(()=>document.querySelector('#view h1+p').textContent);
 await p.click('[data-act=tab][data-v=perfilmed]');await p.waitForTimeout(1500);
 out.enlace=await T(()=>({url:document.querySelector('#enlaceCard code')?.textContent,qr:!!document.querySelector('#qrMed canvas,#qrMed img'),qrMsg:document.querySelector('#qrMed')?.textContent.trim(),wa:document.querySelector('#enlaceCard a[href^="https://wa.me"]')?.href.slice(0,60),agencia:/Health Digital Marketing/.test(document.body.textContent)}));
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'cap');
 await p.selectOption('#recomSel','luis-perez-x1');await p.click('[data-act=agregarRecom]');await p.waitForTimeout(400);
 await p.screenshot({path:D+'t18-medico.png',fullPage:true});
 out.recom=await T(()=>({guardado:__T.doctores[0].recomendados,chips:[...document.querySelectorAll('#recomCard .recom-chip')].map(x=>x.textContent)}));

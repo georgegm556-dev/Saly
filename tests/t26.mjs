@@ -27,13 +27,16 @@ await p.goto('https://app.test/');await esc(1300);
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(900);
 out.teRecomiendan=await T(()=>document.querySelector('#recomCard')?.innerText.includes('Te recomiendan')&&document.querySelector('#recomCard').innerText.includes('Dr. Beto Ruiz'));
 ok(out.teRecomiendan,'la Dra. Ana no ve que el Dr. Beto la recomienda');
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'cap');
 await p.locator('#recomCard').scrollIntoViewIfNeeded();await foto('rec-1-panel');
 await p.click('[data-act=recomDe][data-v=dr-beto]');await esc(900);
 out.guardado=await T(()=>__T.doctores[0].recomendados);
 ok(Array.isArray(out.guardado)&&out.guardado.includes('dr-beto'),'"Recomendar también" no guardó');
 out.yaLo=await T(()=>document.querySelector('#recomCard')?.innerText.includes('Ya lo recomiendas')); ok(out.yaLo,'no cambia a "Ya lo recomiendas"');
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'cap');
 await p.locator('#recomCard').scrollIntoViewIfNeeded();await foto('rec-2-panel');
 // Así la ven los pacientes
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'pub');
 await p.click('[data-act=docVista]');await esc(700);
 out.perfil=await T(()=>{const t=document.querySelector('.sheet, [role=dialog]')?.innerText||document.body.innerText;return{seccion:t.includes('Lo recomiendan sus colegas'),insignia:t.includes('Recomendado por 1 colega'),miLista:t.includes('Médicos que recomiendo')}});
 ok(out.perfil.seccion,'no aparece "Lo recomiendan sus colegas"');ok(out.perfil.insignia,'no aparece la insignia "Recomendado por 1 colega"');ok(out.perfil.miLista,'no aparece "Médicos que recomiendo"');

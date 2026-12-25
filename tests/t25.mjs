@@ -25,6 +25,7 @@ await T(()=>{const d=__T.doctores[0];d.verificado=true;d.tarjeta_ok=true;d.ident
 await p.goto('https://app.test/');await esc(1300);
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(900);
 out.card=await T(()=>!!document.querySelector('#misEbooks [data-act=ebNuevo]')); ok(out.card,'el médico no ve "Subir un e-book"');
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'cuenta');
 await p.locator('#misEbooks').scrollIntoViewIfNeeded();await foto('eb-0-vacio');
 await p.click('[data-act=ebNuevo]');await esc(400);
 await p.fill('#eb-titulo','Guía para dormir mejor');await p.fill('#eb-desc','Hábitos sencillos para dormir mejor, explicados por una médica, con plan de 14 días.');

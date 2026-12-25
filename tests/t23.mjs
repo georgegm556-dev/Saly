@@ -25,6 +25,7 @@ await p.goto('https://app.test/');await esc(1300);
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(900);
 out.equipo=await T(()=>!!document.querySelector('#equipo')); ok(out.equipo,'no aparece "Tu equipo" en el perfil del médico');
 out.calendario=await T(()=>[...document.querySelectorAll('#calendario a')].map(a=>a.textContent)); ok(out.calendario.includes('Google Calendar'),'no aparece el enlace para Google Calendar');
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'eq');
 await p.fill('#eq-nombre','Laura');await p.click('[data-act=eqInvitar]');await esc(700);
 out.share=await T(()=>[...document.querySelectorAll('#equipo .note a')].map(a=>a.href)); ok(out.share.some(h=>/wa\.me\/\?text=.*asistente%3D/.test(h)),'la invitación no trae WhatsApp con el enlace');
 await foto('1-equipo');

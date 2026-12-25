@@ -69,12 +69,14 @@ ok(out.ind.t==='Ten a la mano tus estudios de sangre.'&&out.ind.v==='https://mee
 
 // 4. Indicaciones por servicio y accesibilidad desde Mi perfil
 await T(()=>{S.tab='perfilmed';render()});await esc(600);
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'disp');
 await p.fill('#d-acc','Elevador y rampa en la entrada');
 await T(()=>document.querySelector('#dForm').requestSubmit());await esc(700);
 ok((await T(()=>__T.doctores[0].accesibilidad))==='Elevador y rampa en la entrada','no se guardó la accesibilidad');
 out.ids=await T(()=>__T.doctores[0].servicios.map(x=>x.id+':'+x.n));
 ok(out.ids.join()==='s0:Consulta general,s1:Certificado médico','guardar el perfil cambió los identificadores de servicio');
 await T(()=>{S.tab='perfilmed';render()});await esc(400);
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'serv');
 await p.click('[data-act=indServ]');await esc(600);
 await p.fill('.ind-serv[data-id=s0] [name=is-prep]','Llega 10 minutos antes.');await p.fill('.ind-serv[data-id=s0] [name=is-docs]','Identificación');
 await foto('3-ind-serv');
