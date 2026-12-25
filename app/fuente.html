@@ -2235,16 +2235,28 @@ function normRed(val,dom){let v=String(val||'').trim();if(!v) return '';v=v.repl
   return /^[A-Za-z0-9._-]{2,60}$/.test(v)?'https://www.'+dom+v:null}
 function normWeb(val){let v=String(val||'').trim();if(!v) return '';v=v.replace(/^http:\/\//i,'https://');if(!/^https:\/\//i.test(v)) v='https://'+v;return urlSegura(v)}
 function handleDe(url,dom){if(!url) return '';const m=String(url).replace(/^https:\/\/(www\.)?/,'');return m.startsWith(dom)?m.slice(dom.length).replace(/\/$/,''):url}
-async function prepararFoto(file){
-  if(!file||!/^image\//.test(file.type)) throw new Error('Elige una imagen JPG, PNG o WEBP.');
-  if(file.size>15*1024*1024) throw new Error('La imagen pesa más de 15 MB. Elige otra.');
-  const url=URL.createObjectURL(file);
-  try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('No se pudo leer la imagen.'));i.src=url});
-    const lado=Math.min(img.naturalWidth,img.naturalHeight); if(lado<120) throw new Error('La imagen es muy pequeña. Usa una de al menos 300 × 300 px.');
-    const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');
-    ctx.drawImage(img,(img.naturalWidth-lado)/2,(img.naturalHeight-lado)/2,lado,lado,0,0,512,512);
-    const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.86)); return {blob,preview:c.toDataURL('image/jpeg',0.8)};
-  } finally{URL.revokeObjectURL(url)}
+// Fotos desde el celular: el iPhone entrega fotos de 12 a 48 MP (HEIC o JPEG de más de 15 MB). Se reducen aquí, antes de subir,
+// así que se aceptan archivos grandes y HEIC/HEIF; solo se sube una imagen pequeña ya recortada.
+// forma «retrato» (médicos): 4:5 vertical, 640 × 800, encuadre con la cara en el tercio superior. Sin forma: cuadrada 512 × 512.
+async function prepararFoto(file,op){op=op||{};
+  const ext=String(file&&file.name||'').toLowerCase().split('.').pop();
+  const esImg=file&&(/^image\//.test(file.type)||(!file.type&&['jpg','jpeg','png','webp','heic','heif'].includes(ext)));
+  if(!esImg) throw new Error('Elige una foto (JPG, PNG, WEBP o HEIC).');
+  if(file.size>60*1024*1024) throw new Error('La imagen pesa más de 60 MB. Elige otra o tómale captura de pantalla.');
+  const W=op.forma==='retrato'?640:512, H=op.forma==='retrato'?800:512;
+  let src=null, iw=0, ih=0, cerrar=()=>{};
+  try{ if(window.createImageBitmap){const bm=await createImageBitmap(file,{imageOrientation:'from-image'}); src=bm; iw=bm.width; ih=bm.height; cerrar=()=>bm.close&&bm.close()} }catch(_){src=null}
+  const url=src?null:URL.createObjectURL(file);
+  try{
+    if(!src){const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error(/heic|heif/.test(file.type+ext)?'Tu teléfono no pudo abrir esta foto HEIC. En Ajustes › Cámara › Formatos elige «Más compatible», o envía una captura de pantalla de la foto.':'No se pudo leer la imagen. Prueba con otra foto.'));i.src=url}); src=img; iw=img.naturalWidth; ih=img.naturalHeight}
+    if(Math.min(iw,ih)<120) throw new Error('La imagen es muy pequeña. Usa una de al menos 300 × 300 px.');
+    const r=W/H; let sw=iw, sh=iw/r; if(sh>ih){sh=ih; sw=ih*r}
+    const sx=(iw-sw)/2, sy=op.forma==='retrato'?Math.max(0,Math.min(ih-sh,(ih-sh)*0.35)):(ih-sh)/2;   // retrato: un poco más arriba del centro
+    const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+    ctx.drawImage(src,sx,sy,sw,sh,0,0,W,H);
+    const blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error('No se pudo preparar la foto. Prueba con otra.')),'image/jpeg',0.86));
+    return {blob,preview:c.toDataURL('image/jpeg',0.8)};
+  } finally{cerrar(); if(url) URL.revokeObjectURL(url)}
 }
 function iniciales(n){return String(n||'?').replace(/^(Dra?\.|Psic\.|L\.N\.|Mtr[oa]\.|Lic\.)\s*/i,'').split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()}
 function mapDoc(r){const serv=(r.servicios&&r.servicios.length)?r.servicios:[{id:'s0',n:'Consulta',p:500,min:30,mem:true}];
@@ -2887,7 +2899,7 @@ function sheetVerificar(s){
   const P=S.perfil, prev=(s.foto&&s.foto.preview)||miFoto(), ini=iniciales(P.nombre);
   return sheetFrame('Verifica tu perfil',`<p class="muted small">Es opcional y toma un minuto. Con tu perfil verificado, tu médico y su recepción saben que eres tú desde que agendas${lealtadOn()?`, y ganas <b>${pl(ptsVerif(),'punto','puntos')} Saly</b>`:''}.</p>
     <div class="foto-ed"><div class="avatar xl" id="vFotoPrev" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}${prev?`<img src="${esc(prev)}" alt="Tu foto">`:''}</div>
-      <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="v-foto" style="cursor:pointer;align-self:flex-start">${I.user} ${prev?'Cambiar foto':'Subir foto'}</label><input type="file" id="v-foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+      <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="v-foto" style="cursor:pointer;align-self:flex-start">${I.user} ${prev?'Cambiar foto':'Subir foto'}</label><input type="file" id="v-foto" accept="image/*,.heic,.heif" class="sr-only">
         <span class="small muted">Tú, de frente y con buena luz. Sin lentes oscuros ni filtros.</span></div></div>
     <div class="field"><label for="v-nom">Nombre completo</label><input class="input" id="v-nom" value="${esc(P.nombre||'')}" autocomplete="name" placeholder="Nombre y apellidos"></div>
     <div class="field"><label for="v-tel">Celular</label><input class="input" id="v-tel" value="${esc(P.telefono||'')}" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
@@ -4215,7 +4227,7 @@ function docFormHTML(d,nuevo){
     </div>
     <div class="card elev stack"${et(2,'pub')}><h3>Foto y redes <span class="muted small">(opcional)</span></h3>
       <div class="foto-ed"><div class="avatar xl" id="fotoPrev">${esc(iniciales(d.nombre||'Dr'))}${(S.foto&&S.foto.preview)||(!S.foto?.quitar&&d.fotoUrl)?`<img src="${esc((S.foto&&S.foto.preview)||d.fotoUrl)}" alt="Tu foto de perfil">`:''}</div>
-        <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="d-foto" style="cursor:pointer">${I.user} ${d.fotoUrl||S.foto?.preview?'Cambiar foto':'Subir foto'}</label><input type="file" id="d-foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+        <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="d-foto" style="cursor:pointer">${I.user} ${d.fotoUrl||S.foto?.preview?'Cambiar foto':'Subir foto'}</label><input type="file" id="d-foto" accept="image/*,.heic,.heif" class="sr-only">
         ${(d.fotoUrl&&!S.foto?.quitar)||S.foto?.preview?'<button type="button" class="link small" data-act="fotoQuitar" style="align-self:flex-start;color:var(--danger)">Quitar foto</button>':''}
         <span class="small muted">Una foto tuya, de frente y con luz natural, con la cara al centro: se muestra en vertical (4:5) y se recorta sin deformarse. El logo de tu consultorio no va aquí; los pacientes quieren ver a quién van a consultar.</span></div></div>
       <div class="field"><label for="d-web">Página web <span class="muted">(opcional)</span></label><input class="input" id="d-web" inputmode="url" value="${esc(d.web||'')}" placeholder="www.miconsultorio.com"></div>
@@ -6246,7 +6258,7 @@ document.addEventListener('change',e=>{
     toast('Subiendo…'); ST.subirDocumento(tipo,f).then(()=>{toast('Documento enviado. Lo revisamos y te avisamos.');S.verif=undefined;cargarVerif()}).catch(()=>toast('No se pudo subir. Inténtalo de nuevo.'))}
   if(id==='v-foto'){const f=e.target.files&&e.target.files[0]; if(!f||!S.sheet) return; prepararFoto(f).then(r=>{if(!S.sheet||S.sheet.type!=='verificar') return; S.sheet.foto=r; const pv=$('#vFotoPrev'); if(pv){pv.querySelector('img')?.remove(); const im=document.createElement('img'); im.src=r.preview; im.alt='Tu foto'; pv.appendChild(im)}
       const lb=document.querySelector('label[for="v-foto"]'); if(lb) lb.innerHTML=`${I.user} Cambiar foto`}).catch(er=>toast(er.message)); e.target.value=''}
-  if(id==='d-foto'){const f=e.target.files&&e.target.files[0]; if(!f) return; prepararFoto(f).then(r=>{S.foto=r;const pv=$('#fotoPrev');if(pv){pv.querySelector('img')?.remove();const im=document.createElement('img');im.src=r.preview;im.alt='Tu foto de perfil';pv.appendChild(im)}toast('Foto lista. Se guardará al guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
+  if(id==='d-foto'){const f=e.target.files&&e.target.files[0]; if(!f) return; prepararFoto(f,{forma:'retrato'}).then(r=>{S.foto=r;const pv=$('#fotoPrev');if(pv){pv.querySelector('img')?.remove();const im=document.createElement('img');im.src=r.preview;im.alt='Tu foto de perfil';pv.appendChild(im)}toast('Foto lista. Se guardará al guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
   if(e.target.name==='rol'){document.querySelectorAll('.rol').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));if(S.auth)S.auth.rol=e.target.value}
   if(e.target.name==='serv'&&S.sheet){S.sheet.serv=e.target.value;document.querySelectorAll('.serv').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));updDocFoot(); const ag=$('#agServ'), d=docById(S.sheet.id), sv=d&&servDe(d,S.sheet.serv); if(ag&&sv) ag.innerHTML=`<span class="muted">Para</span> <span>${esc(sv.n)}${sv.min?` · ${sv.min} min`:''}</span>`;
     // F35 · Otra duración cambia qué horarios caben: se recalculan y, si el elegido ya no cabe, se avisa sin perder lo demás
