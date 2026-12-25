@@ -1932,6 +1932,9 @@ button.hora:active{transform:scale(.96)}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 70%,transparent);outline-offset:2px}
 .btn,.chip,.hora,.esp-chip .esp-ic,.seg button,.nav button,.ag-dia,.pf-ir button{transition:background-color var(--m-tap) var(--ease),color var(--m-tap) var(--ease),border-color var(--m-tap) var(--ease),box-shadow var(--m-state) var(--ease),transform var(--m-tap) var(--ease)}
 .btn:active,.hora:active,.ag-dia:active{transform:scale(.98)}
+.hora:disabled,.hora[aria-disabled="true"]{opacity:.5;text-decoration:line-through;cursor:not-allowed}
+.input:disabled{background:var(--surface-2);color:var(--muted);border-style:dashed}
+.btn[aria-busy="true"]{cursor:progress}
 main#view{scroll-margin-top:72px}
 
 /* — Especialidad seleccionada: fondo azul y marca de verificación; sin sombra, subrayado ni rebote — */
@@ -1943,7 +1946,7 @@ main#view{scroll-margin-top:72px}
 /* — Portada: la búsqueda es la tarea; la confianza en una sola línea discreta — */
 .portada .display{font-size:var(--fs-display);line-height:1.06;letter-spacing:-.025em}
 @media (max-width:767px){
-  .portada .confianza,.portada .trust{gap:4px 12px;font-size:var(--fs-meta)}
+  .portada .confianza{gap:4px 14px;flex-wrap:wrap}
 }
 
 /* — Tarjeta del profesional: identidad → verificación real → lugar → servicio y precio → próxima opción — */
@@ -2696,7 +2699,7 @@ function retomarPendiente(){
   if(x.sheet){const sh={...x.sheet,paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}; const d=sh.type==='doctor'&&docById(sh.id);
     // F22 · Revalidar: si el horario ya no está libre, se vuelve a la agenda con aviso y alternativas, sin perder profesional ni servicio
     if(d&&sh.hora&&!libre(d,sh.fecha,sh.hora,{dur:(servDe(d,sh.serv)||{}).min||30,excl:null})){sh.ocupado={fecha:sh.fecha,hora:sh.hora}; sh.hora=null; sh.paso='elegir'}
-    if(sh.type!=='doctor'||d) setTimeout(()=>{openSheet(sh);if(sh.paso==='confirmar')toast('Listo: el horario sigue libre. Confirma tu cita.')},150)
+    if(sh.type!=='doctor'||d) setTimeout(()=>{openSheet(sh);if(sh.paso==='confirmar')toast('El horario sigue libre. Confirma tu cita.')},150)
     else if(sh.type==='doctor') toast('Ese profesional ya no tiene agenda disponible. Busca otra opción.')}
   if(x.fav){setTimeout(()=>document.querySelector(`[data-act="fav"][data-v="${x.fav}"]`)?.click(),300)}
 }
@@ -2989,7 +2992,7 @@ async function bootSupabase(){
   const qs=new URLSearchParams(location.search); const pago=qs.get('pago');
   const tarj=qs.get('tarjeta'); if(tarj){history.replaceState(null,'',location.pathname); if(tarj==='ok') S.volvioTarjeta=true; else setTimeout(()=>toast('Registro de tarjeta cancelado.'),1200)}
   const ebq=qs.get('ebook'); if(ebq){history.replaceState(null,'',location.pathname); S.tabTrasEntrar='salud';
-    if(ebq==='ok'){setTimeout(()=>toast('¡Gracias! Tu e-book aparece en Bienestar en cuanto se confirme el pago.'),1200); [2500,6000,12000].forEach(t=>setTimeout(()=>cargarEbooksMed(true),t))}
+    if(ebq==='ok'){setTimeout(()=>toast('Gracias. Tu e-book aparece en Bienestar en cuanto se confirme el pago.'),1200); [2500,6000,12000].forEach(t=>setTimeout(()=>cargarEbooksMed(true),t))}
     else setTimeout(()=>toast('Pago cancelado. No se hizo ningún cargo.'),1200)}
   const ant=qs.get('anticipo');
   if(ant){history.replaceState(null,'',location.pathname); S.tabTrasEntrar='citas';
@@ -3025,7 +3028,7 @@ async function boot(){
 function start(store){
   if(ST&&ST.stop) ST.stop();
   ST=store; S.store=store; S.ready=false; S.perfil=undefined; S.citas=[]; S.tab=S.esperandoPago?'membresia':(S.tabTrasEntrar||'descubrir'); S.tabTrasEntrar=null;
-  if(S.esperandoPago&&store.refresh){toast('¡Pago recibido! Activando tu membresía…');[3000,7000,15000].forEach(t=>setTimeout(()=>store.refresh('perfil'),t))}
+  if(S.esperandoPago&&store.refresh){toast('Recibimos tu pago. Estamos activando tu membresía…');[3000,7000,15000].forEach(t=>setTimeout(()=>store.refresh('perfil'),t))}
   const pill=$('#modePill');
   pill.textContent='Demo'; pill.title = store.modo==='local' ? 'Los datos se guardan en este dispositivo' : 'Datos sincronizados de forma privada'; pill.hidden = store.modo==='supabase' && !CONFIG.DEMO;
   S.rol=store.rol||'paciente';
@@ -3487,7 +3490,7 @@ function viewDescubrir(){
         <label class="buscador-l" for="q">Busca especialidad, síntoma o profesional</label>
         <div class="buscador-campo">${I.search}<input class="input" id="q" type="search" placeholder="Ej. pediatra, migraña" value="${esc(S.f.q)}" autocomplete="off" enterkeyhint="search"><button class="btn btn-primary" type="submit">Buscar</button></div>
       </form>
-      <ul class="confianza" aria-label="Cobertura y confianza"><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li>${I.cal}<span>Horarios reales<span class="solo-amplio"> de cada consultorio</span></span></li><li>${I.pin}<span>CDMX y en línea</span></li></ul>
+      <ul class="confianza" aria-label="Cobertura y confianza"><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li class="solo-amplio">${I.cal}<span>Horarios reales de cada consultorio</span></li><li>${I.pin}<span>CDMX y en línea</span></li></ul>
     </div>
     <div class="portada-vis" aria-hidden="true">${ilus('inicio','ilu-portada')}</div>
   </section>
@@ -4585,7 +4588,7 @@ async function guardarEbook(btn){
     let portada=null; if(img){const ext=img.type==='image/png'?'png':img.type==='image/webp'?'webp':'jpg'; const path=`${uid}/${rnd}.${ext}`; const {error}=await S.sb.storage.from('ebooks-portadas').upload(path,img,{contentType:img.type}); if(error) throw error; portada=S.sb.storage.from('ebooks-portadas').getPublicUrl(path).data.publicUrl}
     const {data:id,error}=await S.sb.rpc('guardar_ebook',{p_id:e?e.id:null,p_titulo:titulo,p_descripcion:desc,p_tema:tema,p_precio:precio,p_paginas:pags,p_pdf_path:pdfPath,p_portada_url:portada}); if(error) throw error;
     if(!e||e.estado!=='publicado'){const {error:e2}=await S.sb.rpc('enviar_ebook_revision',{p_id:id}); if(e2&&!/en revisi/.test(e2.message||'')) throw e2}
-    closeSheet(); toast('Listo: lo revisamos y te avisamos cuando esté publicado.'); cargarMisEbooks();
+    closeSheet(); toast('Lo revisamos y te avisamos cuando esté publicado.'); cargarMisEbooks();
   }catch(x){err(errTxt(x,'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'))}
 }
 function ebooksDelDoctorHTML(d){
@@ -5550,7 +5553,7 @@ function adminMediosHTML(){const L=S.adminMed; if(!L||!L.length) return '';
       <p class="small muted">Antes de aprobar: no aparece ningún paciente · coincide con su consultorio · sin precios, promociones ni antes y después${m.tipo==='video'?' · el resumen corresponde al video y no promete curas':''}.</p>
       <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="adminMedioOk" data-v="${esc(m.id)}">${I.check} Aprobar y publicar</button>${MOTIVOS_MEDIO.filter(x=>m.tipo==='video'?!/oscura|lugar/.test(x):x!=='El video no cumple las reglas').map(x=>`<button class="btn btn-ghost btn-sm" data-act="adminMedioNo" data-v="${esc(m.id)}|${esc(x)}">${esc(x)}</button>`).join('')}</div>
     </article>`}).join('')}</section>`}
-function pasos(n){const t=['Horario','Confirmar','Listo'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
+function pasos(n){const t=['Horario','Confirmar','Confirmada'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
 // Colegas (registrados y visibles) que recomiendan a este médico.
 const recomiendanA=id=>allDocs().filter(x=>x.db&&!x.oculto&&x.id!==id&&(x.recomendados||[]).includes(id));
 function recomListaHTML(l){return `<div class="recom-list">${l.map(x=>`<button data-act="doctor" data-v="${esc(x.id)}">${avatar(x,'sm')}<span class="grow" style="min-width:0"><b>${esc(x.nombre)}</b><span class="small muted" style="display:block">${esc(x.esp)}${x.zona?' · '+esc(x.zona):''}</span></span>${I.chev}</button>`).join('')}</div>`}
@@ -5922,11 +5925,11 @@ document.addEventListener('click',async e=>{
       if(S.sheet) closeSheet(); const r=reservaDeNuevo(c,d,a==='segReservar'); openSheet(r); break}
     case 'centroAbrir': openSheet({type:'centro',id:v}); cargarCentro(v,true); break;
     case 'centroRecargar': cargarCentro(v,true); renderSheet(); break;
-    case 'asistire': t.disabled=true; try{await ST.confirmarAsistire(v); if(S.centro[v]) cargarCentro(v,true); toast('Listo, avisaremos a tu profesional que irás.'); S.sheet?renderSheet():render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'asistire': t.disabled=true; try{await ST.confirmarAsistire(v); if(S.centro[v]) cargarCentro(v,true); toast('Avisaremos a tu profesional que irás.'); S.sheet?renderSheet():render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
     case 'propAceptar': {const [pid,i]=v.split('|'); const cid=S.sheet.id; t.disabled=true; S.sheet.propErr=null;
       S._idemProp=S._idemProp||{}; const idem=S._idemProp[pid+'|'+i]||(S._idemProp[pid+'|'+i]='pa-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
       try{const r=await ST.responderPropuesta(pid,'aceptar',Number(i),idem);
-        if(r.estado==='aceptada'){toast('Listo: tu cita cambió de horario.'); cargarCentro(cid,true)}
+        if(r.estado==='aceptada'){toast('Tu horario quedó actualizado.'); cargarCentro(cid,true)}
         else if(r.estado==='sin_cobertura'){S.sheet.propErr=r.mensaje||'Ese horario queda fuera de lo que cubre tu membresía. Tu cita sigue igual.'; cargarCentro(cid,true)}
         else if(r.estado==='ocupado'){S.sheet.propErr=r.libres&&r.libres.length?'Ese horario se ocupó mientras decidías. Tu cita no cambió; elige otra opción.':'Los horarios propuestos ya se ocuparon. Tu cita no cambió; puedes ver otros horarios.'; cargarCentro(cid,true)}
         else {S.sheet.propErr=r.estado==='vencida'?'La propuesta venció. Tu cita sigue en su horario original.':'Esta propuesta ya no está disponible.'; cargarCentro(cid,true)}
@@ -5978,7 +5981,7 @@ document.addEventListener('click',async e=>{
     case 'ebm': openSheet({type:'ebm',id:v}); break;
     case 'docVer': {const d=docById(v); if(!d){toast('Este médico no está disponible ahora.'); break} const x=proxima(d); openSheet({type:'doctor',id:v,serv:servPrincipal(d).id,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil&&S.perfil.nombre,metodo:'consultorio'}); break}
     case 'ebmComprar':{t.disabled=true; try{const {data,error}=await S.sb.functions.invoke('pagos',{body:{accion:'ebook',ebook:v}}); if(error) throw error;
-        if(data&&data.url){location.href=data.url; break} if(data&&data.gratis){toast('¡Listo! El e-book ya es tuyo.'); S.misEbooksMed=new Set([...(S.misEbooksMed||[]),v]); renderSheet(); break}
+        if(data&&data.url){location.href=data.url; break} if(data&&data.gratis){toast('El e-book ya es tuyo.'); S.misEbooksMed=new Set([...(S.misEbooksMed||[]),v]); renderSheet(); break}
         throw new Error((data&&data.error)||'')}
       catch(err){t.disabled=false; let m=''; try{m=(await err.context.json()).error}catch(e){} toast(m||err.message||'No se pudo abrir el pago.')} break}
     case 'ebmLeer':{const [id,modo]=v.split('|'); t.disabled=true; await abrirEbookMed(id,modo); t.disabled=false; break}
@@ -6002,7 +6005,7 @@ document.addEventListener('click',async e=>{
     case 'sonido':{const on=!sonidoOn(); lsSet('saly_sonido',on?'1':'0'); t.innerHTML=sonidoTxt(on); if(on) tocarJingle(); break}
     case 'invCerrar': olvidarInvitacion(); S.invPanel=null; render(); break;
     case 'invCuenta': S.auth={modo:v,rol:'asistente',motivo:S.inv&&S.inv.valida?`Invitación de ${S.inv.medico}: ${v==='crear'?'crea tu cuenta':'entra'} para manejar su agenda.`:null}; S.pantalla='auth'; render(); break;
-    case 'invAceptar':{const tk=S.invPanel; t.disabled=true; try{await AG.aceptarInv(tk); olvidarInvitacion(); S.invPanel=null; S.recep=null; if(S.rol!=='asistente') S.recepPanel=true; toast('Listo: ya puedes manejar la agenda.'); render(); cargarRecepcion(true)}
+    case 'invAceptar':{const tk=S.invPanel; t.disabled=true; try{await AG.aceptarInv(tk); olvidarInvitacion(); S.invPanel=null; S.recep=null; if(S.rol!=='asistente') S.recepPanel=true; toast('Ya puedes manejar la agenda.'); render(); cargarRecepcion(true)}
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo aceptar la invitación.'))} break}
     case 'rcAbrir': S.recepPanel=true; S.recep=S.recep||null; render(); cargarRecepcion(true); break;
     case 'rcCerrar': S.recepPanel=false; render(); break;
@@ -6072,7 +6075,7 @@ document.addEventListener('click',async e=>{
     case 'ptsCerrar': {const pop=document.querySelector('.pts-pop'); if(pop) pop.remove(); break}
     case 'canjear': {const pr=((S.lealtad&&S.lealtad.premios)||[]).find(x=>x.tipo===v); if(!pr) break;
       if(!confirmar2(t,`Toca de nuevo para canjear ${pl(fmtPts(pr.puntos),'punto','puntos')} por ${pr.titulo}.`)) break;
-      t.disabled=true; try{const r=await ST.canjear(v); S.lealtad={...r,_t:Date.now()}; render(true); pintaPuntos(); toast(`¡Listo! Canjeaste ${pr.titulo}.`+(/^consulta/.test(v)?' Úsalo desde Mis citas.':''))}
+      t.disabled=true; try{const r=await ST.canjear(v); S.lealtad={...r,_t:Date.now()}; render(true); pintaPuntos(); toast(`Canjeaste ${pr.titulo}.`+(/^consulta/.test(v)?' Úsalo desde Mis citas.':''))}
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo canjear. Inténtalo de nuevo.'))} break}
     case 'usarCupon':{const u=cuponConsulta(); if(!u){toast(ERR_TXT.cupon_invalido);break}
       t.disabled=true; try{const c=await ST.usarCupon(v,u.id); if(S.sheet&&S.sheet.citaId===v) S.sheet.descuento=Number(c.descuento)||0;
@@ -6081,7 +6084,7 @@ document.addEventListener('click',async e=>{
     case 'pagarAnticipo': try{t.disabled=true;const r=await llamarPagos({accion:'anticipo',cita:v});if(r.url) location.href=r.url}catch(err){if(S.sheet&&S.sheet.paso==='anticipo'){S.sheet.error=err.message;renderSheet()}else toast(err.message)}finally{t.disabled=false} break;
     case 'avisame': {if(!pedirCuenta('Crea tu cuenta y te avisamos cuando abran las membresías.',{tab:'membresia'}))break;
       const x={plan:v,precio:precioPlan(v),grupo:grupoPrecio()};
-      try{t.disabled=true; if(ST.listaEspera) await ST.listaEspera(x); S.esperaPlan=v; render(true); toast('Listo. Te avisaremos cuando abra.')}
+      try{t.disabled=true; if(ST.listaEspera) await ST.listaEspera(x); S.esperaPlan=v; render(true); toast('Te avisaremos cuando abra.')}
       catch(err){toast(['42P01','PGRST205'].includes(err&&err.code)?'Muy pronto podrás apuntarte.':'No se pudo guardar. Inténtalo de nuevo.')}finally{t.disabled=false} break}
     case 'copiarEnlace': {const u=miEnlace(S.miDoc); try{await navigator.clipboard.writeText(u); toast('Enlace copiado.')}catch(err){toast('Mantén presionado el enlace para copiarlo.')} break}
     case 'descargarQR': descargarQR(); break;
@@ -6099,7 +6102,7 @@ document.addEventListener('click',async e=>{
     case 'opinar': openSheet({type:'opinar',citaId:v,estrellas:0,texto:''}); break;
     case 'estrella': S.sheet.texto=$('#r-txt').value; S.sheet.estrellas=Number(v); renderSheet(); $(`[data-act="estrella"][data-v="${v}"]`)?.focus(); break;
     case 'cat': {const [k,n]=v.split('|'); S.sheet.texto=$('#r-txt').value; S.sheet[k]=Number(n); renderSheet(); document.querySelector(`[data-act="cat"][data-v="${CSS.escape(v)}"]`)?.focus(); break}
-    case 'publicarResena': {const s=S.sheet; const c=S.citas.find(x=>x.id===s.citaId); try{await ST.addResena({doctorId:c.doctorId,citaId:c.id,estrellas:s.estrellas,puntualidad:s.puntualidad||null,trato:s.trato||null,instalaciones:s.instalaciones||null,texto:$('#r-txt').value.trim().slice(0,400),fecha:hoy()}); closeSheet(); toast('¡Gracias! Tu opinión ya está publicada.')}catch(err){console.error('publicarResena',err); toast('No se pudo publicar. Inténtalo de nuevo.')} break}
+    case 'publicarResena': {const s=S.sheet; const c=S.citas.find(x=>x.id===s.citaId); try{await ST.addResena({doctorId:c.doctorId,citaId:c.id,estrellas:s.estrellas,puntualidad:s.puntualidad||null,trato:s.trato||null,instalaciones:s.instalaciones||null,texto:$('#r-txt').value.trim().slice(0,400),fecha:hoy()}); closeSheet(); toast('Gracias. Tu opinión ya está publicada.')}catch(err){console.error('publicarResena',err); toast('No se pudo publicar. Inténtalo de nuevo.')} break}
     case 'plan': if(!ventaOn()){toast('Las membresías abrirán pronto.');break} if(!pedirCuenta('Crea tu cuenta para activar tu membresía.',{tab:'membresia',sheet:{type:'plan',plan:v}}))break; openSheet({type:'plan',plan:v}); break;
     case 'portalPago': try{t.disabled=true;const r=await llamarPagos({accion:'portal'});if(r.url) location.href=r.url}catch(err){toast(err.message)}finally{t.disabled=false} break;
     case 'activarPlan': if(conStripe()){const sh=S.sheet;sh.busy=true;sh.error='';renderSheet();
@@ -6108,7 +6111,7 @@ document.addEventListener('click',async e=>{
           closeSheet();toast('Plan actualizado. Se reflejará en unos segundos.');[2500,6000].forEach(x=>setTimeout(()=>ST.refresh('perfil'),x))}
         catch(err){if(S.sheet){S.sheet.busy=false;S.sheet.error=err.message;renderSheet()}}
         break}
-      {const P={...S.perfil}; const cambio=!!P.plan; P.plan=v; if(!P.socio)P.socio=socioNum(); if(!cambio)P.renovacion=sumarMes(new Date().toISOString()); if(!P.renovacion)P.renovacion=sumarMes(new Date().toISOString()); if(v==='individual')P.miembros=[]; try{await ST.savePerfil(P); closeSheet(); toast(cambio?'Plan actualizado.':'¡Membresía activada! Ya tienes tu credencial digital.')}catch(err){toast('No se pudo activar el plan.')} break}
+      {const P={...S.perfil}; const cambio=!!P.plan; P.plan=v; if(!P.socio)P.socio=socioNum(); if(!cambio)P.renovacion=sumarMes(new Date().toISOString()); if(!P.renovacion)P.renovacion=sumarMes(new Date().toISOString()); if(v==='individual')P.miembros=[]; try{await ST.savePerfil(P); closeSheet(); toast(cambio?'Plan actualizado.':'Tu membresía está activa y ya tienes tu credencial digital.')}catch(err){toast('No se pudo activar el plan.')} break}
     case 'cancelarPlan': {const P={...S.perfil,plan:null,miembros:[]}; try{await ST.savePerfil(P); toast('Membresía cancelada. Puedes volver a activarla cuando quieras.')}catch(err){toast('No se pudo cancelar. Revisa tu conexión e inténtalo de nuevo.')} break}
     case 'addMiembro': openSheet({type:'miembro'}); break;
     case 'guardarMiembro': {const n=$('#m-nom').value.trim(), p=$('#m-par').value, ed=$('#m-edad').value.trim(); const er=$('#m-err');
@@ -6133,7 +6136,7 @@ document.addEventListener('click',async e=>{
         if(s.foto){path=await ST.subirFotoPaciente(s.foto.blob); S.miFotoPrev=s.foto.preview; if(S.fotosPac) delete S.fotosPac[path]}
         await ST.savePerfil({...S.perfil,nombre:nom,telefono:tel,nacimiento:nac,fotoPath:path});
         const r=await ST.verificarPerfil(); await ST.refresh('perfil');
-        if(r&&r.verificado){closeSheet(); toast(r.puntos>0?'¡Listo! Tu perfil está verificado.':'Tu perfil está verificado.'); if(r.puntos>0&&lealtadOn()) cargarLealtad(true); render(true)}
+        if(r&&r.verificado){closeSheet(); toast(r.puntos>0?'Tu perfil quedó verificado.':'Tu perfil está verificado.'); if(r.puntos>0&&lealtadOn()) cargarLealtad(true); render(true)}
         else{const N={nombre:'tu nombre completo',telefono:'tu celular',nacimiento:'tu fecha de nacimiento',foto:'tu foto'}; toast('Falta '+((r&&r.faltan)||[]).map(x=>N[x]||x).join(', ')+'.'); t.disabled=false; t.textContent='Verificar mi perfil'}
       }catch(err){toast(errTxt(err,'No se pudo verificar. Revisa tu conexión e inténtalo de nuevo.')); t.disabled=false; t.textContent='Verificar mi perfil'}
       break}
@@ -6156,7 +6159,7 @@ document.addEventListener('click',async e=>{
     case 'logout': try{await S.sb.auth.signOut()}catch(err){toast('No se pudo cerrar sesión.')} break;
     case 'responder': {const el=$('#rsp-'+v); const tx=(el&&el.value||'').trim(); if(tx.length<5){toast('Escribe una respuesta un poco más larga.');break}
       try{await ST.responder(v,tx.slice(0,600)); toast('Respuesta publicada.'); refreshSheetSlots()}catch(err){toast(err&&err.code==='no_medico'?'Solo el médico vinculado a este perfil puede responder.':'No se pudo publicar la respuesta.')} break}
-    case 'pacAsis': {const [id,val]=v.split('|'); try{await ST.confirmarAsistencia(id,val); toast(val==='asistio'?'¡Gracias! Ya puedes calificar tu consulta.':'Gracias por avisarnos.')}catch(err){toast('No se pudo guardar tu respuesta.')} break}
+    case 'pacAsis': {const [id,val]=v.split('|'); try{await ST.confirmarAsistencia(id,val); toast(val==='asistio'?'Gracias. Ya puedes calificar tu consulta.':'Gracias por avisarnos.')}catch(err){toast('No se pudo guardar tu respuesta.')} break}
     case 'docAsis': {const [id,val]=v.split('|'); if(S.docGuarda&&S.docGuarda.est==='busy') break; S.docGuarda={id,est:'busy',v:val}; render(true);
       try{await ST.marcarAsistencia(id,val); S.docGuarda={id,est:'ok',v:val}; setTimeout(()=>{if(S.docGuarda&&S.docGuarda.id===id&&S.docGuarda.est==='ok'){S.docGuarda=null; if(S.tab==='agenda') render(true)}},8000)}catch(err){S.docGuarda={id,est:'err',v:val}} render(true); break}
     case 'borReintentar': borGuardar(); break;
@@ -6164,10 +6167,10 @@ document.addEventListener('click',async e=>{
     case 'borConservar': {const r=BOR.conflicto; BOR.conflicto=null; BOR.version=r.version; BOR.estado=''; borGuardar(); break}
     case 'esperaAbrir': {if(esInvitado()){pedirCuenta('Entra para unirte a la lista de espera.'); break} const sh=S.sheet||{}; openSheet({type:'espera',doctor:v,serv:sh.serv,modo:sh.modo}); break}
     case 'esperaSalir': t.disabled=true; try{await ST.salirEspera(v); S.esperaCitas=null; toast('Saliste de la lista de espera.'); render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
-    case 'ofertaRechazar': t.disabled=true; try{await ST.rechazarOfertaEspera(v); S.esperaCitas=null; toast('Listo, se lo ofreceremos a la siguiente persona. Sigues en la lista.'); render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'ofertaRechazar': t.disabled=true; try{await ST.rechazarOfertaEspera(v); S.esperaCitas=null; toast('Se lo ofreceremos a la siguiente persona. Sigues en la lista.'); render(true)}catch(err){t.disabled=false; toast(msgErr(err))} break;
     case 'ofertaAceptar': {t.disabled=true; S._idemOf=S._idemOf||{}; const idem=S._idemOf[v]||(S._idemOf[v]='of-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
       try{const r=await ST.aceptarOfertaEspera(v,S.perfil.nombre,idem); S.esperaCitas=null;
-        toast(r.estado==='aceptada'?'¡Listo! Tu cita quedó reservada.':r.estado==='vencida'?'El aviso venció. Sigues en la lista con tus mismas preferencias.':'Otra persona reservó ese horario antes. Sigues en la lista con tus mismas preferencias.'); render(true)}
+        toast(r.estado==='aceptada'?'Tu cita quedó reservada.':r.estado==='vencida'?'El aviso venció. Sigues en la lista con tus mismas preferencias.':'Otra persona reservó ese horario antes. Sigues en la lista con tus mismas preferencias.'); render(true)}
       catch(err){t.disabled=false; toast(msgErr(err))} break}
     case 'comprobante': t.disabled=true; try{const u=await ST.urlComprobante(v); window.open(u,'_blank','noopener')}catch(err){toast(msgErr(err))} t.disabled=false; break;
     case 'metDias': S.metDias=Number(v); render(true); break;
@@ -6201,7 +6204,7 @@ document.addEventListener('click',async e=>{
     case 'articulo': openSheet({type:'articulo',id:v}); break;
     case 'verEsp': closeSheet(); S.f={...S.f,esp:especialidades().includes(v)?v:'Todas',q:especialidades().includes(v)?'':v}; S.tab='descubrir'; render(); window.scrollTo(0,0); break;
     case 'comprar': {if(S.store&&S.store.modo==='supabase'){toast('La venta de e-books abrirá cuando el contenido esté terminado y revisado.');break} const [ids,pack]=v.split('|'); const sh={type:'compra',ids:ids.split(','),pack:pack||null}; if(!pedirCuenta('Crea tu cuenta para comprar y guardar tus e-books.',{tab:'salud',sheet:sh}))break; openSheet(sh); break}
-    case 'pagarEbooks': {const ids=v.split(',').filter(Boolean); guardarCompras(ids); toast(ids.length>1?'¡Listo! Tus e-books ya están desbloqueados.':'¡Listo! Tu e-book ya está desbloqueado.'); openSheet({type:'ebook',id:ids[0]}); render(true); break}
+    case 'pagarEbooks': {const ids=v.split(',').filter(Boolean); guardarCompras(ids); toast(ids.length>1?'Tus e-books quedaron desbloqueados.':'Tu e-book quedó desbloqueado.'); openSheet({type:'ebook',id:ids[0]}); render(true); break}
     case 'pdf': descargarPDF(v); break;
     case 'servAdd': if($('#donb-form')) setTimeout(borProgramar,0); {const box=$('#servEd'); const i=box.children.length; if(i>=8){toast('Máximo 8 servicios.');break} box.insertAdjacentHTML('beforeend',servRow({n:'',p:'',min:30,mem:true},i)); $('#dForm')?.classList.add('sucio'); box.lastElementChild.querySelector('[name=sv-n]')?.focus(); break}
     case 'servDel': if($('#donb-form')) setTimeout(borProgramar,0); {const r=t.closest('.serv-ed'); const sig=r&&(r.nextElementSibling||r.previousElementSibling); r&&r.remove(); $('#dForm')?.classList.add('sucio'); sig?.querySelector('input')?.focus(); break}
@@ -6285,7 +6288,7 @@ document.addEventListener('submit',async e=>{
     return}
   if(e.target.id==='eqSegForm'){e.preventDefault(); const s=S.sheet, req=e.target.querySelector('[name=eq-req]:checked').value==='si';
     const b=e.target.querySelector('[type=submit]'); b.disabled=true;
-    try{await ST.indicarSeguimiento(s.id,{requiere:req,periodo:req?$('#eq-periodo').value.trim():null,servicio:req?$('#eq-serv').value:null,indicaciones:req?$('#eq-segtxt').value.trim():null}); s.hecho=req?'Listo. El paciente verá la indicación en su cita y decidirá si la reserva.':'Guardado: no requiere seguimiento.'; s.err=null; renderSheet()}
+    try{await ST.indicarSeguimiento(s.id,{requiere:req,periodo:req?$('#eq-periodo').value.trim():null,servicio:req?$('#eq-serv').value:null,indicaciones:req?$('#eq-segtxt').value.trim():null}); s.hecho=req?'El paciente verá la indicación en su cita y decidirá si la reserva.':'Guardado: no requiere seguimiento.'; s.err=null; renderSheet()}
     catch(err){b.disabled=false; s.err=msgErr(err); renderSheet()}
     return}
   if(e.target.id==='casoForm'){e.preventDefault(); const er=$('#casoErr'), m=($('#caso-msg').value||'').trim(); const cid=S.sheet.id;
@@ -6299,7 +6302,7 @@ document.addEventListener('submit',async e=>{
     const esp=S.f.esp&&S.f.esp!=='Todas'?S.f.esp:espPorSintoma(S.f.q||'')[0];
     if(!pedirCuenta('Inicia sesión o crea tu cuenta para recibir el aviso. Conservamos tu búsqueda.')) return;
     const b=e.target.querySelector('[type=submit]'); b.disabled=true;
-    try{await ST.pedirAvisoOferta(esp,S.f.modo||null); S.avisosOferta=await ST.misAvisosOferta(); medir('aviso_oferta_pedido',{especialidad:esp,modalidad:S.f.modo||''}); $('#results').innerHTML=resultsHTML(); const h=$('#sinOfT'); h&&h.setAttribute('tabindex','-1'); toast('Listo: te avisaremos por correo.')}
+    try{await ST.pedirAvisoOferta(esp,S.f.modo||null); S.avisosOferta=await ST.misAvisosOferta(); medir('aviso_oferta_pedido',{especialidad:esp,modalidad:S.f.modo||''}); $('#results').innerHTML=resultsHTML(); const h=$('#sinOfT'); h&&h.setAttribute('tabindex','-1'); toast('Te avisaremos por correo.')}
     catch(err){b.disabled=false; er.textContent=msgErr(err); er.hidden=false}
     return}
   if(e.target.id==='buscaForm'){e.preventDefault(); const q=$('#q'); if(q) q.blur(); const r=$('#resT'); if(r) r.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'}); return}
@@ -6310,7 +6313,7 @@ document.addEventListener('submit',async e=>{
     try{ if(S.foto&&S.foto.blob){try{d.fotoUrl=await ST.subirFoto(S.foto.blob)}catch(er){fotoFallo=true}} else if(S.foto&&S.foto.quitar){d.fotoUrl=null;ST.borrarFoto()}
          if(!fotoFallo) S.foto=null;   // si falló, la foto elegida se conserva para reintentar
          if(fotoFallo) toast('No se pudo subir la foto: sigue elegida para intentarlo otra vez. Lo demás se guardará.');
-         if(nuevo){await ST.saveDoctor({...d,id:slugDoc(d.nombre),terminosAceptados:new Date().toISOString(),color:['#314C9C','#2E6DA4','#6B5B95','#3F5E8C','#5B7A3A','#9C4D7A'][Math.floor(Math.random()*6)]},true); window.scrollTo(0,0); toast(tarjetaReq()?'¡Perfil creado! Ahora registra tu tarjeta.':'¡Perfil creado! Revisaremos tu cédula para publicarlo.')}
+         if(nuevo){await ST.saveDoctor({...d,id:slugDoc(d.nombre),terminosAceptados:new Date().toISOString(),color:['#314C9C','#2E6DA4','#6B5B95','#3F5E8C','#5B7A3A','#9C4D7A'][Math.floor(Math.random()*6)]},true); window.scrollTo(0,0); toast(tarjetaReq()?'Creamos tu perfil. El siguiente paso es registrar tu tarjeta.':'Creamos tu perfil. Revisaremos tu cédula para publicarlo.')}
          else {await ST.saveDoctor({...d,id:S.miDoc.id},false); e.target.classList.remove('sucio'); toast('Cambios guardados.')} }
     catch(err){const m=$('#d-err');
       if(err&&err.code==='23505'&&/cedula/.test((err.message||'')+(err.details||''))){m.innerHTML='<b>Esta cédula ya tiene un perfil en Saly.</b> Si es tuya, avísanos: lo revisamos y, si alguien la usó sin permiso, pausamos ese perfil. <button type="button" class="btn btn-primary btn-sm" data-act="reclamarCedula" style="margin-top:8px">Es mi cédula: avisar a Saly</button>'}
