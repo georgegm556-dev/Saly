@@ -1,0 +1,94 @@
+[
+ {
+  "W": 390,
+  "TEMA": "light",
+  "errs": [],
+  "desbInicio": [],
+  "primeraTarjeta": {
+   "limite": 775,
+   "nombre": 544,
+   "esp": 571,
+   "precio": 672,
+   "horario": 763
+  },
+  "desbPerfil": [
+   "BUTTON",
+   "day",
+   "SPAN",
+   "num",
+   "SMALL"
+  ],
+  "desbBien": [
+   "chip",
+   "chip",
+   "chip"
+  ]
+ },
+ {
+  "W": 1440,
+  "TEMA": "light",
+  "errs": [],
+  "desbInicio": [],
+  "primeraTarjeta": {
+   "limite": 900,
+   "nombre": 588,
+   "esp": 614,
+   "precio": 733,
+   "horario": 645
+  },
+  "desbPerfil": [
+   "day",
+   "SPAN",
+   "num",
+   "SMALL",
+   "day"
+  ],
+  "desbBien": []
+ },
+ {
+  "W": 390,
+  "TEMA": "dark",
+  "errs": [],
+  "desbInicio": [],
+  "primeraTarjeta": {
+   "limite": 775,
+   "nombre": 544,
+   "esp": 571,
+   "precio": 672,
+   "horario": 763
+  },
+  "desbPerfil": [
+   "BUTTON",
+   "day",
+   "SPAN",
+   "num",
+   "SMALL"
+  ],
+  "desbBien": [
+   "chip",
+   "chip",
+   "chip"
+  ]
+ },
+ {
+  "W": 1440,
+  "TEMA": "dark",
+  "errs": [],
+  "desbInicio": [],
+  "primeraTarjeta": {
+   "limite": 900,
+   "nombre": 588,
+   "esp": 614,
+   "precio": 733,
+   "horario": 645
+  },
+  "desbPerfil": [
+   "day",
+   "SPAN",
+   "num",
+   "SMALL",
+   "day"
+  ],
+  "desbBien": []
+ }
+]

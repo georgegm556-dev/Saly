@@ -29,12 +29,14 @@ await p.goto('https://app.test/');await esc(1300);
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(1200);
 out.panel2=await T(()=>document.querySelector('#destCard')?.innerText);
 ok(/Te falta 1 paciente nuevo/.test(out.panel2||'')&&/2 de 3/.test(out.panel2||''),'el panel no dice que le falta 1 paciente (2 de 3)');
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'cap');
 await p.locator('#destCard').scrollIntoViewIfNeeded();await foto('dest-1-panel-2de3');
 await pacientes(1);
 await p.goto('https://app.test/');await esc(1300);
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(1200);
 out.panel3=await T(()=>document.querySelector('#destCard')?.innerText);
 ok(/Eres destacado/.test(out.panel3||'')&&/Felicidades/.test(out.panel3||''),'el panel no dice que ya es destacado');
+await p.evaluate(s=>{const b=document.querySelector('[data-act=pfIr][data-v='+s+']'); b&&b.click()},'cap');
 await p.locator('#destCard').scrollIntoViewIfNeeded();await foto('dest-2-panel-destacado');
 // Un colega sin destacar, para ver el orden en la búsqueda
 await T(()=>{const a=__T.doctores[0];__T.doctores.push({...JSON.parse(JSON.stringify(a)),id:'dr-beto',user_id:'otro-uid',nombre:'Dr. Beto Ruiz',cedula:'1234567',foto_url:null});__save()});
