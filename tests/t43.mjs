@@ -28,6 +28,8 @@ await T(([doc,f0,f1])=>{const base={doctor_id:doc,estado:'confirmada',precio:900
   __T.citas.push({...base,id:'c1',fecha:f0,hora:'23:00',folio:'R1',paciente:'María González'},{...base,id:'c2',fecha:f1,hora:'16:00',folio:'R2',paciente:'Jorge Ramírez Ortega'},{...base,id:'c3',fecha:f1,hora:'17:00',folio:'R3',paciente:'Lucía Peña'});__save()},[DOC,ymd(0),ymd(1)]);
 await p.goto('https://app.test/');await esc(900);
 // — Agenda: días arriba, jornada del día elegido —
+ok(!!(await T(()=>document.querySelector('.consultorio .tc-grid'))),'Agenda: falta «Tu consultorio» arriba de la agenda');
+if(process.env.CAPTURAS){fs.mkdirSync(process.env.CAPTURAS,{recursive:true});await p.screenshot({path:process.env.CAPTURAS+'/t43-consultorio.png'})}
 out.dias=await T(()=>[...document.querySelectorAll('[data-act=agDia]')].map(b=>[b.getAttribute('aria-pressed'),b.getAttribute('aria-label')]));
 ok(out.dias.length===7&&out.dias[0][0]==='true','Agenda: no hay 7 días con «Hoy» elegido: '+JSON.stringify(out.dias.slice(0,2)));
 await p.click(`[data-act=agDia][data-v="${ymd(1)}"]`);await esc(300);

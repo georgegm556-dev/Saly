@@ -69,6 +69,11 @@ ok((await T(()=>__T.citas.find(c=>c.id==='c2').hora))==='16:00','la cita cubiert
 await foto('2-cobertura');
 await T(()=>closeSheet());
 
+// Inicio del paciente que regresa: sus médicos y lo pendiente de su plan de cuidado
+await T(()=>{S.tab='descubrir';render()});await esc(1500);
+out.regreso=await T(()=>({pend:!!document.querySelector('.pend-cuidado'),med:document.querySelectorAll('.tus-med .tm').length}));
+ok(out.regreso.med>=1,'el inicio muestra «Tus médicos»: '+JSON.stringify(out.regreso));
+await T(()=>document.querySelector('#regresoSlot')?.firstElementChild?.scrollIntoView({block:'start'}));await foto('2b-inicio-regreso');
 // 3. Reservar el seguimiento indicado: servicio y paciente fijos; queda ligado
 await T(()=>{S.citasTab='historial';render(true);openSheet({type:'centro',id:'c0'});cargarCentro('c0',true)});await esc(800);
 ok(!!(await T(()=>document.querySelector('.sheet-centro .plan-cuidado #pcT'))),'la cita pasada muestra «Tu plan de cuidado»');
