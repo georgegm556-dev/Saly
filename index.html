@@ -41,12 +41,11 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
    Color, tipografía, espacio, radios, iconos y estados.
    Ningún otro bloque define estas variables; los componentes solo las usan.
    ================================================================ */
-/* — Fuentes locales (SIL OFL 1.1, ver fuentes/): Bricolage Grotesque (títulos, 600–700, eje óptico) y Source Sans 3 (interfaz y lectura, 400–700).
-     Subconjunto latino, pesos recortados. Los respaldos «… Respaldo» usan Arial con métricas ajustadas para que el texto no salte al cargar. — */
-@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:600 700;font-display:swap;src:url(fuentes/bricolage-grotesque-latin-opsz-wght600-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:400 700;font-display:swap;src:url(fuentes/source-sans-3-latin-wght400-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
-@font-face{font-family:'Bricolage Respaldo';src:local('Arial'),local('Helvetica'),local('Liberation Sans');size-adjust:98.2%;ascent-override:94.7%;descent-override:27.5%;line-gap-override:0%}
-@font-face{font-family:'Source Sans Respaldo';src:local('Arial'),local('Helvetica'),local('Liberation Sans');size-adjust:93.2%;ascent-override:109.9%;descent-override:42.9%;line-gap-override:0%}
+/* — Fuentes locales (SIL OFL 1.1, ver fuentes/): Gabarito (títulos y voz de Saly, 500–800) y Rethink Sans (interfaz y lectura, 400–700). Identidad P, dic 2026. */
+@font-face{font-family:'Gabarito';font-style:normal;font-weight:400 900;font-display:swap;src:url(fuentes/gabarito-latin-wght400-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Rethink Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url(fuentes/rethink-sans-latin-wght400-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Gabarito Respaldo';src:local('Arial'),local('Helvetica'),local('Liberation Sans');size-adjust:96%;ascent-override:96%;descent-override:26%;line-gap-override:0%}
+@font-face{font-family:'Rethink Respaldo';src:local('Arial'),local('Helvetica'),local('Liberation Sans');size-adjust:98%;ascent-override:98%;descent-override:26%;line-gap-override:0%}
 :root{--burbuja:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z'/%3E%3C/svg%3E");
   color-scheme:light;
   /* — Superficies y texto — */
@@ -88,9 +87,9 @@ if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-theme',
   --scrim:rgba(17,21,28,.48);
   --shadow:0 1px 2px rgba(34,43,56,.06),0 12px 32px rgba(34,43,56,.12); /* solo elementos elevados: diálogos, hojas, avisos */
   --ok-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
-  /* — Tipografía — Bricolage Grotesque solo en títulos de portada y editoriales; Source Sans 3 en todo lo demás — */
-  --f-title:'Bricolage Grotesque','Bricolage Respaldo',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --f-body:'Source Sans 3','Source Sans Respaldo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  /* — Tipografía — Gabarito en títulos y voz de Saly; Rethink Sans en todo lo demás — */
+  --f-title:'Gabarito','Gabarito Respaldo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Rethink Sans','Rethink Respaldo',system-ui,-apple-system,'Segoe UI',sans-serif;
   --f-ui:var(--f-body);       /* encabezados de trabajo, nombres de profesionales, precios */
   --f-display:var(--f-title);
   --f-editorial:var(--f-title);
@@ -2060,6 +2059,54 @@ main#view{scroll-margin-top:72px}
 
 /* — Movimiento: nada importante espera a la animación; con movimiento reducido no hay transiciones — */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}}
+
+/* ===================== IDENTIDAD P (dic 2026) =====================
+   La burbuja del logo de Saly es la firma: esquinas suaves con una «colita» (una esquina casi recta).
+   Azul Saly para la estructura, coral para elegir y apartar, y cada especialidad con su color claro (--esp). */
+:root{--coral:#FF7A59;--on-coral:#1B1B1B;--coral-soft:#FFF1EC;--coral-ink:#A3391D;
+  --bur:20px 20px 20px 6px;--bur-r:20px 20px 6px 20px;--bur-l:26px 26px 26px 8px;--bur-s:14px 14px 14px 4px}
+:root[data-theme="dark"]{--coral:#FF8A6D;--coral-soft:#3A2620;--coral-ink:#FFB49E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--coral:#FF8A6D;--coral-soft:#3A2620;--coral-ink:#FFB49E}}
+.btn:not(.btn-icon):not(.link){border-radius:var(--bur)}
+.card,.dc,.aviso-cita,.mas-it,.fx,.cc-op{border-radius:var(--bur-l)}
+.note{border-radius:var(--bur)}
+.chip,.fpill,.tag{border-radius:var(--bur-s)}
+.hora,.slot{border-radius:var(--bur-s)}
+.slot[aria-pressed="true"],.slot.on{background:var(--coral);border-color:var(--coral);color:var(--on-coral);transform:scale(1.06);transition:transform var(--m-state) cubic-bezier(.3,1.5,.5,1),background-color var(--m-tap)}
+.dc .hora.hora-prim{background:var(--coral);border-color:var(--coral);color:var(--on-coral)}
+.dc .hora.hora-prim small{color:var(--on-coral)}
+.dc-esp-n{display:inline-block;background:var(--esp,var(--brand-soft));color:#1B1B1B!important;border-radius:var(--bur-s);padding:2px 9px;font-weight:700}
+.portada-p{background:#314C9C;color:#FFFFFF;margin:-18px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;padding:18px max(16px,env(safe-area-inset-left,0px)) 22px;border-radius:0 0 28px 28px;grid-template-columns:minmax(0,1fr)!important}
+.portada-p .portada-txt{gap:14px;max-width:var(--content-max);margin:0 auto;width:100%}
+.saludo-bur{align-self:flex-start;background:#FFFFFF;color:#1B2A5C;border-radius:22px 22px 22px 6px;padding:14px 18px;max-width:min(100%,560px);animation:brota .45s cubic-bezier(.3,1.4,.5,1) both;transform-origin:0 100%}
+.portada-p .saludo-bur .display{font-size:clamp(1.55rem,1.25rem + 1.6vw,2.4rem);line-height:1.08;max-width:none;color:#1B2A5C;margin:0}
+.resp-bur{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;animation:brota .45s .15s cubic-bezier(.3,1.4,.5,1) both;transform-origin:100% 100%}
+.resp{background:#DCE5FF;color:#1B2A5C;border:0;border-radius:var(--bur-r);padding:12px 15px;font-weight:700;font-size:.95rem;min-height:44px;transition:transform var(--m-tap),background-color var(--m-tap)}
+.resp:hover{background:#FFFFFF}.resp:active{transform:scale(.96)}
+@keyframes brota{from{transform:scale(.6);opacity:0}}
+.portada-p .buscador-l{color:#DCE5FF}
+.portada-p .buscador-campo{border-radius:var(--bur);border-color:transparent}
+.portada-p .buscador-campo .btn-primary{background:#314C9C;color:#FFFFFF}
+.portada-p .confianza{color:#DCE5FF}.portada-p .confianza svg{color:#FFFFFF}
+.portada-p .prox-bur{background:#FFFFFF;color:#1B2A5C;border:0;border-radius:24px 24px 24px 6px}
+.portada-p .prox-bur .grow b{font-family:var(--f-title);font-size:1.3rem}
+.portada-p .portada-vis{display:none!important}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){.portada-p{margin:0;padding:28px 32px 30px;border-radius:36px 36px 36px 10px}}
+.hero-ok{background:#314C9C;color:#FFFFFF;border-radius:34px 34px 34px 8px;padding:22px 18px;animation:infla .6s cubic-bezier(.3,1.5,.5,1) both;transform-origin:12% 100%}
+.hero-ok .lo-globo{fill:#FFFFFF!important}.hero-ok .lo-check{stroke:#314C9C!important}.hero-ok .lo-brillo{stroke:#DCE5FF!important}.hero-ok .lo-glow,.hero-ok .logo-ok-onda{opacity:.35}
+.hero-ok h2{color:#FFFFFF}.hero-ok .muted,.hero-ok .small{color:#DCE5FF!important}
+.hero-ok .sonido-btn,.hero-ok button{color:#FFFFFF}
+@keyframes infla{0%{transform:scale(.25);border-radius:60px}}
+.plan-cuidado{background:color-mix(in srgb,var(--esp,#FFD23F) 30%,var(--surface));border-radius:var(--bur-l);padding:16px;display:flex;flex-direction:column;gap:10px}
+.plan-cuidado h3{font-family:var(--f-title);font-size:1.5rem;margin:0}
+.pc-kicker{margin:0;font-size:.8rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.pc-pieza{background:var(--surface);border-radius:var(--bur);padding:14px;display:flex;flex-direction:column;gap:8px;animation:abre .45s cubic-bezier(.3,1.3,.5,1) both;transform-origin:50% 0}
+.pc-pieza:nth-of-type(2){animation-delay:.12s}.pc-pieza:nth-of-type(3){animation-delay:.24s}
+.pc-pieza h4{margin:0;font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.pc-ind{margin:0;font-size:1rem;line-height:1.45;border-left:4px solid var(--esp,var(--brand));padding-left:10px}
+@keyframes abre{from{transform:translateY(-12px) scaleY(.88);opacity:0}}
+h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
+@media (prefers-reduced-motion:reduce){.saludo-bur,.resp-bur,.hero-ok,.pc-pieza{animation:none!important}.slot[aria-pressed="true"]{transform:none}}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -2100,7 +2147,7 @@ setTimeout(window.quitarSplash,2500)})();
    las reglas RLS de supabase.sql. Si se dejan vacíos, la app guarda los datos en el dispositivo. */
 const CONFIG = {
   SUPABASE_URL: 'https://kzajozfetwfmbxojgnol.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_U8jH8zCpqCzjLJyTf07H5A_smi6ifkF',
+  SUPABASE_ANON_KEY: '',
   DEMO: false,
   // Membresías: apagadas hasta tener convenio y tarifa con médicos (la base de datos manda en modo Supabase).
   COBERTURA_MEMBRESIA: false,
@@ -2235,16 +2282,28 @@ function normRed(val,dom){let v=String(val||'').trim();if(!v) return '';v=v.repl
   return /^[A-Za-z0-9._-]{2,60}$/.test(v)?'https://www.'+dom+v:null}
 function normWeb(val){let v=String(val||'').trim();if(!v) return '';v=v.replace(/^http:\/\//i,'https://');if(!/^https:\/\//i.test(v)) v='https://'+v;return urlSegura(v)}
 function handleDe(url,dom){if(!url) return '';const m=String(url).replace(/^https:\/\/(www\.)?/,'');return m.startsWith(dom)?m.slice(dom.length).replace(/\/$/,''):url}
-async function prepararFoto(file){
-  if(!file||!/^image\//.test(file.type)) throw new Error('Elige una imagen JPG, PNG o WEBP.');
-  if(file.size>15*1024*1024) throw new Error('La imagen pesa más de 15 MB. Elige otra.');
-  const url=URL.createObjectURL(file);
-  try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('No se pudo leer la imagen.'));i.src=url});
-    const lado=Math.min(img.naturalWidth,img.naturalHeight); if(lado<120) throw new Error('La imagen es muy pequeña. Usa una de al menos 300 × 300 px.');
-    const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');
-    ctx.drawImage(img,(img.naturalWidth-lado)/2,(img.naturalHeight-lado)/2,lado,lado,0,0,512,512);
-    const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.86)); return {blob,preview:c.toDataURL('image/jpeg',0.8)};
-  } finally{URL.revokeObjectURL(url)}
+// Fotos desde el celular: el iPhone entrega fotos de 12 a 48 MP (HEIC o JPEG de más de 15 MB). Se reducen aquí, antes de subir,
+// así que se aceptan archivos grandes y HEIC/HEIF; solo se sube una imagen pequeña ya recortada.
+// forma «retrato» (médicos): 4:5 vertical, 640 × 800, encuadre con la cara en el tercio superior. Sin forma: cuadrada 512 × 512.
+async function prepararFoto(file,op){op=op||{};
+  const ext=String(file&&file.name||'').toLowerCase().split('.').pop();
+  const esImg=file&&(/^image\//.test(file.type)||(!file.type&&['jpg','jpeg','png','webp','heic','heif'].includes(ext)));
+  if(!esImg) throw new Error('Elige una foto (JPG, PNG, WEBP o HEIC).');
+  if(file.size>60*1024*1024) throw new Error('La imagen pesa más de 60 MB. Elige otra o tómale captura de pantalla.');
+  const W=op.forma==='retrato'?640:512, H=op.forma==='retrato'?800:512;
+  let src=null, iw=0, ih=0, cerrar=()=>{};
+  try{ if(window.createImageBitmap){const bm=await createImageBitmap(file,{imageOrientation:'from-image'}); src=bm; iw=bm.width; ih=bm.height; cerrar=()=>bm.close&&bm.close()} }catch(_){src=null}
+  const url=src?null:URL.createObjectURL(file);
+  try{
+    if(!src){const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error(/heic|heif/.test(file.type+ext)?'Tu teléfono no pudo abrir esta foto HEIC. En Ajustes › Cámara › Formatos elige «Más compatible», o envía una captura de pantalla de la foto.':'No se pudo leer la imagen. Prueba con otra foto.'));i.src=url}); src=img; iw=img.naturalWidth; ih=img.naturalHeight}
+    if(Math.min(iw,ih)<120) throw new Error('La imagen es muy pequeña. Usa una de al menos 300 × 300 px.');
+    const r=W/H; let sw=iw, sh=iw/r; if(sh>ih){sh=ih; sw=ih*r}
+    const sx=(iw-sw)/2, sy=op.forma==='retrato'?Math.max(0,Math.min(ih-sh,(ih-sh)*0.35)):(ih-sh)/2;   // retrato: un poco más arriba del centro
+    const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+    ctx.drawImage(src,sx,sy,sw,sh,0,0,W,H);
+    const blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error('No se pudo preparar la foto. Prueba con otra.')),'image/jpeg',0.86));
+    return {blob,preview:c.toDataURL('image/jpeg',0.8)};
+  } finally{cerrar(); if(url) URL.revokeObjectURL(url)}
 }
 function iniciales(n){return String(n||'?').replace(/^(Dra?\.|Psic\.|L\.N\.|Mtr[oa]\.|Lic\.)\s*/i,'').split(/\s+/).filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase()}
 function mapDoc(r){const serv=(r.servicios&&r.servicios.length)?r.servicios:[{id:'s0',n:'Consulta',p:500,min:30,mem:true}];
@@ -2887,7 +2946,7 @@ function sheetVerificar(s){
   const P=S.perfil, prev=(s.foto&&s.foto.preview)||miFoto(), ini=iniciales(P.nombre);
   return sheetFrame('Verifica tu perfil',`<p class="muted small">Es opcional y toma un minuto. Con tu perfil verificado, tu médico y su recepción saben que eres tú desde que agendas${lealtadOn()?`, y ganas <b>${pl(ptsVerif(),'punto','puntos')} Saly</b>`:''}.</p>
     <div class="foto-ed"><div class="avatar xl" id="vFotoPrev" style="background:var(--brand);color:var(--on-brand)">${esc(ini)}${prev?`<img src="${esc(prev)}" alt="Tu foto">`:''}</div>
-      <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="v-foto" style="cursor:pointer;align-self:flex-start">${I.user} ${prev?'Cambiar foto':'Subir foto'}</label><input type="file" id="v-foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+      <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="v-foto" style="cursor:pointer;align-self:flex-start">${I.user} ${prev?'Cambiar foto':'Subir foto'}</label><input type="file" id="v-foto" accept="image/*,.heic,.heif" class="sr-only">
         <span class="small muted">Tú, de frente y con buena luz. Sin lentes oscuros ni filtros.</span></div></div>
     <div class="field"><label for="v-nom">Nombre completo</label><input class="input" id="v-nom" value="${esc(P.nombre||'')}" autocomplete="name" placeholder="Nombre y apellidos"></div>
     <div class="field"><label for="v-tel">Celular</label><input class="input" id="v-tel" value="${esc(P.telefono||'')}" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
@@ -3303,6 +3362,10 @@ function verifHTML(d){if(!d.db) return '';
 // Lugar en una línea: zona y consultorio; la modalidad solo se agrega cuando cambia algo («también en línea», «solo en línea»).
 function lugarCorto(d,lugar){const p=d.modos.includes('Presencial'), v=d.modos.includes('Videoconsulta');
   return !p&&v?'Solo en línea':`${esc(lugar)||'En consultorio'}${v?' · también en línea':''}`}
+// Identidad P · cada especialidad tiene su color (fondos claros: el texto encima siempre es tinta, ≥ 9:1).
+const ESP_PALETA=['#FFD23F','#8BD9A8','#F7B3C8','#A9C8F5','#FFB49E','#CDBDF5','#A6E3DA','#F2D29B'];
+const ESP_FIJO={'Alergología':0,'Alergología e Inmunología':0,'Pediatría':1,'Dermatología':2,'Nefrología':3,'Cardiología':4,'Psicología':5,'Psiquiatría':5,'Nutrición':6,'Nutrición Clínica':6,'Medicina General':7,'Medicina Familiar':7};
+function espColor(e){e=String(e||''); if(e in ESP_FIJO) return ESP_PALETA[ESP_FIJO[e]]; let h=0; for(const ch of e) h=(h*31+ch.charCodeAt(0))>>>0; return ESP_PALETA[h%ESP_PALETA.length]}
 function docCard(d,variante='lista'){
   // Orden de lectura: identidad → especialidad → confianza → servicio y precio → próxima disponibilidad.
   const c=calif(d.id), ej=!d.db, bloq=demoBloq(d), sv=servPrincipal(d);
@@ -3317,13 +3380,13 @@ function docCard(d,variante='lista'){
   const conf=verifHTML(d)+(d.destacado?`<span class="tag dest">${I.star}Destacado</span>`:'')+(c?`<span class="dc-op">${estrellaProm(c)}<span class="muted">(${c.n} ${c.n===1?'opinión':'opiniones'})</span></span>`:'');
   const extra=[multiSede(d)?`${I.hosp}<span>+${d.sedesExtra.length} consultorio${d.sedesExtra.length>1?'s':''}${zonasExtra?' en '+esc(zonasExtra):''}</span>`:'',
     variante==='lista'&&seg.length?`${I.shield}<span>Acepta ${seg.map(esc).join(', ')}${segMas>0?` y ${segMas} más`:''}</span>`:''].filter(Boolean);
-  return `<article class="dc dc-${variante} ${ej?'dc-ej':''}" aria-labelledby="dcn-${esc(d.id)}">
+  return `<article class="dc dc-${variante} ${ej?'dc-ej':''}" style="--esp:${espColor(d.esp)}" aria-labelledby="dcn-${esc(d.id)}">
     <div class="dc-id">
       ${avatar(d,'retrato')}
       <div class="dc-txt">
         ${ej?'<span class="ej-tag">Perfil de ejemplo</span>':''}
         <h3 class="dc-nombre" id="dcn-${esc(d.id)}"><button class="dc-abrir" data-act="doctor" data-v="${d.id}">${esc(d.nombre)}<span class="sr-only">: ver perfil${ej?' de ejemplo':''}</span></button></h3>
-        <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')}<span class="sr-only"> de experiencia</span></span>`:''}</p>
+        <p class="dc-esp"><span class="dc-esp-n" style="--esp:${espColor(d.esp)}">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')}<span class="sr-only"> de experiencia</span></span>`:''}</p>
         ${conf?`<p class="dc-verif">${conf}</p>`:''}
         <p class="dc-lugar">${I.pin}<span>${lugarCorto(d,d.zona||sede(d)||'')}</span></p>
       </div>
@@ -3485,22 +3548,21 @@ function viewDescubrir(){
   if(S.store&&S.store.modo==='supabase'&&!esInvitado()&&S.avisosOferta===undefined&&ST.misAvisosOferta){S.avisosOferta=[]; ST.misAvisosOferta().then(x=>{S.avisosOferta=x||[]; const r=$('#results'); if(r&&$('.sin-oferta')) r.innerHTML=resultsHTML()}).catch(()=>{})}
   const prox=citasProximas()[0];
   const vid=S.f.modo==='Videoconsulta';
-  return `<section class="portada" aria-labelledby="portadaT">
+  const pc=[['enfocaQ','','Me siento mal'],['espMas','','Busco un especialista'],['esp','Medicina General','Una revisión']];
+  return `<section class="portada portada-p" aria-labelledby="portadaT">
     <div class="portada-txt">
-      <h1 id="portadaT" class="display">Tu próxima consulta,<br> <span class="subraya">con todo claro.</span></h1>
-      <p class="portada-apoyo">Elige profesional, revisa el precio y encuentra un horario.</p>
+      <div class="saludo-bur"><h1 id="portadaT" class="display">Hola. ¿Qué te trae por aquí?</h1></div>
+      <div class="resp-bur" role="group" aria-label="Respuestas rápidas">${pc.map(([a,v,t])=>`<button class="resp" data-act="${a}" ${v?`data-v="${esc(v)}"`:''}>${t}</button>`).join('')}</div>
       <form class="buscador" role="search" id="buscaForm" novalidate>
-        <label class="buscador-l" for="q">Busca especialidad, síntoma o profesional</label>
+        <label class="buscador-l" for="q">O escribe qué sientes, la especialidad o el nombre</label>
         <div class="buscador-campo">${I.search}<input class="input" id="q" type="search" placeholder="Ej. pediatra, migraña" value="${esc(S.f.q)}" autocomplete="off" enterkeyhint="search"><button class="btn btn-primary" type="submit">Buscar</button></div>
       </form>
+      ${prox?`<button class="aviso-cita prox-bur" data-act="tab" data-v="citas">
+        <span class="grow"><span class="small">Tu próxima cita</span><b>${relDia(prox.fecha)}, <span class="num">${prox.hora}</span></b><span class="small muted">${esc(docById(prox.doctorId)?.nombre)} · ${esc(prox.modalidad)}</span></span>${I.chev}</button>`:''}
       <ul class="confianza" aria-label="Cobertura y confianza"><li>${I.verified}<span>Cédulas revisadas en la SEP</span></li><li class="solo-amplio">${I.cal}<span>Horarios reales de cada consultorio</span></li><li>${I.pin}<span>CDMX y en línea</span></li></ul>
     </div>
-    <div class="portada-vis" aria-hidden="true">${ilus('inicio','ilu-portada')}</div>
   </section>
   <div id="adminPendSlot" style="display:contents">${adminPendHTML()}</div>
-  ${prox?`<button class="aviso-cita firma" data-act="tab" data-v="citas">
-      <span class="li-ic">${I.cal}</span>
-      <span class="grow"><b>Tu próxima cita: ${relDia(prox.fecha)}, <span class="num">${prox.hora}</span></b><span class="small muted">${esc(docById(prox.doctorId)?.nombre)} · ${esc(prox.modalidad)}</span></span>${I.chev}</button>`:''}
   ${calificarAvisoHTML()}
   <div class="directorio" id="directorio">
     <aside class="filtros-lado" aria-label="Especialidad y filtros">
@@ -3764,10 +3826,26 @@ function sheetCentro(){
     body+=sec('Antes de tu consulta',prep.join(''));
   }
   const seg=D.seguimiento;
+  // Identidad P · «Tu plan de cuidado»: después de la consulta, lo que dejó tu profesional en un solo lugar
+  // (indicación de seguimiento, sus lecturas y dónde hacerte estudios). Solo datos que ya existen; nada inventado.
+  const pasada=!futura&&k.estado!=='cancelada'&&citaTime(k)<=Date.now();
+  if(pasada&&((seg&&seg.requiere)||d.id)){
+    const libros=(S.ebooksMed||[]).filter(e=>e.doctor_id===c.doctorId).slice(0,2);
+    const pz=(t,b,cls='')=>`<div class="pc-pieza ${cls}"><h4>${t}</h4>${b}</div>`;
+    let pc='';
+    if(seg&&seg.requiere) pc+=pz('Seguimiento indicado',`<p class="small">${esc(seg.creado_por||'Tu profesional')} indicó una revisión${seg.periodo?` ${esc(seg.periodo)}`:''}${seg.fecha_sugerida?` (sugerida para el ${esc(fmtLarga(seg.fecha_sugerida))})`:''}.</p>${seg.indicaciones?`<p class="pc-ind">${esc(seg.indicaciones)}</p>`:''}
+    <p class="small muted">Estado: ${esc({indicado:'por decidir',aceptado:'aceptado, por reservar',descartado:'descartado',reservado:'ya reservaste',cerrado:'cerrado'}[seg.estado]||seg.estado)}</p>
+    ${['indicado','aceptado'].includes(seg.estado)?`<div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="segReservar" data-v="${c.id}">Reservar seguimiento</button>${seg.estado==='indicado'?`<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|aceptado">Lo reservo después</button>`:''}<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|descartado">Descartar</button></div>`:''}`,'pc-seg');
+    else if(seg&&!seg.requiere) pc+=`<p class="small muted">Tu profesional indicó que no requieres seguimiento.</p>`;
+    if(libros.length) pc+=pz(`Lecturas de ${esc(d.nombre)}`,`<div class="eb-grid">${libros.map(ebookMedCard).join('')}</div>`);
+    pc+=pz('¿Te pidió estudios?',`<p class="small">Encuentra laboratorio, imagen u hospital y lleva los resultados a tu siguiente consulta.</p><button class="btn btn-soft btn-sm" data-act="irLabs">Ver laboratorios y estudios</button>`);
+    body+=`<section class="plan-cuidado" style="--esp:${espColor(d.esp)}" aria-labelledby="pcT"><p class="pc-kicker">Después de tu consulta</p><h3 id="pcT">Tu plan de cuidado</h3>${pc}</section>`;
+  } else {
   if(seg&&seg.requiere) body+=sec('Seguimiento indicado',`<p class="small">${esc(seg.creado_por||'Tu profesional')} indicó una revisión${seg.periodo?` ${esc(seg.periodo)}`:''}${seg.fecha_sugerida?` (sugerida para el ${esc(fmtLarga(seg.fecha_sugerida))})`:''}.</p>${seg.indicaciones?`<p class="small">${esc(seg.indicaciones)}</p>`:''}
     <p class="small muted">Estado: ${esc({indicado:'por decidir',aceptado:'aceptado, por reservar',descartado:'descartado',reservado:'ya reservaste',cerrado:'cerrado'}[seg.estado]||seg.estado)}</p>
     ${['indicado','aceptado'].includes(seg.estado)?`<div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="segReservar" data-v="${c.id}">Reservar seguimiento</button>${seg.estado==='indicado'?`<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|aceptado">Lo reservo después</button>`:''}<button class="btn btn-ghost btn-sm" data-act="segResp" data-v="${seg.id}|descartado">Descartar</button></div>`:''}`);
   else if(seg&&!seg.requiere) body+=`<p class="small muted">Tu profesional indicó que no requieres seguimiento.</p>`;
+  }
   if(k.estado==='cancelada') body+=sec('¿Y ahora?',`<div class="row wrap" style="gap:8px">${docById(c.doctorId)&&!demoBloq(d)?`<button class="btn btn-primary btn-sm" data-act="otraVez" data-v="${c.id}">Buscar otro horario con ${esc(d.nombre)}</button>`:''}<button class="btn btn-ghost btn-sm" data-act="irEsp" data-v="${esc(d.esp)}">Ver otros profesionales de ${esc(d.esp)}</button></div>`);
   const casos=D.casos||[];
   body+=sec('¿Algo salió mal?',casos.length?casos.map(k2=>`<p class="small"><b>Caso ${esc({reembolso:'de devolución',cancelacion:'de cancelación',cobro:'de cobro',asistencia:'de asistencia',transferencia:'de transferencia',otro:''}[k2.tipo]||'')}</b> · ${esc({abierto:'recibido',en_revision:'en revisión',resuelto:'resuelto'}[k2.estado]||k2.estado)}${k2.respuesta?`<br>${esc(k2.respuesta)}`:''}</p>`).join('')
@@ -4215,7 +4293,7 @@ function docFormHTML(d,nuevo){
     </div>
     <div class="card elev stack"${et(2,'pub')}><h3>Foto y redes <span class="muted small">(opcional)</span></h3>
       <div class="foto-ed"><div class="avatar xl" id="fotoPrev">${esc(iniciales(d.nombre||'Dr'))}${(S.foto&&S.foto.preview)||(!S.foto?.quitar&&d.fotoUrl)?`<img src="${esc((S.foto&&S.foto.preview)||d.fotoUrl)}" alt="Tu foto de perfil">`:''}</div>
-        <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="d-foto" style="cursor:pointer">${I.user} ${d.fotoUrl||S.foto?.preview?'Cambiar foto':'Subir foto'}</label><input type="file" id="d-foto" accept="image/jpeg,image/png,image/webp" class="sr-only">
+        <div class="stack" style="gap:6px;min-width:0"><label class="btn btn-soft btn-sm" for="d-foto" style="cursor:pointer">${I.user} ${d.fotoUrl||S.foto?.preview?'Cambiar foto':'Subir foto'}</label><input type="file" id="d-foto" accept="image/*,.heic,.heif" class="sr-only">
         ${(d.fotoUrl&&!S.foto?.quitar)||S.foto?.preview?'<button type="button" class="link small" data-act="fotoQuitar" style="align-self:flex-start;color:var(--danger)">Quitar foto</button>':''}
         <span class="small muted">Una foto tuya, de frente y con luz natural, con la cara al centro: se muestra en vertical (4:5) y se recorta sin deformarse. El logo de tu consultorio no va aquí; los pacientes quieren ver a quién van a consultar.</span></div></div>
       <div class="field"><label for="d-web">Página web <span class="muted">(opcional)</span></label><input class="input" id="d-web" inputmode="url" value="${esc(d.web||'')}" placeholder="www.miconsultorio.com"></div>
@@ -5088,7 +5166,7 @@ function sheetEquipo(){
       <label class="field"><span class="small">¿Cuándo? (por ejemplo «en 2 semanas»)</span><input class="input" id="eq-periodo" maxlength="60"></label>
       <label class="field"><span class="small">Servicio sugerido</span><select class="input" id="eq-serv">${(d.servicios||[]).map(x=>`<option value="${esc(x.id)}" ${x.id===c.servicioId?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>
       <label class="field"><span class="small">Indicaciones para el paciente (opcional, sin diagnósticos)</span><textarea class="input" id="eq-segtxt" maxlength="600"></textarea></label>
-      <p class="small muted">El paciente decide si lo reserva. Saly no reserva por él ni le ofrece descuentos por esto.</p>${err}
+      <p class="small muted">Esto aparece en <b>«Tu plan de cuidado»</b> del paciente, junto con tus e-books publicados y un acceso a laboratorios. El paciente decide si lo reserva. Saly no reserva por él ni le ofrece descuentos por esto.</p>${err}
       <button class="btn btn-primary" type="submit">Guardar indicación</button></form>`,'',null,'sheet-eq');
   }
   return '';
@@ -5252,7 +5330,7 @@ function dibujaQRMed(){const box=$('#qrMed'); if(!box||box.dataset.ok) return; c
 function descargarQR(){const src=document.querySelector('#qrMed canvas'); if(!src){toast('El QR aún no está listo.');return}
   const W=420,H=500,cv=document.createElement('canvas'); cv.width=W; cv.height=H; const x=cv.getContext('2d');
   x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.drawImage(src,50,40,320,320); x.fillStyle='#0B1311'; x.textAlign='center';
-  x.font='700 24px "Bricolage Grotesque",system-ui,sans-serif'; x.fillText('Agenda tu cita conmigo',W/2,405); x.font='18px "Source Sans 3",system-ui,sans-serif'; x.fillStyle='#4A5A57'; x.fillText(String(S.miDoc.nombre||'').slice(0,40),W/2,440); x.fillText('Escanea con la cámara de tu celular',W/2,470);
+  x.font='800 24px "Gabarito",system-ui,sans-serif'; x.fillText('Agenda tu cita conmigo',W/2,405); x.font='18px "Rethink Sans",system-ui,sans-serif'; x.fillStyle='#4A5A57'; x.fillText(String(S.miDoc.nombre||'').slice(0,40),W/2,440); x.fillText('Escanea con la cámara de tu celular',W/2,470);
   const a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='qr-mi-consultorio.png'; document.body.appendChild(a); a.click(); a.remove()}
 function recomEditorHTML(d){const sel=(d.recomendados||[]).filter(id=>docById(id)); const ops=allDocs().filter(x=>x.db&&!x.oculto&&x.id!==d.id&&!sel.includes(x.id));
   const por=recomiendanA(d.id);
@@ -5644,7 +5722,7 @@ function sheetDoctor(s){
     <section class="pf-id" aria-labelledby="pfN">${avatar(d,'lg')}<div class="pf-id-t">
       ${d.db?'':'<span class="ej-tag">Perfil de ejemplo · datos ficticios</span>'}
       <h2 class="pf-nombre" id="pfN">${esc(d.nombre)}</h2>
-      <p class="dc-esp"><span class="dc-esp-n">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')} de experiencia</span>`:''}</p>
+      <p class="dc-esp"><span class="dc-esp-n" style="--esp:${espColor(d.esp)}">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')} de experiencia</span>`:''}</p>
       ${verifHTML(d)?`<p class="dc-verif">${verifHTML(d)}</p>`:''}
       <p class="dc-lugar">${I.pin}<span>${[d.zona,sede(d)].filter(Boolean).map(esc).join(' · ')}${d.zona||sede(d)?' · ':''}${modosTxt(d)}</span></p>
       <p class="dc-op">${c?`${estrellaProm(c)}<span class="muted">· ${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="muted">Sin opiniones aún</span>'}</p>
@@ -5865,6 +5943,8 @@ document.addEventListener('click',async e=>{
     case 'fVer': closeSheet(); {const y=window.scrollY; render(); window.scrollTo(0,y); const r=$('#results'); if(r){const top=r.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||60)-8; if(top<scrollY||r.getBoundingClientRect().top>innerHeight*.6) window.scrollTo({top,behavior:sinMovimiento()?'auto':'smooth'})}} break;
     case 'quitarFiltros': {Object.assign(S.f,{disp:'',fav:false,precio:'',seguro:'',modo:'',orden:'recomendados'}); const y=window.scrollY; render(); window.scrollTo(0,y); const fb=$('.filtros-btn'); fb&&fb.focus({preventScroll:true}); break}
     case 'diasMover': {const w=t.parentElement&&t.parentElement.querySelector('.days'); if(w) w.scrollBy({left:Number(v)*Math.max(160,w.clientWidth*.8),behavior:sinMovimiento()?'auto':'smooth'}); break}
+    case 'irLabs': closeSheet(); S.volverA=S.tab; S.tab='servicios'; render(); window.scrollTo(0,0); break;
+    case 'enfocaQ': {const q=$('#q'); if(q){q.placeholder='Cuéntanos qué sientes, por ejemplo: dolor de cabeza'; q.focus()} break}
     case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); animaRes();
       // Si eligió desde "Ver todas": se cierra la lista, su especialidad queda primero y se ven los médicos sin bajar.
       if(S.espTodas){S.espTodas=false; const r=$('#espBloque'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow'); n.scrollLeft=0;
@@ -6246,7 +6326,7 @@ document.addEventListener('change',e=>{
     toast('Subiendo…'); ST.subirDocumento(tipo,f).then(()=>{toast('Documento enviado. Lo revisamos y te avisamos.');S.verif=undefined;cargarVerif()}).catch(()=>toast('No se pudo subir. Inténtalo de nuevo.'))}
   if(id==='v-foto'){const f=e.target.files&&e.target.files[0]; if(!f||!S.sheet) return; prepararFoto(f).then(r=>{if(!S.sheet||S.sheet.type!=='verificar') return; S.sheet.foto=r; const pv=$('#vFotoPrev'); if(pv){pv.querySelector('img')?.remove(); const im=document.createElement('img'); im.src=r.preview; im.alt='Tu foto'; pv.appendChild(im)}
       const lb=document.querySelector('label[for="v-foto"]'); if(lb) lb.innerHTML=`${I.user} Cambiar foto`}).catch(er=>toast(er.message)); e.target.value=''}
-  if(id==='d-foto'){const f=e.target.files&&e.target.files[0]; if(!f) return; prepararFoto(f).then(r=>{S.foto=r;const pv=$('#fotoPrev');if(pv){pv.querySelector('img')?.remove();const im=document.createElement('img');im.src=r.preview;im.alt='Tu foto de perfil';pv.appendChild(im)}toast('Foto lista. Se guardará al guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
+  if(id==='d-foto'){const f=e.target.files&&e.target.files[0]; if(!f) return; prepararFoto(f,{forma:'retrato'}).then(r=>{S.foto=r;const pv=$('#fotoPrev');if(pv){pv.querySelector('img')?.remove();const im=document.createElement('img');im.src=r.preview;im.alt='Tu foto de perfil';pv.appendChild(im)}toast('Foto lista. Se guardará al guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
   if(e.target.name==='rol'){document.querySelectorAll('.rol').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));if(S.auth)S.auth.rol=e.target.value}
   if(e.target.name==='serv'&&S.sheet){S.sheet.serv=e.target.value;document.querySelectorAll('.serv').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));updDocFoot(); const ag=$('#agServ'), d=docById(S.sheet.id), sv=d&&servDe(d,S.sheet.serv); if(ag&&sv) ag.innerHTML=`<span class="muted">Para</span> <span>${esc(sv.n)}${sv.min?` · ${sv.min} min`:''}</span>`;
     // F35 · Otra duración cambia qué horarios caben: se recalculan y, si el elegido ya no cabe, se avisa sin perder lo demás

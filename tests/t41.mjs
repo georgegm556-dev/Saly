@@ -71,6 +71,8 @@ await T(()=>closeSheet());
 
 // 3. Reservar el seguimiento indicado: servicio y paciente fijos; queda ligado
 await T(()=>{S.citasTab='historial';render(true);openSheet({type:'centro',id:'c0'});cargarCentro('c0',true)});await esc(800);
+ok(!!(await T(()=>document.querySelector('.sheet-centro .plan-cuidado #pcT'))),'la cita pasada muestra «Tu plan de cuidado»');
+await T(()=>document.querySelector('.plan-cuidado')?.scrollIntoView({block:'start'}));await foto('3a-plan-cuidado');
 await p.click('#sheetRoot [data-act=segReservar]');await esc(700);
 out.seg=await T(()=>({seg:S.sheet.seguimiento,serv:S.sheet.serv,servs:document.querySelectorAll('#sheetRoot .serv-list .serv').length,pacDis:!!document.querySelector('#b-pac')?.disabled}));
 ok(out.seg.seg==='sg1'&&out.seg.serv==='s1','la reserva lleva el seguimiento y el servicio indicado');

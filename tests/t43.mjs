@@ -52,6 +52,15 @@ ok(!out.tactil.length,'Agenda: controles de menos de 44 px: '+out.tactil.join())
 await p.click('[data-act=tab][data-v=perfilmed]');await esc(600);
 out.secs=await T(()=>[...document.querySelectorAll('[data-act=pfIr]')].map(b=>b.textContent+':'+b.getAttribute('aria-pressed')));
 ok(out.secs.join('|')==='Perfil público:true|Servicios:false|Disponibilidad y sedes:false|Equipo:false|Captación:false|Cuenta y contenido:false','Mi perfil: secciones inesperadas: '+out.secs.join('|'));
+// Foto del iPhone: 48 MP y más de 15 MB → se reduce en el teléfono a 640 × 800 (4:5) y se acepta (antes: «pesa más de 15 MB»)
+out.fotoGrande=await T(async()=>{const c=document.createElement('canvas');c.width=8064;c.height=6048;const x=c.getContext('2d');const d=x.createImageData(8064,6048);
+  for(let i=0;i<d.data.length;i+=4){const r=Math.random()*255|0;d.data[i]=r;d.data[i+1]=(r*7)&255;d.data[i+2]=(r*13)&255;d.data[i+3]=255} x.putImageData(d,0,0);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.45)); const f=new File([b],'IMG_0001.jpg',{type:'image/jpeg'});
+  const inp=document.getElementById('d-foto'); const dt=new DataTransfer(); dt.items.add(f); inp.files=dt.files; inp.dispatchEvent(new Event('change',{bubbles:true}));
+  for(let k=0;k<60&&!S.foto;k++) await new Promise(r=>setTimeout(r,100));
+  const im=S.foto&&await new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.src=S.foto.preview});
+  return {mb:+(f.size/1e6).toFixed(1),lista:!!S.foto,dim:im,subida:S.foto&&S.foto.blob.size}});
+ok(out.fotoGrande.mb>15&&out.fotoGrande.lista&&String(out.fotoGrande.dim)==='640,800'&&out.fotoGrande.subida<400000,'Foto grande del celular rechazada o mal recortada: '+JSON.stringify(out.fotoGrande));
 await p.fill('#d-bio','Atiendo adultos. Texto pendiente sin guardar.');
 await p.click('[data-act=pfIr][data-v=disp]');await esc(250);
 out.disp=await T(()=>({horario:!!document.querySelector('#d-ini')&&getComputedStyle(document.querySelector('#d-ini').closest('.card')).display!=='none',bio:getComputedStyle(document.querySelector('#d-bio').closest('.card')).display,foco:document.activeElement?.id}));
@@ -83,6 +92,7 @@ ok(!out.fallo.ficha&&!/confirmada/.test(out.fallo.titulo)&&out.fallo.paso==='con
 await p.click('#sheetRoot [data-act=confirmar], #sheetRoot #errFijo button');await esc(700);
 out.listo=await T(()=>{const f=document.querySelector('#sheetRoot .ficha'); return {titulo:document.querySelector('#sheetRoot .hero-ok h2')?.textContent,hora:f?.querySelector('.fx-hora')?.textContent,folio:[...(f?.querySelectorAll('dt')||[])].find(x=>x.textContent==='Folio')?.nextElementSibling?.textContent,sigue:!!document.querySelector('#sheetRoot .qsigue li'),status:document.querySelector('#sheetRoot .hero-ok')?.getAttribute('role')}});
 ok(out.listo.titulo==='Tu cita quedó confirmada'&&/^\d\d:\d\d/.test(out.listo.hora||'')&&/^HD/.test(out.listo.folio||'')&&out.listo.sigue&&out.listo.status==='status','Reserva: la confirmación no muestra la ficha con folio y «Qué sigue»: '+JSON.stringify(out.listo));
+if(process.env.CAPTURAS){fs.mkdirSync(process.env.CAPTURAS,{recursive:true});await esc(900);await p.screenshot({path:process.env.CAPTURAS+'/t43-confirmada.png'})}
 await p.click('#sheetRoot [data-act=verCitas]');await esc(600);
 out.mis=await T(()=>{const f=document.querySelector('.lista-citas .ficha'); return {n:document.querySelectorAll('.lista-citas .ficha').length,estado:f?.querySelector('.tag')?.textContent,orden:[...(f?.querySelectorAll('dt')||[])].map(x=>x.textContent).join(',')}});
 ok(out.mis.n===1&&out.mis.estado==='Confirmada'&&out.mis.orden==='Servicio,Lugar,Pago,Paciente,Folio','Mis citas: la ficha no sigue el orden fijo: '+JSON.stringify(out.mis));
