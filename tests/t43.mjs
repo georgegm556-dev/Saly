@@ -92,6 +92,7 @@ ok(!out.fallo.ficha&&!/confirmada/.test(out.fallo.titulo)&&out.fallo.paso==='con
 await p.click('#sheetRoot [data-act=confirmar], #sheetRoot #errFijo button');await esc(700);
 out.listo=await T(()=>{const f=document.querySelector('#sheetRoot .ficha'); return {titulo:document.querySelector('#sheetRoot .hero-ok h2')?.textContent,hora:f?.querySelector('.fx-hora')?.textContent,folio:[...(f?.querySelectorAll('dt')||[])].find(x=>x.textContent==='Folio')?.nextElementSibling?.textContent,sigue:!!document.querySelector('#sheetRoot .qsigue li'),status:document.querySelector('#sheetRoot .hero-ok')?.getAttribute('role')}});
 ok(out.listo.titulo==='Tu cita quedó confirmada'&&/^\d\d:\d\d/.test(out.listo.hora||'')&&/^HD/.test(out.listo.folio||'')&&out.listo.sigue&&out.listo.status==='status','Reserva: la confirmación no muestra la ficha con folio y «Qué sigue»: '+JSON.stringify(out.listo));
+if(process.env.CAPTURAS){fs.mkdirSync(process.env.CAPTURAS,{recursive:true});await esc(900);await p.screenshot({path:process.env.CAPTURAS+'/t43-confirmada.png'})}
 await p.click('#sheetRoot [data-act=verCitas]');await esc(600);
 out.mis=await T(()=>{const f=document.querySelector('.lista-citas .ficha'); return {n:document.querySelectorAll('.lista-citas .ficha').length,estado:f?.querySelector('.tag')?.textContent,orden:[...(f?.querySelectorAll('dt')||[])].map(x=>x.textContent).join(',')}});
 ok(out.mis.n===1&&out.mis.estado==='Confirmada'&&out.mis.orden==='Servicio,Lugar,Pago,Paciente,Folio','Mis citas: la ficha no sigue el orden fijo: '+JSON.stringify(out.mis));
