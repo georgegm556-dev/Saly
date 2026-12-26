@@ -3,7 +3,7 @@
 Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de diseño» (combinación P + colores de R).
 
 ## Qué cambió
-- **Tipografía:** Gabarito (títulos y voz de Saly) y Rethink Sans (interfaz y lectura), locales en `fuentes/` (SIL OFL 1.1). Sustituyen a Bricolage Grotesque y Source Sans 3.
+- **Tipografía:** Gabarito (títulos y voz de Saly) y Rethink Sans (interfaz y lectura), locales en `fuentes/` (SIL OFL 1.1). Sustituyen a Bricolage Grotesque y Source Sans 3. **Grosor ligero (26 dic, a petición de Arumi):** títulos, nombres y cifras en 500; botones y enlaces en 460; texto en 400. Nada pasa de 550.
 - **Firma: la burbuja del logo.** Botones, fichas, avisos y horarios con esquinas suaves y una «colita» (`--bur`, `--bur-r`, `--bur-l`, `--bur-s`).
 - **Coral (`--coral` #FF7A59, texto #1B1B1B)** solo para elegir y apartar: horario elegido y primer horario de cada tarjeta.
 - **Color por especialidad (`espColor()`, tabla `ESP_COLOR`):** cada especialidad tiene un color relacionado con lo que atiende: rojos para corazón y sangre, menta para dientes, lilas para mente, durazno para piel, verde para nutrición, cielo para ojos, arena para huesos, amarillo para pediatría, rosa para ginecología. Va en el selector, la etiqueta, las iniciales del médico, «Conócelos», su plan de cuidado y las lecturas del tema (`LECT_ESP`).
