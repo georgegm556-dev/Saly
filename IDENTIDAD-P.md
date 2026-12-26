@@ -6,7 +6,7 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 - **Tipografía:** Gabarito (títulos y voz de Saly) y Rethink Sans (interfaz y lectura), locales en `fuentes/` (SIL OFL 1.1). Sustituyen a Bricolage Grotesque y Source Sans 3.
 - **Firma: la burbuja del logo.** Botones, fichas, avisos y horarios con esquinas suaves y una «colita» (`--bur`, `--bur-r`, `--bur-l`, `--bur-s`).
 - **Coral (`--coral` #FF7A59, texto #1B1B1B)** solo para elegir y apartar: horario elegido y primer horario de cada tarjeta.
-- **Color por especialidad (`espColor()`, 8 colores claros):** etiqueta de especialidad en tarjeta y perfil, y fondo de «Tu plan de cuidado».
+- **Color por especialidad (`espColor()`, tabla `ESP_COLOR`):** cada especialidad tiene un color relacionado con lo que atiende: rojos para corazón y sangre, menta para dientes, lilas para mente, durazno para piel, verde para nutrición, cielo para ojos, arena para huesos, amarillo para pediatría, rosa para ginecología. Va en el selector, la etiqueta, las iniciales del médico, «Conócelos», su plan de cuidado y las lecturas del tema (`LECT_ESP`).
 - **Inicio:** panel azul con «Hola. ¿Qué te trae por aquí?», respuestas rápidas (Me siento mal → buscador; Busco un especialista → todas las especialidades; Una revisión → Medicina General), buscador y tu próxima cita dentro del panel. Sin ilustración.
 - **Confirmación:** la burbuja azul se infla con el logo blanco y la palomita.
 - **«Tu plan de cuidado»** en el detalle de una cita pasada: seguimiento indicado (con reservar), e-books publicados del mismo profesional y acceso a laboratorios. Usa datos que ya existían (`seguimiento`, `ebooks_publicos`); no hay migración nueva.
@@ -15,8 +15,9 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 ## Iconos propios (26 dic 2026, a petición de Arumi: «no me gustan los iconos»)
 - **Una sola familia, dibujada para Saly** (`herramientas/iconos/generar.py`): piezas sólidas en cuadrícula de 24, esquina inferior izquierda en punta como la colita del logo, y detalles como cortes. Sustituye a Phosphor (líneas finas). No mezclar con otros paquetes.
 - **«Cédula verificada»** es la burbuja del logo con palomita.
-- **Especialidades:** palabras dentro de su burbuja de color (`espColor()`), sin pictogramas. Celular: dos filas que se deslizan; elegida: tinta con palomita.
-- **Portadas de Bienestar:** la burbuja «dice» una palabra o cifra del título (Mmm, Zzz, 50+, −sal), sin pictogramas ni personajes de banco. Se define en `DICE` y, por tema, en `DICE_CAT`.
+- **Especialidades:** palabras dentro de su burbuja de color (`espColor()`), sin pictogramas. Celular: dos filas que se deslizan; elegida: conserva su color, con contorno de tinta y palomita.
+- **Portadas de Bienestar:** la burbuja «dice» una palabra o cifra del título (Mmm, Zzz, 50+, −sal), en el color de la especialidad de la que habla, sin pictogramas ni personajes de banco. Se define en `DICE` y, por tema, en `DICE_CAT`.
+- **Estados vacíos y bienvenida del médico:** la burbuja dice «¿Cuándo?», «¡Hola!» o lleva un corazón. Ya no hay ilustraciones de DrawKit en la app.
 - **Menú:** la sección activa va en una burbuja llena.
 
 ## Qué no cambió
