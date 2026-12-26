@@ -13,8 +13,8 @@ Todas las ilustraciones de esta carpeta vienen de un solo paquete gratuito:
 | Archivo en Saly | Archivo original de DrawKit | Dónde se usa |
 |---|---|---|
 | `inicio-consulta.svg` | `DrawKit Vector Illustration Health & Medical (3).svg` | Inicio, lado derecho del encabezado (solo escritorio) |
-| `bienestar-movimiento.svg` | `… (1).svg` | Portada de «Fitness total 12» |
-| `bienestar-relajacion.svg` | `… (2).svg` | Portada de «Duerme mejor» |
+| `bienestar-movimiento.svg` (ya no se usa) | `… (1).svg` | Portada de «Fitness total 12» |
+| `bienestar-relajacion.svg` (ya no se usa) | `… (2).svg` | Portada de «Duerme mejor» |
 | `vacio-citas.svg` | `… (5).svg` | Sin citas próximas (paciente y profesional) |
 | `vacio-favoritos.svg` | `… (8).svg` | Sin favoritos |
 | `doctor-bienvenida.svg` | `… (6).svg` | Bienvenida del profesional |
@@ -30,18 +30,6 @@ Solo color, recorte, encuadre y limpieza del archivo; ningún personaje o elemen
 
 El script está en `herramientas/ilustraciones/procesar.mjs`. El paquete original de DrawKit **no** se guarda en el repositorio (la licencia no permite redistribuirlo).
 
-# Pictogramas de especialidad y motivos de Bienestar: origen y licencia
+# Iconos
 
-- **Paquete:** Health Icons 3.1.0 — https://healthicons.org (paquete npm `healthicons`, publicado el 31 oct 2026)
-- **Licencia:** CC0 1.0 Universal (dominio público), https://healthicons.org/licenses — revisada el 16 dic 2026. No pide atribución; se registra aquí por orden.
-- **Qué se usa:** solo la familia *outline* (48 × 48, mismo trazo), para que todos tengan proporción y terminaciones iguales. No se mezclan otras familias.
-- **Originales:** `herramientas/iconos-especialidad/fuente/` (50 SVG sin modificar). Correspondencia: `mapa.json` (40 especialidades) y `mapa-bienestar.json` (10 motivos de portada).
-- **Archivos finales:** `iconos/especialidades.svg` y `iconos/bienestar.svg` (un `<symbol>` por dibujo).
-
-## Qué se modificó (CC0 lo permite)
-- **Dos tonos:** cada símbolo tiene la silueta rellena (cada contorno del original relleno por dentro) en el tono claro y, encima, el contorno original en el tono de marca. La silueta se desplaza 1.5 unidades hacia abajo a la derecha.
-- **Ajuste óptico:** cada dibujo se centra y se escala para igualar la mancha (área de la silueta) hacia la mediana del juego, con un tope de tamaño; así un hueso alargado y un corazón compacto pesan lo mismo.
-- **Colores por variable:** `--pic-o` (contorno) y `--pic-t` (relleno), que cambian en modo oscuro y al seleccionar.
-- Script: `herramientas/iconos-especialidad/generar.mjs`.
-
-La navegación y las acciones siguen con **Phosphor Icons** (regular, licencia MIT), un solo juego. «Todas» es navegación y conserva su cuadrícula de Phosphor.
+Desde el 26 dic 2026 los iconos son **propios de Saly** (familia «burbuja», `herramientas/iconos/generar.py`). Ya no se usan Health Icons ni Phosphor. Las especialidades son palabras de color y las portadas de Bienestar son tipográficas. Los logotipos de redes sociales pertenecen a sus marcas.

@@ -67,7 +67,7 @@ for(const TEMA of temasA.split(',')) for(const W of anchosA.split(',').map(Numbe
   await p.route('https://app.test/**',r=>r.fulfill({body:src,contentType:'text/html'}));
   await p.goto('https://app.test/');await p.waitForTimeout(800);
   await p.click('[data-act=esp][data-v="Pediatría"]');await p.waitForTimeout(50);
-  resumen.push({reducido:await p.evaluate(()=>({resAct:document.querySelector('#results').classList.contains('res-act'),anim:[...document.querySelectorAll('#results .dc')].map(e=>getComputedStyle(e).animationName).filter(x=>x!=='none').length,trans:getComputedStyle(document.querySelector('.esp-ic')).transitionDuration}))});
+  resumen.push({reducido:await p.evaluate(()=>({resAct:document.querySelector('#results').classList.contains('res-act'),anim:[...document.querySelectorAll('#results .dc')].map(e=>getComputedStyle(e).animationName).filter(x=>x!=='none').length,trans:getComputedStyle(document.querySelector('.esp-pal')).transitionDuration}))});
   await ctx.close()}
 await b.close();
 console.log(JSON.stringify(resumen,null,1));

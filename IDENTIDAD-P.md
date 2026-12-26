@@ -12,11 +12,18 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 - **«Tu plan de cuidado»** en el detalle de una cita pasada: seguimiento indicado (con reservar), e-books publicados del mismo profesional y acceso a laboratorios. Usa datos que ya existían (`seguimiento`, `ebooks_publicos`); no hay migración nueva.
 - El formulario «Indicar seguimiento» del profesional avisa que lo que escriba aparece en el plan de cuidado.
 
+## Iconos propios (26 dic 2026, a petición de Arumi: «no me gustan los iconos»)
+- **Una sola familia, dibujada para Saly** (`herramientas/iconos/generar.py`): piezas sólidas en cuadrícula de 24, esquina inferior izquierda en punta como la colita del logo, y detalles como cortes. Sustituye a Phosphor (líneas finas). No mezclar con otros paquetes.
+- **«Cédula verificada»** es la burbuja del logo con palomita.
+- **Especialidades:** palabras dentro de su burbuja de color (`espColor()`), sin pictogramas. Celular: dos filas que se deslizan; elegida: tinta con palomita.
+- **Portadas de Bienestar:** la burbuja «dice» una palabra o cifra del título (Mmm, Zzz, 50+, −sal), sin pictogramas ni personajes de banco. Se define en `DICE` y, por tema, en `DICE_CAT`.
+- **Menú:** la sección activa va en una burbuja llena.
+
 ## Qué no cambió
 Reglas de precio, comisión, IVA, membresías, anticipos, laboratorios (directorio), verificación y permisos. Membresía y venta de e-books siguen con sus banderas actuales.
 
 ## Pendiente (requiere decisión)
-Plan mensual de cada médico, venta de e-books, reserva en laboratorios, mini mapa de ruta (necesita ubicación real y servicio de mapas), especialidades como palabras de color en lugar de pictogramas.
+Plan mensual de cada médico, venta de e-books, reserva en laboratorios, mini mapa de ruta (necesita ubicación real y servicio de mapas).
 
 ## Pruebas
 t16–t43 y t_avisos bien a 390; t42 y t43 bien a 1280; `diseno-qa` sin desbordes ni fallas de contraste (claro y oscuro). t41 comprueba «Tu plan de cuidado»; t43 guarda la captura de la confirmación con `CAPTURAS`.
