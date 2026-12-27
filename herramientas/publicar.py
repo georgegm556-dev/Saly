@@ -31,6 +31,9 @@ HEAD = ('<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="theme-color" content="#F8F5F0">\n<meta name="format-detection" content="telephone=no">\n')
 
 def build(src, url, key, pruebas=False):
+    # Sin URL o clave la app se abre en modo local (sin médicos reales ni cuentas): nunca se publica así.
+    if not re.match(r'https://[a-z]+\.supabase\.co$', url or '') or not re.match(r'(sb_publishable_|eyJ)\S{20,}$', key or ''):
+        sys.exit('ERROR: falta la URL o la clave publicable de Supabase; no se genera la página.')
     s = css(src)
     s = re.sub(r"  SUPABASE_URL: '[^']*',", "  SUPABASE_URL: '%s'," % url, s, count=1)
     s = re.sub(r"  SUPABASE_ANON_KEY: '[^']*',", "  SUPABASE_ANON_KEY: '%s'," % key, s, count=1)
