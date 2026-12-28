@@ -2227,6 +2227,19 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .pt-dice{left:24px;top:28px;max-width:62%}.pt-fila{padding:0 24px}.avatar.pt-av{width:128px;height:150px}.pt .pf-id-t{padding:2px 24px 0}.pt-bur{width:52%;top:-60%}.pt-bur.b2{width:40%}}
 @media (min-width:480px) and (max-width:1099.9px){.pt.viendo .pt-cover{height:auto;aspect-ratio:16/9}}
 @media (prefers-reduced-motion:reduce){.rt-linea,.rt-b,.pt-dice{animation:none!important}.rt-ops button{transition:none}}
+/* ===== Aviso de cita cancelada (dic 2026) ===== */
+.cx{flex:none;--rojo:#B3263A;background:#FBDCE0;color:#4A0F1A;border-radius:34px 34px 34px 8px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;animation:cxNo .55s .1s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes cxNo{0%{transform:none}18%{transform:translateX(-9px) rotate(-1deg)}36%{transform:translateX(8px) rotate(.9deg)}54%{transform:translateX(-6px)}72%{transform:translateX(4px)}100%{transform:none}}
+.cx-bur{width:64px;height:64px;margin-bottom:6px;overflow:visible;transform-origin:30% 90%;animation:cxCae .6s .5s cubic-bezier(.4,0,.3,1) both}
+@keyframes cxCae{from{transform:none}to{transform:rotate(-11deg)}}
+.cx-globo{fill:var(--rojo)}.cx-x{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-dasharray:1;animation:cxX .22s .3s ease-out backwards}.cx-x.x2{animation-delay:.48s}
+@keyframes cxX{from{stroke-dashoffset:1;opacity:0}}
+.cx h2{color:#4A0F1A;font-size:clamp(1.7rem,7.4vw,2.1rem);line-height:1.08;letter-spacing:-.02em}
+.cx-cita{font-size:1.05rem;line-height:1.45}.cx-cita s{text-decoration-thickness:2px;text-decoration-color:var(--rojo)}
+.cx .sonido-btn{color:#4A0F1A}
+.cx-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cx-lista li{background:var(--surface);border-radius:18px 18px 18px 5px;padding:13px 16px;line-height:1.35}
+@media (prefers-reduced-motion:reduce){.cx,.cx-bur,.cx-x{animation:none!important}}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -5611,6 +5624,31 @@ function tocarJingle(){
     nota(1760.00,t0+0.46,0.75,0.42);   //         La agudo
   }catch(e){}
 }
+// Lo contrario del jingle: las notas bajan, quedan «chuecas» (tritono) y cierran con un golpe grave y rasposo (~0.9 s).
+function sonidoCancelada(ac,salida,t0){
+  const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1300; lp.connect(salida);
+  const nota=(f,t,dur,vol,tipo,cae)=>{const o=ac.createOscillator(), g=ac.createGain(); o.type=tipo; o.frequency.setValueAtTime(f,t); if(cae) o.frequency.exponentialRampToValueAtTime(f*cae,t+dur);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+0.05)};
+  nota(440,t0,0.24,0.8,'triangle'); nota(440,t0,0.2,0.16,'square');            // «ly» (La)
+  nota(311.13,t0+0.19,0.30,0.85,'triangle',0.97); nota(311.13,t0+0.19,0.26,0.18,'square',0.97);   // baja a Mi bemol
+  nota(155.56,t0+0.46,0.46,0.7,'sawtooth',0.88); nota(164.81,t0+0.46,0.46,0.5,'sawtooth',0.88);   // dos graves que chocan
+}
+function despiertaAudio(){if(!sonidoOn()) return; try{const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; _ac=_ac||new AC(); if(_ac.state==='suspended') _ac.resume()}catch(e){}}   // dentro del toque: iPhone lo exige
+function tocarCancelada(){if(!sonidoOn()) return; try{despiertaAudio(); const m=_ac.createGain(); m.gain.value=0.3; const c=_ac.createDynamicsCompressor(); m.connect(c); c.connect(_ac.destination); sonidoCancelada(_ac,m,_ac.currentTime+0.02)}catch(e){}}
+/* ---------- Aviso de «Cancelaste»: queda a la vista hasta que la persona lo cierra ---------- */
+function sheetCancelada(s){const c=s.c, d=docById(c.doctorId), nom=s.medico?(c.paciente||'tu paciente'):(d||docHistorico(c)).nombre, puede=!s.medico&&d&&d.db&&!d.suspendido;
+  const quedo=[s.medico?(S.flags&&S.flags.correo?'Avisaremos al paciente de la cancelación.':'El paciente verá la cancelación en su app. Si es pronto, avísale también por teléfono.'):`${esc(cap(conArt(nom)))} la verá cancelada en su agenda.`,'El horario quedó libre para alguien más.'];
+  if(!s.medico){const m=c.anticipo?money(c.anticipo):'';
+    if(c.anticipoEstado==='reembolso_pendiente') quedo.push(`Solicitamos la devolución de tu anticipo de ${m}. Verás el avance en el detalle de la cita.`);
+    else if(c.anticipoEstado==='reembolsado') quedo.push(`Te devolvimos tu anticipo de ${m}.`);
+    else if(c.anticipoEstado==='pagado') quedo.push(`Tu anticipo de ${m} no se devuelve porque ya había pasado la fecha límite.`);
+    else if(!c.cubierta) quedo.push('No se te cobra nada.');
+    if(c.cubierta) quedo.push('Recuperaste la consulta de tu membresía.');
+    quedo.push('Si la habías agregado a tu calendario, bórrala también de ahí.')}
+  return sheetFrame('Cita cancelada',`<div class="cx" role="alert"><svg class="cx-bur" viewBox="0 0 100 100" aria-hidden="true"><path class="cx-globo" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><path class="cx-x" pathLength="1" d="M36 30L64 58"/><path class="cx-x x2" pathLength="1" d="M64 30L36 58"/></svg>
+      <h2>${s.medico?'Cancelaste esta cita':'Cancelaste tu cita'}</h2><p class="cx-cita"><s>${esc(cap(diaLargo(c.fecha)))}, ${esc(horaSuave(c.hora))}</s><br>${s.medico?'Paciente: ':'Con '}${esc(s.medico?nom:conArt(nom))}</p>${sonidoBtnHTML()}</div>
+    <ul class="cx-lista">${quedo.map(x=>`<li>${x}</li>`).join('')}</ul>`,
+    `<button class="btn btn-ghost grow" data-act="close">Entendido</button>${puede?`<button class="btn btn-primary grow" data-act="doctor" data-v="${esc(d.id)}">Elegir otro horario</button>`:''}`)}
 /* ---------- Reportar un perfil / "¿Eres este médico?" ---------- */
 const TIPOS_REP={no_es_el:'No es quien dice ser',datos_falsos:'Datos falsos o engañosos',otro:'Otro motivo'};
 function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const sesion=!!(ST&&ST.uid);
@@ -5626,7 +5664,7 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={espera:sheetEspera,aclarar:sheetAclarar,indServ:sheetIndServ,centro:sheetCentro,equipo:sheetEquipo,filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
+  const fn={cancelada:sheetCancelada,espera:sheetEspera,aclarar:sheetAclarar,indServ:sheetIndServ,centro:sheetCentro,equipo:sheetEquipo,filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -6007,7 +6045,7 @@ function sheetSeguros(){
 function sheetNotif(){
   const n=S.perfil.notif||{recordatorios:true,promos:false};
   const t=(id,lbl,sub,on)=>`<div class="row between card"><div style="min-width:0"><b>${lbl}</b><p class="small muted">${sub}</p></div><label class="toggle"><input type="checkbox" id="${id}" ${on?'checked':''} aria-label="${lbl}"><span></span></label></div>`;
-  return sheetFrame('Notificaciones y sonidos',`${t('n-rec','Recordatorios de citas',correoOn()?`Por correo, ${horasRecTxt()} antes de cada cita. Si los apagas, dejamos de enviar los pendientes.`:'Por correo. Los envíos todavía no están activos en Saly; tu preferencia queda guardada para cuando lo estén.',n.recordatorios!==false)}${t('n-pro','Novedades y promociones','Descuentos en estudios y nuevos médicos',!!n.promos)}${t('n-son','Sonidos de la app','Al confirmar una cita y al ganar puntos',sonidoOn())}`,
+  return sheetFrame('Notificaciones y sonidos',`${t('n-rec','Recordatorios de citas',correoOn()?`Por correo, ${horasRecTxt()} antes de cada cita. Si los apagas, dejamos de enviar los pendientes.`:'Por correo. Los envíos todavía no están activos en Saly; tu preferencia queda guardada para cuando lo estén.',n.recordatorios!==false)}${t('n-pro','Novedades y promociones','Descuentos en estudios y nuevos médicos',!!n.promos)}${t('n-son','Sonidos de la app','Al confirmar o cancelar una cita y al ganar puntos',sonidoOn())}`,
     `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="guardarNotif">Guardar</button>`);
 }
 function sheetAviso(){
@@ -6299,7 +6337,7 @@ document.addEventListener('click',async e=>{
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo enviar el aviso.'))} break}
     case 'repResolver':{const nota=(document.getElementById('rr-'+v)||{}).value||''; t.disabled=true;
       try{await AG.rpc('admin_resolver_reporte',{p_id:Number(v),p_nota:nota}); S.adminRep=await AG.rpc('admin_reportes',{p_todos:false}); render(true); toast('Reporte resuelto.')}catch(err){t.disabled=false; toast(errTxt(err,'No se pudo resolver.'))} break}
-    case 'sonido':{const on=!sonidoOn(); lsSet('saly_sonido',on?'1':'0'); t.innerHTML=sonidoTxt(on); if(on) tocarJingle(); break}
+    case 'sonido':{const on=!sonidoOn(); lsSet('saly_sonido',on?'1':'0'); t.innerHTML=sonidoTxt(on); if(on){if(S.sheet&&S.sheet.type==='cancelada') tocarCancelada(); else tocarJingle()} break}
     case 'invCerrar': olvidarInvitacion(); S.invPanel=null; render(); break;
     case 'invCuenta': S.auth={modo:v,rol:'asistente',motivo:S.inv&&S.inv.valida?`Invitación de ${S.inv.medico}: ${v==='crear'?'crea tu cuenta':'entra'} para manejar su agenda.`:null}; S.pantalla='auth'; render(); break;
     case 'invAceptar':{const tk=S.invPanel; t.disabled=true; try{await AG.aceptarInv(tk); olvidarInvitacion(); S.invPanel=null; S.recep=null; if(S.rol!=='asistente') S.recepPanel=true; toast('Ya puedes manejar la agenda.'); render(); cargarRecepcion(true)}
@@ -6326,7 +6364,7 @@ document.addEventListener('click',async e=>{
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo marcar.'))} break}
     case 'rcCancelar':{const c=S.recep.citas.find(x=>x.id===v); if(!c) break;
       if(!confirmar2(t,`¿Cancelar la cita de ${c.paciente}? Toca de nuevo para confirmar.`)) break;
-      t.disabled=true; try{await AG.cancelar(v); toast(c.origen==='consultorio'?'Cita cancelada.':'Cita cancelada. Avisa al paciente por teléfono o WhatsApp.'); ST&&ST.refresh&&ST.refresh('ocupados'); cargarRecepcion(true)}
+      t.disabled=true; despiertaAudio(); try{await AG.cancelar(v); tocarCancelada(); toast(c.origen==='consultorio'?'Cita cancelada.':'Cita cancelada. Avisa al paciente por teléfono o WhatsApp.'); ST&&ST.refresh&&ST.refresh('ocupados'); cargarRecepcion(true)}
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo cancelar.'))} break}
     case 'rcLiberar':{const a=agendaActual(); t.disabled=true; try{await AG.liberar(a.doctor_id,S.recep.fecha,v); toast('Horario liberado.'); ST&&ST.refresh&&ST.refresh('ocupados')}catch(err){t.disabled=false; toast(errTxt(err,'No se pudo liberar.'))} break}
     case 'rcCuenta':{const a=agendaActual(); const d0=S.recep.fecha.slice(0,8)+'01'; const d1=ymd(new Date(parseYmd(d0).getFullYear(),parseYmd(d0).getMonth()+1,0));
@@ -6393,7 +6431,8 @@ document.addEventListener('click',async e=>{
     case 'ics': try{descargarICS(JSON.parse(v))}catch(err){toast('No se pudo crear el archivo del calendario.')} break;
     case 'cancelar': if(S.sheet) closeSheet(); if(S.tab!=='citas'){S.tab='citas'; S.citasTab='proximas'} S.confirmCancel=v; render(true); setTimeout(()=>{const b=document.querySelector('.confirm-box'); b&&b.scrollIntoView({block:'center'})},60); break;
     case 'cancelarNo': S.confirmCancel=null; render(true); break;
-    case 'cancelarSi': {const c=S.citas.find(x=>x.id===v); S.confirmCancel=null; try{if(ST.cancelar) await ST.cancelar(v); else {await ST.updateCita(v,{estado:'cancelada',canceladaEn:new Date().toISOString()}); if(c.slot) await ST.release(c.slot)} toast('Cita cancelada. El horario quedó libre.')}catch(err){toast(errTxt(err,'No se pudo cancelar. Inténtalo de nuevo.'))} render(true); break}
+    case 'cancelarSi': {const c=S.citas.find(x=>x.id===v); S.confirmCancel=null; t.disabled=true; despiertaAudio(); let lista=false; try{if(ST.cancelar) await ST.cancelar(v); else {await ST.updateCita(v,{estado:'cancelada',canceladaEn:new Date().toISOString()}); if(c.slot) await ST.release(c.slot)} lista=true}catch(err){toast(errTxt(err,'No se pudo cancelar. Tu cita sigue en pie: inténtalo de nuevo.'))} render(true);
+      if(lista){openSheet({type:'cancelada',c:{...c,...(S.citas.find(x=>x.id===v)||{})}}); tocarCancelada()} break}
     case 'reprogramar': {const c=S.citas.find(x=>x.id===v); const d=c&&docById(c.doctorId); if(!d||d.oculto||demoBloq(d)){toast('Este profesional ya no recibe cambios en Saly. Puedes cancelar la cita sin costo.'); break} openSheet({type:'doctor',id:d.id,serv:(d.servicios.find(x=>c.servicioId&&x.id===c.servicioId)||d.servicios.find(x=>x.n===c.servicio)||servPrincipal(d)).id,paso:'elegir',fecha:c.fecha,hora:null,modo:c.modalidad,paciente:c.paciente,motivo:c.motivo,metodo:c.cubierta?'membresia':'consultorio',reprogramar:c.id}); break}
     case 'simular': {const c=S.citas.find(x=>x.id===v); try{await ST.updateCita(v,{estado:'completada'}); if(c.slot) await ST.release(c.slot); S.citasTab='historial'; render(); toast('Consulta marcada como atendida. Ya puedes calificarla.')}catch(err){toast('No se pudo actualizar. Revisa tu conexión e inténtalo de nuevo.')} break}
     case 'opinar': openSheet({type:'opinar',citaId:v,estrellas:0,texto:''}); break;
@@ -6484,7 +6523,7 @@ document.addEventListener('click',async e=>{
       catch(err){s.err=msgErr(err); renderSheet()} break}
     case 'docCancel': S.docCancel=v; render(true); break;
     case 'docCancelNo': S.docCancel=null; render(true); break;
-    case 'docCancelSi': S.docCancel=null; try{await ST.cancelarPorMedico(v); toast('Cita cancelada. El horario quedó libre.')}catch(err){toast('Esta cita ya no se puede cancelar.')} break;
+    case 'docCancelSi': {const c=(S.citasDoc||[]).find(x=>x.id===v); S.docCancel=null; t.disabled=true; despiertaAudio(); try{await ST.cancelarPorMedico(v); if(c) openSheet({type:'cancelada',medico:true,c:{...c}}); else toast('Cita cancelada. El horario quedó libre.'); tocarCancelada()}catch(err){render(true); toast('No se pudo cancelar: esta cita ya no se puede cancelar.')} break}
     case 'docHorarios': openSheet({type:'portal',docId:S.miDoc.id}); break;
     case 'agDia': S.agDia=v; S.agSel=null; render(true); requestAnimationFrame(()=>{const b=document.querySelector(`[data-act=agDia][data-v="${v}"]`); b&&b.focus()}); break;
     case 'agSel': {S.agSel=v; render(true); const ancho=esEscritorio();
