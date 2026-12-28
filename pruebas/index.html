@@ -2224,7 +2224,7 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .doc-sheet.bajo:has(.pt) .sheet-head{top:0;right:0;width:100%;padding:10px 14px;background:var(--raised);border-bottom:1px solid var(--hair);pointer-events:auto;animation:barra .18s ease-out}
 @keyframes barra{from{opacity:0;transform:translateY(-8px)}}
 .doc-sheet.bajo .sheet-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.doc-sheet:has(.pt) :is(#pfServ,#agenda,#pfSobre,#pfLugar,#pfOpin){scroll-margin-top:78px}
+.doc-sheet:has(.pt) :is(#pfServ,#agenda,#pfSobre,#pfFotos,#pfLugar,#pfOpin){scroll-margin-top:78px}
 @media (prefers-reduced-motion:reduce){.doc-sheet.bajo:has(.pt) .sheet-head{animation:none}}
 .doc-sheet:has(.pt) .sheet-head .icon-btn{pointer-events:auto;background:#fff;color:#1B2A5C;border-radius:16px 16px 16px 5px;box-shadow:0 2px 10px rgba(16,22,48,.22)}
 .doc-sheet.bajo:has(.pt) .sheet-head .icon-btn{background:var(--surface-2);color:var(--ink);box-shadow:none}}
@@ -2257,6 +2257,18 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .ped-bot input:focus-visible+label,.ped-bot label:has(+input:focus-visible){outline:3px solid var(--brand);outline-offset:2px}
 .ped-tips{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
 @media (max-width:360px){.ped-bot{grid-template-columns:1fr}}
+/* ===== Fotos profesionales del médico (dic 2026) ===== */
+.mf-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px}
+.mf-grid li{display:flex;flex-direction:column;gap:2px;min-width:0}.mf-grid b{font-weight:460;overflow-wrap:anywhere}.mf-grid .small{overflow-wrap:anywhere}
+.mf-img{display:block;aspect-ratio:4/3;border-radius:20px 20px 20px 6px;overflow:hidden;background:var(--surface-2);margin-bottom:6px}.mf-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mf-acts{display:flex;gap:16px}.mf-acts .link{min-height:44px;display:inline-flex;align-items:center}
+.mf-cats{display:flex;flex-direction:column;gap:8px}
+.mf-cats button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:11px 12px 11px 16px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:0;border-radius:20px 20px 20px 6px;cursor:pointer;transition:transform .15s}
+.mf-cats .grow{flex:1;min-width:0}.mf-cats button:active{transform:scale(.98)}.mf-cats b{display:block;font-weight:460}.mf-cats .small{display:block;line-height:1.35}
+.mf-mas{flex:none;margin-left:auto;width:42px;height:42px;display:grid;place-items:center;border-radius:14px 14px 14px 4px;background:var(--brand-soft);color:var(--brand)}
+.mc-cats{display:flex;flex-wrap:wrap;gap:8px}.mc-cats .chip{min-height:44px}
+.lugar-grid figcaption{flex-direction:column;gap:0;overflow-wrap:anywhere}.lugar-img{height:auto;aspect-ratio:4/3;border-radius:20px 20px 20px 6px}
+@media (prefers-reduced-motion:reduce){.mf-cats button{transition:none}}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -5740,11 +5752,27 @@ function slotsBase(d,s){
   if(g.length<2) return tit+`<div class="slots">${hs.map(btn).join('')}</div>`;
   return tit+g.map(({f,hs})=>`<div class="slot-franja" role="group" aria-label="${f}"><span class="sf-t">${f} <span class="muted num">· ${(n=>n+(n===1?' libre':' libres'))(hs.filter(h=>libre(d,s.fecha,h)).length)}</span></span><div class="slots">${hs.map(btn).join('')}</div></div>`).join('');
 }
-/* ---------- Fotos y video del perfil: «Conóceme», «Así llegas», «El lugar por dentro» ---------- */
+/* ---------- Fotos y video del perfil: «Conóceme» y fotos profesionales que elige el médico ---------- */
+// Cada foto lleva qué muestra: se guarda al inicio de su texto («#cir Reemplazo de rodilla»), sin columna nueva en la base.
+const FOTO_CATS={con:['Consultorio','Donde atiendes: recepción, sala o tu consultorio.','Ej. Sala de espera'],
+  pro:['Foto profesional','Tú con bata, un retrato o dando consulta.','Ej. En mi consulta de los martes'],
+  cir:['Cirugía o procedimiento','Tú en quirófano o haciendo un procedimiento.','Ej. Cirugía de rodilla por artroscopia'],
+  tec:['Equipo y tecnología','Los aparatos con los que trabajas.','Ej. Ultrasonido Doppler'],
+  eqp:['Mi equipo','Las personas que trabajan contigo.','Ej. Con mi equipo de enfermería'],
+  cur:['Congresos y cursos','Ponencias, cursos o reconocimientos.','Ej. Ponente en el Congreso Nacional 2026'],
+  otr:['Otra foto','Tú le pones el nombre.','¿Qué se ve en la foto?']};
+// Lugares donde cabe una foto (los que la base ya permite): 9 por médico, en este orden.
+const FOTO_LUGARES=[...[1,2,3,4].map(o=>['lugar',o]),...[1,2,3,4,5].map(o=>['ruta',o])], FOTOS_MAX=FOTO_LUGARES.length;
+function fotoInfo(m){const x=String(m.texto||'').match(/^#([a-z]{3})(?: ([\s\S]*))?$/);
+  if(x&&FOTO_CATS[x[1]]) return {cat:x[1],pie:x[2]||''};
+  return m.tipo==='lugar'?{cat:'con',pie:m.texto||LUGAR_FOTOS[m.orden-1]}:null}   // las de antes: «lugar» es consultorio; «ruta» sin marca sigue siendo «Así llegas»
+const fotoTit=i=>i.cat==='otr'&&i.pie?i.pie:FOTO_CATS[i.cat][0], fotoAlt=i=>i.cat==='otr'?fotoTit(i):FOTO_CATS[i.cat][0]+(i.pie?': '+i.pie:'');
+const fotoPos=m=>FOTO_LUGARES.findIndex(([t,o])=>t===m.tipo&&o===m.orden);
+function fotosPub(id){return mediosPub(id).filter(m=>m.tipo!=='video'&&fotoInfo(m)).sort((a,b)=>fotoPos(a)-fotoPos(b))}
 const RUTA_PASOS=['Fachada o entrada','Estacionamiento','Elevador o escaleras','Pasillo','Puerta del consultorio'];
 const LUGAR_FOTOS=['Recepción','Sala de espera','Consultorio','Exploración'];
 const ACCESO={sin_escalones:'Acceso sin escalones',elevador:'Elevador',estacionamiento:'Estacionamiento',bano_accesible:'Baño accesible'};
-const MOTIVOS_MEDIO=['Aparece una persona','Muy oscura o borrosa','No coincide con el lugar','Tiene precio o promoción','El video no cumple las reglas'];
+const MOTIVOS_MEDIO=['Se reconoce a un paciente','Herida o sangre a la vista','Muy oscura o borrosa','No coincide con lo que dice','Tiene precio, promoción o antes y después','El video no cumple las reglas'];
 const SVG_PLAY='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.52 4.05L19.32 10.45Q19.63 10.63 19.84 10.92Q20.06 11.21 20.14 11.55Q20.23 11.9 20.18 12.26Q20.13 12.61 19.95 12.92Q19.71 13.31 19.32 13.55L8.52 19.95Q8.21 20.13 7.86 20.18Q7.5 20.23 7.15 20.14Q6.81 20.06 6.52 19.84Q6.23 19.63 6.05 19.32Q5.8 18.89 5.8 18.4L5.8 5.6Q5.8 5.24 5.94 4.91Q6.07 4.58 6.33 4.33Q6.58 4.07 6.91 3.94Q7.24 3.8 7.6 3.8Q8.09 3.8 8.52 4.05Z"/></svg>';
 const SVG_CAM='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 6.2L7.4 6.2L7.4 6C7.4 4.56 8.56 3.4 10 3.4L14 3.4C15.44 3.4 16.6 4.56 16.6 6L16.6 6.2L17.4 6.2C19.94 6.2 22 8.26 22 10.8L22 16C22 18.54 19.94 20.6 17.4 20.6L3.3 20.6C2.58 20.6 2 20.02 2 19.3L2 10.8C2 8.26 4.06 6.2 6.6 6.2ZM12 8.8C9.57 8.8 7.6 10.77 7.6 13.2C7.6 15.63 9.57 17.6 12 17.6C14.43 17.6 16.4 15.63 16.4 13.2C16.4 10.77 14.43 8.8 12 8.8ZM12 11C13.22 11 14.2 11.98 14.2 13.2C14.2 14.42 13.22 15.4 12 15.4C10.78 15.4 9.8 14.42 9.8 13.2C9.8 11.98 10.78 11 12 11Z"/></svg>';
 const SVG_OK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.7 11.7L9.53 15.54L18.24 5.77Q18.45 5.54 18.73 5.4Q19 5.27 19.31 5.25Q19.62 5.23 19.91 5.34Q20.2 5.44 20.43 5.64Q20.66 5.85 20.8 6.13Q20.93 6.4 20.95 6.71Q20.97 7.02 20.86 7.31Q20.76 7.6 20.56 7.83L10.76 18.83Q10.73 18.86 10.7 18.9Q10.48 19.11 10.19 19.23Q9.91 19.35 9.6 19.35Q9.29 19.35 9.01 19.23Q8.72 19.11 8.5 18.9L3.5 13.9Q3.29 13.68 3.17 13.39Q3.05 13.11 3.05 12.8Q3.05 12.49 3.17 12.21Q3.29 11.92 3.5 11.7Q3.72 11.49 4.01 11.37Q4.29 11.25 4.6 11.25Q4.91 11.25 5.19 11.37Q5.48 11.49 5.7 11.7Z"/></svg>';
@@ -5761,7 +5789,7 @@ function cargarMedios(id,forzar){
   return ST.mediosDe(id).then(l=>{S.medios.set(id,l||[]);
     const s=S.sheet; if(s&&((s.type==='doctor'&&s.id===id&&s.paso!=='confirmar')||s.type==='medios')) renderSheet(); else if(!s&&['citas','perfilmed'].includes(S.tab)) render(true)})
     .catch(()=>{S.medios.set(id,[])})}
-const rutaDe=(id,sede)=>mediosPub(id).filter(m=>m.tipo==='ruta'&&m.sede===(sede||'p')).sort((a,b)=>a.orden-b.orden);
+const rutaDe=(id,sede)=>mediosPub(id).filter(m=>m.tipo==='ruta'&&!fotoInfo(m)&&m.sede===(sede||'p')).sort((a,b)=>a.orden-b.orden);
 // Identidad P · los próximos horarios reales como stickers junto al video (llevan a elegir ese horario).
 function stickersHTML(d){if(demoBloq(d)) return ''; const L=proximosLibres(d,4); if(!L.length) return '';
   const cuando=x=>`${x.fecha===hoy()?'Hoy':relDia(x.fecha)==='Mañana'?'Mañana':cap(DIAS[parseYmd(x.fecha).getDay()])+' '+parseYmd(x.fecha).getDate()} · ${x.hora}`;
@@ -5776,8 +5804,8 @@ function rutaStripHTML(d,sede,titulo){const r=rutaDe(d.id,sede); if(!r.length) r
     <div class="ruta-strip">${r.map((m,i)=>`<button class="ruta-it" data-act="verRuta" data-v="${esc(d.id)}|${esc(sede)}|${i}" aria-label="Paso ${i+1} de ${r.length}: ${esc(m.texto||'')}"><span class="ruta-img"><img src="${esc(fotoUrl(m.foto,true))}" alt="" loading="lazy" decoding="async"><span class="ruta-n">${i+1}</span></span><span class="small">${esc(m.texto||'')}</span></button>`).join('')}</div></div>`}
 function accesoHTML(d){const s=new Set(mediosPub(d.id).filter(m=>m.tipo!=='video').flatMap(m=>m.muestra||[])); if(!s.size) return '';
   return `<div class="stack" style="gap:6px"><div class="row wrap" style="gap:6px">${Object.entries(ACCESO).filter(([k])=>s.has(k)).map(([,t])=>`<span class="tag ok">${SVG_OK.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${esc(t)}</span>`).join('')}</div><p class="small muted">Se ve en las fotos del consultorio, revisadas por Saly.</p></div>`}
-function lugarHTML(d){const l=mediosPub(d.id).filter(m=>m.tipo==='lugar').sort((a,b)=>a.orden-b.orden); if(!l.length) return '';
-  return `<section class="stack" style="gap:10px"><h3>El lugar por dentro</h3><div class="lugar-grid">${l.map((m,i)=>`<figure><button class="lugar-img" data-act="verLugar" data-v="${esc(d.id)}|${i}" aria-label="Ver foto: ${esc(LUGAR_FOTOS[m.orden-1])}"><img src="${esc(fotoUrl(m.foto,true))}" alt="" loading="lazy" decoding="async"></button><figcaption class="small"><b>${esc(LUGAR_FOTOS[m.orden-1])}</b><span class="muted">${esc(mesFoto(m.creado))}</span></figcaption></figure>`).join('')}</div></section>`}
+function fotosHTML(d){const l=fotosPub(d.id); if(!l.length) return '';
+  return `<section class="stack" style="gap:10px" id="pfFotos"><h3>Fotos</h3><div class="lugar-grid">${l.map((m,i)=>{const f=fotoInfo(m);return `<figure><button class="lugar-img" data-act="verFoto" data-v="${esc(d.id)}|${i}" aria-label="Ver foto: ${esc(fotoAlt(f))}"><img src="${esc(fotoUrl(m.foto,true))}" alt="" loading="lazy" decoding="async"></button><figcaption class="small"><b>${esc(fotoTit(f))}</b>${f.pie&&f.cat!=='otr'?`<span class="muted">${esc(f.pie)}</span>`:''}</figcaption></figure>`}).join('')}</div></section>`}
 function llegarBtnHTML(docId,sede){const n=rutaDe(docId,sede).length; if(!n) return '';
   return `<button class="btn btn-soft llegar-btn" data-act="verRuta" data-v="${esc(docId)}|${esc(sede||'p')}|0">${I.pin} <span class="grow">Cómo llegar · ${n===1?'1 foto':n+' pasos con fotos'}</span>${I.chev||''}</button>`}
 function abrirGaleria(g){if(S.sheet){g.prev=S.sheet; g.prevY=($('#sheetBody')||{}).scrollTop||0; S.sheet=g; renderSheet()} else openSheet(g)}
@@ -5801,18 +5829,22 @@ function abrirRutaEnlace(){const x=S.abrirRuta; if(!x||S.pantalla) return; const
 function mediosEstado(m){if(!m) return ['Falta','falta']; if(m.estado==='aprobado') return [viejaFoto(m)?'Publicada · tiene más de 18 meses, cámbiala':'Publicada','ok']; if(m.estado==='pendiente') return ['En revisión','rev']; return ['Cambios pedidos: '+(m.motivo||''),'no']}
 function slotDe(l,tipo,sede,orden){const x=l.filter(m=>m.tipo===tipo&&m.sede===sede&&m.orden===orden); return x.find(m=>m.estado!=='aprobado')||x.find(m=>m.estado==='aprobado')||null}
 function mediosCardHTML(d){if(!ST||!ST.mediosDe) return ''; setTimeout(()=>cargarMedios(d.id),0); const l=mediosTodos(d.id);
-  const sedes=sedesDe(mapDoc(d)), total=sedes.length*5+4, hechas=l.filter(m=>m.tipo!=='video'&&m.estado!=='rechazado').reduce((a,m)=>a.add(m.tipo+m.sede+m.orden),new Set()).size;
+  const total=FOTOS_MAX, hechas=l.filter(m=>m.tipo!=='video'&&m.estado!=='rechazado'&&fotoInfo(m)).reduce((a,m)=>a.add(m.tipo+m.sede+m.orden),new Set()).size;
   const vid=l.find(m=>m.tipo==='video'&&m.estado!=='rechazado'), pend=l.filter(m=>m.estado==='rechazado').length;
   return `<button class="card elev row" data-act="mediosAbrir" style="gap:14px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${SVG_CAM}</span><span class="grow" style="min-width:0"><b>Fotos y video de tu perfil</b><span class="small muted" style="display:block">${hechas} de ${total} fotos · ${vid?(vid.estado==='aprobado'?'video publicado':'video en revisión'):'sin video'}${pend?` · <b style="color:var(--danger)">${pend} con cambios pedidos</b>`:''}</span></span>${I.chev}</button>`}
-function sheetMedios(s){const d=S.miDoc, l=mediosTodos(d.id), sedes=sedesDe(mapDoc(d)), multi=sedes.length>1;
+function misFotos(){const l=mediosTodos(S.miDoc.id); return FOTO_LUGARES.map(([t,o])=>slotDe(l.filter(fotoInfo),t,'p',o)).filter(Boolean)}
+function fotoLibre(){const l=mediosTodos(S.miDoc.id); return FOTO_LUGARES.find(([t,o])=>!l.some(m=>m.tipo===t&&m.sede==='p'&&m.orden===o))||null}
+function sheetMedios(s){const d=S.miDoc, l=mediosTodos(d.id), fotos=misFotos(), hay=!!fotoLibre(), viejas=l.filter(m=>m.tipo==='ruta'&&!fotoInfo(m));
   const v=slotDe(l,'video','p',1), [vt,vc]=mediosEstado(v), lin=String(v&&v.texto||'').split('\n');
-  const fila=(tipo,sede,orden,nombre)=>{const m=slotDe(l,tipo,sede,orden), [et,ec]=mediosEstado(m);
-    return `<li class="med-slot"><span class="ms-img">${m?`<img src="${esc(fotoUrl(m.foto,true))}" alt="">`:orden}</span><span style="min-width:0"><b style="display:block;font-weight:460">${esc(nombre)}</b>${m&&m.texto?`<span class="small" style="display:block">${esc(m.texto)}</span>`:''}<span class="med-est ${ec}">${esc(et)}</span></span>
-      <span class="ms-acts">${m?`<button class="link small" data-act="medioBorrar" data-v="${esc(m.id)}" aria-label="Quitar foto: ${esc(nombre)}">Quitar</button>`:''}<button class="btn btn-sm ${m?'btn-ghost':'btn-soft'}" data-act="medioTomar" data-v="${tipo}|${esc(sede)}|${orden}">${m?'Cambiar':SVG_CAM+' Tomar'}</button></span></li>`};
   return sheetFrame('Fotos y video de tu perfil',`<div class="stack" style="gap:18px">
-    <p class="small muted">Los pacientes llegan más tranquilos si te conocen y saben cómo llegar. Todo pasa por revisión de Saly antes de publicarse, y cada foto muestra cuándo se tomó.</p>
+    <p class="small muted">Enseña cómo trabajas: tú eliges qué fotos subir. Saly las revisa antes de publicarlas.</p>
     ${s.aviso?`<p class="save" role="status">${SVG_OK.replace('<svg','<svg width="16" height="16"')} ${esc(s.aviso)}</p>`:''}
-    <details class="note" style="background:var(--sol-soft);display:block"><summary style="font-weight:460;cursor:pointer">Qué no se publica</summary><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>Pacientes que se puedan reconocer, ni imágenes clínicas.</li><li>Fotos de antes y después.</li><li>Promesas de resultados o curas.</li><li>Precios o promociones dentro de la imagen.</li></ul><p class="small" style="margin-top:6px">La publicidad de servicios de salud está regulada por COFEPRIS, y la privacidad de tus pacientes va primero.</p></details>
+    <details class="note" style="background:var(--sol-soft);display:block"><summary style="font-weight:460;cursor:pointer">Qué no se publica</summary><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>Pacientes que se puedan reconocer, ni sus nombres o expedientes.</li><li>Heridas abiertas o sangre en primer plano.</li><li>Fotos de antes y después.</li><li>Promesas de resultados o curas.</li><li>Precios o promociones dentro de la imagen.</li></ul><p class="small" style="margin-top:6px">La publicidad de servicios de salud está regulada por COFEPRIS, y la privacidad de tus pacientes va primero.</p></details>
+    <section class="stack" style="gap:12px" aria-labelledby="mfT"><div class="section-head"><h3 id="mfT">Tus fotos</h3><span class="small muted">${fotos.length} de ${FOTOS_MAX}</span></div>
+      ${fotos.length?`<ul class="mf-grid">${fotos.map(m=>{const f=fotoInfo(m), [et,ec]=mediosEstado(m); return `<li><span class="mf-img"><img src="${esc(fotoUrl(m.foto,true))}" alt="${esc(fotoAlt(f))}"></span><b>${esc(fotoTit(f))}</b>${f.pie&&f.cat!=='otr'?`<span class="small muted">${esc(f.pie)}</span>`:''}<span class="med-est ${ec}">${esc(et)}</span>
+        <span class="mf-acts"><button class="link small" data-act="medioTomar" data-v="${m.tipo}|${m.orden}" aria-label="Cambiar foto: ${esc(fotoAlt(f))}">Cambiar</button><button class="link small" data-act="medioBorrar" data-v="${esc(m.id)}" aria-label="Quitar foto: ${esc(fotoAlt(f))}" style="color:var(--danger)">Quitar</button></span></li>`}).join('')}</ul>`:''}
+      ${hay?`<p style="font-weight:460">${fotos.length?'Agregar otra foto':'¿Qué quieres mostrar?'}</p><div class="mf-cats">${Object.entries(FOTO_CATS).map(([k,[t,x]])=>`<button data-act="medioNueva" data-v="${k}"><span class="grow"><b>${t}</b><span class="small muted">${x}</span></span><span class="mf-mas" aria-hidden="true">${SVG_CAM}</span></button>`).join('')}</div>`:`<p class="small muted">Ya tienes el máximo de ${FOTOS_MAX}. Cambia o quita una para subir otra.</p>`}</section>
+    ${viejas.length?`<section class="stack" style="gap:8px"><h3>Fotos de cómo llegar</h3><p class="small muted">Las subiste antes. Se siguen viendo en tu perfil hasta que las quites.</p><ul class="mf-grid">${viejas.map(m=>`<li><span class="mf-img"><img src="${esc(fotoUrl(m.foto,true))}" alt=""></span><b>${esc(m.texto||RUTA_PASOS[m.orden-1])}</b><span class="med-est ${mediosEstado(m)[1]}">${esc(mediosEstado(m)[0])}</span><span class="mf-acts"><button class="link small" data-act="medioBorrar" data-v="${esc(m.id)}" style="color:var(--danger)">Quitar</button></span></li>`).join('')}</ul></section>`:''}
     <section class="stack" style="gap:10px" aria-labelledby="mvT"><div class="section-head"><h3 id="mvT">Conóceme · video corto</h3><span class="med-est ${vc}">${esc(vt)}</span></div>
       <p class="small muted">Graba con tu teléfono, vertical, mirando a la cámara, unos 45 segundos. Contesta: ¿cómo es la primera consulta contigo?, ¿qué debe traer el paciente?, ¿cuándo conviene venir y cuándo ir a urgencias? Súbelo a YouTube (puede ser un Short o un video no listado) y pega el enlace.</p>
       <div class="field"><label for="mv-url">Enlace del video en YouTube</label><input class="input" id="mv-url" inputmode="url" autocomplete="off" placeholder="youtube.com/shorts/…" value="${esc(s.vUrl!=null?s.vUrl:(v&&v.video?'https://youtu.be/'+v.video:''))}"></div>
@@ -5820,34 +5852,27 @@ function sheetMedios(s){const d=S.miDoc, l=mediosTodos(d.id), sedes=sedesDe(mapD
         ${[1,2,3].map(i=>`<input class="input" id="mv-r${i}" maxlength="95" aria-label="Línea ${i} del resumen" placeholder="${['1. Cómo es la primera consulta','2. Qué traer','3. Cuándo venir'][i-1]}" value="${esc(s.vRes?s.vRes[i-1]||'':lin[i-1]||'')}" style="margin-top:${i>1?6:0}px">`).join('')}</div>
       ${s.errV?`<div class="msg err" role="alert"><b>${esc(s.errV)}</b></div>`:''}
       <button class="btn btn-primary" data-act="medioVideo" style="align-self:flex-start">${v?'Enviar cambios a revisión':'Enviar a revisión'}</button></section>
-    ${sedes.map(x=>`<section class="stack" style="gap:8px"><div class="section-head"><h3>Así llegas${multi?` <span class="small muted">· ${esc(sedeTxt(x)||x.zona||'Consultorio')}</span>`:''}</h3><span class="small muted">hasta 5 fotos</span></div>
-      <p class="small muted">Toma las fotos en orden, como si llegaras tú. Si no hay estacionamiento o elevador, sáltate ese paso.</p>
-      <ol class="med-lista" style="list-style:none;margin:0;padding:0">${RUTA_PASOS.map((p,i)=>fila('ruta',x.id,i+1,p)).join('')}</ol></section>`).join('')}
-    <section class="stack" style="gap:8px"><div class="section-head"><h3>El lugar por dentro</h3><span class="small muted">hasta 4 fotos</span></div>
-      <ul class="med-lista" style="list-style:none;margin:0;padding:0">${LUGAR_FOTOS.map((p,i)=>fila('lugar',sedes[0].id,i+1,p)).join('')}</ul></section>
-    <p class="small muted">Accesibilidad: al subir cada foto puedes marcar si muestra acceso sin escalones, elevador, estacionamiento o baño accesible. Solo se publica lo que se ve en alguna foto.</p>
   </div>`,`<button class="btn btn-ghost btn-block" data-act="close">Listo</button>`);
 }
-function sheetCaptura(s){const sedes=sedesDe(mapDoc(S.miDoc)), sx=sedes.find(x=>x.id===s.sede)||sedes[0];
-  const nombre=s.tipo==='ruta'?RUTA_PASOS[s.orden-1]:LUGAR_FOTOS[s.orden-1], f=s.foto;
-  const tip=s.tipo==='ruta'?['Tómala desde donde llega el paciente, en horizontal.','Que se lea el número de piso, de consultorio o el letrero.','Sin personas en la foto.']:['Horizontal y con buena luz.','Sin personas ni expedientes a la vista.','Muestra el lugar como lo verá el paciente.'];
-  return sheetFrame(nombre,`<div class="stack" style="gap:14px">
-    <p class="small" style="color:var(--brand-ink);font-weight:460">${s.tipo==='ruta'?`Así llegas · paso ${s.orden} de 5`:'El lugar por dentro'}${sedes.length>1?' · '+esc(sedeTxt(sx)||sx.zona):''}</p>
+function sheetCaptura(s){const f=s.foto, [nombre,,ej]=FOTO_CATS[s.cat], otra=s.cat==='otr', con=s.cat==='con';
+  const tip=[...(s.cat==='pro'?['De frente o trabajando, con buena luz.']:['Con buena luz y bien enfocada.']),'Que no se reconozca a ningún paciente ni se lean expedientes.',...(s.cat==='cir'?['Sin heridas abiertas ni sangre en primer plano. Si hace falta, con permiso del hospital.']:[]),...(s.cat==='eqp'?['Que tus compañeros estén de acuerdo en salir.']:[])];
+  return sheetFrame(s.cambia?'Cambiar foto':'Agregar foto',`<div class="stack" style="gap:14px">
+    <div class="field"><span class="label" id="mcCatL">¿Qué muestra?</span><div class="mc-cats" role="group" aria-labelledby="mcCatL">${Object.entries(FOTO_CATS).map(([k,[t]])=>`<button type="button" class="chip" data-act="medioCat" data-v="${k}" aria-pressed="${k===s.cat}">${t}</button>`).join('')}</div></div>
     ${f?`<img class="cap-prev" src="${esc(f.url)}" alt="Tu foto: ${esc(nombre)}">
       <ul class="cap-checks"><li class="${f.oscura?'av':'ok'}">${f.oscura?SVG_AV:SVG_OK}${f.oscura?'Se ve oscura':'Buena luz'}</li><li class="${f.borrosa?'av':'ok'}">${f.borrosa?SVG_AV:SVG_OK}${f.borrosa?'Se ve borrosa':'Nítida'}</li><li class="ok">${SVG_OK}Ubicación GPS borrada</li><li class="ok">${SVG_OK}Pesa ${f.kb} KB</li></ul>
-      ${f.oscura||f.borrosa?`<p class="small muted">Puedes enviarla así, pero una foto con más luz y sin movimiento ayuda más al paciente.</p>`:''}`
-    :`<div class="note" style="display:block"><b class="small">Para que sirva al paciente</b><ul class="small" style="margin:6px 0 0;padding-left:18px">${tip.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+      ${f.oscura||f.borrosa?`<p class="small muted">Puedes enviarla así, pero con más luz y sin movimiento luce mejor.</p>`:''}`
+    :`<div class="note" style="display:block"><b class="small">Para que se vea bien</b><ul class="small" style="margin:6px 0 0;padding-left:18px">${tip.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
     <label class="btn ${f?'btn-ghost':'btn-primary'} file-btn">${SVG_CAM} ${f?'Elegir otra foto':'Tomar o elegir foto'}<input type="file" id="mc-file" accept="image/*"></label>
     ${s.leyendo?'<p class="small muted" role="status">Preparando la foto…</p>':''}
-    <div class="field"><label for="mc-txt">${s.tipo==='ruta'?'¿Qué hace el paciente aquí?':'Pie de foto'} <span class="muted">${s.tipo==='ruta'?'':'(opcional)'}</span></label>
-      <textarea class="input" id="mc-txt" rows="2" maxlength="90" placeholder="${s.tipo==='ruta'?['Entra por la puerta principal de la torre.','Estacionamiento en el sótano, acceso por la calle lateral.','Elevadores del fondo, piso 3.','Al salir del elevador, a la derecha.','Consultorio 304, puerta azul.'][s.orden-1]:'Ej. Sala de espera con agua y baño'}">${esc(s.texto||'')}</textarea><span class="small muted">Máximo 90 caracteres.</span></div>
-    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="padding:0">¿Esta foto muestra…? <span class="muted">(opcional)</span></legend>
-      <div class="row wrap" style="gap:6px 14px;margin-top:6px">${Object.entries(ACCESO).map(([k,t])=>`<label class="small" style="display:flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" name="mc-acc" value="${k}" ${(s.muestra||[]).includes(k)?'checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>
-    <label class="small" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="mc-nopac" ${s.nopac?'checked':''} style="margin-top:2px"> En la foto no aparece ningún paciente ni información de pacientes.</label>
+    <div class="field"><label for="mc-txt">${otra?'¿Qué se ve en la foto?':'Descripción'} ${otra?'':'<span class="muted">(opcional)</span>'}</label>
+      <input class="input" id="mc-txt" maxlength="70" autocomplete="off" placeholder="${esc(ej)}" value="${esc(s.texto||'')}"></div>
+    ${con?`<fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label" style="padding:0">¿Esta foto muestra…? <span class="muted">(opcional)</span></legend>
+      <div class="row wrap" style="gap:6px 14px;margin-top:6px">${Object.entries(ACCESO).map(([k,t])=>`<label class="small" style="display:flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" name="mc-acc" value="${k}" ${(s.muestra||[]).includes(k)?'checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>`:''}
+    <label class="small" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="mc-nopac" ${s.nopac?'checked':''} style="margin-top:2px"> No se reconoce a ningún paciente ni se ven sus datos.</label>
     ${errorFijoHTML(s.err,s.errRetry?'medioEnviar':null,null,'Tu foto sigue aquí.')}
   </div>`,`<button class="btn btn-ghost grow" data-act="galVolver">Cancelar</button><button class="btn btn-primary grow" data-act="medioEnviar" ${s.busy||s.leyendo?'disabled':''}>${s.busy?'Enviando…':'Enviar a revisión'}</button>`,'galVolver');
 }
-function leeCaptura(s){const t=$('#mc-txt'); if(t) s.texto=t.value; const n=$('#mc-nopac'); if(n) s.nopac=n.checked; s.muestra=[...document.querySelectorAll('input[name="mc-acc"]:checked')].map(x=>x.value)}
+function leeCaptura(s){const t=$('#mc-txt'); if(t) s.texto=t.value; const n=$('#mc-nopac'); if(n) s.nopac=n.checked; if(s.cat==='con'&&document.querySelector('input[name="mc-acc"]')) s.muestra=[...document.querySelectorAll('input[name="mc-acc"]:checked')].map(x=>x.value)}
 // Reduce la foto en el teléfono (grande ~1280 px y miniatura ~480 px), quita los datos EXIF (GPS) y revisa luz y nitidez.
 async function procesarFoto(file){
   let bmp; try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}
@@ -5869,14 +5894,14 @@ async function recargarMisMedios(){const id=S.miDoc&&S.miDoc.id; if(!id) return;
 // --- Equipo de Saly ---
 function adminMediosHTML(){const L=S.adminMed; if(!L||!L.length) return '';
   return `<section class="stack" style="gap:10px" id="adminMedios"><h2>Fotos y videos por revisar <span class="tag">${L.length}</span></h2>
-  ${L.map(m=>{const et=m.tipo==='video'?'Conóceme · video':m.tipo==='ruta'?`Así llegas · paso ${m.orden}`:`El lugar por dentro · ${LUGAR_FOTOS[m.orden-1]}`;
+  ${L.map(m=>{const et=m.tipo==='video'?'Conóceme · video':fotoInfo(m)?'Foto · '+FOTO_CATS[fotoInfo(m).cat][0]:`Cómo llegar · paso ${m.orden}`, txt=m.tipo!=='video'&&fotoInfo(m)?fotoInfo(m).pie:m.texto;
     return `<article class="card elev stack" style="gap:10px">
       ${m.tipo==='video'?`<a class="btn btn-soft btn-sm" style="align-self:flex-start" href="https://www.youtube.com/watch?v=${esc(m.video)}" target="_blank" rel="noopener">${SVG_PLAY} Ver el video en YouTube</a>`:`<a href="${esc(fotoUrl(m.foto))}" target="_blank" rel="noopener"><img class="adm-medio-img" src="${esc(fotoUrl(m.foto,true))}" alt="Foto enviada: ${esc(et)}"></a>`}
       <div><p class="small" style="color:var(--brand-ink);font-weight:460">${esc(et)}</p><h3>${esc(m.medico)}</h3><p class="small muted">Cédula ${esc(m.cedula||'')}${m.lugar?' · '+esc(m.lugar):''}</p></div>
-      ${m.texto?`<p class="small" style="white-space:pre-line;background:var(--surface-2);border-radius:10px;padding:8px 10px">${esc(m.texto)}</p>`:''}
+      ${txt?`<p class="small" style="white-space:pre-line;background:var(--surface-2);border-radius:10px;padding:8px 10px">${esc(txt)}</p>`:''}
       ${(m.muestra||[]).length?`<p class="small">Dice que la foto muestra: <b>${esc(m.muestra.map(k=>ACCESO[k]||k).join(', '))}</b></p>`:''}
-      <p class="small muted">Antes de aprobar: no aparece ningún paciente · coincide con su consultorio · sin precios, promociones ni antes y después${m.tipo==='video'?' · el resumen corresponde al video y no promete curas':''}.</p>
-      <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="adminMedioOk" data-v="${esc(m.id)}">${I.check} Aprobar y publicar</button>${MOTIVOS_MEDIO.filter(x=>m.tipo==='video'?!/oscura|lugar/.test(x):x!=='El video no cumple las reglas').map(x=>`<button class="btn btn-ghost btn-sm" data-act="adminMedioNo" data-v="${esc(m.id)}|${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <p class="small muted">Antes de aprobar: no se reconoce a ningún paciente · coincide con lo que dice · sin heridas ni sangre a la vista · sin precios, promociones ni antes y después${m.tipo==='video'?' · el resumen corresponde al video y no promete curas':''}.</p>
+      <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="adminMedioOk" data-v="${esc(m.id)}">${I.check} Aprobar y publicar</button>${MOTIVOS_MEDIO.filter(x=>m.tipo==='video'?!/oscura|coincide|Herida/.test(x):x!=='El video no cumple las reglas').map(x=>`<button class="btn btn-ghost btn-sm" data-act="adminMedioNo" data-v="${esc(m.id)}|${esc(x)}">${esc(x)}</button>`).join('')}</div>
     </article>`}).join('')}</section>`}
 function pasos(n){const t=['Horario','Confirmar','Confirmada'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
 // Colegas (registrados y visibles) que recomiendan a este médico.
@@ -5934,13 +5959,13 @@ function llevaHTML(d,s,pago){const video=s.modo==='Videoconsulta', k='saly-lleva
   return `<section class="lleva" aria-labelledby="llevaT"><h3 id="llevaT">${video?'Ten a la mano':'Lleva contigo'}</h3><div>${L.map(([id,t])=>`<label><input type="checkbox" data-lleva="${esc(k)}" value="${id}" ${hechas.includes(id)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div></section>`}
 /* ---------- Perfil del médico: portada atrás y foto de perfil encima ----------
    La portada usa, en este orden: su video (al tocar), sus fotos aprobadas del consultorio o el color de su especialidad con una frase suya. */
-function portadaMedHTML(d,s,c){const v=mediosPub(d.id).find(m=>m.tipo==='video'), lug=mediosPub(d.id).filter(m=>m.tipo==='lugar').sort((a,b)=>a.orden-b.orden);
+function portadaMedHTML(d,s,c){const v=mediosPub(d.id).find(m=>m.tipo==='video'), lug=fotosPub(d.id).filter(m=>fotoInfo(m).cat!=='cir');   // las de cirugía no reciben al paciente: están en «Fotos»
   if(d.portadaUrl) lug.unshift({propia:d.portadaUrl});
   const n=lug.length, i=Math.min(s.hist||0,Math.max(0,n-1)), play=!!v&&s.video===v.video, fav=((S.perfil||{}).favoritos||[]).includes(d.id), L=n?lug[i]:null;
   const linea=v&&String(v.texto||'').split('\n').map(x=>x.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean)[0];
   const frase=n?'':(linea||((d.bio||'').match(/^[^.!?]{12,110}[.!?]/)||[''])[0]);
   const media=play?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.video)}?autoplay=1&rel=0&playsinline=1" title="Presentación de ${esc(d.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-    :L?`<img src="${esc(L.propia||fotoUrl(L.foto))}" alt="${L.propia?'Portada de '+esc(d.nombre):esc(LUGAR_FOTOS[L.orden-1])+' del consultorio'}" onerror="this.remove()">`:'<span class="pt-bur" aria-hidden="true"></span><span class="pt-bur b2" aria-hidden="true"></span>';
+    :L?`<img src="${esc(L.propia||fotoUrl(L.foto))}" alt="${L.propia?'Portada de '+esc(d.nombre):esc(fotoAlt(fotoInfo(L)))}" onerror="this.remove()">`:'<span class="pt-bur" aria-hidden="true"></span><span class="pt-bur b2" aria-hidden="true"></span>';
   return `<section class="pf-id pt ${n?'con-foto':'sin-foto'} ${play?'viendo':''}" aria-labelledby="pfN" style="--esp:${espColor(d.esp)}">
     <div class="pt-cover"><div class="pt-media ${play?'video-box':''}">${media}</div>
       ${n>1&&!play?`<div class="hist-barras" aria-hidden="true">${lug.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><button class="hist-zona izq" data-act="histMover" data-v="-1" aria-label="Foto anterior" ${i===0?'disabled':''}></button><button class="hist-zona der" data-act="histMover" data-v="1" aria-label="Foto siguiente, ${i+1} de ${n}"></button>`:''}
@@ -6012,7 +6037,7 @@ function sheetDoctor(s){
       <p class="dc-op">${c?`${estrellaProm(c)}<span class="muted">· ${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="muted">Sin opiniones aún</span>'}</p>
       ${d.db&&(d.destacado||insigniasHTML(d).replace(/<span class="tag"[^>]*>[\s\S]*?Identidad por confirmar<\/span>/,'')||recomTagHTML(d))?`<div class="row wrap" style="gap:6px">${d.destacado?`<span class="tag dest">${I.star} Médico destacado</span>`:''}${insigniasHTML(d).replace(/<span class="tag"[^>]*>[\s\S]*?Identidad por confirmar<\/span>/,'')}${recomTagHTML(d)}</div>`:''}</div>
     ${s.vista||s.seguimiento?'':stickersHTML(d)}
-    <nav class="pf-ir" aria-label="Secciones del perfil"><button data-act="pfIr" data-v="pfServ">Consulta</button><button data-act="pfIr" data-v="agenda">Horarios</button><button data-act="pfIr" data-v="pfSobre">Sobre</button><button data-act="pfIr" data-v="pfLugar">Consultorio</button><button data-act="pfIr" data-v="pfOpin">Opiniones</button></nav>
+    <nav class="pf-ir" aria-label="Secciones del perfil"><button data-act="pfIr" data-v="pfServ">Consulta</button><button data-act="pfIr" data-v="agenda">Horarios</button><button data-act="pfIr" data-v="pfSobre">Sobre</button>${fotosPub(d.id).length?'<button data-act="pfIr" data-v="pfFotos">Fotos</button>':''}<button data-act="pfIr" data-v="pfLugar">Consultorio</button><button data-act="pfIr" data-v="pfOpin">Opiniones</button></nav>
     ${conocemeHTML(d)}
     <section class="stack" style="gap:8px" id="pfServ"><div class="section-head"><h3><span class="pnum">1</span>Elige la consulta</h3><span class="small muted">Servicios y precios</span></div>
       <div class="serv-list" role="radiogroup" aria-label="Servicio">${d.servicios.filter(x=>!s.seguimiento||x.id===s.serv).map(x=>`<label class="serv ${s.serv===x.id?'on':''}"><input type="radio" name="serv" value="${x.id}" ${s.serv===x.id?'checked':''}><span class="grow"><b>${esc(x.n)}</b><span class="small muted" style="display:block">${x.min} min${x.mem&&coberturaOn()?' · incluida en membresía':''}</span></span><span class="price num">${money(x.p)}</span></label>`).join('')}</div>
@@ -6023,6 +6048,7 @@ function sheetDoctor(s){
       <dt>Cédula profesional</dt><dd class="num">${esc(d.cedula)}</dd><dt>Formación</dt><dd>${esc(d.uni)}</dd><dt>Experiencia</dt><dd>${d.exp?pl(d.exp,'año','años'):'—'}</dd><dt>Idiomas</dt><dd>${esc(d.idiomas.join(', '))}</dd>
     </dl></div>
     <p>${esc(d.bio)}</p>
+    ${fotosHTML(d)}
     ${!d.db&&(d.web||Object.keys(d.redesEj||{}).length)?`<section class="stack" style="gap:8px"><div class="section-head"><h3>Encuéntrame en</h3><span class="small muted">Enlaces de ejemplo</span></div><div class="links">${d.web?`<button class="lnk" data-act="lnkEjemplo">${I.globe}<span>${esc(d.web.replace(/^https:\/\/(www\.)?/,''))}</span></button>`:''}${REDES.filter(([k])=>d.redesEj[k]).map(([k,l])=>`<button class="lnk" data-act="lnkEjemplo">${redIc(k)}<span>${l} · @${esc(d.redesEj[k])}</span></button>`).join('')}</div></section>`:''}
     ${d.db&&(d.web||Object.keys(d.redes||{}).length)?`<section class="stack" style="gap:8px"><h3>Encuéntrame en</h3><div class="links">${d.web?`<a class="lnk" href="${esc(d.web)}" target="_blank" rel="noopener nofollow ugc">${I.globe}<span>${esc(new URL(d.web).hostname.replace(/^www\./,''))}</span></a>`:''}${REDES.filter(([k])=>(d.redes||{})[k]).map(([k,l])=>`<a class="lnk" href="${esc(d.redes[k])}" target="_blank" rel="noopener nofollow ugc">${redIc(k)}<span>${l}</span></a>`).join('')}</div></section>`:''}
     ${recomendadosHTML(d)}
@@ -6030,7 +6056,7 @@ function sheetDoctor(s){
     <h2 class="pf-sec" id="pfLugar">${multiSede(d)?'Consultorios':'Consultorio'}</h2>
     ${multiSede(d)?`<section class="stack" style="gap:8px"><h3 class="sr-only">Dónde atiende</h3><div class="sedes-list">${sedesDe(d).map(x=>`<div class="sede-it">${I.pin}<span class="grow" style="min-width:0">${x.hospital?`<b>${esc(x.hospital)}</b><br>`:''}${x.consultorio?`${x.hospital?'':'<b>'}${esc(x.consultorio)}${x.hospital?'':'</b>'}<br>`:''}<span class="small muted">${esc(x.dir)}</span><span class="small sede-hor">${esc(diasTxt(x.dias))} · ${esc(horasTxt(x.horas))}</span></span><a class="link small" href="${mapsUrl([x.hospital,x.dir].filter(Boolean).join(', '))}" target="_blank" rel="noopener">Mapa</a></div>`).join('')}</div></section>`
     :`<div class="row" style="align-items:flex-start;gap:8px">${I.pin.replace('<svg','<svg style="width:18px;height:18px;flex:none;margin-top:2px;color:var(--brand)"')}<span class="small">${d.hospital?`<b>${esc(d.hospital)}</b><br>`:''}${d.consultorio?`${esc(d.consultorio)}<br>`:''}${esc(d.dir)}</span></div>`}
-    ${sedesDe(d).map(x=>rutaStripHTML(d,x.id,multiSede(d)?(sedeTxt(x)||x.zona):'')).join('')}${accesoHTML(d)}${lugarHTML(d)}
+    ${sedesDe(d).map(x=>rutaStripHTML(d,x.id,multiSede(d)?(sedeTxt(x)||x.zona):'')).join('')}${accesoHTML(d)}
     ${d.seguros.length?`<div class="row wrap" style="gap:6px"><span class="small muted">Acepta:</span>${d.seguros.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:'<p class="small muted">No trabaja con aseguradoras.</p>'}
     </div>
     <div class="pf-b"><section class="stack" style="gap:0"><div class="section-head"><h2 class="pf-sec" id="pfOpin">Opiniones de pacientes</h2><span class="small muted">Solo con cita atendida</span></div>
@@ -6317,21 +6343,23 @@ document.addEventListener('click',async e=>{
     case 'histMover': if(S.sheet){const y=($('#sheetBody')||{}).scrollTop||0, n=document.querySelectorAll('.hist-barras i').length||1; S.sheet.video=null; S.sheet.hist=((S.sheet.hist||0)+Number(v)+n)%n; renderSheet(); const bd=$('#sheetBody'); if(bd) bd.scrollTop=y; const z=document.querySelector(Number(v)<0?'.hist-zona.izq:not([disabled])':'.hist-zona.der'); z&&z.focus({preventScroll:true})} break;
     case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
     case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
-    case 'verLugar': {const [d0,i0]=v.split('|'); const l=mediosPub(d0).filter(m=>m.tipo==='lugar').sort((a,b)=>a.orden-b.orden); if(l.length) abrirGaleria({type:'galeria',titulo:'El lugar por dentro',items:l.map(m=>({foto:m.foto,txt:LUGAR_FOTOS[m.orden-1]+(m.texto?' · '+m.texto:''),creado:m.creado})),i:Number(i0)||0}); break}
+    case 'verFoto': {const [d0,i0]=v.split('|'), l=fotosPub(d0); if(l.length) abrirGaleria({type:'galeria',titulo:'Fotos',items:l.map(m=>{const f=fotoInfo(m);return {foto:m.foto,txt:fotoTit(f)+(f.pie&&f.cat!=='otr'?' · '+f.pie:''),creado:m.creado}}),i:Number(i0)||0}); break}
     case 'galMover': {const s=S.sheet; if(!s||!s.items) break; const n=s.items.length; s.i=(s.i+Number(v)+n)%n; if(Number(v)<0&&s.i===n-1) s.i=0; renderSheet(); break}
     case 'galVolver': {const g=S.sheet, p=g&&g.prev; if(p){S.sheet=p; renderSheet(); const b=$('#sheetBody'); if(b&&g.prevY) b.scrollTop=g.prevY} else closeSheet(); break}
     case 'mediosAbrir': cargarMedios(S.miDoc.id,true); openSheet({type:'medios'}); break;
-    case 'medioTomar': {const [tp,sd,od]=v.split('|'); const m=slotDe(mediosTodos(S.miDoc.id),tp,sd,Number(od)); const s0=S.sheet; if(s0&&s0.type==='medios') s0.aviso=null;
-      S.sheet={type:'capturaMedio',tipo:tp,sede:sd,orden:Number(od),texto:m&&m.texto||'',muestra:m&&m.muestra||[],nopac:false,prev:s0,prevY:($('#sheetBody')||{}).scrollTop||0}; renderSheet(); break}
+    case 'medioNueva': case 'medioTomar': {const nueva=a==='medioNueva', q=nueva?fotoLibre():v.split('|'); if(!q){toast(`Ya tienes el máximo de ${FOTOS_MAX} fotos.`); break}
+      const m=nueva?null:slotDe(mediosTodos(S.miDoc.id).filter(fotoInfo),q[0],'p',Number(q[1])), f=m?fotoInfo(m):{cat:v,pie:''}, s0=S.sheet; if(s0&&s0.type==='medios') s0.aviso=null;
+      S.sheet={type:'capturaMedio',cambia:!nueva,tipo:q[0],sede:'p',orden:Number(q[1]),cat:f.cat,texto:f.pie,muestra:m&&m.muestra||[],nopac:false,prev:s0,prevY:($('#sheetBody')||{}).scrollTop||0}; renderSheet(); break}
+    case 'medioCat': {const s=S.sheet; if(!s||s.type!=='capturaMedio') break; leeCaptura(s); s.cat=v; const y=($('#sheetBody')||{}).scrollTop||0; renderSheet(); const bd=$('#sheetBody'); if(bd) bd.scrollTop=y; document.querySelector(`.mc-cats [data-v="${v}"]`)?.focus({preventScroll:true}); break}
     case 'medioEnviar': {const s=S.sheet; if(!s||s.type!=='capturaMedio'||s.busy) break; leeCaptura(s); s.err=''; s.errRetry=false;
       if(!s.foto) s.err='Primero toma o elige la foto.';
-      else if(s.tipo==='ruta'&&String(s.texto||'').trim().length<3) s.err='Escribe qué hace el paciente en este paso.';
-      else if(!s.nopac) s.err='Confirma que en la foto no aparece ningún paciente.';
+      else if(s.cat==='otr'&&String(s.texto||'').trim().length<3) s.err='Escribe qué se ve en la foto.';
+      else if(!s.nopac) s.err='Confirma que no se reconoce a ningún paciente.';
       if(s.err){renderSheet(); enfocaErr(); break}
       s.busy=true; renderSheet(); let subidas=[];
       try{const path=`${ST.uid}/${nombreFoto()}.${s.foto.ext}`;
         await ST.subirMedio(s.foto.blob,path); subidas.push(path); await ST.subirMedio(s.foto.mini,miniDe(path));
-        const r=await ST.medioGuardar({tipo:s.tipo,sede:s.sede,orden:s.orden,texto:String(s.texto||'').trim(),foto:path,muestra:s.muestra});
+        const r=await ST.medioGuardar({tipo:s.tipo,sede:s.sede,orden:s.orden,texto:('#'+s.cat+' '+String(s.texto||'').trim()).trim(),foto:path,muestra:s.cat==='con'?s.muestra:[]});
         ST.borrarMedios(r&&r.borrar); await recargarMisMedios();
         const p=s.prev||{type:'medios'}; p.aviso='Foto enviada. La revisamos y aquí verás cuando se publique.'; S.sheet=p; renderSheet();
       }catch(err){if(subidas.length) ST.borrarMedios(subidas); s.busy=false; s.err=err&&err.message==='no_imagen'?'No pudimos leer esa foto. Prueba con otra.':errTxt(err,'No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.'); s.errRetry=true; renderSheet(); enfocaErr()}
