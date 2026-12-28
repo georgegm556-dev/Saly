@@ -8,7 +8,8 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 - **Coral (`--coral` #FF7A59, texto #1B1B1B)** solo para elegir y apartar: horario elegido y primer horario de cada tarjeta.
 - **Color por especialidad (`espColor()`, tabla `ESP_COLOR`):** cada especialidad tiene un color relacionado con lo que atiende: rojos para corazón y sangre, menta para dientes, lilas para mente, durazno para piel, verde para nutrición, cielo para ojos, arena para huesos, amarillo para pediatría, rosa para ginecología. Va en el selector, la etiqueta, las iniciales del médico, «Conócelos», su plan de cuidado y las lecturas del tema (`LECT_ESP`).
 - **Inicio:** panel azul con «Hola. ¿Qué te trae por aquí?», respuestas rápidas (Me siento mal → buscador; Busco un especialista → todas las especialidades; Una revisión → Medicina General), buscador y tu próxima cita dentro del panel. Sin ilustración.
-- **Confirmación:** la burbuja azul se infla con el logo blanco y la palomita.
+- **Confirmación «Te esperan…» (27 dic):** burbuja azul con el logo, la foto del médico, día, hora y lo que se paga. Debajo, la ruta que se dibuja sola con «Sal a las…»: el paciente elige cuánto hace de camino (`CAMINOS`, se recuerda en su teléfono) y Saly resta eso y 10 min de margen (`COLCHON`). El mapa es un dibujo, no la ruta real: la ruta con tráfico se abre en Google Maps. No se pide ubicación ni hay servicio de mapas. «Lleva contigo» es una lista para palomear y el archivo de calendario (Apple/Outlook) trae alarma a la hora de salir.
+- **Perfil en portada (27 dic, `portadaMedHTML`):** foto del médico a todo lo ancho; si tiene video aprobado, «Ver presentación» lo reproduce ahí mismo (YouTube, solo al tocar); las fotos aprobadas del consultorio se pasan como historia. Sin foto: color de la especialidad e iniciales.
 - **«Tu plan de cuidado»** en el detalle de una cita pasada: seguimiento indicado (con reservar), e-books publicados del mismo profesional y acceso a laboratorios. Usa datos que ya existían (`seguimiento`, `ebooks_publicos`); no hay migración nueva.
 - El formulario «Indicar seguimiento» del profesional avisa que lo que escriba aparece en el plan de cuidado.
 
@@ -24,7 +25,7 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 Reglas de precio, comisión, IVA, membresías, anticipos, laboratorios (directorio), verificación y permisos. Membresía y venta de e-books siguen con sus banderas actuales.
 
 ## Pendiente (requiere decisión)
-Plan mensual de cada médico, venta de e-books, reserva en laboratorios, mini mapa de ruta (necesita ubicación real y servicio de mapas).
+Plan mensual de cada médico, venta de e-books, reserva en laboratorios, ruta calculada automáticamente (necesita permiso de ubicación y un servicio de mapas de pago).
 
 ## Pruebas
 t16–t43 y t_avisos bien a 390; t42 y t43 bien a 1280; `diseno-qa` sin desbordes ni fallas de contraste (claro y oscuro). t41 comprueba «Tu plan de cuidado»; t43 guarda la captura de la confirmación con `CAPTURAS`.
