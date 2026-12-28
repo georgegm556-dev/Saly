@@ -1344,7 +1344,6 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 .ag-side>section{padding:16px 0;border-bottom:1px solid var(--line)}
 .ag-side>section:last-child{border-bottom:0}
 .ag-side h2{font-size:1.02rem;margin-bottom:6px}
-.ag-side .foto-nudge{margin-bottom:8px}
 .ahora{border-radius:var(--r-l);padding:18px;display:grid;gap:8px}
 .ahora .k{font-family:var(--f-display);font-weight:460;font-size:.82rem}
 .ahora h2{font-size:1.3rem;color:var(--on-deep)}
@@ -1983,7 +1982,6 @@ main#view{scroll-margin-top:72px}
 .ag-herr>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform var(--m-state) var(--ease)}
 .ag-herr[open]>summary::after{transform:rotate(225deg)}
 .ag-herr h3{font-size:1rem;margin-bottom:4px}
-.foto-nudge{background:var(--surface-2);border:0;border-radius:var(--r-surf);padding:var(--s-3)}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){
   .ag-ws{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:var(--s-8);align-items:start}
   .ag-ws .ag-side{position:sticky;top:88px;display:flex;flex-direction:column;gap:var(--s-6)}
@@ -2016,7 +2014,7 @@ main#view{scroll-margin-top:72px}
 .mp[data-sec="pub"] .mp-form [data-sec]:not([data-sec="pub"]),
 .mp[data-sec="serv"] .mp-form [data-sec]:not([data-sec="serv"]),
 .mp[data-sec="disp"] .mp-form [data-sec]:not([data-sec="disp"]){display:none}
-.mp .mp-form{max-width:var(--form-max)}
+.mp .mp-form,.mp .cf{max-width:var(--form-max)}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){.mp .pf-ir{top:76px}}
 
 /* — Anchos de lectura y contenido — */
@@ -2269,6 +2267,20 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .mc-cats{display:flex;flex-wrap:wrap;gap:8px}.mc-cats .chip{min-height:44px}
 .lugar-grid figcaption{flex-direction:column;gap:0;overflow-wrap:anywhere}.lugar-img{height:auto;aspect-ratio:4/3;border-radius:20px 20px 20px 6px}
 @media (prefers-reduced-motion:reduce){.mf-cats button{transition:none}}
+/* ===== Recomendación al médico: que te conozcan antes de agendar (dic 2026) ===== */
+.cf{scroll-margin-top:150px;background:var(--brand-soft);color:var(--ink);border-radius:var(--bur);padding:18px;display:flex;flex-direction:column;gap:12px}
+.cf-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.cf-cab h2,.cf-cab h3{font-size:1.2rem;line-height:1.2;margin:0}.cf-cab .num{flex:none}
+.cf-barra{display:flex;gap:5px}.cf-barra i{flex:1;height:8px;border-radius:8px 8px 8px 2px;background:color-mix(in srgb,var(--brand) 20%,var(--surface))}.cf-barra i.on{background:var(--brand)}
+.cf-sig{display:flex;flex-direction:column;gap:1px;background:var(--surface);border-radius:var(--bur);padding:12px 16px;margin:0}.cf-sig b{font-weight:460;font-size:1.08rem}
+.cf-acc{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px}.cf-acc .link{min-height:44px;display:inline-flex;align-items:center}.cf-luego{margin-left:auto}
+.cf-pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cf-pasos li.ok,.cf-pasos button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%}
+.cf-pasos button{min-height:60px;padding:10px 14px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid transparent;border-radius:var(--bur);cursor:pointer;transition:transform .15s}.cf-pasos button:active{transform:scale(.98)}.cf-pasos button.sig{border-color:var(--brand)}
+.cf-pasos button>svg{width:18px;height:18px;color:var(--brand)}
+.cf-pasos li.ok{padding:2px 14px}.cf-pasos b{font-weight:460}.cf-pasos button b,.cf-pasos button .small{display:block;line-height:1.35}
+.cf-m{width:26px;height:26px;border-radius:10px 10px 10px 3px;border:1.5px solid var(--brand);display:grid;place-items:center}.cf-pasos .ok .cf-m{background:var(--brand);color:var(--surface)}.cf-m svg{width:17px;height:17px}
+.cf-listo{display:flex;gap:10px;align-items:center;margin:0}.cf-listo svg{width:22px;height:22px;flex:none;color:var(--brand)}.cf-listo b{font-weight:460}
+@media (prefers-reduced-motion:reduce){.cf-pasos button{transition:none}}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -5281,7 +5293,7 @@ function sedeCitaHTML(c){if(c.modalidad==='Videoconsulta') return '';
 function bienvenidaDocHTML(d){
   if(!(d.verificado&&tarjetaCumple(d)&&!d.suspendido)||lsGet('saly_bienv_'+d.id)) return '';
   return `<div class="card elev stack bienvenida-doc" style="gap:10px"><div class="bienv-cuerpo">${diceVacio('docBienv','ilus-bienv')}<div><h2>Ya apareces en Saly</h2><p class="small muted">Revisamos tu cédula y tu perfil ya está en el directorio. Los pacientes pueden agendar contigo desde hoy.</p></div></div>
-    <div class="stack" style="gap:8px">${!d.fotoUrl?`<button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="irFoto">${I.user} Sube tu foto de perfil</button>`:''}
+    <div class="stack" style="gap:8px">
     <button class="btn btn-soft btn-sm" style="align-self:flex-start" data-act="copiarEnlace">Copia tu enlace para tus pacientes (0% de comisión)</button></div>
     <button class="link small" style="align-self:flex-start" data-act="bienvOk">Entendido</button></div>`}
 // Agenda del profesional: lo siguiente arriba, luego lo pendiente, luego el día. Cada cita dice qué pasa con la comisión.
@@ -5439,12 +5451,14 @@ function viewDocAgenda(){
   const nDia=f=>todas.filter(c=>c.fecha===f&&c.estado==='confirmada').length;
   const tituloDia=esHoy?'Hoy':relDia(dia)==='Mañana'?'Mañana':cap(fmtLarga(dia));
   const ancho=esEscritorio();
+  const conDia=prox.some(c=>c.fecha===h)||conf.length>0;   // con pacientes hoy, primero la jornada y después la recomendación
   return `<header class="ag-top ag-h"><div class="ag-top-t"><p class="muted small">${saludo()}, ${esc(d.nombre)}</p><h1>Agenda</h1><p class="ag-hoy">${esc(cap(fmtLarga(h)))}</p></div>
     <div class="ag-top-acc"><button class="btn btn-ghost btn-sm" data-act="docHorarios">${I.cal} Bloquear horarios</button>${S.sb?`<button class="btn btn-soft btn-sm" data-act="rcAbrir">Recepción</button>`:''}</div>
     ${g&&g.est==='ok'?`<p class="save" role="status">${I.check} Guardado: ${g.v==='asistio'?'atendida':'no asistió, sin comisión'}</p>`:''}</header>
   ${d.verificado?consultorioHTML(d,todas,sigC,conf,opPend):''}
   ${adminPendHTML()}
   ${pub?bvMain:bannerDoc()}
+  ${conDia?'':confianzaHTML(d,true)}
   <nav class="ag-dias" aria-label="Elegir día de la agenda">${dias.map(f=>{const dt=parseYmd(f), n=nDia(f);
     return `<button class="ag-dia" data-act="agDia" data-v="${f}" aria-pressed="${f===dia}" aria-label="${esc(cap(fmtLarga(f)))}: ${n?pl(n,'cita','citas'):'sin citas'}"><span class="ag-dia-d">${f===h?'Hoy':esc(DIAS[dt.getDay()])}</span><b class="num">${dt.getDate()}</b><span class="ag-dia-n num">${n||'·'}</span></button>`}).join('')}</nav>
   <div class="ag-grid ag-ws"><div class="ag-main">
@@ -5456,11 +5470,11 @@ function viewDocAgenda(){
     ${delDia.length?lista(delDia,{cancelable:true}):`<p class="small muted tl-vacio">Sin citas ${esHoy?'hoy':'este día'}.${libresDia?` Te ${libresDia===1?'queda 1 horario libre':'quedan '+libresDia+' horarios libres'}.`:''}</p>`}</section>
   <section class="ag-jornada" aria-labelledby="proxT"><h2 id="proxT">Próximas citas</h2>
     ${luego.length?lista(luego,{dia:true,cancelable:true}):prox.length?`<p class="small muted tl-vacio">No hay más citas en los próximos días.</p>`:`<div class="card empty">${d.verificado&&tarjetaCumple(d)&&!bvMain?diceVacio('vacioCitas','ilus-vacio'):I.cal}<h3>Aún no tienes citas próximas</h3><p class="small muted">${d.verificado&&tarjetaCumple(d)?'Cuando un paciente agende contigo, aparecerá aquí al instante.':'Completa los pasos de arriba para aparecer en el directorio.'}</p></div>`}</section>
+  ${conDia?confianzaHTML(d,true):''}
   ${hist.length?`<details class="hist"><summary><h2>Historial</h2><span class="small muted">Últimas ${hist.length}</span></summary><ol class="tl">${hist.map(c=>citaDocItem(c,{dia:true})).join('')}</ol></details>`:''}
   </div><aside class="ag-side">
   ${agDetalleHTML(selC)}
   <details class="ag-herr"${ancho?' open':''}><summary><h2>Tu consultorio</h2><span class="small muted">Enlace, cobro y resumen</span></summary><div class="stack" style="gap:20px">
-  ${!d.fotoUrl?`<button class="row foto-nudge" data-act="irFoto" style="gap:14px;text-align:left;width:100%"><span class="avatar" style="background:var(--brand-soft);color:var(--brand)">${I.user}</span><span class="grow" style="min-width:0"><b>Agrega tu foto de perfil</b><span class="small muted" style="display:block">Los pacientes eligen más a quien le ven la cara. También la necesitas para salir en el carrusel de destacados.</span></span>${I.chev}</button>`:''}
   <section><h3>Resumen</h3><dl class="ag-num"><div><dt>Hoy</dt><dd class="num">${todas.filter(c=>c.fecha===h&&c.estado!=='cancelada'&&!conf.includes(c)).length}</dd></div><div><dt>Próximas</dt><dd class="num">${prox.length}</dd></div><div><dt>Por marcar</dt><dd class="num">${conf.length}</dd></div></dl></section>
   <section><h3>Tu enlace · 0% de comisión</h3><p class="small muted">Los pacientes que reservan con tu enlace son tuyos: no pagas comisión por ellos.</p>
     <div class="enlace-box"><code>${esc(miEnlace(d))}</code></div>
@@ -5589,6 +5603,7 @@ function viewDocPerfil(){
   <div class="mp-cab" data-sec="pub"><h2 class="h-sec" id="mpPubT" tabindex="-1">Perfil público</h2><button class="btn btn-soft btn-sm" data-act="docVista">${I.user}<span>Ver como paciente</span></button></div>
   <div class="mp-cab" data-sec="serv"><h2 class="h-sec" id="mpServT" tabindex="-1">Servicios</h2><p class="small muted">Nombre, precio y duración de cada servicio. Cambiar un precio no cambia las citas ya reservadas.</p></div>
   <div class="mp-cab" data-sec="disp"><h2 class="h-sec" id="mpDispT" tabindex="-1">Disponibilidad y sedes</h2><p class="small muted">Días, horarios, descansos y consultorios. Las citas ya reservadas se conservan.</p></div>
+  <div data-sec="pub">${confianzaHTML(d)}</div>
   <div class="mp-form" data-sec="pub serv disp">${docFormHTML(d,false)}</div>
   <div data-sec="pub">${mediosCardHTML(d)}</div>
   <div data-sec="disp">${calendarioCardHTML()}</div>
@@ -5787,8 +5802,10 @@ function mediosPub(id){return mediosTodos(id).filter(m=>m.estado==='aprobado')}
 function cargarMedios(id,forzar){
   if(!id||!ST||!ST.mediosDe) return; if(!S.medios) S.medios=new Map(); if(S.medios.has(id)&&!forzar) return; if(!Array.isArray(S.medios.get(id))) S.medios.set(id,'cargando');
   return ST.mediosDe(id).then(l=>{S.medios.set(id,l||[]);
-    const s=S.sheet; if(s&&((s.type==='doctor'&&s.id===id&&s.paso!=='confirmar')||s.type==='medios')) renderSheet(); else if(!s&&['citas','perfilmed'].includes(S.tab)) render(true)})
-    .catch(()=>{S.medios.set(id,[])})}
+    const s=S.sheet; if(s&&((s.type==='doctor'&&s.id===id&&s.paso!=='confirmar')||s.type==='medios')) renderSheet(); else if(!s&&S.miDoc&&S.miDoc.id===id&&['agenda','perfilmed'].includes(S.tab)) pintaMedios(); else if(!s&&S.tab==='citas') render(true)})
+    .catch(()=>{S.medios.set(id,'error'); if(!S.sheet&&S.miDoc&&S.miDoc.id===id) pintaMedios()})}
+// En Agenda se pinta de nuevo (la tarjeta aún no existe); en Mi perfil solo se cambian las tarjetas para no borrar lo que se está escribiendo.
+function pintaMedios(){if(S.tab==='agenda') render(true); else if($('#confianza')) pintaConfianza(); else render(true)}
 const rutaDe=(id,sede)=>mediosPub(id).filter(m=>m.tipo==='ruta'&&!fotoInfo(m)&&m.sede===(sede||'p')).sort((a,b)=>a.orden-b.orden);
 // Identidad P · los próximos horarios reales como stickers junto al video (llevan a elegir ese horario).
 function stickersHTML(d){if(demoBloq(d)) return ''; const L=proximosLibres(d,4); if(!L.length) return '';
@@ -5828,6 +5845,39 @@ function abrirRutaEnlace(){const x=S.abrirRuta; if(!x||S.pantalla) return; const
 // --- El médico: sus fotos y su video ---
 function mediosEstado(m){if(!m) return ['Falta','falta']; if(m.estado==='aprobado') return [viejaFoto(m)?'Publicada · tiene más de 18 meses, cámbiala':'Publicada','ok']; if(m.estado==='pendiente') return ['En revisión','rev']; return ['Cambios pedidos: '+(m.motivo||''),'no']}
 function slotDe(l,tipo,sede,orden){const x=l.filter(m=>m.tipo===tipo&&m.sede===sede&&m.orden===orden); return x.find(m=>m.estado!=='aprobado')||x.find(m=>m.estado==='aprobado')||null}
+// Recomendación al médico: qué le falta a su perfil para que el paciente confíe y agende. Sin cifras: no hay un dato propio que las respalde.
+const FOTOS_META=3;
+function confianzaPasos(d){const crudo=S.medios&&S.medios.get(d.id), hayM=!!(ST&&ST.mediosDe), l=mediosTodos(d.id), vivas=x=>x.filter(m=>m.estado!=='rechazado');
+  const fotos=l.filter(m=>m.tipo!=='video'&&fotoInfo(m)), nf=new Set(vivas(fotos).map(m=>m.tipo+m.orden)).size, mal=fotos.length-vivas(fotos).length;
+  const pub=x=>x.some(m=>m.estado==='aprobado'), vids=l.filter(m=>m.tipo==='video'), v=vivas(vids);
+  const revF=nf>=FOTOS_META&&new Set(fotos.filter(m=>m.estado==='aprobado').map(m=>m.tipo+m.orden)).size<FOTOS_META, revV=v.length>0&&!pub(v);
+  const P=[{k:'foto',t:'Tu foto de perfil',x:'El paciente quiere ver quién lo va a atender.',b:'Subir foto',ok:!!d.fotoUrl}];
+  if(hayM&&Array.isArray(crudo)) P.push({k:'fotos',t:'Fotos de tu trabajo',x:mal?`${mal===1?'Te pedimos cambiar una foto':`Te pedimos cambiar ${mal} fotos`}. Entra para ver por qué.`:nf?`Llevas ${nf} de ${FOTOS_META}. Muestra tu consultorio, una cirugía o tu equipo.`:'Tu consultorio, tú atendiendo, una cirugía o tu equipo. Sube al menos\u00a03.',b:mal?'Ver cuál':nf?'Agregar más':'Agregar fotos',ok:nf>=FOTOS_META,rev:revF});
+  P.push({k:'bio',t:'Tu presentación',x:'Cuenta en pocas líneas qué atiendes y cómo es tu consulta.',b:'Escribirla',ok:String(d.bio||'').trim().length>=40});
+  if(hayM&&Array.isArray(crudo)) P.push({k:'video',t:'Un video corto',x:vids.length&&!v.length?'Te pedimos un cambio en tu video. Entra para ver cuál.':'45 segundos con tu teléfono: que te oigan antes de conocerte.',b:vids.length?'Ver el cambio':'Agregar video',ok:v.length>0,rev:revV});
+  P.push({k:'portada',t:'Tu portada',x:'Es lo primero que se ve al abrir tu perfil.',b:'Subir portada',ok:!!portadaDe(d.fotoUrl)},
+    {k:'pad',t:'Padecimientos que atiendes',x:'Así te encuentra quien busca por lo que le pasa.',b:'Agregarlos',ok:(d.padecimientos||[]).length>0});
+  return P}
+const confianzaPosp=d=>Date.now()-Number(lsGet('saly_conf_'+d.id)||0)<14*864e5;
+function confianzaHTML(d,corta){if(!d) return ''; if(ST&&ST.mediosDe){setTimeout(()=>cargarMedios(d.id),0); if(!S.medios||!S.medios.has(d.id)||S.medios.get(d.id)==='cargando') return corta?'':'<div id="confianza" hidden></div>'}
+  const P=confianzaPasos(d), n=P.filter(x=>x.ok).length, t=P.length, falta=P.filter(x=>!x.ok), sig=falta[0];
+  const barra=`<div class="cf-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${n}" aria-label="Avance de tu perfil: ${n} de ${t}">${P.map((x,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+  if(corta){if(!sig||confianzaPosp(d)) return '';
+    return `<section class="cf cf-corta" id="confianza" data-corta aria-labelledby="cfT"><div class="cf-cab"><h2 id="cfT">Que te conozcan antes de agendar</h2><span class="small num">${n} de ${t}</span></div>${barra}
+      <p class="small">Un perfil con fotos y presentación da más confianza, y con confianza es más fácil que agenden contigo.</p>
+      <p class="cf-sig"><span class="small">${n?'Sigue con':'Te recomendamos empezar por'}</span><b>${sig.t}</b><span class="small">${sig.x}</span></p>
+      <div class="cf-acc"><button class="btn btn-primary btn-sm" data-act="cfIr" data-v="${sig.k}">${sig.b}</button>${falta.length>1?`<button class="link small" data-act="cfTodo">Ver ${falta.length===2?'el otro paso':'los otros '+(falta.length-1)}</button>`:''}<button class="link small cf-luego" data-act="cfLuego">Ahora no</button></div></section>`}
+  if(!sig) return `<section class="cf cf-lista" id="confianza"><p class="cf-listo">${SVG_OK}<span><b>Tu perfil está completo.</b> El paciente ya puede conocerte antes de agendar.</span></p></section>`;
+  return `<section class="cf" id="confianza" aria-labelledby="cfT"><div class="cf-cab"><h3 id="cfT">Que te conozcan antes de agendar</h3><span class="small num">${n} de ${t}</span></div>${barra}
+    <p class="small">Un perfil con fotos y presentación da más confianza, y con confianza es más fácil que agenden contigo.</p>
+    <ul class="cf-pasos">${[...falta,...P.filter(x=>x.ok)].map(x=>`${x.ok?`<li class="ok"><span class="cf-m" aria-hidden="true">${SVG_OK}</span><span class="cf-tx"><b>${x.t}</b> <span class="small muted">${x.rev?'En revisión':'Listo'}</span></span>`:`<li><button class="${x===sig?'sig':''}" data-act="cfIr" data-v="${x.k}"><span class="cf-m" aria-hidden="true"></span><span class="cf-tx"><b>${x.t}</b><span class="small muted">${x.x}</span></span>${I.chev}</button>`}</li>`).join('')}</ul></section>`}
+// Al subir o quitar una foto se actualizan los contadores sin volver a pintar la pantalla (el formulario puede tener cambios sin guardar).
+function pintaConfianza(){const d=S.miDoc, c=$('#confianza'); if(!d) return; if(c) c.outerHTML=confianzaHTML(d,c.hasAttribute('data-corta')); const m=document.querySelector('button.card[data-act=mediosAbrir]'); if(m) m.outerHTML=mediosCardHTML(d)}
+function irCampoPerfil(k){const ir=()=>{const id={foto:'fotoPrev',portada:'portadaPrev',bio:'d-bio',pad:'d-pad'}[k], f=id?document.getElementById(id):$('#confianza'); if(!f) return;
+    f.scrollIntoView({block:id?'center':'start',behavior:sinMovimiento()?'auto':'smooth'}); if(k==='bio'||k==='pad') f.focus({preventScroll:true}); else if(id) document.querySelector(`label[for="${k==='foto'?'d-foto':'d-portada'}"]`)?.focus?.({preventScroll:true});
+    const c=f.closest('.field')||f.closest('.card')||f; c.classList.add('resalta'); setTimeout(()=>c.classList.remove('resalta'),1800)};
+  if(S.tab==='perfilmed'&&document.querySelector('.mp')){if(S.mpSec&&S.mpSec!=='pub') document.querySelector('.mp [data-act=pfIr][data-v=pub]')?.click(); ir(); return}   // ya está en su perfil: no se repinta
+  S.mpSec='pub'; document.querySelector('[data-act="tab"][data-v="perfilmed"]')?.click(); setTimeout(ir,350)}
 function mediosCardHTML(d){if(!ST||!ST.mediosDe) return ''; setTimeout(()=>cargarMedios(d.id),0); const l=mediosTodos(d.id);
   const total=FOTOS_MAX, hechas=l.filter(m=>m.tipo!=='video'&&m.estado!=='rechazado'&&fotoInfo(m)).reduce((a,m)=>a.add(m.tipo+m.sede+m.orden),new Set()).size;
   const vid=l.find(m=>m.tipo==='video'&&m.estado!=='rechazado'), pend=l.filter(m=>m.estado==='rechazado').length;
@@ -5890,7 +5940,7 @@ async function procesarFoto(file){
   return {blob:g,mini:m,ext:g.type==='image/webp'?'webp':'jpg',url:URL.createObjectURL(g),kb:Math.max(1,Math.round(g.size/1024)),oscura:sum/(W*H)<55,borrosa:n?(a2/n-(a/n)**2)<40:false};
 }
 const nombreFoto=()=>{const a=new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
-async function recargarMisMedios(){const id=S.miDoc&&S.miDoc.id; if(!id) return; const l=await ST.mediosDe(id); if(!S.medios) S.medios=new Map(); S.medios.set(id,l||[])}
+async function recargarMisMedios(){const id=S.miDoc&&S.miDoc.id; if(!id) return; const l=await ST.mediosDe(id); if(!S.medios) S.medios=new Map(); S.medios.set(id,l||[]); pintaConfianza()}
 // --- Equipo de Saly ---
 function adminMediosHTML(){const L=S.adminMed; if(!L||!L.length) return '';
   return `<section class="stack" style="gap:10px" id="adminMedios"><h2>Fotos y videos por revisar <span class="tag">${L.length}</span></h2>
@@ -6267,7 +6317,9 @@ document.addEventListener('click',async e=>{
     case 'limpiar': S.f={q:'',esp:'Todas',seguro:'',modo:'',orden:'recomendados',disp:'',precio:'',fav:false}; render(); break;
     case 'verPass': {const i=$('#a-pass'); if(!i) break; const ver=i.type==='password'; i.type=ver?'text':'password'; t.setAttribute('aria-pressed',ver); t.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña'); t.innerHTML=ver?OJO.ocultar:OJO.ver; break}
     case 'bienvOk': lsSet('saly_bienv_'+S.miDoc.id,'1'); render(true); break;
-    case 'irFoto': {S.mpSec='pub'; const b=document.querySelector('[data-act="tab"][data-v="perfilmed"]'); if(b) b.click(); setTimeout(()=>{const f=$('#fotoPrev'); if(f){f.scrollIntoView({block:'center',behavior:sinMovimiento()?'auto':'smooth'}); f.closest('.card')?.classList.add('resalta'); setTimeout(()=>f.closest('.card')?.classList.remove('resalta'),1800)}},350); break}
+    case 'cfIr': if(v==='fotos'||v==='video'){cargarMedios(S.miDoc.id,true); openSheet({type:'medios'}); if(v==='video') setTimeout(()=>document.getElementById('mvT')?.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'}),420)} else irCampoPerfil(v); break;
+    case 'cfTodo': irCampoPerfil(''); break;
+    case 'cfLuego': lsSet('saly_conf_'+S.miDoc.id,String(Date.now())); render(true); toast('Listo. Lo encuentras en Mi perfil cuando quieras.'); break;
     case 'completarPerfil': S.motivoOnb='Completa tu perfil: tu nombre y el aviso de privacidad.'; S.pantalla='onb'; render(); window.scrollTo(0,0); break;
     case 'altEsp': {const q0=S.f.q; S.f.esp=v; S.f.q=''; render(true); animaRes(); toast(`Mostramos ${ESP_CORTO[v]||v}${q0?`; quitamos «${q0}» de la búsqueda`:''}.`); break}
     case 'irEsp': irDirectorio({esp:v,limpiar:true,aviso:`Profesionales de ${ESP_CORTO[v]||v} con horarios reales.`}); break;
