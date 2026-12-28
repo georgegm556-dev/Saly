@@ -35,7 +35,13 @@ await pon('#d-foto',await img(1500,2000,'#4F8F6B'));await guardar();await traer(
 const antes=await T(()=>__T.doctores[0].foto_url);await p.fill('#d-bio','Prevención y tratamiento de enfermedades del corazón.');await guardar();ok(await T(()=>__T.doctores[0].foto_url)===antes,'guardar otros datos cambió la foto o la portada');
 // Lo que ve el paciente
 await T(()=>{const d=allDocs().find(d=>d.db),x=proxima(d);openSheet({type:'doctor',id:d.id,serv:d.servicios[0].id,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0]})});await esc(900);
-o=await T(()=>{const c=document.querySelector('.pt-media img'),a=document.querySelector('.pt-av img');return {port:c?.getAttribute('src'),w:c?.naturalWidth,av:a?.getAttribute('src')}}); ok(/portada\.jpg\?v=\d+$/.test(o.port||'')&&o.w===1280&&/perfil\.jpg/.test(o.av||''),'el paciente no ve la portada y la foto: '+JSON.stringify(o)); await foto('t46-3-paciente');await p.keyboard.press('Escape');await esc(300);
+o=await T(()=>{const c=document.querySelector('.pt-media img'),a=document.querySelector('.pt-av img');return {port:c?.getAttribute('src'),w:c?.naturalWidth,av:a?.getAttribute('src')}}); ok(/portada\.jpg\?v=\d+$/.test(o.port||'')&&o.w===1280&&/perfil\.jpg/.test(o.av||''),'el paciente no ve la portada y la foto: '+JSON.stringify(o)); await foto('t46-3-paciente');
+// El día elegido se ve completo: nada lo recorta, y al elegir uno de la orilla la fila lo acomoda
+for(const n of [0,3]){await p.locator('.day:not([disabled])').nth(n).evaluate(e=>e.click());await esc(600);
+  o=await T(()=>{const w=document.querySelector('.days'),d=w.querySelector('[aria-pressed=true]'),R=w.getBoundingClientRect(),B=d.getBoundingClientRect();return {aire:Math.round(Math.min(B.top-R.top,R.bottom-B.bottom)),lados:Math.round(Math.min(B.left-R.left-14,R.right-B.right-22)),sombra:getComputedStyle(d).boxShadow}});
+  ok(o.aire>=4&&o.lados>=0&&o.sombra==='none','el día elegido se corta: '+JSON.stringify(o))}
+if(A<1000){await T(()=>{const b=document.getElementById('sheetBody');b.scrollTop=400});await esc(400);o=await T(()=>{const h=document.querySelector('.doc-sheet .sheet-head');return {ancho:h.offsetWidth===h.parentElement.clientWidth,fondo:getComputedStyle(h).backgroundColor,txt:h.innerText.trim()}});ok(o.ancho&&o.fondo!=='rgba(0, 0, 0, 0)'&&/Ana López/.test(o.txt),'al bajar, la flecha tapa el texto del perfil: '+JSON.stringify(o))}
+await p.keyboard.press('Escape');await esc(300);
 // Falla la subida: conserva lo publicado y lo elegido
 await T(()=>{if(S.sheet) closeSheet();window.__sp=ST.subirPortada;ST.subirPortada=async()=>{throw new Error('red')}});await pon('#d-portada',await img(2000,1200,'#B5654A'));await guardar();
 ok(await T(a=>__T.doctores[0].foto_url===a&&!!S.portada?.blob,antes),'si falla la subida se pierde la portada anterior o la elegida');await T(()=>{ST.subirPortada=__sp;S.portada=null});

@@ -1568,7 +1568,7 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 
 /* Calendario: flechas visibles para recorrer fechas; horarios por franja */
 .days-wrap{display:flex;align-items:center;gap:6px}
-.days-wrap .days{flex:1;min-width:0;-webkit-mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);padding:2px 14px}
+.days-wrap .days{flex:1;min-width:0;-webkit-mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);padding:6px 16px;margin-block:-4px}   /* el margen interior deja completo el cuadro y el anillo de teclado */
 .days-nav{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--ctl-line);display:grid;place-items:center;color:var(--ink)}
 .days-nav svg{width:20px;height:20px}
 .dias-mes{margin:0;font-family:var(--f-title);font-weight:460;font-size:var(--fs-small);color:var(--ink)}
@@ -1587,7 +1587,7 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 /* Estados consistentes */
 :focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 70%,transparent);outline-offset:2px}
 .btn:disabled,.fpill:disabled,.chip:disabled,.day:disabled,button[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
-.slot[aria-pressed="true"],.day[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--brand)}
+.slot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--brand)}
 .btn[aria-busy="true"]{position:relative;color:transparent!important;pointer-events:none}
 .btn[aria-busy="true"]::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-color:var(--on-brand) transparent var(--on-brand) var(--on-brand);animation:gira .7s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
@@ -2220,8 +2220,14 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .pf-conf{display:flex;flex-direction:column;gap:6px}
 @media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
 .doc-sheet{position:relative}.doc-sheet:has(.pt) .sheet-head{position:absolute;z-index:8;left:0;top:14px;width:auto;padding:8px 14px;background:none;border:0;pointer-events:none}
-.doc-sheet:has(.pt) .sheet-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.doc-sheet:has(.pt) .sheet-head .icon-btn{pointer-events:auto;background:#fff;color:#1B2A5C;border-radius:16px 16px 16px 5px;box-shadow:0 2px 10px rgba(16,22,48,.22)}}
+.doc-sheet:has(.pt):not(.bajo) .sheet-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.doc-sheet.bajo:has(.pt) .sheet-head{top:0;right:0;width:100%;padding:10px 14px;background:var(--raised);border-bottom:1px solid var(--hair);pointer-events:auto;animation:barra .18s ease-out}
+@keyframes barra{from{opacity:0;transform:translateY(-8px)}}
+.doc-sheet.bajo .sheet-head h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-sheet:has(.pt) :is(#pfServ,#agenda,#pfSobre,#pfLugar,#pfOpin){scroll-margin-top:78px}
+@media (prefers-reduced-motion:reduce){.doc-sheet.bajo:has(.pt) .sheet-head{animation:none}}
+.doc-sheet:has(.pt) .sheet-head .icon-btn{pointer-events:auto;background:#fff;color:#1B2A5C;border-radius:16px 16px 16px 5px;box-shadow:0 2px 10px rgba(16,22,48,.22)}
+.doc-sheet.bajo:has(.pt) .sheet-head .icon-btn{background:var(--surface-2);color:var(--ink);box-shadow:none}}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){
 .pf-id.pt{margin:0}.pt-cover{height:270px;border-radius:34px 34px 34px 8px}.pt.viendo .pt-cover{height:auto;aspect-ratio:16/9}
 .pt-dice{left:24px;top:28px;max-width:62%}.pt-fila{padding:0 24px}.avatar.pt-av{width:128px;height:150px}.pt .pf-id-t{padding:2px 24px 0}.pt-bur{width:52%;top:-60%}.pt-bur.b2{width:40%}}
@@ -3801,6 +3807,8 @@ addEventListener('scroll',vigilaBuscador,{passive:true}); document.addEventListe
 if(window.visualViewport){const vv=visualViewport, aj=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)); document.documentElement.style.setProperty('--kb',(kb>80?kb:0)+'px'); document.documentElement.classList.toggle('teclado',kb>80)}; vv.addEventListener('resize',aj); vv.addEventListener('scroll',aj)}
 document.addEventListener('focusin',ev=>{const t=ev.target; if(!t.matches||!t.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')) return; if(matchMedia('(min-width:1100px) and (hover:hover) and (pointer:fine)').matches) return; setTimeout(()=>{const r=t.getBoundingClientRect(), vh=window.visualViewport?visualViewport.height:innerHeight; if(r.bottom>vh-80||r.top<70) t.scrollIntoView({block:'center',behavior:sinMovimiento()?'auto':'smooth'})},320)});
 // Al recorrer los días, el rótulo del mes sigue a las fechas visibles.
+// Al bajar en el perfil, la flecha pasa a una barra con el nombre: así no tapa el texto.
+document.addEventListener('scroll',ev=>{const w=ev.target; if(!(w instanceof Element)||w.id!=='sheetBody') return; const c=w.querySelector('.pt-cover'); if(c) w.parentElement.classList.toggle('bajo',w.scrollTop>c.offsetHeight-70)},{capture:true,passive:true});
 document.addEventListener('scroll',ev=>{const w=ev.target; if(!(w instanceof Element)||!w.classList.contains('days')) return; const m=w.closest('section')?.querySelector('.dias-mes'); if(!m) return;
   const r=w.getBoundingClientRect(); const vis=[...w.querySelectorAll('.day')].filter(b=>{const q=b.getBoundingClientRect(); return q.right>r.left+8&&q.left<r.right-8}).map(b=>b.dataset.v);
   const t=mesesDe(vis); if(t&&m.textContent!==t) m.textContent=t},{capture:true,passive:true}); addEventListener('resize',vigilaBuscador);
@@ -5693,7 +5701,7 @@ function renderSheet(){
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
-  if(s.type==='doctor'&&s.paso==='elegir'&&!same){const el=document.querySelector('.day[aria-pressed="true"]');el&&el.parentElement&&(el.parentElement.scrollLeft=el.offsetLeft-el.parentElement.offsetLeft-8)}
+  if(s.type==='doctor'&&s.paso==='elegir'&&!same){const el=document.querySelector('.day[aria-pressed="true"]');el&&el.parentElement&&(el.parentElement.scrollLeft=el.offsetLeft-el.parentElement.offsetLeft-18)}
 }
 function repintarAgenda(){const s=S.sheet, d=docById(s.id), a=$('#agenda'); if(!a||s.type!=='doctor') return; const y=($('#sheetBody')||{}).scrollTop; const t=document.createElement('div'); t.innerHTML=agendaHTML(d,s,proximosDias(diasAgenda())); a.replaceWith(t.firstElementChild); if($('#sheetBody')) $('#sheetBody').scrollTop=y; const sel=document.querySelector('.day[aria-pressed="true"]'); sel&&sel.scrollIntoView({block:'nearest',inline:'center'}); updDocFoot()}
 function updDocFoot(){const s=S.sheet,d=docById(s.id);const f=document.querySelector('.sheet-foot');if(f&&f.querySelector('.sig'))f.innerHTML=pieElegirHTML(d,s)}
@@ -5997,7 +6005,7 @@ function sheetDoctor(s){
       ${agendaHTML(d,s,dias)}`,pieElegir);
   }
   const res=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
+  return sheetFrame(s.reprogramar?'Elige un nuevo horario':d.nombre,`<div class="pf"><div class="pf-a">
     ${s.aviso?`<div class="note" role="status">${I.info}<span>${s.aviso}</span></div>`:''}
     ${portadaMedHTML(d,s,c)}
     <div class="pf-conf">${verifHTML(d)?`<p class="dc-verif">${verifHTML(d)}</p>`:''}
@@ -6256,7 +6264,9 @@ document.addEventListener('click',async e=>{
     case 'doctor': {const d=docById(v); const x=proxima(d); openSheet({type:'doctor',id:v,serv:servPrincipal(d).id,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}); break}
     case 'rapido': {const [id,f,h]=v.split('|'); const d=docById(id); const sv0=servPrincipal(d).id; if(S.store.modo==='supabase'&&!d.db){openSheet({type:'doctor',id,serv:sv0,paso:'elegir',fecha:f,hora:null,modo:d.modos[0]});toast('Perfil de demostración: no se puede reservar.');break}
       if(!pedirCuenta('Inicia sesión o crea tu cuenta para agendar. Conservamos el horario que elegiste mientras siga libre.',{sheet:{type:'doctor',id,serv:sv0,paso:'confirmar',fecha:f,hora:h,modo:d.modos[0]}}))break; openSheet({type:'doctor',id,serv:sv0,paso:'confirmar',fecha:f,hora:h,modo:d.modos[0],paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}); break}
-    case 'fecha': S.sheet.fecha=v; S.sheet.hora=null; document.querySelectorAll('.day').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#slotBox').innerHTML=slotsHTML(docById(S.sheet.id),S.sheet); updDocFoot(); break;
+    case 'fecha': S.sheet.fecha=v; S.sheet.hora=null; document.querySelectorAll('.day').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+      {const w=t.closest('.days'); if(w){const R=w.getBoundingClientRect(), B=t.getBoundingClientRect(), x=B.left<R.left+18?B.left-R.left-18:B.right>R.right-26?B.right-R.right+26:0; if(x) w.scrollBy({left:x,behavior:sinMovimiento()?'auto':'smooth'})}}   // el día elegido se ve completo
+      $('#slotBox').innerHTML=slotsHTML(docById(S.sheet.id),S.sheet); updDocFoot(); break;
     case 'hora': if(!S.sheet._medido){S.sheet._medido=1; const dm=docById(S.sheet.id); if(dm&&dm.db) medir('reserva_iniciada',{especialidad:dm.esp,modalidad:S.sheet.modo})}
       if(S.sheet.ocupado){S.sheet.ocupado=null;const m=$('#ocupadoMsg');if(m)m.remove()} S.sheet.hora=v; document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); updDocFoot(); break;
     case 'modo': {S.sheet.modo=v; document.querySelectorAll('[data-act="modo"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
