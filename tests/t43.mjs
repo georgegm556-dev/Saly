@@ -14,7 +14,10 @@ async function pagina(opts={}){const ctx=await b.newContext({viewport:{width:ANC
   await p.route(/^https:\/\/(?!app\.test)/,r=>r.abort());
   await p.route('**/supabase.js',r=>r.fulfill({body:fs.readFileSync(AQUI+'/mock5.js','utf8'),contentType:'text/javascript'}));
   await p.route('https://app.test/**',r=>r.fulfill({body:src,contentType:'text/html'})); return p}
-const p=await pagina(); const T=(f,a)=>p.evaluate(f,a), esc=ms=>p.waitForTimeout(ms);
+const p=await pagina();
+// Reloj a media tarde: después de las 23:00 la cita de «hoy» ya pasó y la agenda abre con «por marcar».
+{const h=Number(new Date().toLocaleTimeString('en-GB',{timeZone:'America/Mexico_City',hour:'2-digit'}).slice(0,2)); if(h>=22) await p.clock.install({time:new Date(Date.now()-(h-15)*36e5)})}
+const T=(f,a)=>p.evaluate(f,a), esc=ms=>p.waitForTimeout(ms);
 const ymd=n=>new Date(Date.now()+n*864e5).toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
 await p.goto('https://app.test/');await esc(800);
 // — Médica publicada con citas hoy y mañana —
