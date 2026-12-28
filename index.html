@@ -2153,6 +2153,81 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .dice-v,.empty .dice-v.ilus-vacio,.bienv-cuerpo .dice-v.ilus-bienv{display:grid;place-items:center;width:max-content;min-width:104px;height:72px;padding:0 20px;margin:0 auto 6px;border-radius:26px 26px 26px 7px;color:#1B1B1B;font-family:var(--f-title);font-weight:550;font-size:1.7rem;letter-spacing:-.03em;line-height:1;transform:rotate(-3deg)}
 .bienv-cuerpo .dice-v.ilus-bienv{margin:4px 0}
 .dice-v svg,.empty .dice-v svg{width:36px;height:36px;margin:0;color:#1B1B1B}
+/* ===== Confirmación «Te esperan» y portada del perfil (dic 2026) ===== */
+.hero-ok.te-esperan{align-items:flex-start;text-align:left;gap:6px;padding:20px 22px 22px;border-radius:34px 34px 34px 8px}
+.te-cab{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:6px}
+.te-esperan .logo-ok{width:64px;height:64px;margin:0}.te-esperan .logo-ok svg{width:60px;height:60px}
+.te-esperan .avatar.te-av{width:64px;height:80px;border-radius:20px 20px 20px 6px;box-shadow:0 0 0 3px rgba(255,255,255,.9);overflow:hidden;font-size:1.3rem;flex:none}
+.te-esperan .avatar.te-av img{width:100%;height:100%;object-fit:cover}
+.te-k{font-size:.88rem;color:#DCE5FF}
+.te-esperan h2{font-size:clamp(1.7rem,7.4vw,2.1rem);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.te-sub{color:#DCE5FF;font-size:1rem;line-height:1.4}
+.rt,.pf-id.hist,.lleva,.te-esperan{flex:none}
+.rt{background:var(--brand-soft);border-radius:28px 28px 28px 8px;overflow:hidden;display:flex;flex-direction:column}
+.rt-mapa{position:relative;aspect-ratio:350/132;background:color-mix(in srgb,var(--brand) 13%,var(--surface))}
+.rt-mapa svg{width:100%;height:100%;display:block}
+.rt-calles path{fill:none;stroke:var(--surface);stroke-width:12;opacity:.85}
+.rt-linea{fill:none;stroke:var(--coral);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:rtTraza 1.5s .45s cubic-bezier(.6,.1,.3,1) backwards}
+@keyframes rtTraza{from{stroke-dashoffset:1}}
+.rt-a{fill:var(--brand);stroke:var(--surface);stroke-width:3}.rt-b{fill:var(--coral);stroke:var(--surface);stroke-width:3.5;transform-box:fill-box;transform-origin:center;animation:rtLlega .5s 1.75s cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes rtLlega{from{transform:scale(0)}}
+.rt-et{position:absolute;padding:5px 10px;font-size:.8rem;font-weight:500;line-height:1.1;border-radius:12px 12px 12px 4px;background:var(--surface);color:var(--ink);max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-et-a{left:14px;top:52px}.rt-et-b{right:10px;bottom:52px;border-radius:12px 12px 4px 12px;background:var(--coral);color:var(--on-coral);max-width:44%}
+.rt-datos{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 18px 4px}
+.rt-datos h3{font-family:var(--f-body);font-size:.95rem;font-weight:430;color:var(--ink);letter-spacing:0}
+.rt-hora{display:block;font-family:var(--f-title);font-size:2.7rem;font-weight:500;line-height:1;letter-spacing:-.03em;color:var(--ink)}
+.rt-llega{text-align:right;font-size:.92rem;line-height:1.35}
+.rt-camino{padding:12px 18px 14px;display:flex;flex-direction:column;gap:8px}
+.rt-ops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rt-ops button{min-height:44px;padding:0 2px;border:0;border-radius:15px 15px 15px 5px;background:var(--surface);color:var(--ink);font:inherit;font-size:.9rem;font-weight:460;white-space:nowrap;transition:background-color .15s,transform .2s cubic-bezier(.3,1.5,.5,1)}
+.rt-ops button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-radius:15px 15px 5px 15px}.rt-ops button:active{transform:scale(.94)}
+.rt>.btn{margin:0 18px 18px;width:auto;white-space:normal}
+.lleva{display:flex;flex-direction:column;gap:10px}
+.lleva>div{display:flex;flex-direction:column;gap:6px}
+.lleva label{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;background:var(--surface);border-radius:18px 18px 18px 5px;cursor:pointer;line-height:1.3}
+.lleva input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--ctl-line);border-radius:9px 9px 9px 3px;background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.lleva input:checked{background:var(--brand);border-color:var(--brand)}
+.lleva input:checked::after{content:"";width:15px;height:15px;background:var(--on-brand);-webkit-mask:var(--ok-mask) center/contain no-repeat;mask:var(--ok-mask) center/contain no-repeat}
+.lleva input:checked+span{color:var(--muted);text-decoration:line-through}
+/* Portada */
+.pf-id.hist{position:relative;display:block;padding:0;margin:-16px -16px 0;height:min(120vw,60vh,560px);min-height:400px;border-radius:0 0 34px 8px;overflow:hidden;box-shadow:none;background:var(--esp)}
+.hist-media,.hist-media.video-box{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;background:none}
+.hist-media img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.hist.viendo .hist-media{background:#000;bottom:0}.hist-media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.hist-ini{position:absolute;right:-4%;top:6%;font-family:var(--f-title);font-weight:550;font-size:min(62vw,300px);line-height:.9;letter-spacing:-.06em;color:rgba(27,27,27,.13)}
+.hist.con-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(16,22,48,.42),rgba(16,22,48,0) 22%,rgba(16,22,48,0) 42%,rgba(16,22,48,.86) 82%);pointer-events:none}
+.hist.viendo::after{content:none}
+.hist-barras{position:absolute;z-index:4;left:14px;right:14px;top:10px;display:flex;gap:5px}
+.hist-barras i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.4)}.hist-barras i.on{background:#fff}
+.sin-foto .hist-barras i{background:rgba(27,27,27,.2)}.sin-foto .hist-barras i.on{background:#1B1B1B}
+.hist-zona{position:absolute;z-index:2;top:0;bottom:0;border:0;background:none;padding:0;cursor:pointer}.hist-zona.izq{left:0;width:35%}.hist-zona.der{right:0;width:65%}.hist-zona:disabled{cursor:default}
+.hist-zona:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.pf-id.hist .fav-btn{z-index:5;top:24px;right:14px}
+.hist-pie{position:absolute;z-index:3;left:18px;right:18px;bottom:20px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;pointer-events:none}
+.hist-pie button{pointer-events:auto}
+.hist.viendo .hist-pie{display:none}
+.hist-dice{max-width:88%;background:#fff;color:#1B2A5C;padding:11px 15px;border-radius:20px 20px 20px 6px;font-size:1rem;font-weight:460;line-height:1.35;animation:brota .5s .15s cubic-bezier(.3,1.4,.5,1) backwards}
+.hist-play.video-poster{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:48px;padding:0 18px 0 14px;border-radius:20px 20px 20px 6px;background:var(--coral);color:var(--on-coral);font-weight:460;font-size:1rem}
+.hist-play svg{width:20px;height:20px}
+.hist .pf-id-t{gap:6px}
+.hist .pf-nombre{font-size:clamp(1.6rem,7.2vw,2rem);line-height:1.06}
+.hist .dc-esp{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+.con-foto .pf-nombre,.con-foto .dc-exp,.con-foto .dc-lugar,.con-foto .dc-lugar span{color:#fff!important}.con-foto .dc-lugar svg{color:#fff!important}
+.sin-foto .pf-nombre,.sin-foto .dc-exp,.sin-foto .dc-lugar,.sin-foto .dc-lugar span{color:#1B1B1B!important}.sin-foto .dc-lugar svg{color:#1B1B1B!important}
+.sin-foto .dc-esp-n{background:#1B1B1B!important;color:#fff!important}
+.con-foto .ej-tag{align-self:flex-start}
+.pf-conf{display:flex;flex-direction:column;gap:6px}
+@media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
+.doc-sheet{position:relative}.doc-sheet:has(.hist) .sheet-head{position:absolute;z-index:8;left:0;top:14px;width:auto;padding:8px 14px;background:none;border:0;pointer-events:none}
+.doc-sheet:has(.hist) .sheet-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.doc-sheet:has(.hist) .sheet-head .icon-btn{pointer-events:auto;background:#fff;color:#1B2A5C;border-radius:16px 16px 16px 5px;box-shadow:0 2px 10px rgba(16,22,48,.22)}}
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+.pf-id.hist{display:grid;grid-template-columns:300px minmax(0,1fr);height:auto;min-height:375px;margin:0;border-radius:34px 34px 34px 8px}
+.hist-media,.hist-media.video-box{position:relative;inset:auto;height:100%;min-height:375px}.hist.viendo{grid-template-columns:minmax(0,1fr)}
+.hist.con-foto::after{content:none}.hist-pie{position:static;padding:84px 28px 26px;justify-content:flex-end;gap:16px}
+.con-foto .pf-nombre,.con-foto .dc-exp,.con-foto .dc-lugar,.con-foto .dc-lugar span,.con-foto .dc-lugar svg{color:#1B1B1B!important}.con-foto .dc-esp-n{background:#1B1B1B!important;color:#fff!important}
+.hist-ini{font-size:190px;right:auto;left:18px;top:70px}.hist-barras{right:auto;width:272px}.hist-zona.izq{width:120px}.hist-zona.der{left:120px;right:auto;width:180px}.hist-dice{max-width:100%}}
+@media (prefers-reduced-motion:reduce){.rt-linea,.rt-b,.hist-dice{animation:none!important}.rt-ops button{transition:none}}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -5623,11 +5698,8 @@ function stickersHTML(d){if(demoBloq(d)) return ''; const L=proximosLibres(d,4);
   return `<div class="stickers" role="group" aria-label="Próximos horarios">${L.map((x,i)=>`<button class="sticker num" style="--rot:${[-3,2,-2,3][i]}deg;--st:${['#FFD23F','#9FF0C8','#FFB3C7','#B9C8FF'][i]}" data-act="rapido" data-v="${d.id}|${x.fecha}|${x.hora}" aria-label="Elegir ${x.fecha===hoy()?'hoy':diaLargo(x.fecha)} a las ${x.hora}">${cuando(x)}</button>`).join('')}</div>`}
 function conocemeHTML(d){const v=mediosPub(d.id).find(m=>m.tipo==='video'); if(!v) return '';
   const lineas=String(v.texto||'').split('\n').map(x=>x.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean).slice(0,3);
-  const play=S.sheet&&S.sheet.video===v.video;
-  return `<section class="conoceme" aria-labelledby="conT">${play?`<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.video)}?autoplay=1&rel=0&playsinline=1" title="Presentación de ${esc(d.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-    :`<button class="video-poster" data-act="verVideo" data-v="${esc(v.video)}" aria-label="Ver la presentación de ${esc(d.nombre)}"><span class="vp-k">Conóceme</span><span class="vp-play">${SVG_PLAY}</span><span class="vp-t">Ver presentación<small>Video de YouTube · se carga solo si lo tocas</small></span></button>`}
-    ${stickersHTML(d)}
-    ${lineas.length?`<h3 id="conT">En este video</h3><ol class="con-lista">${lineas.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<h3 id="conT" class="sr-only">Video de presentación</h3>'}
+  if(!lineas.length) return '';
+  return `<section class="conoceme" aria-labelledby="conT"><h3 id="conT">En su video</h3><ol class="con-lista">${lineas.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
     <p class="small muted">${esc(d.nombre)} · Cédula ${esc(d.cedula)}${d.uni?' · '+esc(d.uni):''}</p></section>`}
 function rutaStripHTML(d,sede,titulo){const r=rutaDe(d.id,sede); if(!r.length) return '';
   return `<div class="ruta"><div class="section-head"><h3>Así llegas${titulo?` <span class="small muted">· ${esc(titulo)}</span>`:''}</h3><button class="link small" data-act="verRuta" data-v="${esc(d.id)}|${esc(sede)}|0">${r.length===1?'Ver la foto':'Ver los '+r.length+' pasos'}</button></div>
@@ -5769,6 +5841,43 @@ function agendaHTML(d,s,dias){
       <div id="slotBox">${slotsHTML(d,s)}</div>
     </section>`;
 }
+/* ---------- «Te esperan»: la ruta de tiempo hasta la cita ----------
+   El paciente dice cuánto hace de camino; Saly calcula a qué hora salir para llegar 10 min antes. No usa su ubicación ni
+   un servicio de mapas: el dibujo es una línea de tiempo, y la ruta con tráfico real se abre en Google Maps. */
+const CAMINOS=[15,30,45,60,90], COLCHON=10;
+function caminoMin(){if(S.camino) return S.camino; let v=0; try{v=Number(localStorage.getItem('saly-camino'))}catch(e){} return CAMINOS.includes(v)?v:30}
+const restaMin=(h,m)=>{const [a,b]=h.split(':').map(Number); const t=(a*60+b-m+1440)%1440; return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const horaSuave=h=>String(h).replace(/^0/,'');
+function teEsperanTxt(f){return f===hoy()?'hoy':relDia(f)==='Mañana'?'mañana '+fmtLarga(f).split(/[ ,]/)[0].toLowerCase():'el '+diaLargo(f)}
+const conArt=n=>/^Dra\./.test(n)?'la '+n:/^Dr\./.test(n)?'el '+n:n;
+function rutaTiempoHTML(d,x){const m=caminoMin(), sx=sedeEn(d,x.fecha,x.hora), sale=restaMin(x.hora,m+COLCHON), llega=restaMin(x.hora,COLCHON);
+  const tarde=citaTime({fecha:x.fecha,hora:x.hora})-(m+COLCHON)*6e4<Date.now(), dir=[sx.hospital,sx.dir].filter(Boolean).join(', ');
+  return `<section class="rt" id="rutaTiempo" aria-labelledby="rtT"><div class="rt-mapa" aria-hidden="true"><svg viewBox="0 0 350 132" preserveAspectRatio="xMidYMid slice"><g class="rt-calles"><path d="M-10 42C90 26 210 52 360 34"/><path d="M-10 98C120 92 230 110 360 100"/><path d="M112 -10L132 142"/><path d="M262 -10L240 142"/></g>
+      <path class="rt-linea" pathLength="1" d="M44 97C70 95 100 97 126 98L119 41C160 40 205 45 250 42L254 26"/><circle class="rt-a" cx="44" cy="97" r="8"/><circle class="rt-b" cx="255" cy="24" r="9"/></svg>
+      <span class="rt-et rt-et-a">Tú</span><span class="rt-et rt-et-b">${esc(sx.consultorio||sx.hospital||'Consultorio')}</span></div>
+    <div class="rt-datos"><div><h3 id="rtT">${tarde?'Ya es hora de salir':'Sal a las'}</h3><b class="rt-hora num" aria-live="polite">${tarde?'Ahora':sale}</b></div><p class="rt-llega">Llegas ${llega}<br><span class="muted">10 min antes de tu cita</span></p></div>
+    <div class="rt-camino" role="group" aria-label="¿Cuánto haces de camino?"><span class="small">¿Cuánto haces de camino?</span><div class="rt-ops">${CAMINOS.map(v=>`<button data-act="camino" data-v="${v}" aria-pressed="${v===m}" aria-label="${v} minutos">${v===60?'1 h':v===90?'1½ h':v+' min'}</button>`).join('')}</div></div>
+    ${dir?`<a class="btn btn-ghost btn-block" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(dir)}" target="_blank" rel="noopener">${I.pin} Ver ruta y tráfico en Google Maps</a>`:''}</section>`}
+function llevaHTML(d,s,pago){const video=s.modo==='Videoconsulta', k='saly-lleva-'+(s.folio||s.citaId||''); let hechas=[]; try{hechas=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
+  const L=[video?['lugar','Un lugar tranquilo y buena conexión']:['id','Tu identificación'],['est','Estudios y recetas que ya tengas'],['preg','Lo que quieres preguntarle, anotado'],
+    ...(pago?[['pago',pago]]:[]),...(!video&&d.seguros.length?[['seg','Tu póliza, si vas a usar tu seguro']]:[])];
+  return `<section class="lleva" aria-labelledby="llevaT"><h3 id="llevaT">${video?'Ten a la mano':'Lleva contigo'}</h3><div>${L.map(([id,t])=>`<label><input type="checkbox" data-lleva="${esc(k)}" value="${id}" ${hechas.includes(id)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div></section>`}
+/* ---------- Portada del perfil: foto o video del médico a todo lo ancho, como historia ---------- */
+function portadaMedHTML(d,s,c){const v=mediosPub(d.id).find(m=>m.tipo==='video'), lug=mediosPub(d.id).filter(m=>m.tipo==='lugar').sort((a,b)=>a.orden-b.orden);
+  const n=1+lug.length, i=Math.min(s.hist||0,n-1), play=!!v&&i===0&&s.video===v.video, foto=i>0||!!d.fotoUrl, fav=((S.perfil||{}).favoritos||[]).includes(d.id);
+  const linea=v&&String(v.texto||'').split('\n').map(x=>x.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean)[0];
+  const frase=i>0?LUGAR_FOTOS[lug[i-1].orden-1]:(linea||((d.bio||'').match(/^[^.!?]{12,110}[.!?]/)||[''])[0]);
+  const media=play?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.video)}?autoplay=1&rel=0&playsinline=1" title="Presentación de ${esc(d.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+    :i>0?`<img src="${esc(fotoUrl(lug[i-1].foto))}" alt="${esc(frase)}">`:d.fotoUrl?`<img src="${esc(d.fotoUrl)}" alt="Foto de ${esc(d.nombre)}">`:`<span class="hist-ini" aria-hidden="true">${esc(iniciales(d.nombre))}</span>`;
+  return `<section class="pf-id hist ${foto?'con-foto':'sin-foto'} ${play?'viendo':''}" aria-labelledby="pfN" style="--esp:${espColor(d.esp)}"><div class="hist-media ${play?'video-box':''}">${media}</div>
+    ${n>1?`<div class="hist-barras" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>${play?'':`<button class="hist-zona izq" data-act="histMover" data-v="-1" aria-label="Foto anterior" ${i===0?'disabled':''}></button><button class="hist-zona der" data-act="histMover" data-v="1" aria-label="Foto siguiente, ${i+1} de ${n}"></button>`}`:''}
+    <button class="fav-btn" data-act="fav" data-v="${d.id}" aria-pressed="${fav}" aria-label="${fav?'Quitar de':'Guardar en'} favoritos">${heart(fav)}</button>
+    <div class="hist-pie">${frase&&!play?`<p class="hist-dice">${esc(frase)}</p>`:''}
+      ${v&&i===0&&!play?`<button class="hist-play video-poster" data-act="verVideo" data-v="${esc(v.video)}" aria-label="Ver la presentación de ${esc(d.nombre)}">${SVG_PLAY}<span>Ver presentación</span></button>`:''}
+      <div class="pf-id-t">${d.db?'':'<span class="ej-tag">Perfil de ejemplo · datos ficticios</span>'}
+        <h2 class="pf-nombre" id="pfN">${esc(d.nombre)}</h2>
+        <p class="dc-esp"><span class="dc-esp-n" style="--esp:${espColor(d.esp)}">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')} de experiencia</span>`:''}</p>
+        <p class="dc-lugar">${I.pin}<span>${[d.zona,sede(d)].filter(Boolean).map(esc).join(' · ')}${d.zona||sede(d)?' · ':''}${modosTxt(d)}</span></p></div></div></section>`}
 function sheetDoctor(s){
   const d=docById(s.id); const c=calif(d.id); if(d.db&&ST&&ST.mediosDe&&!(S.medios&&S.medios.has(d.id))) setTimeout(()=>cargarMedios(d.id),0);
   if(s.paso==='listo'){
@@ -5779,14 +5888,18 @@ function sheetDoctor(s){
     const sigue=[video?'Tu profesional te enviará el enlace de la videollamada; aparecerá en <b>Mis citas</b>.':'Revisa la dirección y cómo llegar antes de salir.',
       'Si tu profesional agrega indicaciones para esta cita, las verás en <b>Mis citas</b>.',
       `Puedes cambiar o cancelar desde <b>Mis citas</b>. ${esc(politicaTxt({fecha:s.fecha,hora:s.hora,anticipo:s.anticipoPagado,precio:s.precioFinal||sv.p}))}`];
-    return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok" role="status">${logoOkHTML()}<h2>Tu cita quedó confirmada</h2><p class="muted small">La guardamos en Mis citas.</p>${sonidoBtnHTML()}</div>
-      ${fichaHTML({dens:'completa',fecha:s.fecha,hora:s.hora,min:sv.min,estado:['Confirmada','ok'],titular:d.nombre,avatar:avatar(d,'fx-av'),nombre:d.nombre,sub:d.esp,
-        servicio:esc(sv.n),lugarK:video?'Acceso':'Lugar',lugar,importe:`<span class="num">${imp}</span>`,pago,paciente:esc(s.paciente),folio:s.folio})}
+    const total=(s.precioFinal||sv.p)-(s.descuento||0), falta=s.anticipoPagado?Math.max(0,(s.precioFinal||0)-s.anticipoPagado):total;
+    const pagoTxt=s.metodo==='membresia'?'':video?`Pagas ${money(falta)} directo al profesional.`:`Pagas ${money(falta)} allá.`;
+    return sheetFrame('Cita confirmada',`${pasos(3)}<div class="hero-ok te-esperan" role="status"><div class="te-cab">${logoOkHTML()}${avatar(d,'te-av')}</div><p class="te-k">Tu cita quedó confirmada</p><h2>${video?'Te conectas':'Te esperan'} ${esc(teEsperanTxt(s.fecha))} a las ${esc(horaSuave(s.hora))}.</h2><p class="te-sub">Con ${esc(conArt(d.nombre))}${video?', por videollamada':''}. ${esc(pagoTxt)}</p>${sonidoBtnHTML()}</div>
+      ${video?'':rutaTiempoHTML(d,s)}
+      ${video?'':llegarBtnHTML(d.id,sedeEn(d,s.fecha,s.hora).id)}
+      ${llevaHTML(d,s,s.metodo==='membresia'||video?'':`${money(falta)} para pagar en el consultorio`)}
+      ${calendarioHTML({doctorId:d.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,servicio:sv.n,folio:s.folio,min:sv.min})}
       ${lealtadOn()&&s.citaId&&s.metodo!=='membresia'&&!s.descuento&&!s.reprogramar&&origenPara(d.id)!=='enlace_medico'&&cuponConsulta()?cuponBoxHTML(s.citaId,s.precioFinal||sv.p):''}
       ${puntosAvisoHTML(d,s)}
-      <section class="qsigue" aria-labelledby="qsigueT"><h3 id="qsigueT">Qué sigue</h3><ol>${sigue.map(x=>`<li>${x}</li>`).join('')}</ol></section>
-      ${video?'':llegarBtnHTML(d.id,sedeEn(d,s.fecha,s.hora).id)}
-      ${calendarioHTML({doctorId:d.id,fecha:s.fecha,hora:s.hora,modalidad:s.modo,servicio:sv.n,folio:s.folio,min:sv.min})}`,
+      ${fichaHTML({dens:'completa',fecha:s.fecha,hora:s.hora,min:sv.min,estado:['Confirmada','ok'],titular:d.nombre,avatar:avatar(d,'fx-av'),nombre:d.nombre,sub:d.esp,
+        servicio:esc(sv.n),lugarK:video?'Acceso':'Lugar',lugar,importe:`<span class="num">${imp}</span>`,pago,paciente:esc(s.paciente),folio:s.folio})}
+      <section class="qsigue" aria-labelledby="qsigueT"><h3 id="qsigueT">Qué sigue</h3><ol>${sigue.map(x=>`<li>${x}</li>`).join('')}</ol></section>`,
       `<button class="btn btn-ghost grow" data-act="close">Cerrar</button><button class="btn btn-primary grow" data-act="verCitas">Ver mis citas</button>`);
   }
   if(s.paso==='anticipo') return sheetAnticipo(s,d);
@@ -5821,15 +5934,11 @@ function sheetDoctor(s){
   const res=S.resenas.filter(r=>r.doctorId===d.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   return sheetFrame(s.reprogramar?'Elige un nuevo horario':'Perfil del profesional',`<div class="pf"><div class="pf-a">
     ${s.aviso?`<div class="note" role="status">${I.info}<span>${s.aviso}</span></div>`:''}
-    <section class="pf-id" aria-labelledby="pfN">${avatar(d,'lg')}<div class="pf-id-t">
-      ${d.db?'':'<span class="ej-tag">Perfil de ejemplo · datos ficticios</span>'}
-      <h2 class="pf-nombre" id="pfN">${esc(d.nombre)}</h2>
-      <p class="dc-esp"><span class="dc-esp-n" style="--esp:${espColor(d.esp)}">${esc(d.esp)}</span>${d.exp?`<span class="dc-exp">${pl(d.exp,'año','años')} de experiencia</span>`:''}</p>
-      ${verifHTML(d)?`<p class="dc-verif">${verifHTML(d)}</p>`:''}
-      <p class="dc-lugar">${I.pin}<span>${[d.zona,sede(d)].filter(Boolean).map(esc).join(' · ')}${d.zona||sede(d)?' · ':''}${modosTxt(d)}</span></p>
+    ${portadaMedHTML(d,s,c)}
+    <div class="pf-conf">${verifHTML(d)?`<p class="dc-verif">${verifHTML(d)}</p>`:''}
       <p class="dc-op">${c?`${estrellaProm(c)}<span class="muted">· ${c.n} ${c.n===1?'opinión':'opiniones'}</span>`:'<span class="muted">Sin opiniones aún</span>'}</p>
-      ${d.db&&(d.destacado||insigniasHTML(d).replace(/<span class="tag"[^>]*>[\s\S]*?Identidad por confirmar<\/span>/,'')||recomTagHTML(d))?`<div class="row wrap" style="gap:6px;margin-top:4px">${d.destacado?`<span class="tag dest">${I.star} Médico destacado</span>`:''}${insigniasHTML(d).replace(/<span class="tag"[^>]*>[\s\S]*?Identidad por confirmar<\/span>/,'')}${recomTagHTML(d)}</div>`:''}
-    </div><button class="fav-btn" data-act="fav" data-v="${d.id}" aria-pressed="${((S.perfil||{}).favoritos||[]).includes(d.id)}" aria-label="${((S.perfil||{}).favoritos||[]).includes(d.id)?'Quitar de':'Guardar en'} favoritos">${heart(((S.perfil||{}).favoritos||[]).includes(d.id))}</button></section>
+      ${d.db&&(d.destacado||insigniasHTML(d).replace(/<span class="tag"[^>]*>[\s\S]*?Identidad por confirmar<\/span>/,'')||recomTagHTML(d))?`<div class="row wrap" style="gap:6px">${d.destacado?`<span class="tag dest">${I.star} Médico destacado</span>`:''}${insigniasHTML(d).replace(/<span class="tag"[^>]*>[\s\S]*?Identidad por confirmar<\/span>/,'')}${recomTagHTML(d)}</div>`:''}</div>
+    ${s.vista||s.seguimiento?'':stickersHTML(d)}
     <nav class="pf-ir" aria-label="Secciones del perfil"><button data-act="pfIr" data-v="pfServ">Consulta</button><button data-act="pfIr" data-v="agenda">Horarios</button><button data-act="pfIr" data-v="pfSobre">Sobre</button><button data-act="pfIr" data-v="pfLugar">Consultorio</button><button data-act="pfIr" data-v="pfOpin">Opiniones</button></nav>
     ${conocemeHTML(d)}
     <section class="stack" style="gap:8px" id="pfServ"><div class="section-head"><h3><span class="pnum">1</span>Elige la consulta</h3><span class="small muted">Servicios y precios</span></div>
@@ -5963,7 +6072,7 @@ function calendarioHTML(c){
 }
 function descargarICS(c){
   const [a,b]=calFechas(c); const t=calTexto(c); const x=s=>String(s).replace(/[\\,;]/g,m=>'\\'+m);
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Saly//Citas//ES','BEGIN:VEVENT','UID:'+(c.folio||uid())+'@saly','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=America/Mexico_City:'+a,'DTEND;TZID=America/Mexico_City:'+b,'SUMMARY:'+x(t.titulo),'DESCRIPTION:'+x(t.detalle),'LOCATION:'+x(t.lugar),'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Recordatorio de tu cita','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Saly//Citas//ES','BEGIN:VEVENT','UID:'+(c.folio||uid())+'@saly','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=America/Mexico_City:'+a,'DTEND;TZID=America/Mexico_City:'+b,'SUMMARY:'+x(t.titulo),'DESCRIPTION:'+x(t.detalle),'LOCATION:'+x(t.lugar),'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Recordatorio de tu cita','END:VALARM',...(c.modalidad==='Videoconsulta'?[]:['BEGIN:VALARM','TRIGGER:-PT'+(caminoMin()+COLCHON)+'M','ACTION:DISPLAY','DESCRIPTION:Es hora de salir a tu cita','END:VALARM']),'END:VEVENT','END:VCALENDAR'].join('\r\n');
   const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); const el=document.createElement('a'); el.href=url; el.download='cita-saly.ics'; document.body.appendChild(el); el.click(); el.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 function nuevoFolio(){return 'HD'+Date.now().toString(36).toUpperCase().slice(-6)}
@@ -6129,6 +6238,8 @@ document.addEventListener('click',async e=>{
       if(mp){mp.dataset.sec=k; mp.querySelectorAll('[data-act=pfIr]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));
         const h=document.getElementById(ids[k]); if(h){h.focus({preventScroll:true}); h.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'})}}
       break}
+    case 'camino': S.camino=Number(v)||30; try{localStorage.setItem('saly-camino',String(S.camino))}catch(e){} {const s=S.sheet, d=s&&docById(s.id), x=$('#rutaTiempo'); if(d&&x){x.outerHTML=rutaTiempoHTML(d,s); const b=document.querySelector(`#rutaTiempo [data-v="${v}"]`); b&&b.focus({preventScroll:true})}} break;
+    case 'histMover': if(S.sheet){const y=($('#sheetBody')||{}).scrollTop||0, n=document.querySelectorAll('.hist-barras i').length||1; S.sheet.video=null; S.sheet.hist=((S.sheet.hist||0)+Number(v)+n)%n; renderSheet(); const bd=$('#sheetBody'); if(bd) bd.scrollTop=y; const z=document.querySelector(Number(v)<0?'.hist-zona.izq:not([disabled])':'.hist-zona.der'); z&&z.focus({preventScroll:true})} break;
     case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
     case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
     case 'verLugar': {const [d0,i0]=v.split('|'); const l=mediosPub(d0).filter(m=>m.tipo==='lugar').sort((a,b)=>a.orden-b.orden); if(l.length) abrirGaleria({type:'galeria',titulo:'El lugar por dentro',items:l.map(m=>({foto:m.foto,txt:LUGAR_FOTOS[m.orden-1]+(m.texto?' · '+m.texto:''),creado:m.creado})),i:Number(i0)||0}); break}
@@ -6428,6 +6539,7 @@ document.addEventListener('change',e=>{
     toast('Subiendo…'); ST.subirDocumento(tipo,f).then(()=>{toast('Documento enviado. Lo revisamos y te avisamos.');S.verif=undefined;cargarVerif()}).catch(()=>toast('No se pudo subir. Inténtalo de nuevo.'))}
   if(id==='v-foto'){const f=e.target.files&&e.target.files[0]; if(!f||!S.sheet) return; prepararFoto(f).then(r=>{if(!S.sheet||S.sheet.type!=='verificar') return; S.sheet.foto=r; const pv=$('#vFotoPrev'); if(pv){pv.querySelector('img')?.remove(); const im=document.createElement('img'); im.src=r.preview; im.alt='Tu foto'; pv.appendChild(im)}
       const lb=document.querySelector('label[for="v-foto"]'); if(lb) lb.innerHTML=`${I.user} Cambiar foto`}).catch(er=>toast(er.message)); e.target.value=''}
+  if(e.target.dataset&&e.target.dataset.lleva){const k=e.target.dataset.lleva; try{localStorage.setItem(k,JSON.stringify([...document.querySelectorAll('[data-lleva]:checked')].map(x=>x.value)))}catch(_){} return}
   if(id==='d-foto'){const f=e.target.files&&e.target.files[0]; if(!f) return; prepararFoto(f,{forma:'retrato'}).then(r=>{S.foto=r;const pv=$('#fotoPrev');if(pv){pv.querySelector('img')?.remove();const im=document.createElement('img');im.src=r.preview;im.alt='Tu foto de perfil';pv.appendChild(im)}toast('Foto lista. Se guardará al guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
   if(e.target.name==='rol'){document.querySelectorAll('.rol').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));if(S.auth)S.auth.rol=e.target.value}
   if(e.target.name==='serv'&&S.sheet){S.sheet.serv=e.target.value;document.querySelectorAll('.serv').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));updDocFoot(); const ag=$('#agServ'), d=docById(S.sheet.id), sv=d&&servDe(d,S.sheet.serv); if(ag&&sv) ag.innerHTML=`<span class="muted">Para</span> <span>${esc(sv.n)}${sv.min?` · ${sv.min} min`:''}</span>`;
