@@ -1,6 +1,6 @@
 # Saly · Identidad P (dic 2026)
 
-Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de diseño» (combinación P + colores de R).
+Publicada en `main`. Diseño elegido en el lienzo «Saly · direcciones de diseño» (combinación P + colores de R).
 
 ## Qué cambió
 - **Tipografía:** Gabarito (títulos y voz de Saly) y Rethink Sans (interfaz y lectura), locales en `fuentes/` (SIL OFL 1.1). Sustituyen a Bricolage Grotesque y Source Sans 3. **Grosor ligero (26 dic, a petición de Arumi):** títulos, nombres y cifras en 500; botones y enlaces en 460; texto en 400. Nada pasa de 550.
@@ -63,4 +63,4 @@ Reglas de precio, comisión, IVA, membresías, anticipos, laboratorios (director
 Plan mensual de cada médico, venta de e-books, reserva en laboratorios, que «Sal a las» se calcule solo con los minutos reales (necesita un servicio de rutas de pago).
 
 ## Pruebas
-t16–t55 bien a 390 y 1280 en claro y oscuro, y a 320 en oscuro. `diseno-qa` revisa contraste, desbordes y áreas de toque en 320, 360, 390, 768 y 1280, claro y oscuro, incluidas la plática, las historias, la confirmación, Citas, el alta y la agenda del doctor. Nuevas: t51 (nada inventado), t52 (plática), t53 (historias), t54 (día de la consulta), t55 (agenda del doctor). `tests/comun.mjs` abre la app para las pruebas nuevas.
+`tests/todas.sh` corre t16–t55: bien a 390 (claro), 1280 (claro y oscuro) y 320 (oscuro). `diseno-qa` revisa contraste, desbordes y áreas de toque en 320, 360, 390, 768 y 1280, claro y oscuro, incluidas la plática, las historias, la confirmación, Citas, el alta y la agenda del doctor. Nuevas: t51 (nada inventado), t52 (plática), t53 (historias), t54 (día de la consulta), t55 (agenda del doctor). `tests/comun.mjs` abre la app para las pruebas nuevas.
