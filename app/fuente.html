@@ -428,6 +428,7 @@ main{flex:1;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:m
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .teclado .nav{display:none}
+.sin-trans *,.sin-trans *::before,.sin-trans *::after{transition:none!important}
 .nav-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr))}
 .nav button{background:none;border:0;padding:9px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:430;color:var(--muted)}
 .nav button svg{width:22px;height:22px}
@@ -816,11 +817,13 @@ svg.chev{width:18px;height:18px;flex:none;color:var(--muted)}
 .sheet{width:100%;max-width:560px;max-height:calc(100% - 24px - env(safe-area-inset-top,0px));background:var(--bg);border-radius:var(--r-l) var(--r-l) 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet-head h2:focus,.sheet-head h2:focus-visible{outline:none}   /* recibe el foco para el lector de pantalla; no es un botón */
+.hoja-adios{pointer-events:none}.hoja-adios .sheet-wrap{z-index:39}.hoja-adios *{animation:none!important;transition:none!important}
 .sheet-head{display:flex;align-items:center;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
 .sheet-head h2{font-size:1.05rem;flex:1;min-width:0}
 .icon-btn{width:38px;height:38px;border-radius:var(--r-m);border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
 .icon-btn svg{width:18px;height:18px}
-.sheet-body{overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;display:flex;flex-direction:column;gap:16px}
+.sheet-body{overflow:hidden auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;display:flex;flex-direction:column;gap:16px}
 .sheet-foot{padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
 .sheet-foot .grow{flex:1;min-width:0}
 
@@ -1613,7 +1616,7 @@ html:has(#view[data-vista="medico"]),html:has(#view[data-vista="medico"]) body{b
 .sheet-head{background:var(--raised);border-bottom-color:var(--hair)}
 .sheet-foot{background:var(--raised);border-top-color:var(--hair)}
 @media not all and (min-width:1100px) and (hover:hover) and (pointer:fine){
-  .nav{background:color-mix(in srgb,var(--raised) 92%,transparent);-webkit-backdrop-filter:saturate(1.3) blur(12px);backdrop-filter:saturate(1.3) blur(12px);border-top-color:var(--hair);box-shadow:0 -6px 20px -14px rgba(34,43,56,.35)}
+  .nav{background:var(--raised);border-top-color:var(--hair);box-shadow:0 -6px 20px -14px rgba(34,43,56,.35)}
   .nav button[aria-current="page"] .nav-ic{background:var(--brand-soft);border-radius:var(--r-pill)}
 }
 .vf.pend{border-top:0;padding-top:0}
@@ -3234,7 +3237,7 @@ function fotoPac(path){
   if(f&&Date.now()-f.t<50*6e4) return f.url;
   const P=S._fotoPend||(S._fotoPend=new Set());
   if(!P.has(path)){P.add(path); clearTimeout(S._fotoTm); S._fotoTm=setTimeout(async()=>{const ps=[...P]; P.clear(); let o={}; try{o=await ST.urlsFotosPac(ps)}catch(e){}
-    const t=Date.now(); ps.forEach(p=>C[p]={url:o[p]||'',t}); if(ps.some(p=>o[p])) render(true)},40)}
+    const t=Date.now(); ps.forEach(p=>C[p]={url:o[p]||'',t}); if(ps.some(p=>o[p])) pideRender()},40)}
   return f?f.url:'';
 }
 const miFoto=()=>S.miFotoPrev||(S.perfil&&S.perfil.fotoPath?fotoPac(S.perfil.fotoPath):'');
@@ -3399,21 +3402,22 @@ function start(store){
   const pill=$('#modePill');
   pill.textContent='Demo'; pill.title = store.modo==='local' ? 'Los datos se guardan en este dispositivo' : 'Datos sincronizados de forma privada'; pill.hidden = store.modo==='supabase' && !CONFIG.DEMO;
   S.rol=store.rol||'paciente';
-  if(store.flags) store.flags().then(f=>{if(f){S.flags=f; if(S.ready) render(true)}}).catch(()=>{});
-  store.onDoctores&&store.onDoctores(list=>{DOCS_DB=list.map(mapDoc);S.docsCargados=true;if(S.ready)render(true);if(S.abrirRuta&&S.ready) setTimeout(abrirRutaEnlace,0)});
+  if(store.flags) store.flags().then(f=>{if(f){S.flags=f; if(S.ready) pideRender(true)}}).catch(()=>{});
+  store.onDoctores&&store.onDoctores(list=>{DOCS_DB=list.map(mapDoc);S.docsCargados=true;if(S.ready)pideRender();if(S.abrirRuta&&S.ready) setTimeout(abrirRutaEnlace,0)});
   S.recep=null; S.recepPanel=false; S.equipo=undefined; S.calDoc=undefined; S.invNueva=null;
   if(S.rol==='asistente'){
-    S.tab='recepcion'; store.onOcupados(list=>{fijaOcupados(list); if(S.ready) render(true)});
+    S.tab='recepcion'; store.onOcupados(list=>{fijaOcupados(list); if(S.ready) pideRender()});
     S.ready=true; render(); window.quitarSplash&&quitarSplash(); cargarRecepcion(); revisarInvitacion();
     if(store.go) store.go(); return;
   }
   if(S.rol==='medico'){
     S.tab=S.irA==='pagos'?'pagosmed':'agenda'; S.irA=null; S.citasDoc=[]; S.miDoc=undefined;
-    let pend=3; const fin=()=>{if(--pend===0){S.ready=true;render();window.quitarSplash&&quitarSplash();revisarInvitacion()}}; const f={m:true,o:true,r:true};
-    store.onMiDoc(d=>{const nuevo=!S.miDoc&&d;if(S.miDoc&&d&&(S.miDoc.verificado!==d.verificado||S.miDoc.verificacionNota!==d.verificacionNota))S.verif=undefined;S.miDoc=d;if(nuevo)store.refresh('citasdoc');if(f.m){f.m=false;fin()}else render(true)});
-    store.onOcupados(list=>{fijaOcupados(list);if(f.o){f.o=false;fin()}else{render(true);refreshSheetSlots()}});
-    store.onResenas(r=>{S.resenas=r;if(f.r){f.r=false;fin()}else{render(true);refreshSheetSlots()}});
-    S.citasVistas=null; store.onCitasDoc(c=>{S.citasDoc=c;vigilaCitas(c);if(S.ready)render(true)});
+    let pend=4; const fin=()=>{if(--pend===0){S.ready=true;render();window.quitarSplash&&quitarSplash();revisarInvitacion()}}; const f={m:true,o:true,r:true,c:true}, finCitas=()=>{if(f.c){f.c=false;fin()}};   // con sus citas ya puestas: antes la agenda salía vacía un momento y brincaba
+    setTimeout(finCitas,5000);
+    store.onMiDoc(d=>{const nuevo=!S.miDoc&&d;if(S.miDoc&&d&&(S.miDoc.verificado!==d.verificado||S.miDoc.verificacionNota!==d.verificacionNota))S.verif=undefined;S.miDoc=d;if(nuevo)store.refresh('citasdoc');else if(!d)finCitas();if(f.m){f.m=false;fin()}else pideRender()});
+    store.onOcupados(list=>{fijaOcupados(list);if(f.o){f.o=false;fin()}else pideRender()});
+    store.onResenas(r=>{S.resenas=r;if(f.r){f.r=false;fin()}else pideRender()});
+    S.citasVistas=null; store.onCitasDoc(c=>{S.citasDoc=c;vigilaCitas(c);if(S.miDoc)finCitas();if(S.ready)pideRender()});
     if(S.volvioTarjeta){toast('Tarjeta registrada. Tu perfil se actualizará en unos segundos.');S.tab='pagosmed';[3000,8000].forEach(t=>setTimeout(()=>store.refresh('midoc'),t))}
     if(store.go) store.go(); return;
   }
@@ -3421,9 +3425,9 @@ function start(store){
   let first={p:true,c:true,o:true,r:true};
   const fijaPerfil=p=>{S.perfil=p||(store.modo!=='supabase'||store.invitado?INVITADO:null); if(p&&S.pantalla==='onb')S.pantalla=null};
   store.onPerfil(p=>{const antes=esInvitado();fijaPerfil(p); if(first.p){first.p=false;done()} else {render(); if(antes&&!esInvitado())retomarPendiente()}});
-  store.onCitas(c=>{S.citas=c; if(first.c){first.c=false;done()} else render()});
-  store.onOcupados(list=>{fijaOcupados(list); if(first.o){first.o=false;done()} else {render(true);refreshSheetSlots()}});
-  store.onResenas(r=>{S.resenas=r; if(first.r){first.r=false;done()} else render(true)});
+  store.onCitas(c=>{S.citas=c; if(first.c){first.c=false;done()} else pideRender(true)});
+  store.onOcupados(list=>{fijaOcupados(list); if(first.o){first.o=false;done()} else pideRender()});
+  store.onResenas(r=>{S.resenas=r; if(first.r){first.r=false;done()} else pideRender()});
   if(store.go) store.go();
 }
 
@@ -3443,65 +3447,64 @@ function animaVista(raiz){
     const r=el.getBoundingClientRect(); el.classList.add('rv');
     if(r.top<alto){el.style.setProperty('--d',Math.min(i++,8)*30+'ms'); el.classList.add('rv-in')}
     else {el.classList.remove('rv'); continue}
-    el.addEventListener('animationend',()=>{el.classList.remove('rv','rv-in'); el.style.removeProperty('--d')},{once:true});
+    const fin=e=>{if(e.target!==el) return; el.removeEventListener('animationend',fin); el.classList.remove('rv','rv-in'); el.style.removeProperty('--d')}; el.addEventListener('animationend',fin);   // la de un hijo no corta la suya
   }
 }
 function animaSiCambia(soft){const k=(S.rol||'')+'|'+(S.pantalla||'')+'|'+S.tab; if(soft&&S._vistaAnim===k) return; if(S._vistaAnim===k&&!soft) return; S._vistaAnim=k; requestAnimationFrame(()=>animaVista($('#view')))}
 function render(soft){
   if(!S.ready) return;
-  const v=$('#view'); renderCuentaBtn(); renderPie();
+  const y=window.scrollY, v=$('#view'); renderCuentaBtn(); renderPie();
   const ce=S.cargaErr&&(S.cargaErr.perfil||S.cargaErr.midoc);
-  if(ce&&S.pantalla!=='auth'){$('#nav').hidden=true; v.innerHTML=`<section class="card stack err-carga" role="alert" aria-labelledby="ecT"><h1 id="ecT" class="h-sec">No pudimos cargar tu cuenta</h1>
+  if(ce&&S.pantalla!=='auth'){$('#nav').hidden=true; v._k=''; v.innerHTML=`<section class="card stack err-carga" role="alert" aria-labelledby="ecT"><h1 id="ecT" class="h-sec">No pudimos cargar tu cuenta</h1>
     <p>Es un problema de conexión o del servidor, no de tus datos: no se borró nada. Vuelve a intentarlo en un momento.</p>
     <div class="row wrap" style="gap:8px"><button class="btn btn-primary" data-act="reintentarCarga">Reintentar</button><button class="btn btn-ghost" data-act="logout">Cerrar sesión</button></div></section>`; return}
   v.dataset.vista=S.rol==='medico'&&S.miDoc&&!S.adminPanel?'medico':'';
   revisarAdmin();
-  if(S.adminPanel&&S.admin){$('#nav').hidden=true; v.innerHTML=viewAdmin(); if(!soft) window.scrollTo(0,0); return}
-  if(S.invPanel&&S.pantalla!=='auth'){$('#nav').hidden=true; v.innerHTML=viewInvitacion(); return}
-  if((S.rol==='asistente'||S.recepPanel)&&S.pantalla!=='auth'){$('#nav').hidden=true; const y=window.scrollY; v.innerHTML=viewRecepcion(); if(soft) window.scrollTo(0,y); else window.scrollTo(0,0); return}
+  if(S.adminPanel&&S.admin){$('#nav').hidden=true; pintaVista('admin',viewAdmin()); if(!soft) window.scrollTo(0,0); return}
+  if(S.invPanel&&S.pantalla!=='auth'){$('#nav').hidden=true; pintaVista('inv',viewInvitacion()); return}
+  if((S.rol==='asistente'||S.recepPanel)&&S.pantalla!=='auth'){$('#nav').hidden=true; pintaVista('recep',viewRecepcion()); quedate(soft?y:0); return}
   if(S.rol==='medico'){
-    if(!S.miDoc){$('#nav').hidden=true; if(!soft||!v.querySelector('#donb')){v.innerHTML=viewDocOnboarding(); animaSiCambia(false)} return}
+    if(!S.miDoc){$('#nav').hidden=true; if(!soft||!v.querySelector('#donb')){v._k=''; v.innerHTML=viewDocOnboarding(); animaSiCambia(false)} return}
     $('#nav').hidden=false; renderNav();
     if(soft&&S.tab==='perfilmed'&&v.querySelector('#dForm')) return;
-    const mm={agenda:viewDocAgenda,pagosmed:viewDocPagos,perfilmed:viewDocPerfil}; const y=window.scrollY;
-    v.innerHTML=(mm[S.tab]||viewDocAgenda)(); if(S.tab==='perfilmed') dibujaQRMed(); if(soft) window.scrollTo(0,y); animaSiCambia(soft); return;
+    const mm={agenda:viewDocAgenda,pagosmed:viewDocPagos,perfilmed:viewDocPerfil};
+    pintaVista('med|'+S.tab,(mm[S.tab]||viewDocAgenda)()); if(S.tab==='perfilmed') dibujaQRMed(); if(soft) quedate(y); animaSiCambia(soft); return;
   }
   renderCuentaBtn();
-  if(S.pantalla==='auth'){$('#nav').hidden=true; if(!soft||!v.querySelector('#authForm')){v.innerHTML=viewAuth(); animaSiCambia(false)} return}
-  if(!S.perfil||S.pantalla==='onb'){$('#nav').hidden=true; if(!soft||!v.querySelector('#onb')){v.innerHTML=viewOnboarding(); animaSiCambia(false)} return}
+  if(S.pantalla==='auth'){$('#nav').hidden=true; if(!soft||!v.querySelector('#authForm')){v._k=''; v.innerHTML=viewAuth(); animaSiCambia(false)} return}
+  if(!S.perfil||S.pantalla==='onb'){$('#nav').hidden=true; if(!soft||!v.querySelector('#onb')){v._k=''; v.innerHTML=viewOnboarding(); animaSiCambia(false)} return}
   $('#nav').hidden=false; renderNav(); if(S.abrirDoc) setTimeout(abrirEnlace,0); if(S.abrirRuta) setTimeout(abrirRutaEnlace,0);
-  if(soft && S.tab==='descubrir' && v.querySelector('#results')){$('#results').innerHTML=resultsHTML();document.querySelectorAll('.fpill[data-act=disp],.fpill[data-act=favFiltro]').forEach(b=>{const a=b.dataset.act, on=a==='favFiltro'?S.f.fav:S.f.disp===b.dataset.v; b.setAttribute('aria-pressed',on); b.innerHTML=a==='favFiltro'?heart(S.f.fav)+' Favoritos':(on?I.check:'')+(b.dataset.v==='hoy'?'Hoy':'Esta semana')});refrescaFiltros();refrescaInicio();return}
+  if(soft && S.tab==='descubrir' && v.querySelector('#results')){pintaRes();document.querySelectorAll('.fpill[data-act=disp],.fpill[data-act=favFiltro]').forEach(b=>{const a=b.dataset.act, on=a==='favFiltro'?S.f.fav:S.f.disp===b.dataset.v; b.setAttribute('aria-pressed',on); b.innerHTML=a==='favFiltro'?heart(S.f.fav)+' Favoritos':(on?I.check:'')+(b.dataset.v==='hoy'?'Hoy':'Esta semana')});refrescaFiltros();refrescaInicio();return}
   if((S.tab==='servicios'&&!labsOn())||(S.tab==='membresia'&&!membresiaOn())) S.tab='descubrir';
   const map={descubrir:viewDescubrir,salud:viewSalud,servicios:viewServicios,citas:viewCitas,membresia:viewMembresia,perfil:viewPerfil};
-  const keepScroll=window.scrollY;
-  v.innerHTML=map[S.tab]();
+  pintaVista('pac|'+S.tab,map[S.tab]());
   if(S.tab==='membresia') drawQR();
-  if(soft) window.scrollTo(0,keepScroll);
+  if(soft) quedate(y);
   animaSiCambia(soft);
 }
 function renderPie(){const f=$('#pie'); if(!f) return;
   if(S.rol==='medico'||S.rol==='asistente'||S.recepPanel){f.innerHTML='';return}
   const sb=S.store&&S.store.modo==='supabase';
-  f.innerHTML=`<div class="pie-in">
+  pon(f,`<div class="pie-in">
     <div class="pie-marca"><div class="brand" role="img" aria-label="Saly"><span class="logo-full" style="height:30px"></span></div>
       <p class="small muted">Doctores con cédula revisada, en la Ciudad de México y en línea.</p></div>
     <div class="pie-col">${sb?'<button data-act="crearCuenta" data-v="medico">¿Eres médico? Regístrate</button>':'<button data-act="portal">Portal médico</button>'}${labsOn()?'<button data-act="tab" data-v="servicios">Laboratorios y estudios</button>':''}${membresiaOn()?'<button data-act="tab" data-v="membresia">Membresía</button>':''}<button data-act="aviso">Aviso de privacidad</button></div>
-  </div><div class="pie-legal small muted">© ${new Date().getFullYear()} Saly. Lo que lees aquí orienta; no sustituye una consulta.</div>`}
+  </div><div class="pie-legal small muted">© ${new Date().getFullYear()} Saly. Lo que lees aquí orienta; no sustituye una consulta.</div>`)}
 function renderCuentaBtn(){const b=$('#cuentaBtn'); if(!b) return; const inv=S.store&&S.rol!=='medico'&&S.rol!=='asistente'&&esInvitado()&&!S.pantalla&&!S.invPanel; b.hidden=!inv}
 function renderNav(){
   if(S.rol==='medico'){const pc=docPorConfirmar().length;
     $('#navIn').style.setProperty('--cols','3');
-    $('#navIn').innerHTML=[['agenda','Agenda',I.cal],['pagosmed','Pagos',I.card],['perfilmed','Mi perfil',I.steth]].map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}><span class="nav-ic">${ic}${k==='agenda'&&pc?`<span class="badge-dot num">${pc}</span>`:''}</span>${l}</button>`).join('');return}
+    const h=[['agenda','Agenda',I.cal],['pagosmed','Pagos',I.card],['perfilmed','Mi perfil',I.steth]].map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}><span class="nav-ic">${ic}${k==='agenda'&&pc?`<span class="badge-dot num">${pc}</span>`:''}</span>${l}</button>`).join('');pon($('#navIn'),h);return}
   $('#navIn').style.setProperty('--cols','4');
   const prox=citasProximas().length;
   // Laboratorios y Membresía se abren desde Inicio y Perfil; el menú queda en 4 para que sea fácil a cualquier edad.
   const items=[['descubrir','Inicio',I.discover],['salud','Bienestar',I.leaf],['citas','Citas',I.cal],['perfil','Perfil',I.user]];
   const activo=S.tab==='servicios'?'descubrir':S.tab==='membresia'?'perfil':S.tab;
-  $('#navIn').innerHTML=items.map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${activo===k?'aria-current="page"':''}><span class="nav-ic">${ic}${k==='citas'&&prox?`<span class="badge-dot num">${prox}</span>`:''}</span>${l}</button>`).join('');
+  pon($('#navIn'),items.map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${activo===k?'aria-current="page"':''}><span class="nav-ic">${ic}${k==='citas'&&prox?`<span class="badge-dot num">${prox}</span>`:''}</span>${l}</button>`).join(''));
 }
 
 /* ---------- Acceso (Supabase) ---------- */
-function showAuth(){if(S.pantalla==='auth'&&S.ready){render();return}$('#nav').hidden=true;renderCuentaBtn();$('#view').innerHTML=viewAuth()}
+function showAuth(){if(S.pantalla==='auth'&&S.ready){render();return}$('#nav').hidden=true;renderCuentaBtn();const v=$('#view');v._k='';v.innerHTML=viewAuth()}
 function viewAuth(){
   const a=S.auth||{modo:'entrar'};
   if(a.modo==='enviado') return `<section class="stack" style="gap:16px"><div class="hero-ok"><div class="ring">${I.check}</div><h1>Revisa tu correo</h1><p class="muted">${esc(a.msg)}</p></div><button class="btn btn-ghost btn-block" data-act="authModo" data-v="entrar">Volver a iniciar sesión</button></section>`;
@@ -3808,6 +3811,7 @@ const TEMA_IC={auto:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="t
 const temaElegido=()=>{const t=lsGet('saly_tema'); return t==='claro'||t==='oscuro'?t:'auto'};
 const temaOscuro=()=>{const t=temaElegido(); return t==='oscuro'||(t==='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))};
 function aplicarTema(){const t=temaElegido(), h=document.documentElement;
+  h.classList.add('sin-trans'); requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('sin-trans')));   // cambia todo junto, no por partes
   if(t==='auto') h.removeAttribute('data-theme'); else h.setAttribute('data-theme',t==='claro'?'light':'dark');
   const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',temaOscuro()?'#11151C':'#F8F5F0')}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(temaElegido()==='auto') aplicarTema()})}catch(e){}
@@ -3912,7 +3916,7 @@ function espRowHTML(){
 // Filtros activos (sin contar especialidad ni búsqueda, que se ven en su propia fila)
 const filtrosActivos=()=>[S.f.disp,S.f.fav,S.f.precio,S.f.seguro,S.f.modo].filter(Boolean).length;
 function filtrosContHTML(pc){const n=filtrosActivos(); return `<span class="f-cont num ${pc?'pc':''}" ${n?'':'hidden'} aria-label="${n} ${n===1?'filtro activo':'filtros activos'}">${n}</span>`}
-function refrescaTrasFiltro(){const r=$('#results'); if(r) r.innerHTML=resultsHTML(); refrescaFiltros(); animaRes()}
+function refrescaTrasFiltro(){pintaRes(); refrescaFiltros(); animaRes()}
 // Resultados que se actualizan: entran con un desplazamiento corto (200 ms). Nada si el teléfono pide reducir movimiento.
 // Volver al directorio desde otra pantalla: cierra lo abierto, aplica la búsqueda y lleva el foco a los resultados.
 // F40 · Identidad mínima de una cita cuyo profesional ya no aparece en el directorio: nombre y especialidad guardados al
@@ -4118,7 +4122,8 @@ function plOpsHTML(){const P=S.pl, inicio=!P.log.length, ops=(inicio?plInicio():
     <p class="pl-nota" id="plNota" ${P.nota||!inicio?'':'hidden'}>${P.nota?P.nota+' ':''}${inicio?'':`<button type="button" class="pl-nueva" data-act="pl" data-v="nueva">Empezar de nuevo</button>`}</p>`}
 const plLogHTML=()=>S.pl.log.map(plPieza).join('')+(S.pl.piensa?'<p class="pl-s pl-puntos" role="status"><i></i><i></i><i></i><span class="sr-only">Saly está escribiendo</span></p>':'');
 // Agrega solo lo nuevo (el lector de pantalla no repite toda la plática) y actualiza la tarjeta si cambió su horario.
-function plPinta(){const log=$('#plLog'), pie=$('#plPie'); if(!log||!pie) return; const t=document.createElement('template'); t.innerHTML=plLogHTML();
+function plPinta(){const log=$('#plLog'), pie=$('#plPie'); if(!log||!pie) return; const po=log.closest('.portada'); if(po) po.style.minHeight=S.pl.piensa?po.offsetHeight+'px':'';   // no se encoge mientras Saly «piensa»
+  const t=document.createElement('template'); t.innerHTML=plLogHTML();
   const N=[...t.content.children], V=[...log.children].slice(Number(log.dataset.fijos)||1); N.forEach((n,i)=>{if(!V[i]){n.classList.add('entra'); log.append(n)} else if(V[i].outerHTML.replace(/ ?entra/,'').replace(' class=""','')!==n.outerHTML) {if(V[i].className.includes('pl-puntos')) n.classList.add('entra'); V[i].replaceWith(n)}}); V.slice(N.length).forEach(n=>n.remove());
   const html=plOpsHTML(); if(pie._t!==html){const f=pie.contains(document.activeElement); pie._t=html; pie.innerHTML=html; if(f) $('#plOps button,#plOps a')?.focus({preventScroll:true})}
   const c=$('#plConf'); if(c) c.hidden=S.pl.log.length>0}
@@ -4211,6 +4216,7 @@ document.addEventListener('scroll',ev=>{const w=ev.target; if(!(w instanceof Ele
 document.addEventListener('scroll',ev=>{const w=ev.target; if(!(w instanceof Element)||!w.classList.contains('days')) return; const m=w.closest('section')?.querySelector('.dias-mes'); if(!m) return;
   const r=w.getBoundingClientRect(); const vis=[...w.querySelectorAll('.day')].filter(b=>{const q=b.getBoundingClientRect(); return q.right>r.left+8&&q.left<r.right-8}).map(b=>b.dataset.v);
   const t=mesesDe(vis); if(t&&m.textContent!==t) m.textContent=t},{capture:true,passive:true}); addEventListener('resize',vigilaBuscador);
+try{history.scrollRestoration='manual'}catch(e){}   // al cerrar una hoja el navegador devolvía la página a donde estaba, aunque ya fuera otra pantalla
 addEventListener('popstate',()=>{if(S._ignoraPop){S._ignoraPop=false;return} if(S._hojaPush&&S.sheet){ if(S.sheet.type==='doctor'&&(S.sheet.paso==='confirmar'||S.sheet.paso==='anticipo')&&!S.sheet.busy){S.sheet.paso='elegir'; S.sheet.error=null; renderSheet(); try{history.pushState({hdHoja:1},'')}catch(e){} return} S._hojaPush=false;S._porAtras=true;closeSheet();S._porAtras=false;return} S._hojaPush=false; if(S._subPush&&SUBPAG.includes(S.tab)){S._subPush=false; S.tab=S.volverA&&!SUBPAG.includes(S.volverA)?S.volverA:'descubrir'; closeSheet(); render(); window.scrollTo(0,0)}});
 function viewServicios(){
   const tipos=['Todos','Laboratorio','Imagen diagnóstica','Hospital'];
@@ -4368,7 +4374,7 @@ function sheetEspera(){const s=S.sheet, d=docById(s.doctor); if(!d) return '';
     <label class="check small"><input type="checkbox" id="esp-ok"> Quiero que me avisen cuando haya un horario disponible. Entiendo que la disponibilidad se confirma al completar la reserva y que nada se reserva sin que yo lo confirme.</label>
     <p class="small err" id="espErr" role="alert" hidden></p><button class="btn btn-primary" type="submit">Unirme a la lista</button></form>`,'',null,'sheet-eq')}
 const ymdMas=(f,n)=>{const d=parseYmd(f); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-function esperaCitasHTML(){if(!esperaOn()) return ''; const l=S.esperaCitas; if(!l){if(!S._cargandoEsp){S._cargandoEsp=true; ST.miEsperaCitas().then(x=>{S.esperaCitas=x; S._cargandoEsp=false; if(S.tab==='citas') render(true)}).catch(()=>{S._cargandoEsp=false})} return ''}
+function esperaCitasHTML(){if(!esperaOn()) return ''; const l=S.esperaCitas; if(!l){if(!S._cargandoEsp){S._cargandoEsp=true; ST.miEsperaCitas().then(x=>{S.esperaCitas=x; S._cargandoEsp=false; if(S.tab==='citas') pideRender()}).catch(()=>{S._cargandoEsp=false})} return ''}
   if(!l.length) return '';
   return `<section class="card elev stack espera" aria-labelledby="espT" style="gap:12px"><h2 id="espT" class="h-sec">Lista de espera</h2>${l.map(e=>{const d=docById(e.doctor_id)||{nombre:'Profesional',servicios:[]}, sv=(d.servicios||[]).find(x=>x.id===e.servicio_id), o=e.oferta;
     return `<div class="esp-it"><p><b>${esc(d.nombre)}</b> · ${esc(sv?sv.n:'Consulta')} · ${e.modalidad==='Videoconsulta'?'en línea':'en consultorio'}</p><p class="small muted">Del ${esc(fmtLarga(e.desde))} al ${esc(fmtLarga(e.hasta))} · ${esc((e.franjas||[]).map(f=>({manana:'mañana',tarde:'tarde',noche:'noche'})[f]).join(', '))}</p>
@@ -4396,7 +4402,7 @@ function reservaDeNuevo(c,d,esSeguimiento){
 S.centro=S.centro||{};
 function cargarCentro(id,forzar){const x=S.centro[id]; if(!ST||!ST.centroCita||!recorridoOn()||(!forzar&&x&&(x.cargando||Date.now()-x.t<60000))) return;
   S.centro[id]={...(x||{}),cargando:true,t:Date.now()};
-  ST.centroCita(id).then(d=>{S.centro[id]={d,t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet(); if(S.tab==='citas') render(true)})
+  ST.centroCita(id).then(d=>{S.centro[id]={d,t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet(); if(S.tab==='citas') pideRender()})
     .catch(err=>{S.centro[id]={err:msgErr(err),t:Date.now()}; if(S.sheet&&S.sheet.type==='centro'&&S.sheet.id===id) renderSheet()})}
 const zonaTxt=z=>!z||z==='America/Mexico_City'?'hora del centro de México':z;
 function propPendiente(c){const x=S.centro[c.id]; const p=x&&x.d&&x.d.propuesta; return p&&p.estado==='pendiente'&&new Date(p.vence)>new Date()?p:null}
@@ -5171,7 +5177,7 @@ const ptsEbook=(total,docId)=>{if(!(S.flags&&S.flags.lealtad)||!ebVentaOn()||(S.
 const ptsEbookHTML=n=>n>0?`<span class="tag dest" style="white-space:nowrap">+${n} ${n===1?'punto':'puntos'} Saly</span>`:'';
 function cargarEbooksMed(forzar){
   if(!S.sb||(S._ebmCarga&&!forzar)) return; S._ebmCarga=true;
-  Promise.all([EBM.publicos(),ST&&ST.uid?EBM.compras():Promise.resolve([])]).then(([l,c])=>{S.ebooksMed=l; S.misEbooksMed=new Set(c); if(S.tab==='salud') render(true); if(S.sheet&&S.sheet.type==='doctor') actualizaHoja(); else if(S.tab==='salud'&&S.sheet) renderSheet()})
+  Promise.all([EBM.publicos(),ST&&ST.uid?EBM.compras():Promise.resolve([])]).then(([l,c])=>{S.ebooksMed=l; S.misEbooksMed=new Set(c); if(S.tab==='salud') pideRender(); if(S.sheet&&S.sheet.type==='doctor') actualizaHoja(); else if(S.tab==='salud'&&S.sheet) renderSheet()})
     .catch(()=>{S.ebooksMed=[]});
 }
 const ebmDe=id=>(S.ebooksMed||[]).find(e=>e.id===id);
@@ -6083,13 +6089,23 @@ function sheetTerminosMed(){
 }
 
 /* ============ Hojas (detalle / reserva / formularios) ============ */
-function openSheet(s){if(!S.sheet){S._foco=document.activeElement; if(!S._hojaPush){try{history.pushState({hdHoja:1},'');S._hojaPush=true}catch(e){}}} S.sheet=s;renderSheet();document.body.style.overflow='hidden';
+function openSheet(s){if(!S.sheet){S._foco=document.activeElement; if(!S._hojaPush){try{history.pushState({hdHoja:1},'');S._hojaPush=true}catch(e){}}} quitaAdios(); S.sheet=s;renderSheet();document.body.style.overflow='hidden';
   const app=document.querySelector('.app'); if(app) app.inert=true;
   requestAnimationFrame(()=>{const sh=document.querySelector('.sheet'); if(!sh) return; if(!sh.contains(document.activeElement)){const h=sh.querySelector('.sheet-head h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}})}
-function closeSheet(){const abierto=!!S.sheet; S.sheet=null;S._sig=null;$('#sheetRoot').innerHTML='';document.body.style.overflow='';
+function closeSheet(){const abierto=!!S.sheet; S.sheet=null;S._sig=null;despideHoja();document.body.style.overflow='';
   if(S._hojaPush&&!S._porAtras){S._hojaPush=false; S._ignoraPop=true; try{history.back()}catch(e){}}
   const app=document.querySelector('.app'); if(app) app.inert=false;
-  if(abierto&&S._foco&&document.contains(S._foco)) try{S._foco.focus()}catch(e){} S._foco=null}
+  if(abierto&&S._foco&&document.contains(S._foco)) try{S._foco.focus({preventScroll:true})}catch(e){} S._foco=null}
+// La hoja baja al cerrarse en lugar de desaparecer de golpe. Lo que baja es una copia sin vida: la app ya siguió.
+function quitaAdios(){document.querySelectorAll('.hoja-adios').forEach(x=>x.remove())}
+function despideHoja(){const r=$('#sheetRoot'), w=r.firstElementChild, h=w&&w.querySelector('.sheet'); quitaAdios();
+  if(!h||!w.animate||sinMovimiento()){r.innerHTML=''; return}
+  const lado=/lado/.test(getComputedStyle(h).animationName), c=h.querySelector('.sheet-body,.hs-cuerpo'), y=c?c.scrollTop:0, g=document.createElement('div');
+  g.className='hoja-adios'; g.inert=true; g.setAttribute('aria-hidden','true'); w.querySelectorAll('iframe,video').forEach(x=>x.remove()); w.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); w.querySelectorAll('[data-act]').forEach(x=>x.removeAttribute('data-act')); w.removeAttribute('data-act');
+  document.body.append(g); g.append(w); if(c) c.scrollTop=y;
+  const movil=document.documentElement.dataset.disp==='movil', ms=movil||lado?220:160;   // en celular baja completa; en computadora sale de lado o se desvanece
+  h.animate([{transform:'none',opacity:1},movil?{transform:'translateY(100%)',opacity:1}:lado?{transform:'translateX(100%)',opacity:1}:{transform:'translateY(12px)',opacity:0}],{duration:ms,easing:'cubic-bezier(.4,0,.9,.7)',fill:'both'});
+  const a=w.animate([{backgroundColor:getComputedStyle(w).backgroundColor},{backgroundColor:'transparent'}],{duration:ms,fill:'both'}), fin=()=>g.remove(); a.onfinish=fin; setTimeout(fin,400)}
 function sheetFrame(title,body,foot,back,cls){
   return `<div class="sheet-wrap" data-act="scrim"><div class="sheet ${cls||''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
     <div class="sheet-head">${back?`<button class="icon-btn sh-atras" data-act="${back}" aria-label="${back==='close'?'Volver a la lista':'Regresar al paso anterior'}">${I.back}</button>`:''}<h2>${esc(title)}</h2>${back==='close'?'':`<button class="icon-btn" data-act="close" aria-label="Cerrar">${I.x}</button>`}</div>
@@ -6167,38 +6183,71 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
     <div class="field"><label for="rep-con">Teléfono o correo para contactarte${soy||!sesion?'':' (opcional)'}</label><input class="input" id="rep-con" maxlength="120" autocomplete="off" value="${esc(s.con||'')}"></div>
     <p class="small muted">Solo el equipo de Saly ve este aviso. Si el perfil aún no tiene la identidad confirmada, lo pausamos mientras lo revisamos.</p>
   </form>`,`<button class="btn btn-primary btn-block" data-act="repEnviar">Enviar aviso</button>`)}
+const sigHoja=s=>s.type+'|'+(s.paso||'')+'|'+(s.id||'');
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
-  const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
+  const sig=sigHoja(s); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
   const fn={retraso:sheetRetraso,historia:sheetHistoria,ruta:sheetRuta,cancelada:sheetCancelada,espera:sheetEspera,aclarar:sheetAclarar,indServ:sheetIndServ,centro:sheetCentro,equipo:sheetEquipo,filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
-  $('#sheetRoot').innerHTML=fn(s);
+  const html=fn(s);
+  if(same&&s.type!=='historia'){pon($('#sheetRoot'),html); const b=$('#sheetBody'); if(b&&Math.abs(b.scrollTop-y)>1) b.scrollTop=y; return}
+  $('#sheetRoot').innerHTML=html;
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
   if(s.type==='doctor'&&s.paso==='elegir'&&!same){const el=document.querySelector('.day[aria-pressed="true"]');el&&el.parentElement&&(el.parentElement.scrollLeft=el.offsetLeft-el.parentElement.offsetLeft-18)}
 }
-/* Lo que llega de la red con una hoja abierta (fotos, video, libros, puntos) cambia solo su pedacito: volver a dibujar todo
-   cortaba la animación al abrir a un doctor y se sentía trabado. Espera a que la hoja termine de subir. */
+/* Pintar sin rehacer. Volver a escribir toda la pantalla por un dato cortaba animaciones, parpadeaba las fotos, regresaba las filas
+   deslizadas y frenaba el dedo. «pon» compara lo que hay con lo que debe haber y toca solo lo que cambió. */
+const PASAJERAS=['rv','rv-in','paso-in','res-act','pop','entra','bajo'], llavePz=x=>x.id||x.getAttribute('aria-labelledby')||x.getAttribute('data-v')||'';
+const vivoDe=x=>/^(checkbox|radio)$/.test(x.type)?x.checked:x.value, esCampo=x=>/^(INPUT|SELECT|TEXTAREA)$/.test(x.nodeName);
+let _conserva=false;   // lo que llega de la red no borra lo que la persona está escribiendo
 function empalma(a,b){
   if(a.isEqualNode(b)) return;
-  if(a.nodeType!==1||a.nodeName!==b.nodeName||a.matches('img,iframe,svg,input,select,textarea')){a.replaceWith(b); return}
-  for(const {name} of [...a.attributes]) if(!b.hasAttribute(name)) a.removeAttribute(name);
-  for(const {name,value} of b.attributes) if(a.getAttribute(name)!==value) a.setAttribute(name,value);
-  const A=[...a.childNodes], B=[...b.childNodes], par=(x,y)=>x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&(x.nodeType!==1||(x.id===y.id&&x.classList[0]===y.classList[0]));
+  if(a.nodeType!==1||a.nodeName!==b.nodeName||a.matches('img,iframe,svg')){a.replaceWith(b); return}
+  if(esCampo(a)){const igual=vivoDe(a)===vivoDe(b);
+    if(a.type!==b.type||(a.nodeName==='SELECT'&&a.innerHTML!==b.innerHTML)||(!igual&&!_conserva)){a.replaceWith(b); return}
+    for(const {name} of [...a.attributes]) if(!b.hasAttribute(name)&&!/^(value|checked)$/.test(name)) a.removeAttribute(name);
+    for(const {name,value} of b.attributes) if(a.getAttribute(name)!==value&&(igual||!/^(value|checked)$/.test(name))) a.setAttribute(name,value);
+    return}
+  if(a._t!==undefined) a._t=undefined;
+  const queda=PASAJERAS.filter(c=>a.classList.contains(c)), hoja=a.matches('.sheet,.sheet-wrap');
+  for(const {name} of [...a.attributes]) if(!b.hasAttribute(name)&&!(name==='open'&&a.nodeName==='DETAILS')&&!(name==='style'&&(hoja||queda.length))) a.removeAttribute(name);
+  for(const {name,value} of b.attributes) if(name!=='class'&&a.getAttribute(name)!==value) a.setAttribute(name,value);
+  const cl=[b.getAttribute('class')||'',...queda.filter(c=>!b.classList.contains(c))].join(' ').trim(); if(cl!==(a.getAttribute('class')||'')) a.setAttribute('class',cl);
+  const A=[...a.childNodes], B=[...b.childNodes], par=(x,y)=>x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&(x.nodeType!==1||(llavePz(x)===llavePz(y)&&x.classList[0]===y.classList[0]));
   let i=0, j=0; const m=Math.min(A.length,B.length);
   while(i<m&&par(A[i],B[i])) i++;
   while(j<m-i&&par(A[A.length-1-j],B[B.length-1-j])) j++;
   const fin=j?A[A.length-j]:null; for(let k=i;k<B.length-j;k++) a.insertBefore(B[k],fin); for(let k=i;k<A.length-j;k++) A[k].remove();
   for(let k=0;k<i;k++) empalma(A[k],B[k]); for(let k=1;k<=j;k++) empalma(A[A.length-k],B[B.length-k])}
+function pon(el,html){const t=document.createElement('template'), n=el.cloneNode(false); t.innerHTML=html; n.append(t.content);
+  // Un campo escrito a mano se ve igual por fuera: se marca para que la comparación llegue hasta él.
+  if(!_conserva) el.querySelectorAll('input,select,textarea').forEach(x=>{const d=/^(checkbox|radio)$/.test(x.type)?x.checked!==x.defaultChecked:x.nodeName==='SELECT'?[...x.options].some(o=>o.selected!==o.defaultSelected):x.value!==x.defaultValue; if(d) x.setAttribute('data-tocado','')});
+  empalma(el,n)}
+const pintaRes=()=>{const r=$('#results'); if(r) pon(r,resultsHTML())};
+// La misma pantalla se actualiza; una distinta se dibuja nueva.
+function pintaVista(k,html){const v=$('#view'); if(v._k===k&&v.firstElementChild) pon(v,html); else {v.innerHTML=html; v._k=k}}
+const quedate=y=>{if(Math.abs(window.scrollY-y)>1) window.scrollTo(0,y)};   // mover la página a donde ya está frena el dedo en iPhone
+/* Lo que llega de la red se pinta junto y una sola vez, cuando la persona no está deslizando ni hay una hoja a medio subir. */
+let _red=null, _dedo=0;
+addEventListener('scroll',()=>{_dedo=performance.now()},{capture:true,passive:true});
+function pideRender(todo){if(_red){_red.todo=_red.todo||!!todo; return} _red={t:performance.now(),todo:!!todo};
+  const va=()=>{const r=_red, n=performance.now(), h=$('#sheetRoot'); if(!r) return;
+    if(n-r.t<1500&&(n-_dedo<150||(h.firstElementChild&&h.getAnimations&&h.getAnimations({subtree:true}).some(a=>a.playState==='running')))){setTimeout(va,80); return}
+    _red=null; _conserva=true; try{render(!r.todo); refreshSheetSlots()}finally{_conserva=false}};
+  document.hidden?setTimeout(va,0):requestAnimationFrame(va)}
+/* Lo que llega con una hoja abierta (fotos, video, libros, puntos) cambia su pedacito, cuando la hoja terminó de subir. */
 function actualizaHoja(){const s=S.sheet, sh=document.querySelector('#sheetRoot .sheet'); if(!s||!sh||S._hojaPend) return;
-  const aplica=()=>{S._hojaPend=false; if(S.sheet!==s||!sh.isConnected||S._sig!==s.type+'|'+(s.paso||'')) return; const fn={doctor:sheetDoctor,historia:sheetHistoria}[s.type]; if(!fn) return renderSheet();
+  const aplica=()=>{S._hojaPend=false; if(S.sheet!==s||!sh.isConnected||S._sig!==sigHoja(s)) return; const fn={doctor:sheetDoctor,historia:sheetHistoria}[s.type]; if(!fn) return renderSheet();
     const t=document.createElement('template'); t.innerHTML=fn(s); const n=t.content.querySelector('.sheet'); if(!n) return;
     for(const q of ['.sheet-body,.hs-cuerpo','.sheet-foot']){const x=sh.querySelector(q), y=n.querySelector(q); if(x&&y) empalma(x,y)}};
   const an=sh.getAnimations?sh.getAnimations().filter(x=>x.playState==='running'):[]; if(!an.length) return aplica();
   S._hojaPend=true; Promise.allSettled(an.map(x=>x.finished)).then(aplica)}
 // Con el dedo ya puesto en un doctor se piden sus fotos: casi siempre están listas cuando abre.
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-act=doctor],[data-act=historia]'); if(!b||!S.ready) return; const d=docById(b.dataset.v); if(d&&d.db) cargarMedios(d.id)},{passive:true});
-function repintarAgenda(){const s=S.sheet, d=docById(s.id), a=$('#agenda'); if(!a||s.type!=='doctor') return; const y=($('#sheetBody')||{}).scrollTop; const t=document.createElement('div'); t.innerHTML=agendaHTML(d,s,proximosDias(diasAgenda())); a.replaceWith(t.firstElementChild); if($('#sheetBody')) $('#sheetBody').scrollTop=y; const sel=document.querySelector('.day[aria-pressed="true"]'); sel&&sel.scrollIntoView({block:'nearest',inline:'center'}); updDocFoot()}
-function updDocFoot(){const s=S.sheet,d=docById(s.id);const f=document.querySelector('.sheet-foot');if(f&&f.querySelector('.sig'))f.innerHTML=pieElegirHTML(d,s)}
+function repintarAgenda(){const s=S.sheet, d=docById(s.id), a=$('#agenda'); if(!a||s.type!=='doctor') return; const t=document.createElement('template'); t.innerHTML=agendaHTML(d,s,proximosDias(diasAgenda())); empalma(a,t.content.firstElementChild);
+  // El día elegido queda a la vista: la fila se desliza sola, solo si hace falta.
+  const f=document.querySelector('.sheet .days'), x=f&&f.querySelector('.day[aria-pressed="true"]'); if(x){const r=f.getBoundingClientRect(), q=x.getBoundingClientRect(); if(q.left<r.left+24||q.right>r.right-24) f.scrollTo({left:f.scrollLeft+q.left-r.left-(r.width-q.width)/2,behavior:sinMovimiento()?'auto':'smooth'})} updDocFoot()}
+function updDocFoot(){const s=S.sheet,d=docById(s.id);const f=document.querySelector('.sheet-foot');if(f&&f.querySelector('.sig'))pon(f,pieElegirHTML(d,s))}
 // Franja «Siguiente paso»: dice qué falta y resume lo elegido (servicio, precio, lugar, día y hora).
 function pieElegirHTML(d,s){const sv=servDe(d,s.serv);
   const lugar=s.modo==='Videoconsulta'?'Videoconsulta':s.hora&&multiSede(d)?(sedeTxt(sedeEn(d,s.fecha,s.hora))||'En consultorio'):'En consultorio';
@@ -6214,7 +6263,7 @@ function refreshSheetSlots(){
   const s=S.sheet; if(!s) return;
   if(s.type==='doctor'&&s.paso==='elegir'){
     const d=docById(s.id); if(s.hora&&!libre(d,s.fecha,s.hora)){s.hora=null;toast('Ese horario acaba de ocuparse. Elige otro.')}
-    const box=$('#slotBox'); if(box) box.innerHTML=slotsHTML(d,s); updDocFoot();
+    const box=$('#slotBox'); if(box) pon(box,slotsHTML(d,s)); updDocFoot();
   }
   if(s.type==='portal'){const b=$('#sheetBody');if(b){const y=b.scrollTop;b.innerHTML=portalBody(s);b.scrollTop=y}}
 }
@@ -6480,7 +6529,7 @@ function rtDatosHTML(x,m){const r=Number(x.retraso)||0, sale=restaMin(x.hora,m+C
   return `<div class="rt-datos"><div><h3 id="rtT">${tarde?'Ya es hora de salir':'Sal a las'}</h3><b class="rt-hora num" aria-live="polite">${tarde?'Ahora':sale}</b>${r&&!tarde?`<s class="num rt-antes" aria-label="antes ${restaMin(x.hora,m+COLCHON)}">${restaMin(x.hora,m+COLCHON)}</s>`:''}</div><p class="rt-llega${r?' rt-atiende':''}">${r?`Te atiende<br><span class="num">${sumaMin(x.hora,r)}</span>`:`Llegas ${llega}<br><span class="muted">10 min antes de tu cita</span>`}</p></div>`}
 // Cita que muestra la hoja abierta: la recién confirmada o la elegida en Mis citas.
 function rutaActual(){const x=S.sheet; if(!x||!x.fecha||!x.hora) return null; const c=x.type==='ruta'&&(S.citas||[]).find(k=>k.id===x.citaId), d=docById(x.id)||(c&&docHistorico(c)); return d?{d,x}:null}
-function pintaRuta(foco){const a=rutaActual(), n=$('#rutaTiempo'); if(!a||!n) return; n.outerHTML=rutaTiempoHTML(a.d,a.x); if(foco) document.querySelector('#rutaTiempo '+foco)?.focus({preventScroll:true})}
+function pintaRuta(foco){const a=rutaActual(), n=$('#rutaTiempo'); if(!a||!n) return; const t=document.createElement('template'); t.innerHTML=rutaTiempoHTML(a.d,a.x); empalma(n,t.content.firstElementChild); if(foco) document.querySelector('#rutaTiempo '+foco)?.focus({preventScroll:true})}
 function pedirUbicacion(){const u=S.salidaUI; if(u.busca) return; u.err='';
   const falla=t=>{u.busca=false; u.manual=true; u.err=t; pintaRuta('#rt-desde')};
   if(!navigator.geolocation) return falla('Este navegador no comparte la ubicación. Escribe desde dónde sales.');
@@ -6810,7 +6859,7 @@ document.addEventListener('click',async e=>{
     case 'hsVa': hsVa(Number(v)); break;
     case 'hsVideo': if(S.sheet){S.sheet.video=v; renderSheet(); document.querySelector('.hs iframe')?.focus()} break;
     case 'avisoVer': {const [id,e]=v.split('|'); lsSet('saly_visto_'+id,'1'); t.remove(); const l=$('#plLog'); if(l) l.dataset.fijos=l.dataset.fijos-1; plElige('ver|'+e); break}
-    case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); animaRes(); if(!S.espTodas) gestoEsp(t);
+    case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); pintaRes(); animaRes(); if(!S.espTodas) gestoEsp(t);
       // Si eligió desde "Ver todas": se cierra la lista, se desliza hasta su especialidad y se ven los médicos sin bajar.
       if(S.espTodas){S.espTodas=false; const r=$('#espBloque'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow');
         const nb=n.querySelector(`[data-act="esp"][data-v="${CSS.escape(v)}"]`); n.scrollLeft=nb?Math.max(0,nb.offsetLeft-n.offsetLeft-24):0; if(nb) requestAnimationFrame(()=>gestoEsp(nb));
@@ -6840,12 +6889,12 @@ document.addEventListener('click',async e=>{
     case 'disp': S.f.disp=S.f.disp===v?'':v; render(true); animaRes(); break;
     case 'favFiltro': if(!pedirCuenta('Crea tu cuenta para guardar y ver tus médicos favoritos.',null))break; S.f.fav=!S.f.fav; render(true); break;
     case 'fav': {if(!pedirCuenta('Crea tu cuenta para guardar a tus médicos favoritos.',{fav:v}))break; const favs=new Set(S.perfil.favoritos||[]); const on=!favs.has(v); on?favs.add(v):favs.delete(v);
-      document.querySelectorAll(`[data-act="fav"][data-v="${v}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.innerHTML=heart(on);if(on&&!sinMovimiento()){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
+      document.querySelectorAll(`[data-act="fav"][data-v="${v}"]`).forEach(b=>{b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(b.getAttribute('aria-label')||'').replace(/^(Guardar|Quitar)( .*)? (en|de) favoritos$/,(_,a,q)=>`${on?'Quitar':'Guardar'}${q||''} ${on?'de':'en'} favoritos`));b.innerHTML=heart(on);if(on&&!sinMovimiento()){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}});
       try{await ST.savePerfil({...S.perfil,favoritos:[...favs]}); toast(on?'Guardado en tus favoritos.':'Quitado de tus favoritos.')}catch(err){toast('No se pudo guardar el favorito.')} break}
     case 'svtipo': S.sv.tipo=v; render(); break;
     case 'citastab': S.citasTab=v; S.confirmCancel=null; render(); break;
-    case 'doctor': {const d=docById(v); const x=proxima(d); openSheet({type:'doctor',id:v,serv:servPrincipal(d).id,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}); break}
-    case 'rapido': {const [id,f,h]=v.split('|'); const d=docById(id); const sv0=servPrincipal(d).id; if(S.store.modo==='supabase'&&!d.db){openSheet({type:'doctor',id,serv:sv0,paso:'elegir',fecha:f,hora:null,modo:d.modos[0]});toast('Perfil de demostración: no se puede reservar.');break}
+    case 'doctor': {const d=docById(v); if(!d){toast('Este doctor ya no está disponible en Saly.'); render(true); break} const x=proxima(d); openSheet({type:'doctor',id:v,serv:servPrincipal(d).id,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}); break}
+    case 'rapido': {const [id,f,h]=v.split('|'); const d=docById(id); if(!d){toast('Este doctor ya no está disponible en Saly.'); render(true); break} const sv0=servPrincipal(d).id; if(S.store.modo==='supabase'&&!d.db){openSheet({type:'doctor',id,serv:sv0,paso:'elegir',fecha:f,hora:null,modo:d.modos[0]});toast('Perfil de demostración: no se puede reservar.');break}
       if(!pedirCuenta('Inicia sesión o crea tu cuenta para agendar. Conservamos el horario que elegiste mientras siga libre.',{sheet:{type:'doctor',id,serv:sv0,paso:'confirmar',fecha:f,hora:h,modo:d.modos[0]}}))break; openSheet({type:'doctor',id,serv:sv0,paso:'confirmar',fecha:f,hora:h,modo:d.modos[0],paciente:S.perfil.nombre,metodo:cupoRestante()?'membresia':'consultorio'}); break}
     case 'fecha': S.sheet.fecha=v; S.sheet.hora=null; document.querySelectorAll('.day').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
       {const w=t.closest('.days'); if(w){const R=w.getBoundingClientRect(), B=t.getBoundingClientRect(), x=B.left<R.left+18?B.left-R.left-18:B.right>R.right-26?B.right-R.right+26:0; if(x) w.scrollBy({left:x,behavior:sinMovimiento()?'auto':'smooth'})}}   // el día elegido se ve completo
@@ -6872,7 +6921,7 @@ document.addEventListener('click',async e=>{
     case 'sfPrecio': S.f.precio=''; render(true); break;
     case 'sfSeguro': S.f.seguro=''; render(true); break;
     case 'sfFav': S.f.fav=false; render(true); break;
-    case 'sfCancelarAviso': t.disabled=true; try{await ST.cancelarAvisoOferta(v); S.avisosOferta=await ST.misAvisosOferta(); toast('Aviso cancelado.'); $('#results').innerHTML=resultsHTML()}catch(err){t.disabled=false; toast(msgErr(err))} break;
+    case 'sfCancelarAviso': t.disabled=true; try{await ST.cancelarAvisoOferta(v); S.avisosOferta=await ST.misAvisosOferta(); toast('Aviso cancelado.'); pintaRes()}catch(err){t.disabled=false; toast(msgErr(err))} break;
     case 'otraVez': case 'segReservar': {const c=S.citas.find(x=>x.id===v); const d=c&&docById(c.doctorId); if(!d||d.oculto||demoBloq(d)){toast('Este profesional no está disponible ahora.'); break}
       if(S.sheet) closeSheet(); const r=reservaDeNuevo(c,d,a==='segReservar'); openSheet(r); break}
     case 'centroAbrir': openSheet({type:'centro',id:v}); cargarCentro(v,true); break;
@@ -7180,7 +7229,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='salq'){S.sal.q=e.target.value;const pos=e.target.selectionStart;salRender();const i=$('#salq');i.focus({preventScroll:true});try{i.setSelectionRange(pos,pos)}catch(_){}}
-  if(e.target.id==='q'||e.target.id==='qTop'){S.f.q=e.target.value;const o=$(e.target.id==='q'?'#qTop':'#q');if(o&&o.value!==S.f.q)o.value=S.f.q;$('#results').innerHTML=resultsHTML()}
+  if(e.target.id==='q'||e.target.id==='qTop'){S.f.q=e.target.value;const o=$(e.target.id==='q'?'#qTop':'#q');if(o&&o.value!==S.f.q)o.value=S.f.q;pintaRes()}
   if(e.target.id==='sq'){S.sv.q=e.target.value;const pos=e.target.selectionStart;render();const i=$('#sq');i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}
   if(e.target.id==='b-mot'&&S.sheet) S.sheet.motivo=e.target.value;
   if(e.target.id==='r-txt'&&S.sheet) S.sheet.texto=e.target.value;
@@ -7191,14 +7240,14 @@ document.addEventListener('change',e=>{
   if(id==='mc-file'&&S.sheet&&S.sheet.type==='capturaMedio'&&e.target.files&&e.target.files[0]){const s=S.sheet, f=e.target.files[0]; leeCaptura(s); s.leyendo=true; s.err=''; renderSheet();
     procesarFoto(f).then(x=>{if(s.foto&&s.foto.url) URL.revokeObjectURL(s.foto.url); s.foto=x}).catch(err=>{s.err=err&&err.message==='muy_grande'?'La foto es muy pesada aun reducida. Prueba con otra.':'No pudimos leer esa foto. Prueba con otra o toma una nueva.'; s.errRetry=false})
       .finally(()=>{s.leyendo=false; if(S.sheet===s){renderSheet(); if(s.err) enfocaErr()}})}
-  if(id==='f-seguro'){S.f.seguro=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML();refrescaFiltros()}
-  if(id==='f-modo'){S.f.modo=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML();refrescaFiltros();document.querySelectorAll('[data-act=soloVideo][aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',S.f.modo==='Videoconsulta'))}
+  if(id==='f-seguro'){S.f.seguro=e.target.value;e.target.classList.toggle('on',!!e.target.value);pintaRes();refrescaFiltros()}
+  if(id==='f-modo'){S.f.modo=e.target.value;e.target.classList.toggle('on',!!e.target.value);pintaRes();refrescaFiltros();document.querySelectorAll('[data-act=soloVideo][aria-pressed]').forEach(x=>x.setAttribute('aria-pressed',S.f.modo==='Videoconsulta'))}
   if(id==='sal-target'){S.sal.target=e.target.value;salRender('#sal-target')}
   if(id==='rc-doc'&&S.recep){S.recep.doc=e.target.value; S.recep.citas=[]; render(true); cargarRecepcion(true)}
   if(id==='rc-fecha'&&S.sheet&&S.sheet.type==='recep'){leerFormRecep(); S.sheet.fecha=e.target.value; S.sheet.hora=null; renderSheet()}
   if(e.target.dataset&&e.target.dataset.eqPermiso){const u=e.target.dataset.eqPermiso, pv=e.target.value; AG.cambiar(u,pv).then(()=>{toast('Permiso actualizado.'); cargarEquipo(true)}).catch(err=>{toast(errTxt(err,'No se pudo cambiar el permiso.')); cargarEquipo(true)})}
-  if(id==='f-precio'){S.f.precio=e.target.value;e.target.classList.toggle('on',!!e.target.value);$('#results').innerHTML=resultsHTML();refrescaFiltros()}
-  if(id==='f-orden'){S.f.orden=e.target.value;$('#results').innerHTML=resultsHTML()}
+  if(id==='f-precio'){S.f.precio=e.target.value;e.target.classList.toggle('on',!!e.target.value);pintaRes();refrescaFiltros()}
+  if(id==='f-orden'){S.f.orden=e.target.value;pintaRes()}
   if(/^sf-(precio|seguro|modo|orden)$/.test(id)){S.f[id.slice(3)]=e.target.value; refrescaTrasFiltro(); const p=document.querySelector('.sheet-filtros .sheet-foot'); if(p){const n=filtrarDoctores().length; const b=p.querySelector('[data-act=fVer]'); if(b) b.textContent=n?`Mostrar ${n} ${n===1?'resultado':'resultados'}`:'Sin resultados con estos filtros'; const q=p.querySelector('[data-act=fQuitar]'); if(q) q.disabled=!filtrosActivos()}}
   if(id==='b-pac'&&S.sheet) S.sheet.paciente=e.target.value;
   if(id==='av-med'){activaAvisoMed(e.target.checked); return}
@@ -7276,11 +7325,11 @@ document.addEventListener('submit',async e=>{
     const esp=S.f.esp&&S.f.esp!=='Todas'?S.f.esp:espPorSintoma(S.f.q||'')[0];
     if(!pedirCuenta('Inicia sesión o crea tu cuenta para recibir el aviso. Conservamos tu búsqueda.')) return;
     const b=e.target.querySelector('[type=submit]'); b.disabled=true;
-    try{await ST.pedirAvisoOferta(esp,S.f.modo||null); S.avisosOferta=await ST.misAvisosOferta(); medir('aviso_oferta_pedido',{especialidad:esp,modalidad:S.f.modo||''}); $('#results').innerHTML=resultsHTML(); const h=$('#sinOfT'); h&&h.setAttribute('tabindex','-1'); toast('Listo, quedó guardado.')}
+    try{await ST.pedirAvisoOferta(esp,S.f.modo||null); S.avisosOferta=await ST.misAvisosOferta(); medir('aviso_oferta_pedido',{especialidad:esp,modalidad:S.f.modo||''}); pintaRes(); const h=$('#sinOfT'); h&&h.setAttribute('tabindex','-1'); toast('Listo, quedó guardado.')}
     catch(err){b.disabled=false; er.textContent=msgErr(err); er.hidden=false}
     return}
   if(e.target.id==='buscaForm'){e.preventDefault(); const q=$('#q'), txt=q?q.value:''; if(!txt.trim()){q&&q.focus(); return} if(S.pl.piensa) return;
-    q.value=''; const o=$('#qTop'); if(o) o.value=''; const antes=S.f.q; S.f.q=''; plTexto(txt); if(antes) $('#results').innerHTML=resultsHTML(); if(!esEscritorio()) q.blur(); return}
+    q.value=''; const o=$('#qTop'); if(o) o.value=''; const antes=S.f.q; S.f.q=''; plTexto(txt); if(antes) pintaRes(); if(!esEscritorio()) q.blur(); return}
   if(e.target.id==='authForm'){e.preventDefault();submitAuth();return}
   if(e.target.id==='donb-form'||e.target.id==='dForm'){e.preventDefault(); const nuevo=e.target.id==='donb-form'; const d=leerDocForm(nuevo); if(!d) return;
     const btn=e.target.querySelector('button[type=submit]'); btn.disabled=true; btn.textContent='Guardando…';

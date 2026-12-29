@@ -54,6 +54,15 @@ Publicada en `main`. Diseño elegido en el lienzo «Saly · direcciones de dise�
 
 **Abrir a un doctor sin tirones** (`actualizaHoja`, `empalma`; pedido de Arumi, 29 dic): el perfil y las historias se dibujan una vez. Fotos, video y libros que llegan después cambian solo su parte, al terminar la animación. Prueba: t56.
 
+**Sin tirones en toda la app** (`pon`, `empalma`, `pideRender`, `despideHoja`; pedido de Arumi, 29 dic)
+- La pantalla que ya está puesta no se vuelve a escribir: se compara y cambia solo lo distinto. Se conservan fotos, animaciones, filas deslizadas y el foco. Una pantalla nueva sí se dibuja completa (`pintaVista`).
+- Lo que llega de la red (horarios, opiniones, doctores, citas) se pinta junto, una vez, cuando la persona no está deslizando ni hay una hoja subiendo. No borra lo que se está escribiendo.
+- Las hojas bajan al cerrarse. Antes desaparecían de golpe.
+- `history.scrollRestoration='manual'`: al cerrar una hoja, el navegador regresaba la página a donde estaba aunque ya fuera otra pantalla («Ver mi cita» abría a media página).
+- La agenda del doctor abre con sus citas puestas. La barra de abajo ya no desenfoca el fondo. El panel de la plática no se encoge mientras Saly «piensa». El tema claro u oscuro cambia todo junto.
+- Fallas corregidas: tocar a un doctor que se acaba de pausar daba error (ahora avisa y actualiza la lista); el corazón de favoritos le decía lo contrario al lector de pantalla; el nombre del doctor salía con un recuadro azul.
+- Para escribir en pantalla: usar `pon(elemento, html)`, no `innerHTML`, si la pieza ya está puesta. Para datos de la red: `pideRender()`, no `render(true)`. Prueba: t58.
+
 **Gestos de las especialidades** (`gestoEsp`, tabla `GESTO`; pedido de Arumi, 29 dic): al tocar una, su burbuja hace una vez, en alrededor de un segundo y sin sonido, algo de lo que esa especialidad cuida: Cardiología late, Nefrología se llena de agua, Alergología estornuda polen, Cirugía General cierra sus puntadas, Nutrición recibe dos mordidas, Ortopedia se une, Optometría se enfoca. Hay uno distinto para cada especialidad de la lista; una nueva sin gesto usa los tres puntos de la plática. Se dibuja detrás de la palabra, en un tono de su mismo color, y no deja rastro. Con «reducir movimiento» no se mueve. Prueba: t57.
 
 **Nombres y horas** (`nomDoc`, `nomCorto`, `horaSuave`): «Dr Jorge» se ve «Dr. Jorge» y las iniciales no toman el título. Antes de las 6 se escribe «3:00 am» y el perfil las agrupa en «Madrugada», para que nadie llegue a las 3 de la tarde.
@@ -67,4 +76,4 @@ Reglas de precio, comisión, IVA, membresías, anticipos, laboratorios (director
 Plan mensual de cada médico, venta de e-books, reserva en laboratorios, que «Sal a las» se calcule solo con los minutos reales (necesita un servicio de rutas de pago).
 
 ## Pruebas
-`tests/todas.sh` corre t16–t57. Última corrida completa: 390 claro y 1280 oscuro. `diseno-qa` revisa contraste, desbordes y áreas de toque en 320, 360, 390, 768 y 1280, claro y oscuro, incluidas la plática, las historias, la confirmación, Citas, el alta y la agenda del doctor. Nuevas: t51 (nada inventado), t52 (plática), t53 (historias), t54 (día de la consulta), t55 (agenda del doctor). `tests/comun.mjs` abre la app para las pruebas nuevas.
+`tests/todas.sh` corre t16–t58. Última corrida completa: 390 claro y 1280 oscuro. `diseno-qa` revisa contraste, desbordes y áreas de toque en 320, 360, 390, 768 y 1280, claro y oscuro, incluidas la plática, las historias, la confirmación, Citas, el alta y la agenda del doctor. Nuevas: t51 (nada inventado), t52 (plática), t53 (historias), t54 (día de la consulta), t55 (agenda del doctor). `tests/comun.mjs` abre la app para las pruebas nuevas.
