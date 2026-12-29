@@ -1187,39 +1187,6 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
   main[data-vista="medico"]>*{max-width:900px}
   #dForm.sucio>button[type=submit]{bottom:20px}
 }
-/* ===== Íconos ilustrados de especialidades y accesos (estilo A) ===== */
-.chip.esp-chip.mas .esp-ic svg{width:26px;height:26px}
-/* Al tocar: se aplasta como botón de goma, salen chispitas y el dibujo hace su gesto */
-.tap .esp-ic{animation:icApachurra .55s cubic-bezier(.34,1.56,.64,1)}
-.tap .d1{animation-delay:.08s!important}.tap .d2{animation-delay:.16s!important}.tap .d3{animation-delay:.24s!important}.tap .d4{animation-delay:.32s!important}
-@keyframes icApachurra{0%{transform:scale(1)}25%{transform:scale(.86,.82)}60%{transform:scale(1.08,1.1)}100%{transform:scale(1)}}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-@media (prefers-reduced-motion:reduce){.tap .esp-ic,.tap [class*="an-"]{animation:none!important}}
 .sedes-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface)}
 .sede-it{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;font-size:.92rem;line-height:1.35}
 .sede-it+.sede-it{border-top:1px solid var(--line)}
@@ -2125,6 +2092,14 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips.esp-row.esp-row .chip.esp-chip.esp-pal[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4.5px var(--ink)}}
 .chips.esp-row.esp-row .chip.esp-chip.esp-pal.esp-todo[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
 .chip.esp-pal:active{transform:scale(.95)}
+/* Gesto al tocar una especialidad (gestoEsp): se dibuja detrás de la palabra, dentro de la burbuja */
+.chip.esp-chip.esp-pal{position:relative;isolation:isolate}
+.ge{position:absolute;inset:2.5px;z-index:-1;overflow:hidden;border-radius:15.5px 15.5px 2.5px 15.5px;pointer-events:none;--gt:color-mix(in srgb,var(--esp) 66%,#1B1B1B)}
+.ge.ge-b{inset:-.5px;border-radius:18.5px 18.5px 5.5px 18.5px}
+.chip.esp-chip.esp-pal .ge svg{display:block;width:auto;height:auto;margin:-2.5px;max-width:none;fill:none;stroke:var(--gt);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.chip.esp-chip.esp-pal .ge-b svg{margin:.5px;overflow:visible}
+.ge .r{fill:var(--gt);stroke:none}.ge .b{fill:#fff;stroke:none}.ge .bl{stroke:#fff}
+.ge svg *{transform-box:fill-box;transform-origin:center}
+.esp-l>span{display:inline-block;white-space:pre}
 .chip.esp-chip.esp-pal:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 75%,transparent);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.chip.esp-pal:hover{transform:translateY(-2px) rotate(-1deg)}}
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){.filtros-lado .chips.esp-row,.filtros-lado .chips.esp-row:not(.abierta){display:flex;flex-wrap:wrap;overflow:visible;-webkit-mask:none;mask:none;margin-inline:0;padding-inline:0}
@@ -3705,9 +3680,10 @@ const ESP_COLOR={
   'Medicina General':'#B4C6FA','Medicina Interna':'#A3B8F0','Cirugía General':'#A9D5CF', // general
   'Oncología':'#D3B5E5','Infectología':'#C2DE9A','Genética':'#A9C4EE', // laboratorio
 };
+const espBase=(e,T)=>T[e]?e:Object.keys(T).filter(k=>k&&(e.startsWith(k)||e.includes(k))).sort((a,b)=>b.length-a.length)[0]||'';
 // Nombres con apellido («Nutrición Clínica», «Alergología e Inmunología») toman el color de su especialidad base.
 function espColor(e){e=String(e||'').trim(); if(ESP_COLOR[e]) return ESP_COLOR[e];
-  const base=e&&Object.keys(ESP_COLOR).filter(k=>e.startsWith(k)||e.includes(k)).sort((a,b)=>b.length-a.length)[0]; return ESP_COLOR[base]||'#C9D3E6'}
+  return ESP_COLOR[espBase(e,ESP_COLOR)]||'#C9D3E6'}
 function docCard(d,variante='lista'){
   // Orden de lectura: identidad → especialidad → confianza → servicio y precio → próxima disponibilidad.
   const c=calif(d.id), ej=!d.db, bloq=demoBloq(d), sv=servPrincipal(d);
@@ -3840,7 +3816,88 @@ function temaCardHTML(){const t=temaElegido();
   const op=(k,n)=>`<button type="button" data-act="tema" data-v="${k}" role="radio" aria-checked="${t===k}" aria-pressed="${t===k}">${TEMA_IC[k]}<span>${n}</span></button>`;
   return `<div class="card elev stack" style="gap:10px"><div><b>Apariencia</b><span class="small muted" style="display:block">Automático sigue el modo de tu teléfono.</span></div>
     <div class="seg tema-seg" role="radiogroup" aria-label="Apariencia">${op('auto','Automático')}${op('claro','Claro')}${op('oscuro','Oscuro')}</div></div>`}
-function tapIcono(b){return; if(!b||sinMovimiento()) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} clearTimeout(b._tapT); b._tapT=setTimeout(()=>b.classList.remove('tap'),1150)}
+// Gesto de cada especialidad al tocarla: la burbuja hace, una vez y en menos de un segundo, algo de lo que esa especialidad cuida.
+// Sin sonido ni repetición; con «reducir movimiento» no pasa nada. g: w,h (tamaño), l (palabra), an (animar), pon (dibujar detrás), letras.
+const geTraza=(g,d,ms,o={})=>{const [x]=g.pon(`<path d="${d}" pathLength="1" stroke-dasharray="1" ${o.a||''}/>`); g.an(x,o.sale?[{strokeDashoffset:1},{strokeDashoffset:0,offset:.5},{strokeDashoffset:-1}]:[{strokeDashoffset:1},{strokeDashoffset:0}],ms,{delay:o.d||0,easing:o.e||'ease-in-out'}); if(!o.sale) g.an(x,[{opacity:1},{opacity:0}],240,{delay:(o.d||0)+ms+(o.q||120),fill:'forwards'}); return x};
+const geOnda=(g,y,a,l,n=0)=>{let d=`M${-l} ${y}`; for(let x=-l,s=1;x<g.w+l*(1+n);x+=l/2,s=-s) d+=`q${l/4} ${-a*s} ${l/2} 0`; return d};
+const geAros=(g,rs,ms,k,al)=>g.pon(rs.map(r=>`<circle cx="${g.w/2}" cy="${g.h/2}" r="${r}" stroke-width="2"/>`).join('')).forEach((c,i)=>g.an(c,k,ms,{delay:i*al}));
+const GESTO={
+  Todas:g=>[...g.b.parentElement.children].slice(0,14).forEach((x,i)=>g.an(x,[{transform:'none'},{transform:'translateY(-4px)'},{transform:'none'}],340,{delay:i*38,fill:'none'})),
+  // Corazón y sangre
+  'Cardiología':g=>{const y=g.h-10,x=g.w*.5; g.an(g.b,[{transform:'scale(1)'},{transform:'scale(1.06)',offset:.16},{transform:'scale(1)',offset:.34},{transform:'scale(1.045)',offset:.48},{transform:'scale(1)',offset:.7},{transform:'scale(1)'}],900); geTraza(g,`M0 ${y}H${x-26}l5 -5 5 5h5l4 5 7 -${y-1} 8 ${y+1} 4 -6h6l5 -4 5 4H${g.w}`,900,{sale:1,e:'linear'})},
+  'Angiología':g=>{const d=geOnda(g,g.h-11,9,g.w/1.5), [a,b]=g.pon(`<path d="${d}" stroke-width="11" opacity=".35"/><path d="${d}" stroke-width="5" stroke-dasharray="0 14"/>`); g.an(b,[{strokeDashoffset:56},{strokeDashoffset:0}],950,{easing:'linear'}); [a,b].forEach((x,i)=>g.an(x,[{opacity:0},{opacity:i?1:.35,offset:.15},{opacity:i?1:.35,offset:.8},{opacity:0}],950))},
+  'Hematología':g=>g.pon([0,1,2].map(i=>`<g><circle cx="0" cy="${[g.h-13,13,g.h-15][i]}" r="${[9,7,8][i]}" class="r" opacity=".55"/><circle cx="0" cy="${[g.h-13,13,g.h-15][i]}" r="${[3.6,2.8,3.2][i]}" class="r"/></g>`).join('')).forEach((c,i)=>g.an(c,[{transform:'translateX(-12px)'},{transform:`translateX(${g.w+14}px)`}],780,{delay:i*110})),
+  // Edades y familia
+  'Pediatría':g=>g.letras().forEach((c,i)=>g.an(c,[{transform:'none'},{transform:'translateY(-7px)',easing:'ease-in'},{transform:'none',offset:.7},{transform:'translateY(-2px)',offset:.84},{transform:'none'}],460,{delay:i*42,easing:'ease-out'})),
+  'Medicina Familiar':g=>{geTraza(g,`M12 17L${g.w/2} 5.5L${g.w-12} 17`,480,{q:260}); g.an(g.l,[{transform:'none'},{transform:'translateY(2px)'},{transform:'none'}],420,{delay:300})},
+  'Geriatría':g=>geAros(g,[9,19,30,42,55],620,[{opacity:0,transform:'scale(.7)'},{opacity:.8,offset:.45},{opacity:0,transform:'scale(1.06)'}],95),
+  // Mujer y estética
+  'Ginecología':g=>{const y=g.h-9.5,r=4,L=['A4 4 0 0 1 X B A2.4 4 0 0 0 X T','A4 4 0 0 1 X B Z','','A4 4 0 0 0 X B Z','A4 4 0 0 0 X B A2.4 4 0 0 1 X T'];
+    g.pon(L.map((d,i)=>{const x=g.w/2+(i-2)*14; return d?`<path class="r" d="M${x} ${y-r}${d.replace(/X/g,x).replace(/B/g,y+r).replace(/T/g,y-r)}"/>`:`<circle class="r" cx="${x}" cy="${y}" r="${r}"/>`}).join('')).forEach((c,i)=>g.an(c,[{opacity:0,transform:'translateY(3px)'},{opacity:1,transform:'none',offset:.4},{opacity:1,offset:.65},{opacity:0}],620,{delay:i*85}))},
+  'Medicina Estética':g=>{const [r,s]=g.pon(`<path class="b" opacity=".6" d="M0 -4h20l-16 ${g.h+8}h-20z"/>${geDestello(g.w-15,12,7)}`); g.an(r,[{transform:'translateX(-26px)'},{transform:`translateX(${g.w+22}px)`}],620); geBrilla(g,s,430)},
+  'Cirugía Plástica':g=>{const d=`M14 ${g.h-8}C${g.w*.3} ${g.h-19} ${g.w*.62} ${g.h+3} ${g.w-14} ${g.h-13}`, [a]=g.pon(`<path d="${d}" stroke-dasharray="1 7"/>`); g.an(a,[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.6},{opacity:0}],760); geTraza(g,d,460,{d:260,q:80})},
+  // Dientes
+  'Odontología':g=>{geTraza(g,`M${g.w*.26} ${g.h-13}Q${g.w/2} ${g.h-2} ${g.w*.74} ${g.h-13}`,420,{a:'stroke-width="3"',q:260}); const [s]=g.pon(geDestello(g.w-15,13,8)); geBrilla(g,s,380)},
+  'Ortodoncia':g=>{geTraza(g,`M12 ${g.h-10}H${g.w-12}`,420,{d:260,q:160}); const C=[[3,-9],[-3,7],[2,10],[-4,-6],[3,8],[-2,-10],[4,5]]; g.letras().forEach((c,i)=>{const [y,r]=C[i%7]; g.an(c,[{transform:'none'},{transform:`translateY(${y}px) rotate(${r}deg)`,offset:.3},{transform:`translateY(${y}px) rotate(${r}deg)`,offset:.42},{transform:'none'}],620,{delay:i*22,easing:'ease-out'})})},
+  // Mente
+  'Psicología':g=>{const m=g.h/2,x=g.w*.2; geTraza(g,`M${x} ${m}c-14 -16 22 -24 20 -4s-32 18 -26 0 40 -14 30 6 -34 12 -22 -6 34 -8 34 8 S${g.w*.62} ${g.h-9} ${g.w*.7} ${g.h-9}H${g.w+4}`,980,{sale:1,a:'stroke-width="2"'})},
+  'Psiquiatría':g=>{let d=`M-4 ${g.h/2}`; for(let x=-4,i=0;x<g.w+10;i++){const k=Math.min(1,x/g.w), l=5+k*17, a=(i%2?1:-1)*(19-k*13); d+=`q${l/2} ${a*2} ${l} 0`; x+=l} geTraza(g,d,980,{sale:1,a:'stroke-width="2"'})},
+  'Neurología':g=>geRed(g,0),'Neurocirugía':g=>geRed(g,1),
+  'Medicina del Dolor':g=>{geAros(g,[52,36,22],560,[{opacity:0,transform:'scale(1.15)'},{opacity:.9,offset:.35},{opacity:0,transform:'scale(.35)'}],120); g.an(g.b,[{transform:'none'},{transform:'scale(.965)',offset:.6},{transform:'none'}],800)},
+  // Piel, comida y digestión
+  'Dermatología':g=>{const [c]=g.pon(`<path class="bl" d="M-10 ${g.h*.62}C${g.w*.25} ${g.h*.1} ${g.w*.55} ${g.h*1.05} ${g.w+12} ${g.h*.36}" pathLength="1" stroke-dasharray="1" stroke-width="22" opacity=".62"/>`); g.an(c,[{strokeDashoffset:1},{strokeDashoffset:0}],520); g.an(c,[{opacity:.62},{opacity:0}],380,{delay:520,fill:'forwards'})},
+  'Nutrición':g=>{const w=g.w, on=g.b.getAttribute('aria-pressed')==='true'&&!temaOscuro(), M=[[[w+1,11,8],[w-9,2,8.5]],[[w-9,11,6.5],[w-19,2,6],[w+1,20,6]]];
+    g.pon(M.map(m=>`<g>${on?m.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+2.5}" fill="#1B1B1B" stroke="none"/>`).join(''):''}</g>`).join('')+M.map(m=>`<g>${m.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--bg)" stroke="none"/>`).join('')}</g>`).join(''),1).forEach((c,i)=>{const k=i%2; g.an(c,[{opacity:0},{opacity:1}],40,{delay:k?300:90}); g.an(c,[{transform:'none'},{transform:'translate(26px,-26px)'}],280,{delay:720,fill:'forwards'})});
+    g.an(g.b,[{transform:'none'},{transform:'translateX(-2.5px) rotate(-1.4deg)',offset:.14},{transform:'none',offset:.3},{transform:'translateX(-2.5px) rotate(-1.4deg)',offset:.44},{transform:'none',offset:.62},{transform:'none'}],760)},
+  'Gastroenterología':g=>g.pon([.12,.3,.44,.58,.74,.88,.2,.66].map((x,i)=>`<circle cx="${g.w*x}" cy="${g.h+4}" r="${[3,4.5,2.5,4,3,3.6,2.2,2.6][i]}" stroke-width="1.8"/>`).join('')).forEach((c,i)=>g.an(c,[{transform:'none',opacity:1},{transform:`translate(${i%2?3:-3}px,${-g.h*.62}px)`,opacity:1,offset:.7},{transform:`translateY(${-g.h-8}px)`,opacity:0}],620,{delay:[0,160,60,220,110,30,300,340][i],easing:'ease-out'})),
+  'Proctología':g=>g.an(g.b,[{transform:'none'},{transform:'scale(1.025,.9)',offset:.35},{transform:'scale(.992,1.025)',offset:.7},{transform:'none'}],760),
+  'Endocrinología':g=>{const y=g.h-9,a=g.w*.24,[s]=g.pon(`<g><path d="M${g.w/2-a} ${y}H${g.w/2+a}"/><circle class="r" cx="${g.w/2-a}" cy="${y}" r="4.4"/><circle class="r" cx="${g.w/2+a}" cy="${y}" r="4.4"/></g>`); g.an(s,[{transform:'rotate(0)',opacity:0},{transform:'rotate(-11deg)',opacity:1,offset:.2},{transform:'rotate(8deg)',offset:.42},{transform:'rotate(-4deg)',offset:.6},{transform:'rotate(0)',opacity:1,offset:.76},{transform:'rotate(0)',opacity:0}],980)},
+  // Ojos y oídos
+  'Oftalmología':g=>g.an(g.b,[{transform:'none',easing:'ease-in'},{transform:'scaleY(.14)',offset:.4,easing:'ease-out'},{transform:'none'}],340,{delay:60}),
+  'Optometría':g=>g.an(g.l,[{filter:'blur(0)'},{filter:'blur(3.2px)',offset:.18},{filter:'blur(3.2px)',offset:.34},{filter:'blur(1.4px)',offset:.44},{filter:'blur(1.4px)',offset:.62},{filter:'blur(0)',offset:.74},{filter:'blur(0)'}],860),
+  'Otorrinolaringología':g=>g.pon([18,31,44,57].map(r=>`<path d="M${g.w+6-r*.72} ${g.h/2-r*.7}A${r} ${r} 0 0 0 ${g.w+6-r*.72} ${g.h/2+r*.7}"/>`).reverse().join('')).forEach((c,i)=>g.an(c,[{opacity:0},{opacity:1,offset:.35},{opacity:0}],520,{delay:i*115})),
+  'Audiología':g=>{const n=Math.floor((g.w-20)/8); g.pon([...Array(n)].map((_,i)=>`<path d="M${(g.w-(n-1)*8)/2+i*8} ${g.h-7}v-22" stroke-width="3" opacity=".6"/>`).join('')).forEach((c,i)=>{c.style.transformOrigin='50% 100%'; const s=k=>`scaleY(${(.12+.88*Math.abs(Math.sin(i*1.7+k*2.1))).toFixed(2)})`; g.an(c,[{transform:'scaleY(0)'},{transform:s(0)},{transform:s(1)},{transform:s(2)},{transform:s(3)},{transform:'scaleY(0)'}],820)})},
+  // Hueso y movimiento
+  'Ortopedia y Traumatología':g=>{const L=g.letras(), k=Math.ceil(L.length/2); L.forEach((c,i)=>{const a=i<k, d=a?(k-1-i):(i-k); g.an(c,[{transform:'none'},{transform:`translate(${a?-3:3}px,${(a?1:-1)*(3.6-d*1.1)}px) rotate(${a?5:5}deg)`,offset:.22},{transform:`translate(${a?-3:3}px,${(a?1:-1)*(3.6-d*1.1)}px) rotate(5deg)`,offset:.5,easing:'cubic-bezier(.5,0,.3,1.5)'},{transform:'none',offset:.72},{transform:'none'}],800,{easing:'ease-out'})});
+    const c=L[k].getBoundingClientRect().left-g.b.getBoundingClientRect().left; g.pon(`<path d="M${c} 11V5M${c-8} 12l-3 -4M${c+8} 12l3 -4"/>`).forEach(x=>g.an(x,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],340,{delay:540}))},
+  'Reumatología':g=>{const y=g.h-9,x=g.w/2,a=g.w*.26,[f,s,o]=g.pon(`<path d="M${x-a} ${y}H${x}"/><g><path d="M${x} ${y}H${x+a}"/></g><circle class="r" cx="${x}" cy="${y}" r="4"/>`); s.style.transformBox='view-box'; s.style.transformOrigin=`${x}px ${y}px`;
+    g.an(s,[{transform:'rotate(-24deg)'},{transform:'rotate(-24deg)',offset:.15},{transform:'rotate(-17deg)',offset:.2},{transform:'rotate(-17deg)',offset:.32},{transform:'rotate(-9deg)',offset:.38},{transform:'rotate(-9deg)',offset:.48},{transform:'rotate(0)',offset:.72},{transform:'rotate(0)'}],960); [f,s,o].forEach(q=>g.an(q,[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.82},{opacity:0}],960))},
+  'Podología':g=>{const n=Math.max(4,Math.floor((g.w-24)/17)); g.pon([...Array(n)].map((_,i)=>{const x=(g.w-(n-1)*17)/2+i*17,y=i%2?g.h-7:g.h-12.5; return `<g><ellipse class="r" cx="${x+1.5}" cy="${y}" rx="4" ry="2.3"/><circle class="r" cx="${x-4.6}" cy="${y}" r="1.7"/></g>`}).join('')).forEach((c,i)=>g.an(c,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none',offset:.25},{opacity:1,offset:.55},{opacity:0}],560,{delay:i*85}))},
+  'Fisioterapia':g=>g.an(g.b,[{transform:'none'},{transform:'scale(1.065,.93)',offset:.3},{transform:'scale(1.065,.93)',offset:.46},{transform:'scale(.985,1.02)',offset:.76},{transform:'none'}],860),
+  'Medicina del Deporte':g=>{const [o]=g.pon(`<g><circle class="r" cx="0" cy="${g.h-10}" r="5"/></g>`), v=y=>({transform:`translateY(${y}px)`}); g.an(o,[{transform:'translateX(-8px)'},{transform:`translateX(${g.w+10}px)`}],880,{easing:'linear'}); const u={easing:'cubic-bezier(.2,.6,.5,1)'},b={easing:'cubic-bezier(.5,0,.8,.4)'}; g.an(o.firstChild,[{...v(-24),...b},{...v(0),...u,offset:.2},{...v(-19),...b,offset:.4},{...v(0),...u,offset:.6},{...v(-11),...b,offset:.77},{...v(0),offset:.93},v(-2)],880,{easing:'linear'})},
+  // Agua, riñón y aire
+  'Urología':g=>{const x=g.w/2,y=g.h-9,[a,b,c]=g.pon(`<path class="r" d="M${x} -9c3.4 5 5 7.2 5 9.6a5 5 0 0 1 -10 0c0 -2.4 1.6 -4.6 5 -9.6z"/><ellipse cx="${x}" cy="${y}" rx="15" ry="4"/><ellipse cx="${x}" cy="${y}" rx="30" ry="6.5"/>`); g.an(a,[{transform:'none',opacity:1},{transform:`translateY(${y-4}px)`,opacity:1,offset:.98},{transform:`translateY(${y-4}px)`,opacity:0}],380,{easing:'cubic-bezier(.5,0,.9,.5)'}); [b,c].forEach((q,i)=>g.an(q,[{transform:'scale(.15)',opacity:0},{opacity:1,offset:.12},{transform:'scale(1.15)',opacity:0}],560,{delay:360+i*110,easing:'ease-out'}))},
+  'Nefrología':g=>{const [a,b]=g.pon([['#7DBDEB',.55,0],['#7DBDEB',.8,9]].map(([c,o,k])=>`<g><path fill="${c}" stroke="none" opacity="${o}" d="${geOnda(g,k?6:4,9,56,1.2)}V${g.h+20}H-56z"/></g>`).join('')); [a,b].forEach((q,i)=>{g.an(q,[{transform:`translateY(${g.h}px)`},{transform:`translateY(${g.h*.42}px)`,offset:.42},{transform:`translateY(${g.h*.46}px)`,offset:.6},{transform:`translateY(${g.h+2}px)`}],980); g.an(q.firstChild,[{transform:`translateX(${i?0:-56}px)`},{transform:`translateX(${i?-56:0}px)`}],980,{easing:'linear'})})},
+  'Neumología':g=>{g.an(g.b,[{transform:'none'},{transform:'scale(1.05,1.07)',offset:.42},{transform:'scale(.985)',offset:.82},{transform:'none'}],980); [[.24,14,1],[.32,g.h-9,0],[.5,g.h/2+2,1]].forEach(([x,y],i)=>geTraza(g,`M${g.w*x} ${y}q${g.w*.1} -7 ${g.w*.2} 0t${g.w*.2} 0t${g.w*.3} 0`,560,{sale:1,d:400+i*50}))},
+  'Alergología':g=>{const n=9; g.pon([...Array(n)].map((_,i)=>`<g><circle class="r" cx="0" cy="${7+((i*13.7)%(g.h-14))}" r="${[2.6,3.4,2.2,3][i%4]}"/></g>`).join('')).forEach((c,i)=>{const x=g.w*(.12+i*.095); g.an(c,[{transform:'translateX(-8px)'},{transform:`translateX(${x}px)`,offset:.52,easing:'linear'},{transform:`translateX(${x-3}px)`,offset:.62,easing:'cubic-bezier(.2,.7,.4,1)'},{transform:`translateX(${g.w+16}px)`}],900,{easing:'ease-out'}); g.an(c.firstChild,[{transform:'translateY(0)'},{transform:`translateY(${i%2?4:-4}px)`},{transform:'translateY(0)'}],560)});
+    g.an(g.b,[{transform:'none'},{transform:'none',offset:.44},{transform:'translateX(-3px) rotate(-1.6deg)',offset:.6},{transform:'translateX(4px) rotate(1.4deg)',offset:.68},{transform:'translateX(-1.5px)',offset:.78},{transform:'none',offset:.88},{transform:'none'}],900)},
+  // General, cirugía y laboratorio
+  'Medicina General':g=>g.pon([[.12,13],[.5,g.h-8],[.88,14]].map(([x,y])=>`<path stroke-width="3" d="M${g.w*x-4} ${y}h8M${g.w*x} ${y-4}v8"/>`).join('')).forEach((c,i)=>g.an(c,[{opacity:0,transform:'scale(.3) rotate(-90deg)'},{opacity:1,transform:'none',offset:.4},{opacity:1,transform:'none',offset:.66},{opacity:0,transform:'scale(.8)'}],620,{delay:i*120,easing:'ease-out'})),
+  'Medicina Interna':g=>{const [a]=g.pon(`<g><path class="b" opacity=".5" d="M-13 0h26v${g.h}h-26z"/><path d="M13 0v${g.h}" stroke-width="2"/></g>`); g.an(a,[{transform:'translateX(-16px)'},{transform:`translateX(${g.w+16}px)`}],820)},
+  'Cirugía General':g=>{const y=g.h-9.5,a=16,z=g.w-16,n=Math.round((z-a)/9); geTraza(g,`M${a} ${y}H${z}`,300,{a:'stroke-width="1.8"',q:420}); g.pon([...Array(n)].map((_,i)=>`<path d="M${a+(i+.5)*(z-a)/n-1.2} ${y+4.4}l2.4 -8.8"/>`).join('')).forEach((c,i)=>{const d=220+i*(380/n); g.an(c,[{opacity:0,transform:'scaleY(.2)'},{opacity:1,transform:'scaleY(1.25)',offset:.6},{opacity:1,transform:'none'}],130,{delay:d}); g.an(c,[{opacity:1},{opacity:0}],240,{delay:720,fill:'forwards'})})},
+  'Oncología':g=>{const w=g.w,h=g.h,i=6.5,r=12; [1,0].forEach(k=>{const X=x=>k?x:w-x; geTraza(g,`M${w/2} ${h-i}H${X(i+(k?r:4))}Q${X(i)} ${h-i} ${X(i)} ${h-i-(k?r:4)}V${i+r}Q${X(i)} ${i} ${X(i+r)} ${i}H${w/2}`,560,{q:180,a:'stroke-width="2.6"'})}); g.an(g.b,[{transform:'none'},{transform:'none',offset:.45},{transform:'scale(1.03)',offset:.7},{transform:'none'}],980)},
+  'Infectología':g=>g.pon([[.1,14],[.3,g.h-9],[.52,10],[.72,g.h-10],[.91,16]].map(([x,y])=>{let d=''; for(let a=0;a<8;a++){const c=Math.cos(a*Math.PI/4),s=Math.sin(a*Math.PI/4); d+=`M${(g.w*x+c*3).toFixed(1)} ${(y+s*3).toFixed(1)}L${(g.w*x+c*6).toFixed(1)} ${(y+s*6).toFixed(1)}`} return `<g><path d="${d}" stroke-width="1.7"/><circle class="r" cx="${g.w*x}" cy="${y}" r="3.6"/></g>`}).join('')).forEach((c,i)=>{g.an(c,[{opacity:0},{opacity:1}],140); g.an(c,[{transform:'none',opacity:1},{transform:'scale(1.35)',opacity:1,offset:.45},{transform:'scale(0)',opacity:0}],260,{delay:260+[2,0,4,1,3][i]*110,fill:'forwards'})}),
+  'Genética':g=>{const m=g.h/2,A=30,l=48; let e=''; for(let x=-l;x<g.w+l*2;x+=8){const s=Math.sin((x+l)/l*2*Math.PI)*A/2; if(Math.abs(s)>3) e+=`M${x} ${(m-s).toFixed(1)}V${(m+s).toFixed(1)}`}
+    const [a]=g.pon(`<g opacity=".8"><path d="${e}" stroke-width="1.5"/><path d="${geOnda(g,m,A,l,1)}"/><path d="${geOnda(g,m,-A,l,1)}"/></g>`); g.an(a,[{transform:'translateX(0)'},{transform:`translateX(${-l}px)`}],980,{easing:'linear'}); g.an(a,[{opacity:0},{opacity:.8,offset:.2},{opacity:.8,offset:.75},{opacity:0}],980)},
+  // Cualquier otra: los tres puntos de la plática
+  '':g=>g.pon([-1,0,1].map(i=>`<circle class="r" cx="${g.w/2+i*12}" cy="${g.h-9}" r="3"/>`).join('')).forEach((c,i)=>g.an(c,[{opacity:0,transform:'none'},{opacity:1,transform:'translateY(-4px)',offset:.35},{opacity:1,transform:'none',offset:.6},{opacity:0}],620,{delay:i*110})),
+};
+GESTO['Algología']=GESTO['Medicina del Dolor'];
+const geDestello=(x,y,r)=>`<path class="b" d="M${x} ${y-r}Q${x+r*.16} ${y-r*.16} ${x+r} ${y}Q${x+r*.16} ${y+r*.16} ${x} ${y+r}Q${x-r*.16} ${y+r*.16} ${x-r} ${y}Q${x-r*.16} ${y-r*.16} ${x} ${y-r}z"/>`;
+const geBrilla=(g,s,d)=>g.an(s,[{opacity:0,transform:'scale(.1) rotate(-40deg)'},{opacity:1,transform:'scale(1.15)',offset:.45},{opacity:0,transform:'scale(.3) rotate(30deg)'}],460,{delay:d,easing:'ease-out'});
+// Neuronas: la chispa pasa de una a otra; en neurocirugía, la conexión que faltaba se une.
+function geRed(g,une){const N=[[.08,g.h-11],[.28,10],[.5,g.h-9],[.72,10],[.92,g.h-12]].map(([x,y])=>[g.w*x,y]);
+  N.slice(1).forEach(([x,y],i)=>{const [a,b]=N[i], c=une&&i===1; geTraza(g,`M${a} ${b}L${x} ${y}`,c?260:une?1:150,{d:c?380:une?0:i*130,q:c?200:une?640:560-i*130,a:'stroke-width="1.8"'})});
+  g.pon(N.map(([x,y])=>`<circle class="r" cx="${x}" cy="${y}" r="3.6"/>`).join('')).forEach((c,i)=>{const d=une?(i===1||i===2?i*0+600:0):i*130; g.an(c,[{opacity:0},{opacity:1}],120,{delay:une?0:Math.max(0,d-60)}); g.an(c,[{transform:'none'},{transform:'scale(1.7)'},{transform:'none'}],240,{delay:d,fill:'none'}); g.an(c,[{opacity:1},{opacity:0}],220,{delay:840,fill:'forwards'})})}
+function gestoEsp(b){if(!b||!b.animate||sinMovimiento()) return; if(b._ge) b._ge();
+  const w=b.offsetWidth, h=b.offsetHeight, l=b.querySelector('.esp-l'), A=[], L=[]; if(!w||!l) return;
+  const g={b,w,h,l,
+    an(el,q,ms,o){const a=el.animate(q,{duration:ms,easing:'ease-in-out',fill:'both',...o}); A.push(a); return a},
+    pon(html,borde){const s=document.createElement('span'); s.className='ge'+(borde||temaOscuro()?' ge-b':''); s.setAttribute('aria-hidden','true'); s.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${html}</svg>`; b.append(s); L.push(()=>s.remove()); return [...s.firstChild.children]},
+    letras(){const t=l.textContent; l.innerHTML=[...t].map(c=>`<span>${esc(c)}</span>`).join(''); L.push(()=>{l.textContent=t}); return [...l.children]}};
+  let tm; const fin=()=>{clearTimeout(tm); A.forEach(a=>a.cancel()); L.forEach(f=>f()); b._ge=null};
+  try{GESTO[espBase(b.dataset.v||'',GESTO)](g)}catch(err){fin(); return}
+  b._ge=fin; tm=setTimeout(fin,Math.max(0,...A.map(a=>a.effect.getComputedTiming().endTime))+40)}
 // Especialidades: palabras dentro de su burbuja, con el mismo color que llevan en tarjetas y perfiles. Sin pictogramas.
 function espChip(e,i,N){const on=S.f.esp===e, mitad=Math.ceil(N/2), pos=N?`grid-area:${i<mitad?1:2}/${i%mitad+1};`:'';   // celular: dos filas que se leen de izquierda a derecha
   return `<button class="chip esp-chip esp-pal ${e==='Todas'?'esp-todo':''}" data-act="esp" data-v="${esc(e)}" aria-pressed="${on}" aria-label="${esc(e)}" style="${pos}${e==='Todas'?'':`--esp:${espColor(e)}`}">${I.check}<span class="esp-l">${esc(ESP_CORTO[e]||e)}</span></button>`}
@@ -6753,10 +6810,10 @@ document.addEventListener('click',async e=>{
     case 'hsVa': hsVa(Number(v)); break;
     case 'hsVideo': if(S.sheet){S.sheet.video=v; renderSheet(); document.querySelector('.hs iframe')?.focus()} break;
     case 'avisoVer': {const [id,e]=v.split('|'); lsSet('saly_visto_'+id,'1'); t.remove(); const l=$('#plLog'); if(l) l.dataset.fijos=l.dataset.fijos-1; plElige('ver|'+e); break}
-    case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); animaRes();
+    case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); animaRes(); if(!S.espTodas) gestoEsp(t);
       // Si eligió desde "Ver todas": se cierra la lista, se desliza hasta su especialidad y se ven los médicos sin bajar.
       if(S.espTodas){S.espTodas=false; const r=$('#espBloque'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow');
-        const nb=n.querySelector(`[data-act="esp"][data-v="${CSS.escape(v)}"]`); n.scrollLeft=nb?Math.max(0,nb.offsetLeft-n.offsetLeft-24):0; if(nb) setTimeout(()=>tapIcono(nb),30);
+        const nb=n.querySelector(`[data-act="esp"][data-v="${CSS.escape(v)}"]`); n.scrollLeft=nb?Math.max(0,nb.offsetLeft-n.offsetLeft-24):0; if(nb) requestAnimationFrame(()=>gestoEsp(nb));
         const y=n.getBoundingClientRect().top, top=y+scrollY-90; if(y<70||y>innerHeight*.45) window.scrollTo({top:Math.max(0,top),behavior:sinMovimiento()?'auto':'smooth'})}}
       break;
     case 'soloVideo': if(S.f.modo==='Videoconsulta'&&S.tab==='descubrir'){S.f.modo=''; render(); toast('Mostrando consultorio y videoconsulta.'); break}
