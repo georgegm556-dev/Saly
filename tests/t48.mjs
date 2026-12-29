@@ -27,11 +27,14 @@ await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.c
 
 // 1. Especialidades
 const chips=()=>T(()=>[...document.querySelectorAll('#espRow .esp-chip')].map(x=>x.innerText.trim())), orden=l=>l[0]==='Todas'&&l.slice(1).join()===l.slice(1).sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).join();
-out.cerrada=await chips();ok(orden(out.cerrada)&&out.cerrada.length===12&&out.cerrada.includes('Pediatría'),'la fila de especialidades no está en orden alfabético o falta la que tiene médicos');await foto('1-esp');
-out.filas=await T(()=>{const f={};document.querySelectorAll('#espRow .esp-chip').forEach(c=>{const r=c.getBoundingClientRect();(f[Math.round(r.top)]=f[Math.round(r.top)]||[]).push([r.left,c.innerText.trim()])});return Object.keys(f).map(Number).sort((a,b)=>a-b).flatMap(k=>f[k].sort((a,b)=>a[0]-b[0]).map(x=>x[1]))});ok(orden(out.filas),'leídas de izquierda a derecha no están en orden: '+out.filas);
-await p.click('[data-act=espMas]');await esc(300);const todas=await chips();out.total=todas.length;ok(orden(todas)&&todas.length===41,'«Ver todas» no está en orden alfabético');await foto('2-todas');
+out.cerrada=await chips();ok(out.cerrada.join()==='Todas,Pediatría,¿Otra?','la fila enseña especialidades sin doctor o no deja pedir otra: '+out.cerrada);
+// Con más doctores: en orden alfabético y sin especialidades vacías
+await T(()=>{const d=__T.doctores[0];['Urología','Cardiología','Ginecología','Alergología','Dermatología','Nutrición','Psicología','Ortopedia','Oftalmología','Neurología','Nefrología','Neumología','Medicina General'].forEach((e,i)=>__T.doctores.push({...JSON.parse(JSON.stringify(d)),id:'x'+i,user_id:'ux'+i,nombre:'Dra. Prueba '+e,especialidad:e,cedula:'9000000'+i}));__save()});await p.goto('https://app.test/');await esc(900);
+out.cerrada=await chips();const conDoc=l=>l.filter(x=>x!=='¿Otra?');ok(orden(conDoc(out.cerrada))&&out.cerrada.length>=12&&out.cerrada.at(-1)==='¿Otra?','con más doctores la fila no va en orden alfabético: '+out.cerrada);await foto('1-esp');
+out.filas=await T(()=>{const f={};document.querySelectorAll('#espRow .esp-chip').forEach(c=>{const r=c.getBoundingClientRect();(f[Math.round(r.top)]=f[Math.round(r.top)]||[]).push([r.left,c.innerText.trim()])});return Object.keys(f).map(Number).sort((a,b)=>a-b).flatMap(k=>f[k].sort((a,b)=>a[0]-b[0]).map(x=>x[1]))});ok(orden(conDoc(out.filas)),'leídas de izquierda a derecha no están en orden: '+out.filas);
+if(await p.$('[data-act=espMas]')){await p.click('[data-act=espMas]');await esc(300)}const todas=await chips();out.total=todas.length;ok(orden(conDoc(todas))&&conDoc(todas).length===15,'«Ver todas» no está en orden alfabético o trae especialidades sin doctor: '+todas);await foto('2-todas');
 await p.click('#espRow [data-act=esp][data-v="Urología"]');await esc(600);out.sel=await T(()=>{const r=document.querySelector('#espRow'),c=r.querySelector('[aria-pressed=true]'),a=c.getBoundingClientRect(),z=r.getBoundingClientRect();return {t:c.innerText.trim(),ve:a.left>=z.left-1&&a.right<=z.right+1}});
-ok(orden(await chips())&&out.sel.t==='Urología'&&out.sel.ve,'la especialidad elegida se sale del orden o no queda a la vista');
+ok(orden(conDoc(await chips()))&&out.sel.t==='Urología'&&out.sel.ve,'la especialidad elegida se sale del orden o no queda a la vista');
 await p.click('#espRow [data-act=esp][data-v="Todas"]');await esc(200);
 
 // 2. Confirmar cita: el mapa real espera a que lo pidan

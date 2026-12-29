@@ -31,7 +31,7 @@ await p.fill('#o-nombre','María');await p.check('#o-aviso');await p.click('#onb
 await p.click('[data-act=tab][data-v=perfil]');await esc(900);
 out.tarjeta=await T(()=>document.querySelector('.verif-card')?.innerText||'');
 ok(/Verifica tu perfil/.test(out.tarjeta)&&/\+10/.test(out.tarjeta),'Perfil no muestra la tarjeta "Verifica tu perfil" con +10 puntos');
-out.notaPuntos=await T(()=>!!document.querySelector('#tarjetaSaly .verif-nota'));ok(out.notaPuntos,'la tarjeta de puntos no invita a verificarse');
+out.notaPuntos=await T(()=>document.querySelectorAll('#view [data-act=verificar]').length);ok(out.notaPuntos===1,'la invitación a verificarse falta o sale dos veces: '+out.notaPuntos);
 await foto('ver-1-perfil');
 await p.click('.verif-card');await esc(600);
 ok(await T(()=>/Verifica tu perfil/.test(document.querySelector('.sheet')?.innerText||'')),'no abre la hoja de verificación');

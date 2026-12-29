@@ -29,7 +29,7 @@ out.card=await T(()=>{const c=document.querySelector('#tarjetaSaly');const pr=[.
 ok(out.card.pr[0]&&/Ya lo tienes/.test(out.card.pr[0]),'el premio de e-book no dice "Ya lo tienes"');
 ok(!out.card.canjear.includes('ebook10'),'aún deja canjear el e-book');
 ok(/consulta/.test(out.card.meta||''),'la meta no es la consulta: '+out.card.meta);
-ok(/\$75 menos en tu siguiente cobro/.test(out.card.pr[2]||''),'el premio de membresía no explica los $75');
+ok(out.card.pr.length===1&&!out.card.pr.some(x=>/membresía Plus/.test(x)),'anuncia el premio de una membresía que todavía no está a la venta');
 await p.locator('#tarjetaSaly .premios').scrollIntoViewIfNeeded();await foto('socio-premios');
 console.log(JSON.stringify(out,null,1));console.log('errores:',errs);console.log(fallos.length?'FALLOS:\n- '+fallos.join('\n- '):'TODO BIEN');
 await b.close();

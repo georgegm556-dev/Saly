@@ -44,4 +44,12 @@ ok(r3.status===409&&!reintentable(r3.status,r3.cuerpo),'si el contenido cambiara
 ok(reintentable(409,'{"name":"concurrent_idempotent_requests"}'),'una solicitud concurrente con la misma clave sí se reintenta');
 ok(EVENTOS['email.delivered']==='entregado'&&EVENTOS['email.bounced']==='rebotado'&&!EVENTOS['email.opened'],'solo se mapean eventos de entrega');
 
+// Al médico (actualización 30): fecha y hora, sin nombre del paciente ni motivo, y entra a su agenda con sesión
+for(const [t,asunto] of [['medico_cita_nueva',/^Cita nueva: /],['medico_cita_cambio',/^Una cita cambió: /],['medico_cita_cancelada',/^Se canceló una cita: /]]){const m=componer({id:5,clave:'k5',tipo:t,token:null,fecha:'2026-12-30',hora:'12:30',zona:'America/Mexico_City',modalidad:'Presencial',datos:{}},'https://app.test/Saly');
+  ok(asunto.test(m.asunto)&&/miércoles 30 de diciembre, 12:30/.test(m.asunto),`${t}: el asunto dice el día y la hora`);
+  ok(m.html.includes('https://app.test/Saly/?ir=agenda')&&!m.html.includes('#/a/'),`${t}: abre su agenda con sesión, no el enlace del paciente`);
+  ok(!/motivo|diagn|especialidad|\$/i.test(m.html)&&/Puedes apagarlo en tu agenda/.test(m.html),`${t}: sin datos clínicos y dice cómo apagarlo`)}
+const re=componer({id:6,clave:'k6',tipo:'retraso',token:'e'.repeat(48),fecha:'2026-12-30',hora:'12:50',zona:'America/Mexico_City',datos:{min:15}},'https://app.test/');
+ok(/va 15 minutos tarde/.test(re.asunto+re.texto)&&/cerca de las 13:05/.test(re.texto)&&re.html.includes('#/a/'),'el retraso dice cuánto y a qué hora empezaría');
+
 console.log(f.length?'FALLOS '+f.length:'TODO BIEN');process.exitCode=f.length?1:0;

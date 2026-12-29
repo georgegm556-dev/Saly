@@ -1,5 +1,5 @@
 // Dirección de diseño aplicada (dic 2026): franja «Siguiente paso», horario ocupado con alternativas fijas,
-// error de red con reintento (misma solicitud), «Cómo se paga», Membresía «Próximamente» visible y
+// error de red con reintento (misma solicitud), «El pago» en una frase, Membresía sin anunciar mientras no se venda y
 // agenda del médico con la siguiente cita, pendientes y estado de guardado que no desaparece solo.
 // Uso: node tests/t33.mjs app/fuente.html   (usa tests/mock5.js como Supabase falso)
 import {chromium} from '/opt/npm-tools/node_modules/playwright/index.mjs';
@@ -18,10 +18,9 @@ const T=(f,a)=>p.evaluate(f,a); const esc=ms=>p.waitForTimeout(ms);
 const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await esc(400); await p.screenshot({path:`${CAP}/${ANCHO}-${n}.png`})};
 await p.goto('https://app.test/');await esc(1000);
 
-// Membresía sin venta: se dice «Próximamente» también en teléfono
-// (dic 2026) «Membresía · Próximamente» va después de los resultados, no en los accesos de arriba
+// Membresía sin venta: no se anuncia (dic 2026)
 out.memb=await T(()=>{const bt=document.querySelector('.mas-it[data-v=membresia]');const r=bt&&bt.getBoundingClientRect();const d=document.querySelector('#results .dc');return {venta:ventaOn(),txt:bt&&bt.textContent.replace(/\s+/g,' ').trim(),vis:!!(bt&&bt.offsetParent),despues:!!(bt&&d&&r.top>d.getBoundingClientRect().top),arriba:!!document.querySelector('.portada [data-v=membresia]')}});
-ok(out.memb.venta||(out.memb.vis&&/Próximamente/.test(out.memb.txt)&&out.memb.despues&&!out.memb.arriba),'Membresía no dice «Próximamente» después de los resultados');
+ok(out.memb.venta||!out.memb.vis,'se anuncia una membresía que todavía no se vende');
 
 // Médico real
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
@@ -48,7 +47,7 @@ ok(/Siguiente: revisa y confirma/.test(out.pie1||'')&&out.pie1.includes(elegido.
 await foto('1-franja');
 await p.click('#ctaDoc');await esc(300);
 out.pago=await T(()=>document.querySelector('.pago-box')?.innerText.replace(/\s+/g,' '));
-ok(/Cómo se paga/.test(out.pago||'')&&/Si cancelas/.test(out.pago)&&/Hoy/.test(out.pago),'falta «Cómo se paga» con hoy, en consulta y si cancelas');
+ok(/Pagas \$650 en el consultorio/.test(out.pago||'')&&/En Saly no pagas nada/.test(out.pago)&&/cancelas sin costo/.test(out.pago),'no dice cuánto, dónde se paga y qué pasa si cancelas: '+out.pago);
 await foto('2-como-se-paga');
 
 // Alguien toma el horario mientras confirma

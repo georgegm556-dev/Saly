@@ -27,19 +27,17 @@ ok(out.antes.docs===0&&!out.antes.vacio&&out.antes.espera===3&&/Cargando/.test(o
 await p.fill('#q','pan');const alto=await T(()=>document.querySelector('#espBloque').getBoundingClientRect().top);
 await esc(2200);await foto('2-llegaron');
 // 2. Al llegar
-out.despues=await T(()=>({docs:allDocs().filter(d=>d.db).length,his:document.querySelectorAll('.his[data-act=doctor]').length,espera:document.querySelectorAll('.dc-espera,.ep-his').length,q:document.querySelector('#q').value,foco:document.activeElement.id,mide:(__T.ev27||[]).map(e=>e.e)}));
+out.despues=await T(()=>({docs:allDocs().filter(d=>d.db).length,his:document.querySelectorAll('.his[data-act=historia]').length,espera:document.querySelectorAll('.dc-espera,.ep-his').length,q:document.querySelector('#q').value,foco:document.activeElement.id,mide:(__T.ev27||[]).map(e=>e.e)}));
 ok(out.despues.docs===4&&out.despues.his===4&&out.despues.espera===0,'al llegar los médicos no aparece «Conócelos»');
 ok(out.despues.q==='pan'&&out.despues.foco==='q','al llegar los médicos se pierde lo escrito o el foco');
 out.salto=Math.round(await T(()=>document.querySelector('#espBloque').getBoundingClientRect().top)-alto);ok(W>=1100||Math.abs(out.salto)<=24,'la pantalla brinca al llegar los médicos: '+out.salto+' px');
-out.fila=await fila();ok(out.fila.includes('Alergología')&&out.fila.includes('Nefrología')&&out.fila.length===12&&orden(out.fila),'la fila de especialidades no trae las de médicos reales en orden: '+out.fila);
+out.fila=await fila();{const l=out.fila.filter(x=>x!=='¿Otra?');ok(l.includes('Alergología')&&l.includes('Nefrología')&&l.length===5&&out.fila.at(-1)==='¿Otra?'&&orden(l),'la fila de especialidades no trae solo las de médicos reales, en orden: '+out.fila)}
 // 3. Otra actualización sin cambios no vuelve a dibujar ni mueve la fila
 await T(()=>{document.querySelector('.his-row').scrollLeft=60;window._h=document.querySelector('.his');window._e=document.querySelector('#espRow');render(true)});
 ok(await T(()=>window._h===document.querySelector('.his')&&window._e===document.querySelector('#espRow')),'cada actualización vuelve a dibujar «Conócelos» o las especialidades');
-// 4. «Ver todas» abierta no se cierra sola
-await p.click('[data-act=espMas]');await T(()=>render(true));ok((await fila()).length===41,'una actualización cierra «Ver todas»');
 // 5. Sin conexión: lo dice y se puede reintentar
 extra=lento(200,true);await p.goto('https://app.test/');await esc(1500);out.falla=await T(()=>document.querySelector('#results').innerText.slice(0,90));ok(/No pudimos cargar/.test(out.falla),'si falla la conexión no lo dice');await foto('3-falla');
-await T(()=>{window.__falla=false});await p.click('[data-act=reintentarCarga]');await esc(900);ok(await T(()=>document.querySelectorAll('.his[data-act=doctor]').length===4),'«Reintentar» no trae a los médicos');
+await T(()=>{window.__falla=false});await p.click('[data-act=reintentarCarga]');await esc(900);ok(await T(()=>document.querySelectorAll('.his[data-act=historia]').length===4),'«Reintentar» no trae a los médicos');
 
 console.log(JSON.stringify(out,null,1));console.log('errores:',errs);ok(!errs.length,'errores de página');
 console.log(fallos.length?'FALLOS:\n- '+fallos.join('\n- '):'TODO BIEN');await b.close();

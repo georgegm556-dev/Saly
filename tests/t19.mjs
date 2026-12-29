@@ -19,9 +19,9 @@ const foto=async n=>{if(!CAP) return; fs.mkdirSync(CAP,{recursive:true}); await 
 await p.goto('https://app.test/');await esc(900);
 await foto('1-inicio-demo');
 
-// --- B: demo reconocible desde la tarjeta
-out.demoTarjeta=await T(()=>{const d=document.querySelector('#results .dc');return {nota:!!d.querySelector('.demo-nota'),horarios:d.querySelectorAll('button.hora,[data-act=rapido]').length,tag:d.querySelector('.tag.warn')?.textContent}});
-ok(out.demoTarjeta.nota&&out.demoTarjeta.horarios===0,'la tarjeta demo no se reconoce o deja elegir horario');
+// --- B: sin médicos inventados (dic 2026): si no hay nadie publicado, se dice
+out.demo=await T(()=>({tarjetas:document.querySelectorAll('.dc,.his').length,ejemplos:/ejemplo|demo/i.test(document.querySelector('main').innerText),txt:document.querySelector('#results').innerText.replace(/\s+/g,' ').slice(0,90)}));
+ok(out.demo.tarjetas===0&&!out.demo.ejemplos,'aparecen médicos de ejemplo en la app de verdad');
 
 // --- Médico real con certificado barato primero y consulta después
 await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
@@ -43,13 +43,13 @@ await p.click('.dc:has-text("Ana López") .dc-abrir');await esc(500);
 await foto('2-ficha-real');
 const ficha=await T(()=>({precio:document.querySelector('#docPrice')?.textContent,sel:document.querySelector('.serv.on b')?.textContent}));
 await p.click('.sheet .slot:not([disabled])');await p.click('#ctaDoc');await esc(300);
-const resumen=await T(()=>({serv:[...document.querySelectorAll('.sheet dt')].find(x=>x.textContent==='Servicio')?.nextElementSibling.textContent,total:document.querySelector('.sheet .price')?.textContent,politica:[...document.querySelectorAll('.sheet p.small.muted,.sheet .pago-reglas dd')].map(x=>x.textContent).join(' ')}));
+const resumen=await T(()=>({serv:document.querySelector('.sheet .cf-res .cf-det')?.textContent,pago:document.querySelector('.sheet .pago-box p')?.textContent,total:document.querySelector('.sheet .price')?.textContent,politica:document.querySelector('.sheet .pago-box')?.textContent}));
 out.precio={tarjeta,ficha,resumen};
 await foto('3-resumen');
 ok(/Consulta general/.test(tarjeta)&&/650/.test(tarjeta),'la tarjeta no muestra la consulta de $650');
 ok(/650/.test(ficha.precio)&&ficha.sel==='Consulta general','la ficha cambió de servicio o precio');
-ok(resumen.serv==='Consulta general'&&/650/.test(resumen.total),'el resumen no coincide con la tarjeta');
-ok(/hasta la hora de tu cita \(/.test(resumen.politica),'el resumen no muestra la política con fecha');
+ok(/^Consulta general/.test(resumen.serv||'')&&/650/.test(resumen.total)&&/650/.test(resumen.pago||''),'el resumen no coincide con la tarjeta');
+ok(/sin costo hasta la hora de la cita/.test(resumen.politica||''),'el resumen no dice hasta cuándo se puede cancelar');
 await p.click('[data-act=confirmar]');await esc(500);
 out.listoSinAnticipo=await T(()=>document.querySelector('.hero-ok h2')?.textContent);
 await p.click('[data-act=close]').catch(()=>{});await esc(200);
@@ -99,7 +99,7 @@ ok(out.trasStripe.estado==='Pago en proceso','al volver de Stripe se da por paga
 await T(id=>{__T.citas.find(c=>c.id===id).anticipo_estado='pagado';__save();ST.refresh('citas')},citaId);await esc(600);
 out.trasWebhook=await T(id=>{const c=[...document.querySelectorAll('.cita')].find(x=>x.querySelector('[data-act=cancelar]')?.dataset.v===id);return {estado:c?.querySelector('.cita-when .tag')?.textContent,nota:c?.querySelector('.note')?.textContent,pago:[...c.querySelectorAll('dt')].find(x=>x.textContent==='Pago')?.nextElementSibling.textContent}},citaId);
 await foto('7-pago-confirmado');
-ok(out.trasWebhook.estado==='Confirmada'&&/Pago confirmado/.test(out.trasWebhook.nota||''),'no se confirma tras el pago del servidor');
+ok(!out.trasWebhook.estado&&/Pago confirmado/.test(out.trasWebhook.nota||''),'no se confirma tras el pago del servidor');
 
 console.log(JSON.stringify(out,null,1));
 console.log('ERRS',errs);

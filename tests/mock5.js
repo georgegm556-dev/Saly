@@ -143,6 +143,11 @@ const hist=(c,ev,det,rol)=>{E27();T.hist27.push({cita_id:c.id,evento:ev,detalle:
 Object.assign(rpcs,{
  registrar_evento:a=>{E27();T.ev27.push({e:a.p_evento,p:a.p_props});return null},
  pedir_aviso_oferta:a=>{E27();if(!yo())err('sin_sesion','Inicia sesión');if(!a.p_consentimiento)err('sin_permiso','Necesitamos tu permiso');let x=T.av27.find(v=>v.user_id===yo()&&v.especialidad===a.p_especialidad&&(v.modalidad||'')===(a.p_modalidad||'')&&v.estado==='activo');if(!x){x={id:'av'+(T.av27.length+1),user_id:yo(),especialidad:a.p_especialidad,modalidad:a.p_modalidad||null,estado:'activo',consentimiento:new Date().toISOString()};T.av27.push(x)}return x},
+ // Actualización 30: «Voy tarde» y avisos al médico (mismas reglas que actualizacion-30-aviso-medico-y-retraso.sql)
+ avisar_retraso:a=>{const cfg=k=>(T.config_plataforma.find(x=>x.clave===k)||{}).valor;if(!yo())err('sin_sesion','Inicia sesión para continuar.');if(!cfg('retraso_citas'))err('no_permiso','Esta función está apagada.');const d=docDe(yo());if(!d)err('no_permiso','No tienes permiso para hacer eso en esta agenda.');
+   const m=Number(a.p_minutos);if(!(m>=0&&m<=120))err('retraso_invalido','El retraso va de 0 a 120 minutos.');const h=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
+   const L=T.citas.filter(c=>c.doctor_id===d.id&&c.fecha===h&&c.estado==='confirmada'&&!c.asistencia_medico&&new Date(c.fecha+'T'+c.hora+':00-06:00').getTime()>Date.now()-18e5);L.forEach(c=>c.retraso_min=m);save();return{citas:L.length,minutos:m}},
+ avisos_por_correo:a=>{const d=docDe(yo());if(!d)err('no_permiso','Solo para profesionales.');d.avisos_correo=!!a.p_si;save();return d.avisos_correo},
  mis_avisos_oferta:()=>{E27();return T.av27.filter(v=>v.user_id===yo()&&v.estado!=='cancelado')},
  cancelar_aviso_oferta:a=>{E27();T.av27.filter(v=>v.id===a.p_id&&v.user_id===yo()).forEach(v=>v.estado='cancelado');return null},
  confirmar_que_asistire:a=>{const c=T.citas.find(x=>x.id===a.p_cita&&x.user_id===yo());if(!c)err('cita_no_encontrada','No encontramos esa cita');if(!c.confirmo_asistir){c.confirmo_asistir=new Date().toISOString();hist(c,'confirmo_asistir',{via:'app'},'paciente')}return{estado:'confirmada'}},

@@ -23,9 +23,9 @@ await p.fill('#q','me duele mucho el pecho');await p.waitForTimeout(250);
 out.pecho=await T(()=>document.querySelector('#results .alerta-urg')?.textContent.trim());
 await p.fill('#q','');await p.waitForTimeout(200);
 out.orden=await T(()=>document.querySelector('#f-orden').selectedOptions[0].textContent);
-// 3. Membresía desde Inicio
-await p.click('.mas-it[data-v=membresia]');await p.waitForTimeout(200);
-out.membresia=await T(()=>({planes:[...document.querySelectorAll('.plan h3')].map(h=>h.textContent),precios:[...document.querySelectorAll('.plan-price')].map(x=>x.textContent.trim()),avisame:document.querySelectorAll('[data-act=avisame]').length,menuActivo:document.querySelector('#navIn [aria-current]')?.textContent.trim()}));
+// 3. Laboratorios y membresía no se anuncian mientras no existan
+out.anuncia=await T(()=>({mas:document.querySelectorAll('.mas-saly,.mas-it').length,pie:/Membresía|Laboratorios/.test(document.querySelector('footer')?.innerText||''),forzado:(S.tab='membresia',render(),S.tab)}));
+await T(()=>{S.tab='descubrir';render()});await p.waitForTimeout(200);
 // 4. Médico se registra; segundo médico verificado para recomendar
 await p.click('#cuentaBtn');await p.waitForTimeout(200);await p.click('[data-act=authModo][data-v=crear]');await p.click('label.rol:has(input[value=medico])');
 await p.fill('#a-mail','ana@clinica.com');await p.fill('#a-pass','secreta123');await p.click('#authForm button[type=submit]');await p.waitForTimeout(600);
@@ -69,12 +69,16 @@ await p.click('.sheet [data-act=verCitas]').catch(()=>{});await p.waitForTimeout
 await p.click('[data-act=tab][data-v=citas]');await p.waitForTimeout(300);
 out.citas=await T(()=>[...document.querySelectorAll('.cita')].map(c=>({pago:[...c.querySelectorAll('dt')].find(d=>d.textContent==='Pago')?.nextElementSibling.textContent,boton:c.querySelector('[data-act=pagarAnticipo]')?.textContent})));
 await p.screenshot({path:D+'t18-citas.png'});
-// 7. Lista de espera
-await p.click('[data-act=tab][data-v=perfil]');await p.waitForTimeout(200);await p.click('#view [data-act=tab][data-v=membresia]');await p.waitForTimeout(200);
-await p.click('[data-act=avisame][data-v=individual]');await p.waitForTimeout(400);
-out.espera=await T(()=>({tabla:__T.lista_espera.map(x=>x.plan+'/'+x.precio+'/'+x.grupo),tag:[...document.querySelectorAll('.plan .tag.ok')].map(x=>x.textContent.trim())}));
-await p.screenshot({path:D+'t18-membresia.png',fullPage:true});
 // 8. El médico ve la cita de su paciente con 0%
 await T(()=>{__T.citas.forEach(c=>{if(c.origen==='enlace_medico'){c.fecha=new Date(Date.now()-3*864e5).toISOString().slice(0,10);c.asistencia_medico='asistio'}});__save()});
 await p.click('[data-act=tab][data-v=perfil]');await p.click('[data-act=logout]').catch(()=>{});await p.waitForTimeout(400);
-console.log(JSON.stringify(out,null,1));console.log('ERRS',errs);await b.close();
+const fallos=[],ok=(c,m)=>{if(!c) fallos.push(m)};
+ok(out.menu.length===4,'el menú no tiene 4 secciones: '+out.menu);
+ok(out.anuncia.mas===0&&!out.anuncia.pie&&out.anuncia.forzado==='descubrir','anuncia laboratorios o membresía que no existen');
+ok(/urgenc|911/i.test(out.pecho||''),'dolor de pecho no manda a urgencias');
+ok(out.enlace&&/\?m=/.test(out.enlace.url||''),'el médico no tiene su enlace');
+ok(out.recom.guardado&&out.recom.guardado.includes('luis-perez-x1'),'no se guardó el colega recomendado');
+ok(/Ana López/.test(out.abreConEnlace.sheet||''),'el enlace del médico no abre su perfil');
+ok(out.reserva1.origen==='enlace_medico'&&out.reserva2.origen!=='enlace_medico','el origen de las citas no es el correcto: '+out.reserva1.origen+' / '+out.reserva2.origen);
+ok(/anticipo/i.test(out.reserva2.boton||''),'con anticipo encendido no pide pagarlo');
+console.log(JSON.stringify(out,null,1));console.log('ERRS',errs);console.log(fallos.length||errs.length?'FALLOS:\n- '+fallos.concat(errs).join('\n- '):'TODO BIEN');await b.close();process.exit(fallos.length||errs.length?1:0);

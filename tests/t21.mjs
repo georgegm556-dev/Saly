@@ -32,12 +32,13 @@ out.sin=await dias();
 out.ventaOn=await T(()=>ventaOn());
 ok(out.sin.n===14&&(out.ventaOn?/60 días antes/.test(out.sin.nota||''):!out.sin.nota),'sin membresía: 14 días, y la invitación solo si la membresía está a la venta');
 out.ebookSin=await T(()=>{S.tab='salud';render();return document.querySelector('.eb-precio')?.textContent});
+ok(out.ebookSin===undefined,'con la venta cerrada se anuncian e-books que no se pueden comprar');
 // Activar membresía en el mock
 await T(()=>{const x=__T.perfiles[0];Object.assign(x,{plan:'individual',plan_estado:'active',socio:'HD-123456',renovacion:new Date(Date.now()+20*864e5).toISOString(),credencial:'0b7d9100-1111-4222-8333-444455556666'});__save()});
 await p.goto('https://app.test/');await esc(1200);
 out.con=await dias();
 ok(out.con.n===60&&/Agenda preferente/.test(out.con.nota||''),'el socio no ve 60 días');
-out.ebookCon=await T(()=>{S.tab='salud';render();return document.querySelector('.eb-precio')?.textContent});
+out.ebookCon=await T(()=>{CONFIG.EBOOKS_SALY=true;S.tab='salud';render();return document.querySelector('.eb-precio')?.textContent});
 ok(/\$99/.test(out.ebookCon)&&/\$79/.test(out.ebookCon),'el e-book de $99 no muestra $79 para socios');
 await T(()=>{S.tab='membresia';render()});await esc(600);
 out.qr=await T(()=>document.querySelector('#qrCred canvas')?.dataset.text);

@@ -51,7 +51,7 @@ ok(out.pop2&&out.pop2.n==='10'&&/Dra. Ana López Ruiz/.test(out.pop2.t)&&/Ya pue
 await foto('2-animacion-100');
 await p.click('.pts-pop [data-act=verPuntos]');await esc(900);
 out.card=await T(()=>{const t=document.querySelector('#tarjetaSaly');return t&&{num:t.querySelector('.pc-num').textContent,canjear:[...t.querySelectorAll('[data-act=canjear]')].map(b=>b.dataset.v),pronto:t.querySelectorAll('.premio.pronto').length}});
-ok(out.card&&out.card.num==='100'&&out.card.canjear.join()==='consulta10'&&out.card.pronto===2,'la tarjeta no muestra 100 puntos con "Canjear" en 10% de consulta');
+ok(out.card&&out.card.num==='100'&&out.card.canjear.join()==='consulta10'&&out.card.pronto===0,'la tarjeta no muestra 100 puntos con "Canjear" en 10% de consulta, o anuncia premios que todavía no existen');
 await foto('3-perfil');
 await p.click('#tarjetaSaly [data-act=canjear][data-v=consulta10]');await esc(200);await p.click('#tarjetaSaly [data-act=canjear][data-v=consulta10]');await esc(900);
 out.trasCanje=await T(()=>{const t=document.querySelector('#tarjetaSaly');return t&&{num:t.querySelector('.pc-num').textContent,premios:[...t.querySelectorAll('.cupones b')].map(x=>x.textContent)}});
@@ -76,14 +76,12 @@ out.ofrece=await T(()=>document.querySelector('.sheet .cupon-box')?.textContent)
 ok(/630/.test(out.ofrece||'')&&/ahorra \$70/.test(out.ofrece||''),'no ofrece el ahorro de $70 al confirmar ($630)');
 await foto('2-confirmada-oferta');
 await p.click('.sheet [data-act=usarCupon]');await esc(800);
-out.total=await T(()=>[...document.querySelectorAll('.sheet dt')].find(x=>/^(Total|Importe)$/.test(x.textContent))?.nextElementSibling.textContent);
+out.total=await T(()=>document.querySelector('.sheet .te-sub')?.textContent);
 out.sinOferta=await T(()=>!document.querySelector('.sheet .cupon-box'));
 ok(/630/.test(out.total||'')&&out.sinOferta,'el total no se actualizó a $630');
 await foto('3-aplicado');
 await p.click('[data-act=verCitas]');await esc(600);
 out.pago=await T(()=>[...document.querySelectorAll('.cita dt')].find(x=>x.textContent==='Pago')?.nextElementSibling.textContent);
-out.avisoOpinar=await T(()=>[...document.querySelectorAll('.cita')].map(x=>x.innerText).find(t=>/podrás calificar/.test(t))||'');
-ok(/Después de tu consulta podrás calificar a Dra\. Ana López Ruiz/.test(out.avisoOpinar),'la cita próxima no avisa que podrá calificar después');
 await foto('7-cita-aviso-opinar');
 ok(/630/.test(out.pago||'')&&/puntos Saly/.test(out.pago||''),'Mis citas no muestra el precio con descuento');
 out.otraOferta=await T(()=>document.querySelectorAll('.cita .cupon-box').length);

@@ -53,6 +53,7 @@ ok(out.sinOferta&&/Cardiología/.test(out.sinOferta.h)&&/en línea/.test(out.sin
 ok(out.sinOferta&&out.sinOferta.cuentas.every(([,a,b])=>a===b&&a>0),'F05: el conteo de una alternativa no coincide con lo que se mostrará');
 ok(out.sinOferta&&out.sinOferta.reservable===0,'los ejemplos permiten reservar');
 ok(await T(()=>S.f.esp==='Cardiología'&&S.f.modo==='Videoconsulta'),'se perdieron los filtros');
+ok(await T(()=>/no aparta nada/.test(document.querySelector('.sin-oferta')?.innerText||'')||document.querySelectorAll('.sin-oferta [data-act^=sf]').length>0),'el aviso no aclara que no aparta horarios');
 await foto('sin-oferta');
 // Alternativa real que el paciente elige: Medicina General con filtro de seguro → quitar el seguro
 await T(()=>{S.f.esp='Medicina General';S.f.modo='';S.f.seguro='Bupa';render(true)});await esc(400);
@@ -69,7 +70,7 @@ await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.c
 await T(()=>{S.tab='descubrir';S.f.esp='Cardiología';S.f.modo='Videoconsulta';render(true)});await esc(400);
 await p.check('#avisoOk');await p.click('#avisoOfertaForm button[type=submit]');await esc(500);
 out.aviso=await T(()=>({nota:document.querySelector('.sin-oferta .note')?.textContent.replace(/\s+/g,' '),guardado:__T.av27&&__T.av27.length}));
-ok(out.aviso.guardado===1&&/no aparta horarios/.test(out.aviso.nota||''),'el aviso no se guarda o no aclara que no aparta horarios');
+ok(out.aviso.guardado===1&&/Ya te apuntamos/.test(out.aviso.nota||'')&&/Cardiología en línea/.test(out.aviso.nota),'el aviso no se guarda o no dice de qué: '+out.aviso.nota);
 await p.click('#avisoOfertaForm button[type=submit]').catch(()=>{});
 ok(await T(()=>__T.av27.length===1),'el aviso se duplicó');
 out.medicion=await T(()=>(__T.ev27||[]).map(e=>e.e));

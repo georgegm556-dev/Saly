@@ -29,13 +29,21 @@ export function enlaceApp(app: string, seccion?: string): string {
   return `${app.replace(/\/?$/, "/")}${seccion ? `?ir=${encodeURIComponent(seccion)}` : ""}`;
 }
 
+// «12:30» + 15 → «12:45» (para decir a qué hora empezaría la consulta si el consultorio va tarde).
+export function horaMas(h: string, min: number): string {
+  const [H, M] = h.split(":").map(Number); const t = (H * 60 + M + min) % 1440;
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+
 const ESTADO_TRANSFER: Record<string, string> = {
   validacion: "está en validación", programada: "quedó programada", realizada: "se registró como realizada", incidencia: "tiene una incidencia",
 };
 
 export function componer(a: Aviso, app: string): { asunto: string; html: string; texto: string } {
   const cuando = fechaLarga(a.fecha, a.hora, a.zona);
-  const url = a.token ? enlace(app, a.token) : enlaceApp(app, a.tipo === "transferencia" ? "pagos" : undefined);
+  const alMedico = a.tipo.startsWith("medico_");
+  const url = a.token ? enlace(app, a.token) : enlaceApp(app, a.tipo === "transferencia" ? "pagos" : alMedico ? "agenda" : undefined);
+  const como = a.modalidad === "Videoconsulta" ? "por videollamada" : "en tu consultorio";
   const linea = (t: string) => `<p style="margin:0 0 12px">${t}</p>`;
   let asunto = "Saly · Aviso sobre tu cita", cuerpo = "", boton = "Ver mi cita";
   switch (a.tipo) {
@@ -45,6 +53,14 @@ export function componer(a: Aviso, app: string): { asunto: string; html: string;
     case "cambio_aceptado": asunto = "Tu cita cambió de horario"; cuerpo = `Tu cita ahora es el ${cuando}.`; break;
     case "cancelacion": asunto = "Tu cita fue cancelada"; cuerpo = `La cita del ${cuando} quedó cancelada. En Saly ves quién la canceló, si hay devolución y otros horarios.`; break;
     case "accion_requerida": asunto = "Tu cita necesita una acción"; cuerpo = `Hay algo pendiente en tu cita del ${cuando}.`; boton = "Revisar"; break;
+    // Al médico: sin nombre del paciente ni motivo. Eso lo ve dentro de su agenda, con sesión.
+    case "medico_cita_nueva": asunto = `Cita nueva: ${fechaLarga(a.fecha)}, ${a.hora ?? ""}`; cuerpo = `Alguien agendó contigo para el ${cuando}, ${como}.`; boton = "Ver mi agenda"; break;
+    case "medico_cita_cambio": asunto = `Una cita cambió: ${fechaLarga(a.fecha)}, ${a.hora ?? ""}`; cuerpo = `Un paciente cambió su cita. Ahora es el ${cuando}, ${como}.`; boton = "Ver mi agenda"; break;
+    case "medico_cita_cancelada": asunto = `Se canceló una cita: ${fechaLarga(a.fecha)}, ${a.hora ?? ""}`; cuerpo = `Se canceló la cita del ${cuando}. Ese horario ya quedó libre en tu agenda.`; boton = "Ver mi agenda"; break;
+    case "retraso": {
+      const min = Number((a.datos ?? {}).min ?? 0);
+      asunto = `Tu consulta va ${min} minutos tarde`; cuerpo = `El consultorio avisó que va ${min} minutos tarde. Tu cita de las ${a.hora ?? ""} empezaría cerca de las ${horaMas(a.hora ?? "0:00", min)}. Puedes salir un poco después.`; boton = "Ver a qué hora salir"; break;
+    }
     case "nueva_oferta": asunto = "Ya hay profesionales para lo que buscabas"; cuerpo = "Pediste que te avisáramos cuando hubiera profesionales disponibles. Ya hay oferta en Saly. Este aviso no aparta ningún horario."; boton = "Ver profesionales"; break;
     case "oferta_espera": {
       // La lista de espera NO aparta horarios: la disponibilidad se confirma al completar la reserva.
@@ -62,7 +78,7 @@ export function componer(a: Aviso, app: string): { asunto: string; html: string;
     ${linea(esc(cuerpo))}
     <p style="margin:20px 0"><a href="${esc(url)}" style="background:#314C9C;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;display:inline-block">${esc(boton)}</a></p>
     ${a.token ? `<p style="color:#5F6570;font-size:13px">Este enlace es personal y vence. Abrirlo no cambia tu cita: cualquier cambio se confirma con un botón dentro de Saly.</p>` : `<p style="color:#5F6570;font-size:13px">Por seguridad, el enlace te pide iniciar sesión.</p>`}
-    <p style="color:#5F6570;font-size:13px">Recibes este correo porque tienes una cita o un aviso en Saly. No es publicidad.</p></div>`;
+    <p style="color:#5F6570;font-size:13px">${alMedico ? "Recibes este correo porque atiendes en Saly. Puedes apagarlo en tu agenda, en «Tu enlace, cobros y avisos»." : "Recibes este correo porque tienes una cita o un aviso en Saly. No es publicidad."}</p></div>`;
   const texto = `${cuerpo}\n\n${boton}: ${url}\n\n${a.token ? "Este enlace es personal y vence. Abrirlo no cambia tu cita." : "Por seguridad, el enlace te pide iniciar sesión."}`;
   return { asunto, html, texto };
 }

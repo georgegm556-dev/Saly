@@ -1,6 +1,6 @@
 # Saly · Recorrido completo del paciente y del médico
 
-Actualizado el 15 dic 2026 con la auditoría de fiabilidad (actualización 28, rama `fiabilidad`).
+Auditoría de fiabilidad del 15 dic 2026 (actualización 28). Puesto al día el 29 dic 2026 con la actualización 30; el detalle de la 29 y de lo aplicado está en `RECORRIDOS-QA.md`.
 
 ## 0. Estado real, por capa
 
@@ -8,7 +8,7 @@ Actualizado el 15 dic 2026 con la auditoría de fiabilidad (actualización 28, r
 |---|---|---|
 | **Frontend publicado** (`main`) | Recorrido de la 27 publicado el 14 dic (`0b3358a`) y selector de consultorio (`3a472d8`). **Las correcciones de la 28 están solo en la rama `fiabilidad`**, sin publicar. Sin la 27 en la base, la app oculta lo nuevo (`recorridoOn()`). | `git log origin/main` |
 | **Base de datos de pruebas** (`vysqslajstqbqivlenni`) | **Sin verificar.** Desde este entorno no hay red hacia `supabase.co` y el navegador de la app no respondió. No se aplicó ninguna migración. | Intento de conexión rechazado por la red; navegador sin respuesta |
-| **Base de datos de producción** | Sin cambios (fuera de este encargo). | — |
+| **Base de datos de producción** | En la **29** desde el 21 dic 2026 (con autorización). `recorrido_activo = false`. La **30 está lista y sin aplicar**: necesita permiso. | `RECORRIDOS-QA.md` §1; `tests/sql/t30.mjs`, 40 comprobaciones |
 | **Funciones desplegadas** | **Sin verificar.** `notificaciones` no está desplegada desde aquí. El código pasa `deno check` (Deno 2.9.9). | `deno check supabase/functions/notificaciones/index.ts` |
 | **Programador** | **Sin configurar ni verificar.** | — |
 | **Proveedor de correo y webhook** | **Sin cuenta, sin claves, sin envío.** No se marca como validado. | — |
@@ -191,8 +191,18 @@ Los eventos llevan solo claves permitidas (especialidad, modalidad, filtros, res
 **Archivos, en orden:**
 1. `actualizacion-27-recorrido.sql`
 2. `actualizacion-28-fiabilidad.sql`
+3. `actualizacion-29-recorridos.sql`
+4. `actualizacion-30-aviso-medico-y-retraso.sql` (nueva, sin aplicar)
 
 Ambas se aplican en el editor SQL de Supabase, primero en **pruebas** (`vysqslajstqbqivlenni`). Se pueden repetir. Si alguna vez se vuelve a ejecutar la 27 después de la 28, hay que volver a ejecutar la 28: la 27 reescribe funciones que la 28 corrige.
+
+**Actualización 30 (29 dic 2026) · el doctor se entera y puede avisar que va tarde**
+
+- **Aviso al médico:** cuando un paciente agenda, cambia o cancela, la base forma un correo para el médico, sin nombre del paciente ni motivo. No se forma por lo que hace él mismo o su recepción, ni mientras falte pagar un anticipo. Él lo apaga desde su agenda (`avisos_por_correo`). Si el aviso falla, la cita se guarda igual.
+- **«Voy tarde»** (`avisar_retraso`, 0 a 120 minutos): lo usan el médico y la recepción con permiso de agenda. Lo ven los pacientes que faltan hoy y su hora de salir se recorre. No mueve la cita, ni el precio, ni la asistencia.
+- **Banderas:** `avisos_medico` y `retraso_citas` (nacen en `true`). La app no enseña nada de esto mientras no existan.
+- **Qué falta para que salgan los correos:** aplicar la 30; dominio propio verificado en Resend; secretos `RESEND_API_KEY` y `AVISO_DE`; volver a desplegar la función `notificaciones` (trae las plantillas nuevas) y los pasos 2 a 4 de la §6. Mientras tanto, el médico ve «Entraron N citas» al abrir su agenda y puede activar sonido y avisos en su aparato.
+- **Para apagarla sin borrar datos:** las dos banderas en `false` y `drop trigger if exists citas_medico_aviso on public.citas;`.
 
 **Banderas** (`config_plataforma`):
 

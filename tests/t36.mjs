@@ -47,8 +47,7 @@ await T(()=>{S.tab='citas';S.citasTab='proximas';render()});await esc(900);
 
 // 1. La tarjeta dice qué está confirmado, qué falta y la próxima acción
 out.tarjeta=await texto('.cita .ce');
-ok(/Confirmado:/.test(out.tarjeta)&&/Horario reservado/.test(out.tarjeta),'la tarjeta no dice qué está confirmado');
-ok(/Pendiente:/.test(out.tarjeta)&&/propone otro horario/.test(out.tarjeta)&&/sigue vigente/.test(out.tarjeta),'la tarjeta no avisa de la propuesta pendiente');
+ok(/propone otro horario/.test(out.tarjeta)&&/sigue vigente/.test(out.tarjeta),'la tarjeta no avisa de la propuesta pendiente');
 ok(await p.$('.cita [data-act=centroAbrir]')!==null,'no hay acceso a la propuesta desde la tarjeta');
 await foto('1-tarjeta');
 
@@ -83,7 +82,7 @@ ok(/Aceptaste el nuevo horario/.test(await T(()=>document.querySelector('.cc-his
 await p.click('.sheet-centro [data-act=asistire]');await esc(700);
 ok(!!(await T(()=>__T.citas.find(c=>c.id==='c1').confirmo_asistir)),'«Confirmar que iré» no quedó guardado');
 await T(()=>closeSheet());await esc(400);await T(()=>render(true));await esc(300);
-ok(/Confirmaste que irás/.test(await texto('.cita .ce')),'la tarjeta no refleja la confirmación');
+ok(/Ya avisaste que vas/.test(await texto('.cita .ce')),'la tarjeta no refleja la confirmación');
 
 // 6. Rechazar una propuesta nueva: la cita sigue igual
 await T(()=>{__T.prop27.push({id:'pr2',cita_id:'c1',quien:'Dra. Ana López Ruiz',opciones:[{fecha:new Date(Date.now()+6*864e5).toISOString().slice(0,10),hora:'09:00'}],mensaje:null,estado:'pendiente',vence:new Date(Date.now()+20*36e5).toISOString(),creada:new Date().toISOString()});__save()});

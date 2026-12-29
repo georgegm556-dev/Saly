@@ -18,6 +18,8 @@ async function nueva(w){const ctx=await b.newContext({viewport:{width:w,height:8
 // --- 1. Accesos rápidos en varios anchos: ninguna palabra partida ni letras en columna
 out.qa={};
 for(const w of [320,360,390,430,600,800,1280]){const {ctx,p}=await nueva(w); await p.goto('https://app.test/');await p.waitForTimeout(900);
+  ok(await p.evaluate(()=>!document.querySelector('.mas-saly')),`a ${w}px anuncia laboratorios o membresía que todavía no existen`);
+  await p.evaluate(()=>{CONFIG.LABORATORIOS=true;S.flags.venta=true;render()});await p.waitForTimeout(200);
   out.qa[w]=await p.evaluate(()=>[...document.querySelectorAll('.mas-it')].map(bt=>{const b=bt.querySelector('b'),r=b.getBoundingClientRect(),lh=parseFloat(getComputedStyle(b).lineHeight)||20;return {t:b.textContent,lineas:Math.round(r.height/lh),ancho:Math.round(r.width),alto:Math.round(bt.getBoundingClientRect().height)}}));
   if(CAP){fs.mkdirSync(CAP,{recursive:true});await (await p.$('.mas-grid')).screenshot({path:`${CAP}/qa-${w}.png`})}
   ok(out.qa[w].every(x=>x.lineas===1&&x.ancho>=50),`accesos rápidos a ${w}px: un nombre se parte o queda en columna (${JSON.stringify(out.qa[w])})`);

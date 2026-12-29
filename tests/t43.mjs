@@ -31,7 +31,7 @@ await T(([doc,f0,f1])=>{const base={doctor_id:doc,estado:'confirmada',precio:900
   __T.citas.push({...base,id:'c1',fecha:f0,hora:'23:00',folio:'R1',paciente:'María González'},{...base,id:'c2',fecha:f1,hora:'16:00',folio:'R2',paciente:'Jorge Ramírez Ortega'},{...base,id:'c3',fecha:f1,hora:'17:00',folio:'R3',paciente:'Lucía Peña'});__save()},[DOC,ymd(0),ymd(1)]);
 await p.goto('https://app.test/');await esc(900);
 // — Agenda: días arriba, jornada del día elegido —
-ok(!!(await T(()=>document.querySelector('.consultorio .tc-grid'))),'Agenda: falta «Tu consultorio» arriba de la agenda');
+ok(await T(()=>{const a=document.querySelector('.ag-dias,[data-act=agDia]'),c=document.querySelector('.consultorio');return !!a&&!!c&&!!(a.compareDocumentPosition(c)&4)}),'Agenda: los días no van primero o falta el resumen del mes');
 if(process.env.CAPTURAS){fs.mkdirSync(process.env.CAPTURAS,{recursive:true});await p.screenshot({path:process.env.CAPTURAS+'/t43-consultorio.png'})}
 out.dias=await T(()=>[...document.querySelectorAll('[data-act=agDia]')].map(b=>[b.getAttribute('aria-pressed'),b.getAttribute('aria-label')]));
 ok(out.dias.length===7&&out.dias[0][0]==='true','Agenda: no hay 7 días con «Hoy» elegido: '+JSON.stringify(out.dias.slice(0,2)));
@@ -92,15 +92,15 @@ await T(()=>{const b=document.querySelector('#sheetRoot [data-act=fecha]:not([di
 await p.click('#sheetRoot [data-act=hora]:not([disabled])');await esc(200);await p.click('#sheetRoot [data-act=continuar]');await esc(400);
 await T(()=>{const o=ST.reservar; let n=0; ST.reservar=async(...a)=>{if(!n++) throw new Error('Failed to fetch'); return o.apply(ST,a)}});
 await p.click('#sheetRoot [data-act=confirmar]');await esc(500);
-out.fallo=await T(()=>({ficha:!!document.querySelector('#sheetRoot .ficha'),titulo:document.querySelector('#sheetRoot .hero-ok h2')?.textContent||'',paso:S.sheet&&S.sheet.paso}));
+out.fallo=await T(()=>({ficha:!!document.querySelector('#sheetRoot .te-esperan'),titulo:document.querySelector('#sheetRoot .hero-ok h2')?.textContent||'',paso:S.sheet&&S.sheet.paso}));
 ok(!out.fallo.ficha&&!/confirmada/.test(out.fallo.titulo)&&out.fallo.paso==='confirmar','Reserva: con error de red aparece una confirmación: '+JSON.stringify(out.fallo));
 await p.click('#sheetRoot [data-act=confirmar], #sheetRoot #errFijo button');await esc(700);
-out.listo=await T(()=>{const f=document.querySelector('#sheetRoot .ficha'); return {titulo:document.querySelector('#sheetRoot .hero-ok h2')?.textContent,hora:f?.querySelector('.fx-hora')?.textContent,folio:[...(f?.querySelectorAll('dt')||[])].find(x=>x.textContent==='Folio')?.nextElementSibling?.textContent,sigue:!!document.querySelector('#sheetRoot .qsigue li'),status:document.querySelector('#sheetRoot .hero-ok')?.getAttribute('role')}});
-ok(/^Te (esperan|conectas) .+ a las \d+:\d\d\.$/.test(out.listo.titulo||'')&&/^\d\d:\d\d/.test(out.listo.hora||'')&&/^HD/.test(out.listo.folio||'')&&out.listo.sigue&&out.listo.status==='status','Reserva: la confirmación no muestra la ficha con folio y «Qué sigue»: '+JSON.stringify(out.listo));
+out.listo=await T(()=>{const s=document.querySelector('#sheetRoot'), t=s.innerText, h=(document.querySelector('#sheetRoot .hero-ok h2')?.textContent.match(/\d+:\d\d/)||[])[0]; return {titulo:document.querySelector('#sheetRoot .hero-ok h2')?.textContent,veces:t.split(h).length-1,folio:s.querySelector('[data-folio]')?.textContent,ruta:!!s.querySelector('#rutaTiempo'),lleva:!!s.querySelector('.lleva input'),status:document.querySelector('#sheetRoot .hero-ok')?.getAttribute('role')}});
+ok(/^Te (esperan|conectas) .+ a las \d+:\d\d\.$/.test(out.listo.titulo||'')&&out.listo.veces===1&&/^HD/.test(out.listo.folio||'')&&out.listo.ruta&&out.listo.lleva&&out.listo.status==='status','Reserva: la confirmación repite la hora o le falta folio, ruta o qué llevar: '+JSON.stringify(out.listo));
 if(process.env.CAPTURAS){fs.mkdirSync(process.env.CAPTURAS,{recursive:true});await esc(900);await p.screenshot({path:process.env.CAPTURAS+'/t43-confirmada.png'})}
 await p.click('#sheetRoot [data-act=verCitas]');await esc(600);
-out.mis=await T(()=>{const f=document.querySelector('.lista-citas .ficha'); return {n:document.querySelectorAll('.lista-citas .ficha').length,estado:f?.querySelector('.tag')?.textContent,orden:[...(f?.querySelectorAll('dt')||[])].map(x=>x.textContent).join(',')}});
-ok(out.mis.n===1&&out.mis.estado==='Confirmada'&&out.mis.orden==='Servicio,Lugar,Pago,Paciente,Folio','Mis citas: la ficha no sigue el orden fijo: '+JSON.stringify(out.mis));
+out.mis=await T(()=>{const f=document.querySelector('.cita.dia'); return {n:document.querySelectorAll('.cita').length,estado:f?.querySelector('.cita-when .tag')?.textContent||'',titulo:f?.querySelector('h2')?.textContent,orden:[...(f?.querySelectorAll('.dia-mas dt')||[])].map(x=>x.textContent).join(',')}});
+ok(out.mis.n===1&&out.mis.estado===''&&/ a las \d+:\d\d$/.test(out.mis.titulo||'')&&out.mis.orden==='Servicio,Lugar,Pago,Paciente,Folio','Mis citas: la ficha no sigue el orden fijo: '+JSON.stringify(out.mis));
 // — Movimiento reducido: sin transiciones —
 const q=await pagina({reducedMotion:'reduce'}); await q.goto('https://app.test/');await q.waitForTimeout(800);
 out.reducido=await q.evaluate(()=>getComputedStyle(document.querySelector('.btn,button')).transitionDuration);

@@ -7,10 +7,10 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 - **Firma: la burbuja del logo.** Botones, fichas, avisos y horarios con esquinas suaves y una «colita» (`--bur`, `--bur-r`, `--bur-l`, `--bur-s`).
 - **Coral (`--coral` #FF7A59, texto #1B1B1B)** solo para elegir y apartar: horario elegido y primer horario de cada tarjeta.
 - **Color por especialidad (`espColor()`, tabla `ESP_COLOR`):** cada especialidad tiene un color relacionado con lo que atiende: rojos para corazón y sangre, menta para dientes, lilas para mente, durazno para piel, verde para nutrición, cielo para ojos, arena para huesos, amarillo para pediatría, rosa para ginecología. Va en el selector, la etiqueta, las iniciales del médico, «Conócelos», su plan de cuidado y las lecturas del tema (`LECT_ESP`).
-- **Inicio:** panel azul con «Hola. ¿Qué te trae por aquí?», respuestas rápidas (Me siento mal → buscador; Busco un especialista → todas las especialidades; Una revisión → Medicina General), buscador y tu próxima cita dentro del panel. Sin ilustración.
+- **Inicio:** panel azul con «Hola. ¿Qué te trae por aquí?», respuestas rápidas, el campo «Escríbele a Saly» y tu próxima cita dentro del panel (ver «La plática sigue»). Sin ilustración.
 - **Confirmación «Te esperan…» (27 dic):** burbuja azul con el logo, la foto del médico, día, hora y lo que se paga. Debajo, la ruta que se dibuja sola con «Sal a las…»: el paciente elige cuánto hace de camino (`CAMINOS`, se recuerda en su teléfono) y Saly resta eso y 10 min de margen (`COLCHON`). El mapa empieza como dibujo y pasa a la ruta real cuando el paciente la pide (siguiente punto). «Lleva contigo» es una lista para palomear y el archivo de calendario (Apple/Outlook) trae alarma a la hora de salir.
 - **Ruta real desde la ubicación del paciente (29 dic, a petición de Arumi, `rutaMapaHTML`, `pedirUbicacion`):** «Ver la ruta desde donde estoy» pide permiso y muestra Google Maps incrustado con la ruta hasta el hospital o consultorio y los minutos con tráfico. También puede escribir otra salida. Está en la confirmación y en Mis citas («Ver mi ruta», hoja `ruta`). Google solo se carga al tocar el botón; la ubicación vive en memoria (`S.salida`), no se guarda ni llega a la base ni al médico, y el aviso de privacidad lo explica. Los minutos del mapa no se pueden leer desde la app: el paciente toca los que marca y Saly calcula «Sal a las». Hoy usa el mapa incrustado público, sin llave, que Google no documenta; si dejara de funcionar, queda el botón a Google Maps. La vía oficial es «Maps Embed API» (sin costo, pide llave y cuenta de facturación): se pega en `CONFIG.GOOGLE_MAPS_KEY`.
-- **Especialidades en orden alfabético (29 dic, a petición de Arumi, `especialidades`):** por el nombre que se lee en la burbuja. En celular, dos filas que se leen de izquierda a derecha. La fila cerrada trae las que tienen profesionales y las más buscadas; «Ver todas», las 40. También el alta del médico.
+- **Especialidades en orden alfabético (29 dic, a petición de Arumi, `especialidades`):** por el nombre que se lee en la burbuja. En celular, dos filas que se leen de izquierda a derecha. Solo salen las que tienen doctor, más «¿Otra?» para pedir la que falta. El alta del médico trae la lista completa.
 - **Primera carga (29 dic, corrección):** los médicos llegan después del primer dibujo y solo se actualizaba la lista. En producción, al abrir, no salía «Conócelos», la fila de especialidades no traía las de médicos reales y por un momento se leía «Aún no hay profesionales en Saly». Ahora hay un hueco de espera (`docsEspera`) y, al llegar, `refrescaInicio()` actualiza esas dos partes solo si cambiaron. Prueba: t49, con conexión lenta y sin conexión.
 - **Fotos y video sin cuenta (29 dic, corrección):** quien entraba sin cuenta no veía las fotos ni el video aprobados del médico, ni podía abrir «?llegar=», porque `GuestStore` no los pedía. La base ya lo permitía. Prueba: t50.
 - **Colores:** Arumi pidió probar algo más cálido (29 dic) y vio seis versiones (Suave, Durazno, Arcilla, Crema, Miel, Coral); no le gustó ninguna. Se quedan los colores actuales.
@@ -18,7 +18,7 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 - **Perfil con portada y foto de perfil (27 dic, a petición de Arumi, `portadaMedHTML`):** como en redes: portada atrás y la foto del médico encima. La portada muestra las fotos aprobadas del consultorio (se pasan tocando) y, si no hay, el color de la especialidad con una frase suya. «Ver presentación» reproduce su video aprobado en la portada (YouTube, solo al tocar). Sin foto de perfil: iniciales. **Portada propia (28 dic):** el médico la sube en Mi perfil › Perfil público, «Portada y foto de perfil» (`perfilFotosHTML`), y va antes que las fotos del consultorio. Se guarda como `portada.jpg` en su carpeta de `fotos-medicos`, con los permisos que ya existían; `doctores.foto_url` lleva la marca `portada=<fecha>` (`portadaDe`, `conPortada`), sin columna nueva. Necesita foto de perfil. Se publica al guardar, sin revisión previa, igual que la foto de perfil.
 - **Fotos profesionales que elige el médico (28 dic, a petición de Arumi):** ya no se sugieren fachada, estacionamiento, elevador ni pasillo. El médico escoge qué subir: Consultorio, Foto profesional, Cirugía o procedimiento, Equipo y tecnología, Mi equipo, Congresos y cursos u Otra foto (él le pone nombre), hasta 9. El paciente las ve en «Fotos», después de «Sobre». Las de cirugía no salen de portada. Todas pasan por revisión: sin pacientes reconocibles, sin heridas ni sangre en primer plano, sin antes y después ni precios. No cambió la base: el tipo se guarda al inicio del texto («#cir Artroscopia», `FOTO_CATS`, `fotoInfo`) en los lugares que ya existían (`FOTO_LUGARES`). Las fotos de «Así llegas» publicadas antes se siguen viendo hasta que el médico las quite.
 - **Recomendación al médico «Que te conozcan antes de agendar» (28 dic, a petición de Arumi, `confianzaHTML`):** seis pasos: foto de perfil, 3 fotos de su trabajo, presentación, video corto, portada y padecimientos. En Agenda sale corta, con el siguiente paso y «Ahora no» (se guarda 14 días en su teléfono); si tiene pacientes ese día va después de la jornada. En Mi perfil › Perfil público está la lista completa. Desaparece de Agenda al completarla. Sustituye el aviso viejo «Agrega tu foto de perfil». No se usan porcentajes ni «x veces más citas»: no hay un dato propio que los respalde. No cambia el orden de los resultados ni oculta a nadie.
-- **«Tu plan de cuidado»** en el detalle de una cita pasada: seguimiento indicado (con reservar), e-books publicados del mismo profesional y acceso a laboratorios. Usa datos que ya existían (`seguimiento`, `ebooks_publicos`); no hay migración nueva.
+- **«Tu plan de cuidado»** en el detalle de una cita pasada: seguimiento indicado (con reservar) y, cuando se vendan, los e-books del mismo profesional y los laboratorios. Usa datos que ya existían (`seguimiento`, `ebooks_publicos`); no hay migración nueva.
 - El formulario «Indicar seguimiento» del profesional avisa que lo que escriba aparece en el plan de cuidado.
 
 ## Iconos propios (26 dic 2026, a petición de Arumi: «no me gustan los iconos»)
@@ -29,6 +29,31 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 - **Estados vacíos y bienvenida del médico:** la burbuja dice «¿Cuándo?», «¡Hola!» o lleva un corazón. Ya no hay ilustraciones de DrawKit en la app.
 - **Menú:** la sección activa va en una burbuja llena.
 
+## Para que no parezca una app repetida (29 dic 2026, a petición de Arumi: «Haz todo»)
+
+**Se quitó**
+- Lo que todavía no existe: médicos de ejemplo, laboratorios, membresía, e-books que no se pueden comprar y especialidades sin doctor. Se prende en `CONFIG` (`MEDICOS_EJEMPLO`, `LABORATORIOS`, `EBOOKS_SALY`) o con las banderas de venta; `esDemo()` los conserva en la versión local sin servidor. Los puntos solo enseñan premios que ya se pueden usar.
+- Datos repetidos: al confirmar, el día, la hora, el doctor y el precio se dicen una vez, en frases. Fuera los pasos numerados, las insignias duplicadas, la franja de color de las tarjetas y las etiquetas en mayúsculas espaciadas.
+
+**La plática sigue** (`S.pl`, `plTexto`, `plElige`)
+- Inicio es una conversación: respuestas de un toque o lo que la persona escriba. Lleva a la especialidad y al doctor real que puede antes, con su hora libre, y se aparta desde ahí. Si no hay doctor de eso, lo dice y ofrece avisar.
+- Urgencias (`URGENTE`), crisis (`CRISIS`, Línea de la Vida 800 911 2000) y violencia (`VIOLENCIA`) van antes que cualquier doctor. No recomienda medicamentos. Dice que es automática si le preguntan.
+- Pasa en el teléfono: lo que se escribe no se guarda ni se manda. Solo se cuenta, sin nombre, la especialidad buscada.
+
+**Lo conoces antes de ir** (`sheetHistoria`)
+- «Conócelos» abre historias a pantalla completa: foto o video aprobado (YouTube solo al tocar), una frase suya y sus tres horas más próximas. Se pasan con el dedo, las flechas o el teclado.
+
+**Te cuida el tiempo** (`diaHTML`)
+- La siguiente cita dice a qué hora salir, la ruta, «Avisarle a alguien» (menú de compartir, sin el motivo) y «Para preguntarle», notas que se quedan en el teléfono. Si el doctor avisa que va tarde, cambia la hora de salir. Lo demás está en «Detalles de la cita».
+
+**La agenda del doctor**
+- «Entraron 3 citas»: lo nuevo desde la última vez que dijo «Enterado», con sonido y aviso en pantalla si lo activa.
+- Horario de madrugada: pregunta «¿Das consulta a las 3:00 de la mañana?» y lo corrige con un toque; las citas no se mueven. También avisa al registrarse.
+- Cada cita ocupa poco; lo que casi no se usa está en «Opciones». El mes se resume en una frase.
+- «Voy tarde» y los avisos por correo salen solo cuando el servidor tiene la **actualización 30** (ver `RECORRIDO.md`).
+
+**Bienestar:** cada lectura «dice» algo (Mmm, Zzz, Uf). Al final se lee quién la escribió y que todavía no la revisa un médico.
+
 ## Qué no cambió
 Reglas de precio, comisión, IVA, membresías, anticipos, laboratorios (directorio), verificación y permisos. Membresía y venta de e-books siguen con sus banderas actuales.
 
@@ -36,4 +61,4 @@ Reglas de precio, comisión, IVA, membresías, anticipos, laboratorios (director
 Plan mensual de cada médico, venta de e-books, reserva en laboratorios, que «Sal a las» se calcule solo con los minutos reales (necesita un servicio de rutas de pago).
 
 ## Pruebas
-t16–t50 y t_avisos bien a 390; t42–t50 bien a 1280; `diseno-qa` sin desbordes ni fallas de contraste (claro y oscuro). t41 comprueba «Tu plan de cuidado»; t43 guarda la captura de la confirmación con `CAPTURAS`.
+t16–t55 bien a 390 y 1280 en claro y oscuro, y a 320 en oscuro. `diseno-qa` revisa contraste, desbordes y áreas de toque en 320, 360, 390, 768 y 1280, claro y oscuro, incluidas la plática, las historias, la confirmación, Citas, el alta y la agenda del doctor. Nuevas: t51 (nada inventado), t52 (plática), t53 (historias), t54 (día de la consulta), t55 (agenda del doctor). `tests/comun.mjs` abre la app para las pruebas nuevas.

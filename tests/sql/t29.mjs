@@ -31,7 +31,7 @@ const editarServ = async (uid, s) => { const r = await rpc(uid, `update doctores
 
 console.log('Banderas: capacidad por valor');
 const cfg = Object.fromEntries((await q(`select clave, valor from config_plataforma where clave in ('esquema_version','recorrido_activo','propuestas_cambio')`)).map(r => [r.clave, r.valor]));
-ok(cfg.esquema_version === 29 && cfg.recorrido_activo === false, 'esquema 29 y recorrido apagado');
+ok(cfg.esquema_version >= 29 && cfg.recorrido_activo === false, 'esquema 29 o posterior y recorrido apagado');
 
 console.log('F03 · Precios exactos en servidor');
 for (const [p, debe] of [[900, true], [900.5, false], ['900', false], [-900, false], [99, false], [50001, false], [null, false]]) {
