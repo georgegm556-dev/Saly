@@ -6006,7 +6006,7 @@ S.salida=null; S.salidaUI={};
 const rutaDestino=(d,x)=>{const sx=sedeEn(d,x.fecha,x.hora)||{}, propio=[sx.hospital,sx.dir].filter(Boolean).join(', '); return !x.lugar||x.lugar===sedeLugar(sx)?propio||x.lugar||'':x.lugar};
 // Con GOOGLE_MAPS_KEY usa la API oficial de mapas incrustados (sin costo); sin llave, el mapa incrustado público.
 function rutaMapaSrc(de,a){const o=encodeURIComponent(de), t=encodeURIComponent(a);
-  return CONFIG.GOOGLE_MAPS_KEY?`https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(CONFIG.GOOGLE_MAPS_KEY)}&origin=${o}&destination=${t}&mode=driving&language=es&region=MX`:`https://www.google.com/maps?saddr=${o}&daddr=${t}&dirflg=d&hl=es&output=embed`}
+  return CONFIG.GOOGLE_MAPS_KEY?`https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(CONFIG.GOOGLE_MAPS_KEY)}&origin=${o}&destination=${t}&mode=driving&language=es&region=MX`:`https://www.google.com/maps?saddr=${o}&daddr=${t}&hl=es&output=embed`}
 function rutaMapaHTML(sx,dest){const u=S.salidaUI, o=S.salida, nombre=sx.hospital||sx.consultorio||'Consultorio';
   if(o&&dest) return `<div class="rt-real"><iframe src="${esc(rutaMapaSrc(o.q,dest))}" title="Mapa con la ruta de ${esc(o.txt)} a ${esc(nombre)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
     <div class="rt-tramo"><p><span class="rt-pto" aria-hidden="true"></span><span>${esc(o.txt)}</span></p><p><span class="rt-pto b" aria-hidden="true"></span><span>${esc(nombre)}</span></p><button class="link small" data-act="rutaCambiar">Cambiar salida</button></div>`;
