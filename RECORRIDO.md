@@ -201,6 +201,7 @@ Ambas se aplican en el editor SQL de Supabase, primero en **pruebas** (`vysqslaj
 - **Aviso al médico:** cuando un paciente agenda, cambia o cancela, la base forma un correo para el médico, sin nombre del paciente ni motivo. No se forma por lo que hace él mismo o su recepción, ni mientras falte pagar un anticipo. Él lo apaga desde su agenda (`avisos_por_correo`). Si el aviso falla, la cita se guarda igual.
 - **«Voy tarde»** (`avisar_retraso`, 0 a 120 minutos): lo usan el médico y la recepción con permiso de agenda. Lo ven los pacientes que faltan hoy y su hora de salir se recorre. No mueve la cita, ni el precio, ni la asistencia.
 - **Banderas:** `avisos_medico` y `retraso_citas` (nacen en `true`). La app no enseña nada de esto mientras no existan.
+- **Cómo se aplica en producción (con permiso):** pegar `validacion/produccion/aplicar-30.sql` en el editor SQL. Va en una transacción, revisa que sea el proyecto y la versión 29, baja el archivo del commit fijado y compara su huella. Ensayado en local: se niega a repetirse y a correr un archivo distinto.
 - **Qué falta para que salgan los correos:** aplicar la 30; dominio propio verificado en Resend; secretos `RESEND_API_KEY` y `AVISO_DE`; volver a desplegar la función `notificaciones` (trae las plantillas nuevas) y los pasos 2 a 4 de la §6. Mientras tanto, el médico ve «Entraron N citas» al abrir su agenda y puede activar sonido y avisos en su aparato.
 - **Para apagarla sin borrar datos:** las dos banderas en `false` y `drop trigger if exists citas_medico_aviso on public.citas;`.
 

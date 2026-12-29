@@ -52,6 +52,8 @@ Rama `recorrido-completo`. Diseño elegido en el lienzo «Saly · direcciones de
 - Cada cita ocupa poco; lo que casi no se usa está en «Opciones». El mes se resume en una frase.
 - «Voy tarde» y los avisos por correo salen solo cuando el servidor tiene la **actualización 30** (ver `RECORRIDO.md`).
 
+**Nombres y horas** (`nomDoc`, `nomCorto`, `horaSuave`): «Dr Jorge» se ve «Dr. Jorge» y las iniciales no toman el título. Antes de las 6 se escribe «3:00 am» y el perfil las agrupa en «Madrugada», para que nadie llegue a las 3 de la tarde.
+
 **Bienestar:** cada lectura «dice» algo (Mmm, Zzz, Uf). Al final se lee quién la escribió y que todavía no la revisa un médico.
 
 ## Qué no cambió
