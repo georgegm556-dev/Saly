@@ -6,15 +6,15 @@ Auditoría de fiabilidad del 15 dic 2026 (actualización 28). Puesto al día el 
 
 | Capa | Estado | Evidencia |
 |---|---|---|
-| **Frontend publicado** (`main`) | Recorrido de la 27 publicado el 14 dic (`0b3358a`) y selector de consultorio (`3a472d8`). **Las correcciones de la 28 están solo en la rama `fiabilidad`**, sin publicar. Sin la 27 en la base, la app oculta lo nuevo (`recorridoOn()`). | `git log origin/main` |
-| **Base de datos de pruebas** (`vysqslajstqbqivlenni`) | **Sin verificar.** Desde este entorno no hay red hacia `supabase.co` y el navegador de la app no respondió. No se aplicó ninguna migración. | Intento de conexión rechazado por la red; navegador sin respuesta |
+| **Frontend publicado** (`main`) | Todo lo de este documento está publicado. Última versión: 29 dic 2026 (`56a5a31`). Lo que depende de una bandera apagada o de la actualización 30 no se enseña. | `git log origin/main`; despliegue de GitHub Pages en verde |
+| **Base de datos de pruebas** (`vysqslajstqbqivlenni`) | En la **29** desde el 21 dic 2026. Falta la 30. | `RECORRIDOS-QA.md` §1; `validar-29-qa.sql` 8/8 |
 | **Base de datos de producción** | En la **29** desde el 21 dic 2026 (con autorización). `recorrido_activo = false`. La **30 está lista y sin aplicar**: necesita permiso. | `RECORRIDOS-QA.md` §1; `tests/sql/t30.mjs`, 40 comprobaciones |
 | **Funciones desplegadas** | **Sin verificar.** `notificaciones` no está desplegada desde aquí. El código pasa `deno check` (Deno 2.9.9). | `deno check supabase/functions/notificaciones/index.ts` |
 | **Programador** | **Sin configurar ni verificar.** | — |
 | **Proveedor de correo y webhook** | **Sin cuenta, sin claves, sin envío.** No se marca como validado. | — |
 | **Banderas** | En la 27 y la 28 arrancan apagadas las externas (`notificaciones_envio`, `notificaciones_prueba`, `lista_espera_citas`); `propuestas_cambio` en `true`. Probado que cada bandera apagada tiene efecto en servidor e interfaz. | `tests/sql/t28.mjs` §17, `tests/t41.mjs` |
 
-**Lo validado y dónde:** todas las reglas se probaron contra Postgres real en **PGlite**, con la cadena completa de migraciones 2…28 y con roles, privilegios por defecto, `auth.users`, `storage` y pgcrypto en el esquema `extensions` **imitando a Supabase**. La interfaz se probó con un **Supabase simulado** (`tests/mock5.js`). Ninguna de las dos cosas es el servicio real: la validación en el Supabase de pruebas está preparada (§4b) pero **pendiente**.
+**Lo validado y dónde:** todas las reglas se probaron contra Postgres real en **PGlite**, con la cadena completa de migraciones 2…28 y con roles, privilegios por defecto, `auth.users`, `storage` y pgcrypto en el esquema `extensions` **imitando a Supabase**. La interfaz se probó con un **Supabase simulado** (`tests/mock5.js`). Ninguna de las dos cosas es el servicio real: la validación con sesiones reales se hizo después (`RECORRIDOS-QA.md`).
 
 **Vista previa navegable:** el artefacto «Saly · Recorrido de citas (vista previa con datos de prueba)». Muestra la app del 14 dic con datos simulados; no incluye las correcciones de la 28.
 
@@ -194,7 +194,7 @@ Los eventos llevan solo claves permitidas (especialidad, modalidad, filtros, res
 3. `actualizacion-29-recorridos.sql`
 4. `actualizacion-30-aviso-medico-y-retraso.sql` (nueva, sin aplicar)
 
-Ambas se aplican en el editor SQL de Supabase, primero en **pruebas** (`vysqslajstqbqivlenni`). Se pueden repetir. Si alguna vez se vuelve a ejecutar la 27 después de la 28, hay que volver a ejecutar la 28: la 27 reescribe funciones que la 28 corrige.
+Se aplican en el editor SQL de Supabase, primero en **pruebas** (`vysqslajstqbqivlenni`). Se pueden repetir. Si alguna vez se vuelve a ejecutar la 27 después de la 28, hay que volver a ejecutar la 28: la 27 reescribe funciones que la 28 corrige.
 
 **Actualización 30 (29 dic 2026) · el doctor se entera y puede avisar que va tarde**
 
@@ -341,13 +341,10 @@ La app puede publicarse antes o después de cada paso: sin la 27 oculta lo nuevo
 
 ## 8. Limitaciones pendientes (verificables)
 
-- **Supabase real:** no se aplicó ninguna migración ni se ejecutó el guion de validación.
-  - Este entorno no tiene red hacia `supabase.co`, y el navegador de la app de escritorio no respondió.
-  - Todo lo marcado «Pendiente» en la matriz espera ese paso.
+- **Supabase real:** la 27, 28 y 29 están aplicadas en pruebas y en producción desde el 21 dic; la 30 en ninguno. Lo marcado «Pendiente» en la matriz del §A es de la auditoría del 15 dic: lo que ya se comprobó con sesiones reales está en `RECORRIDOS-QA.md`.
 - **Proveedor:** sin cuenta, claves ni envío real. No se verificaron aceptación, entrega ni webhook con Resend. Solo hay pruebas con un proveedor simulado y firmas generadas localmente.
 - **Programador** sin configurar.
 - **Función:** pasa `deno check`, pero no se desplegó ni se llamó.
 - **Concurrencia** entre sesiones reales: sin probar (§4b, paso 7).
 - **Capturas:** son de la interfaz con datos simulados, no de un entorno real.
-- **Rama `fiabilidad`:** no está publicada en `main` (la publicación en producción quedó fuera del encargo).
 - **Avisos de respuesta a casos de ayuda:** no existen. La app ya no promete correo para eso; las respuestas se ven dentro de Saly.
