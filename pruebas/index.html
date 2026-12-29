@@ -2170,7 +2170,7 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .rt-a{fill:var(--brand);stroke:var(--surface);stroke-width:3}.rt-b{fill:var(--coral);stroke:var(--surface);stroke-width:3.5;transform-box:fill-box;transform-origin:center;animation:rtLlega .5s 1.75s cubic-bezier(.3,1.7,.5,1) backwards}
 @keyframes rtLlega{from{transform:scale(0)}}
 .rt-et{position:absolute;padding:5px 10px;font-size:.8rem;font-weight:500;line-height:1.1;border-radius:12px 12px 12px 4px;background:var(--surface);color:var(--ink);max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rt-et-a{left:14px;top:52px}.rt-et-b{right:10px;bottom:52px;border-radius:12px 12px 4px 12px;background:var(--coral);color:var(--on-coral);max-width:44%}
+.rt-et-a{left:14px;top:38%}.rt-et-b{right:10px;bottom:39%;border-radius:12px 12px 4px 12px;background:var(--coral);color:var(--on-coral);max-width:44%}
 .rt-datos{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 18px 4px}
 .rt-datos h3{font-family:var(--f-body);font-size:.95rem;font-weight:430;color:var(--ink);letter-spacing:0}
 .rt-hora{display:block;font-family:var(--f-title);font-size:2.7rem;font-weight:500;line-height:1;letter-spacing:-.03em;color:var(--ink)}
@@ -2281,6 +2281,14 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .cf-m{width:26px;height:26px;border-radius:10px 10px 10px 3px;border:1.5px solid var(--brand);display:grid;place-items:center}.cf-pasos .ok .cf-m{background:var(--brand);color:var(--surface)}.cf-m svg{width:17px;height:17px}
 .cf-listo{display:flex;gap:10px;align-items:center;margin:0}.cf-listo svg{width:22px;height:22px;flex:none;color:var(--brand)}.cf-listo b{font-weight:460}
 @media (prefers-reduced-motion:reduce){.cf-pasos button{transition:none}}
+/* ===== Ruta real desde la ubicación del paciente (dic 2026) ===== */
+.rt-real{height:340px;background:color-mix(in srgb,var(--brand) 13%,var(--surface))}.rt-real iframe{display:block;width:100%;height:100%;border:0}
+.rt-pide{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 18px 6px}.rt-pide .link{min-height:44px;display:inline-flex;align-items:center}
+.rt-err{color:var(--danger)}.rt-form{width:100%;display:flex;flex-direction:column;gap:4px;padding-top:6px}.rt-form>div{display:flex;gap:8px}.rt-form .input{flex:1;min-width:0}.rt-form .btn{flex:none}
+.rt-tramo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:14px 18px 0}.rt-tramo p{grid-column:1;display:flex;align-items:center;gap:10px;min-width:0;margin:0}.rt-tramo p span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-tramo .link{grid-column:2;grid-row:1/3;min-height:44px}.rt-pto{flex:none;width:12px;height:12px;border-radius:50%;background:var(--brand)}.rt-pto.b{background:var(--coral);border-radius:6px 6px 6px 2px}
+.rt-cita{display:flex;flex-direction:column;margin-bottom:12px}.rt-cita b{font-family:var(--f-title);font-size:1.35rem;font-weight:500;line-height:1.2}
+.llegar{min-height:44px;display:inline-flex;align-items:center;gap:4px}
 </style>
 
 <div id="splash" aria-hidden="true"><svg class="sp-logo" viewBox="0 0 259 96" width="220" height="82"><g class="sp-iso"><path class="sp-bur" d="M22 12H78A16 16 0 0 1 94 28V60A16 16 0 0 1 78 76H46L28 92V76H22A16 16 0 0 1 6 60V28A16 16 0 0 1 22 12Z"/><polyline class="sp-chk" points="31 44 44 57 69 32" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(101.54 67) scale(0.082)"><g class="sp-wm"><path d="M248 11Q204 11 158.5 4.5Q113 -2 76 -19Q51 -29 40.5 -46.0Q30 -63 30.5 -82.0Q31 -101 41.5 -116.5Q52 -132 69.5 -138.5Q87 -145 109 -137Q151 -122 184.5 -115.5Q218 -109 249 -109Q286 -109 302.0 -119.5Q318 -130 318 -147Q318 -162 307.5 -170.0Q297 -178 278 -181L167 -199Q105 -210 71.0 -244.5Q37 -279 37 -335Q37 -387 66.5 -424.5Q96 -462 147.5 -482.5Q199 -503 266 -503Q311 -503 348.0 -496.5Q385 -490 420 -473Q442 -464 451.0 -447.0Q460 -430 458.0 -411.5Q456 -393 445.5 -377.5Q435 -362 417.0 -356.5Q399 -351 375 -359Q342 -372 316.5 -378.0Q291 -384 269 -384Q228 -384 211.0 -373.0Q194 -362 194 -345Q194 -332 203.0 -323.5Q212 -315 231 -312L342 -293Q406 -283 440.5 -249.5Q475 -216 475 -159Q475 -78 413.0 -33.5Q351 11 248 11Z M689.0 11Q632.0 11 588.5 -10.0Q545.0 -31 520.5 -67.5Q496.0 -104 496.0 -151Q496.0 -205 524.0 -236.0Q552.0 -267 614.0 -280.5Q676.0 -294 779.0 -294H817.0V-308Q817.0 -344 798.5 -359.0Q780.0 -374 735.0 -374Q711.0 -374 681.0 -368.5Q651.0 -363 614.0 -349Q587.0 -339 568.0 -346.0Q549.0 -353 538.5 -370.0Q528.0 -387 528.5 -407.0Q529.0 -427 541.5 -445.0Q554.0 -463 580.0 -473Q628.0 -491 668.5 -497.0Q709.0 -503 743.0 -503Q825.0 -503 878.5 -479.5Q932.0 -456 958.5 -407.5Q985.0 -359 985.0 -283V-81Q985.0 -37 964.0 -14.0Q943.0 9 903.0 9Q862.0 9 841.0 -14Q822.0 -34 819.0 -70Q813.0 -52 802.0 -38Q784.0 -15 755.0 -2.0Q726.0 11 689.0 11ZM817.0 -210H779.0Q740.0 -210 714.5 -204.5Q689.0 -199 677.0 -187.5Q665.0 -176 665.0 -158Q665.0 -135 681.5 -120.0Q698.0 -105 729.0 -105Q754.0 -105 773.5 -116.0Q793.0 -127 805.0 -146.5Q817.0 -166 817.0 -192Z M1243.0 11Q1147.0 11 1101.5 -40.5Q1056.0 -92 1056.0 -196V-624Q1056.0 -668 1079.0 -691.0Q1102.0 -714 1144.0 -714Q1187.0 -714 1210.5 -691.0Q1234.0 -668 1234.0 -624V-202Q1234.0 -165 1248.5 -148.0Q1263.0 -131 1286.0 -131Q1293.0 -131 1300.5 -132.5Q1308.0 -134 1317.0 -135Q1334.0 -135 1342.5 -122.0Q1351.0 -109 1351.0 -69Q1351.0 -34 1337.0 -16.5Q1323.0 1 1294.0 6Q1286.0 7 1271.0 9.0Q1256.0 11 1243.0 11Z M1517.0 189Q1486.0 189 1467.0 173.0Q1448.0 157 1443.5 131.0Q1439.0 105 1452.0 76L1503.0 -34L1348.0 -388Q1335.0 -418 1339.5 -444.0Q1344.0 -470 1366.0 -485.5Q1388.0 -501 1426.0 -501Q1458.0 -501 1477.5 -486.5Q1497.0 -472 1513.0 -430L1596.0 -213L1685.0 -431Q1701.0 -472 1721.5 -486.5Q1742.0 -501 1777.0 -501Q1807.0 -501 1825.0 -485.5Q1843.0 -470 1847.0 -444.0Q1851.0 -418 1838.0 -388L1611.0 122Q1593.0 162 1571.5 175.5Q1550.0 189 1517.0 189Z"/></g></g></svg></div>
@@ -2323,6 +2331,8 @@ const CONFIG = {
   SUPABASE_URL: 'https://vysqslajstqbqivlenni.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_UyJozbANcS4M5q1X7Z1oBQ_B0jnfBJ_',
   DEMO: false,
+  // Opcional: llave de «Maps Embed API» de Google (sin costo; restríngela al dominio de la app). Vacío = mapa incrustado público, sin llave.
+  GOOGLE_MAPS_KEY: '',
   // Membresías: apagadas hasta tener convenio y tarifa con médicos (la base de datos manda en modo Supabase).
   COBERTURA_MEMBRESIA: false,
   VENTA_MEMBRESIAS: false,
@@ -2441,7 +2451,9 @@ function servPrincipal(d){const l=d.servicios||[]; return l.find(x=>/consulta/i.
 const precioPrincipal=d=>{const x=servPrincipal(d);return x?Number(x.p):Infinity};
 let DOCS_DB=[];
 const allDocs=()=>{const base=CONFIG.MEDICOS_EJEMPLO?DOCTORES:[];const mine=S.miDoc&&!DOCS_DB.some(d=>d.id===S.miDoc.id)?[mapDoc(S.miDoc)]:[];return [...DOCS_DB,...mine,...base]};
-const especialidades=()=>{const con=new Set(allDocs().filter(d=>!d.oculto).map(d=>d.esp)); return ['Todas',...ESP_LISTA.filter(e=>con.has(e)),...[...con].filter(e=>!ESP_LISTA.includes(e)),...ESP_LISTA.filter(e=>!con.has(e))]};
+const porNombreEsp=(a,b)=>(ESP_CORTO[a]||a).localeCompare(ESP_CORTO[b]||b,'es',{sensitivity:'base'});   // orden alfabético por el nombre que se lee en la burbuja
+const espConMedico=()=>new Set(allDocs().filter(d=>!d.oculto).map(d=>d.esp));
+const especialidades=()=>['Todas',...[...new Set([...ESP_LISTA,...espConMedico()])].filter(Boolean).sort(porNombreEsp)];
 const ESP_LISTA=["Medicina General", "Pediatría", "Ginecología", "Odontología", "Psicología", "Dermatología", "Nutrición", "Cardiología", "Oftalmología", "Ortopedia y Traumatología", "Otorrinolaringología", "Ortodoncia", "Urología", "Gastroenterología", "Endocrinología", "Neurología", "Psiquiatría", "Medicina Interna", "Medicina Familiar", "Alergología", "Angiología", "Neumología", "Nefrología", "Reumatología", "Fisioterapia", "Oncología", "Geriatría", "Cirugía General", "Cirugía Plástica", "Medicina Estética", "Medicina del Deporte", "Optometría", "Podología", "Proctología", "Neurocirugía", "Audiología", "Algología", "Hematología", "Infectología", "Genética"];
 // Logos de redes: Simple Icons (CC0).
 const RED_IC={"instagram": ["#E1306C", "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"], "facebook": ["#1877F2", "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"], "tiktok": ["#111111", "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"], "youtube": ["#FF0000", "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"], "x": ["#111111", "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"], "linkedin": ["#0A66C2", "M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"]};
@@ -3670,7 +3682,7 @@ let _ultMedida='';
 function medirBusqueda(n){const k=[S.f.esp,S.f.modo,S.f.disp,S.f.precio,S.f.seguro,S.f.fav,(S.f.q||'').trim()?'q':''].join('|')+'|'+(n>0);
   if(k===_ultMedida) return; _ultMedida=k; clearTimeout(medirBusqueda._t);
   medirBusqueda._t=setTimeout(()=>medir(n>0?'busqueda_con_oferta':'busqueda_sin_oferta',{especialidad:S.f.esp&&S.f.esp!=='Todas'?S.f.esp:'',modalidad:S.f.modo||'',filtros:filtrosActivos(),resultados:n}),1500)}
-const ESP_CORTO={'Medicina Familiar':'Med. Familiar','Medicina Estética':'Med. Estética','Medicina del Deporte':'Med. Deporte','Algología':'Clínica del dolor','Cirugía Plástica':'C. Plástica','Cirugía General':'Cirugía Gral.','Medicina General':'General','Ortopedia y Traumatología':'Ortopedia','Otorrinolaringología':'Otorrino','Gastroenterología':'Gastro','Endocrinología':'Endocrino','Medicina Interna':'Med. Interna'};
+const ESP_CORTO={'Medicina Familiar':'Med. Familiar','Medicina Estética':'Med. Estética','Medicina del Deporte':'Med. Deporte','Algología':'Clínica del dolor','Cirugía Plástica':'Cir. Plástica','Cirugía General':'Cirugía Gral.','Medicina General':'General','Ortopedia y Traumatología':'Ortopedia','Otorrinolaringología':'Otorrino','Gastroenterología':'Gastro','Endocrinología':'Endocrino','Medicina Interna':'Med. Interna'};
 // Al tocar un ícono: se aplasta, salen chispitas y el dibujo hace su gesto (no se ve si el teléfono pide reducir movimiento).
 const TEMA_IC={auto:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.4 1.8L14.6 1.8C16.81 1.8 18.6 3.59 18.6 5.8L18.6 18.2C18.6 20.41 16.81 22.2 14.6 22.2L6.7 22.2C5.98 22.2 5.4 21.62 5.4 20.9L5.4 5.8C5.4 3.59 7.19 1.8 9.4 1.8ZM10.8 17.65Q10.41 17.65 10.13 17.93Q9.85 18.21 9.85 18.6Q9.85 18.99 10.13 19.27Q10.41 19.55 10.8 19.55L13.2 19.55Q13.59 19.55 13.87 19.27Q14.15 18.99 14.15 18.6Q14.15 18.21 13.87 17.93Q13.59 17.65 13.2 17.65Z"/></svg>',
   claro:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 7.2C14.65 7.2 16.8 9.35 16.8 12C16.8 14.65 14.65 16.8 12 16.8C9.35 16.8 7.2 14.65 7.2 12C7.2 9.35 9.35 7.2 12 7.2ZM18.75 16.99L19.6 17.83Q19.97 18.2 19.97 18.72Q19.97 19.24 19.6 19.6Q19.24 19.97 18.72 19.97Q18.2 19.97 17.83 19.6L16.99 18.75Q16.62 18.39 16.62 17.87Q16.62 17.35 16.99 16.99Q17.35 16.62 17.87 16.62Q18.39 16.62 18.75 16.99ZM16.99 5.25L17.83 4.4Q18.2 4.03 18.72 4.03Q19.24 4.03 19.6 4.4Q19.97 4.76 19.97 5.28Q19.97 5.8 19.6 6.17L18.75 7.01Q18.39 7.38 17.87 7.38Q17.35 7.38 16.99 7.01Q16.62 6.65 16.62 6.13Q16.62 5.61 16.99 5.25ZM20.3 10.75L21.5 10.75Q22.02 10.75 22.38 11.12Q22.75 11.48 22.75 12Q22.75 12.52 22.38 12.88Q22.02 13.25 21.5 13.25L20.3 13.25Q19.78 13.25 19.42 12.88Q19.05 12.52 19.05 12Q19.05 11.48 19.42 11.12Q19.78 10.75 20.3 10.75ZM7.01 18.75L6.17 19.6Q5.8 19.97 5.28 19.97Q4.76 19.97 4.4 19.6Q4.03 19.24 4.03 18.72Q4.03 18.2 4.4 17.83L5.25 16.99Q5.61 16.62 6.13 16.62Q6.65 16.62 7.01 16.99Q7.38 17.35 7.38 17.87Q7.38 18.39 7.01 18.75ZM5.25 7.01L4.4 6.17Q4.03 5.8 4.03 5.28Q4.03 4.76 4.4 4.4Q4.76 4.03 5.28 4.03Q5.8 4.03 6.17 4.4L7.01 5.25Q7.38 5.61 7.38 6.13Q7.38 6.65 7.01 7.01Q6.65 7.38 6.13 7.38Q5.61 7.38 5.25 7.01ZM13.25 20.3L13.25 21.5Q13.25 22.02 12.88 22.38Q12.52 22.75 12 22.75Q11.48 22.75 11.12 22.38Q10.75 22.02 10.75 21.5L10.75 20.3Q10.75 19.78 11.12 19.42Q11.48 19.05 12 19.05Q12.52 19.05 12.88 19.42Q13.25 19.78 13.25 20.3ZM10.75 3.7L10.75 2.5Q10.75 1.98 11.12 1.62Q11.48 1.25 12 1.25Q12.52 1.25 12.88 1.62Q13.25 1.98 13.25 2.5L13.25 3.7Q13.25 4.22 12.88 4.58Q12.52 4.95 12 4.95Q11.48 4.95 11.12 4.58Q10.75 4.22 10.75 3.7ZM3.7 13.25L2.5 13.25Q1.98 13.25 1.62 12.88Q1.25 12.52 1.25 12Q1.25 11.48 1.62 11.12Q1.98 10.75 2.5 10.75L3.7 10.75Q4.22 10.75 4.58 11.12Q4.95 11.48 4.95 12Q4.95 12.52 4.58 12.88Q4.22 13.25 3.7 13.25Z"/></svg>',
@@ -3688,13 +3700,13 @@ function temaCardHTML(){const t=temaElegido();
     <div class="seg tema-seg" role="radiogroup" aria-label="Apariencia">${op('auto','Automático')}${op('claro','Claro')}${op('oscuro','Oscuro')}</div></div>`}
 function tapIcono(b){return; if(!b||sinMovimiento()) return; b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); try{navigator.vibrate&&navigator.vibrate(8)}catch(_){} clearTimeout(b._tapT); b._tapT=setTimeout(()=>b.classList.remove('tap'),1150)}
 // Especialidades: palabras dentro de su burbuja, con el mismo color que llevan en tarjetas y perfiles. Sin pictogramas.
-function espChip(e){const on=S.f.esp===e;
-  return `<button class="chip esp-chip esp-pal ${e==='Todas'?'esp-todo':''}" data-act="esp" data-v="${esc(e)}" aria-pressed="${on}" aria-label="${esc(e)}"${e==='Todas'?'':` style="--esp:${espColor(e)}"`}>${I.check}<span class="esp-l">${esc(ESP_CORTO[e]||e)}</span></button>`}
+function espChip(e,i,l){const on=S.f.esp===e, mitad=Math.ceil(l.length/2), pos=S.espTodas?'':`grid-area:${i<mitad?1:2}/${i%mitad+1};`;   // celular: dos filas que se leen de izquierda a derecha
+  return `<button class="chip esp-chip esp-pal ${e==='Todas'?'esp-todo':''}" data-act="esp" data-v="${esc(e)}" aria-pressed="${on}" aria-label="${esc(e)}" style="${pos}${e==='Todas'?'':`--esp:${espColor(e)}`}">${I.check}<span class="esp-l">${esc(ESP_CORTO[e]||e)}</span></button>`}
 const ESP_VISIBLES=11;
 function espRowHTML(){
   const todas=especialidades(); let l;
-  // Cerrada: la especialidad elegida va primero, junto a "Todas", para que siempre se vea.
-  if(S.espTodas) l=todas; else {const sel=S.f.esp&&S.f.esp!=='Todas'?S.f.esp:null; l=todas.filter(x=>x!==sel).slice(0,ESP_VISIBLES+(sel?0:1)); if(sel) l.splice(1,0,sel)}
+  // Cerrada: las que tienen profesionales, las más buscadas y la elegida, también en orden alfabético.
+  if(S.espTodas) l=todas; else {const sel=S.f.esp, con=espConMedico(), ver=new Set([sel,...ESP_LISTA.filter(e=>con.has(e)),...[...con],...ESP_LISTA].filter(e=>e&&e!=='Todas'&&todas.includes(e)).filter((e,i,a)=>a.indexOf(e)===i).slice(0,ESP_VISIBLES)); l=todas.filter(e=>e==='Todas'||ver.has(e))}
   return `<div class="esp-bloque" id="espBloque"><div class="esp-cab"><h2 class="h-lado" id="espT">Especialidad</h2><button class="link small esp-todas" data-act="espMas" aria-expanded="${!!S.espTodas}" aria-controls="espRow">${S.espTodas?'Ver menos':'Ver todas <span class="num">('+(todas.length-1)+')</span>'}</button></div>
   <div class="chips esp-row ${S.espTodas?'abierta':''}" id="espRow" role="group" aria-labelledby="espT">${l.map(espChip).join('')}</div></div>`}
 // Filtros activos (sin contar especialidad ni búsqueda, que se ven en su propia fila)
@@ -3843,7 +3855,7 @@ function viewServicios(){
   const r=PROVEEDORES.filter(p=>(S.sv.tipo==='Todos'||p.tipo===S.sv.tipo)&&(!t||buscable(p.nombre+' '+p.servicios.join(' ')+' '+p.zona).includes(t))).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
   const miembro=!!S.perfil.plan;
   return `${volverHTML()}<section class="stack" style="gap:6px"><h1>Laboratorios y estudios</h1><p class="muted">Así se verá el directorio de laboratorios, imagen y hospitales.</p></section>
-  ${!ventaOn()?`<div class="note">${I.info}<span><b>Directorio de ejemplo.</b> Nombres, horarios y precios son ilustrativos y no están verificados: no los uses para decidir. No calculamos distancias ni pedimos tu ubicación.</span></div>`:miembro?`<div class="note">${I.info}<span>Como miembro tienes <b>15% de descuento</b>. Muestra tu credencial digital al llegar.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left">${I.info}<span>Con una membresía obtienes 15% de descuento en estudios. <b style="color:var(--blue)">Ver planes</b></span></button>`}
+  ${!ventaOn()?`<div class="note">${I.info}<span><b>Directorio de ejemplo.</b> Nombres, horarios y precios son ilustrativos y no están verificados: no los uses para decidir. Este directorio no calcula distancias ni usa tu ubicación.</span></div>`:miembro?`<div class="note">${I.info}<span>Como miembro tienes <b>15% de descuento</b>. Muestra tu credencial digital al llegar.</span></div>`:`<button class="note" data-act="tab" data-v="membresia" style="border:0;text-align:left">${I.info}<span>Con una membresía obtienes 15% de descuento en estudios. <b style="color:var(--blue)">Ver planes</b></span></button>`}
   <div class="search">${I.search}<input class="input" id="sq" type="search" placeholder="Ej. hemograma, resonancia, hospital" value="${esc(S.sv.q)}" aria-label="Buscar servicio"></div>
   <div class="chips">${tipos.map(x=>`<button class="chip" data-act="svtipo" data-v="${esc(x)}" aria-pressed="${S.sv.tipo===x}">${esc(x)}</button>`).join('')}</div>
   <div class="stack" id="svres">${r.length?r.map(p=>`<article class="card elev stack" style="gap:10px">
@@ -3911,8 +3923,8 @@ function fichaHTML(o){
     </div></section>`;
 }
 function lugarFichaHTML(c,d,conMapa){if(c.modalidad==='Videoconsulta') return esc('En línea · '+VIDEO_TXT);
-  const lg=lugarCita(c,d); if(!lg) return ''; const sx=(d&&!d.retirado&&sedeEn(d,c.fecha,c.hora))||{};
-  return esc(lg)+(conMapa?`<br><a class="link small llegar" href="${mapsUrl(c.lugar?c.lugar:[sx.hospital,sx.dir].filter(Boolean).join(', ')||lg)}" target="_blank" rel="noopener">${I.pin} Abrir en mapas</a>`:'')}
+  const lg=lugarCita(c,d); if(!lg) return '';
+  return esc(lg)+(conMapa?`<br><button class="link small llegar" data-act="rutaCita" data-v="${esc(c.id)}">${I.pin} Ver mi ruta</button>`:'')}
 function citaCard(c){
   const d=docById(c.doctorId)||docHistorico(c);
   const dt=parseYmd(c.fecha); const [lbl,cls]=estadoDe(c);
@@ -4505,7 +4517,7 @@ function perfilFotosHTML(d,nuevo,et){const F=S.foto||{}, C=S.portada||{}, foto=F
 function docFormHTML(d,nuevo){
   d=d||{}; const dias=d.dias||[1,2,3,4,5]; const horas=d.horas||[]; const serv=(d.servicios&&d.servicios.length&&servPrincipal(d))||{};
   const ini=horas[0]||'09:00'; const dur=horas.length>1?minutos(horas[1])-minutos(horas[0]):(serv.min||30); const fin=horas.length?pad(Math.floor((minutos(horas[horas.length-1])+dur)/60))+':'+pad((minutos(horas[horas.length-1])+dur)%60):'14:00';
-  const espOpts=[...new Set([...ESP_LISTA,d.especialidad].filter(Boolean))];
+  const espOpts=[...new Set([...ESP_LISTA,d.especialidad].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   // Alta en etapas cortas: es el mismo formulario; solo se muestra una etapa a la vez y los valores se conservan.
   const et=(n,sec)=>nuevo?` data-etapa="${n}"`:` data-sec="${sec}"`;   // alta por etapas · en Mi perfil, sección a la que pertenece
   return `<form id="${nuevo?'donb-form':'dForm'}" class="stack ${nuevo?'alta':''}" ${nuevo?`data-paso="${S.altaPaso||1}"`:''} novalidate>
@@ -5724,7 +5736,7 @@ function sheetReporte(s){const d=docById(s.doc)||{nombre:'este médico'}; const 
 function renderSheet(){
   const s=S.sheet; if(!s){closeSheet();return}
   const sig=s.type+'|'+(s.paso||''); const prev=$('#sheetBody'); const same=prev&&S._sig===sig; const y=same?prev.scrollTop:0; S._sig=sig;
-  const fn={cancelada:sheetCancelada,espera:sheetEspera,aclarar:sheetAclarar,indServ:sheetIndServ,centro:sheetCentro,equipo:sheetEquipo,filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
+  const fn={ruta:sheetRuta,cancelada:sheetCancelada,espera:sheetEspera,aclarar:sheetAclarar,indServ:sheetIndServ,centro:sheetCentro,equipo:sheetEquipo,filtros:sheetFiltros,ebook:sheetEbook,compra:sheetCompra,articulo:sheetArticulo,terminosMed:sheetTerminosMed,doctor:sheetDoctor,plan:sheetPlan,miembro:sheetMiembro,perfil:sheetPerfil,seguros:sheetSeguros,notif:sheetNotif,aviso:sheetAviso,borrar:sheetBorrar,opinar:sheetOpinar,portal:sheetPortal,recep:sheetRecep,reporte:sheetReporte,ebm:sheetEbookMed,ebForm:sheetEbookForm,puntosDemo:sheetPuntosDemo,verificar:sheetVerificar,galeria:sheetGaleria,medios:sheetMedios,capturaMedio:sheetCaptura}[s.type];
   $('#sheetRoot').innerHTML=fn(s);
   if(same){const sh=document.querySelector('.sheet');if(sh)sh.style.animation='none';$('#sheetBody').scrollTop=y}
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
@@ -5987,22 +5999,50 @@ function agendaHTML(d,s,dias){
     </section>`;
 }
 /* ---------- «Te esperan»: la ruta de tiempo hasta la cita ----------
-   El paciente dice cuánto hace de camino; Saly calcula a qué hora salir para llegar 10 min antes. No usa su ubicación ni
-   un servicio de mapas: el dibujo es una línea de tiempo, y la ruta con tráfico real se abre en Google Maps. */
+   El paciente dice cuánto hace de camino; Saly calcula a qué hora salir para llegar 10 min antes.
+   El mapa real (Google Maps incrustado) solo se carga cuando el paciente lo pide: usa su ubicación, o el lugar que escriba, y traza
+   la ruta hasta el hospital o consultorio. La ubicación vive en memoria (S.salida): no se guarda ni se manda a la base de Saly. */
+S.salida=null; S.salidaUI={};
+const rutaDestino=(d,x)=>{const sx=sedeEn(d,x.fecha,x.hora)||{}, propio=[sx.hospital,sx.dir].filter(Boolean).join(', '); return !x.lugar||x.lugar===sedeLugar(sx)?propio||x.lugar||'':x.lugar};
+// Con GOOGLE_MAPS_KEY usa la API oficial de mapas incrustados (sin costo); sin llave, el mapa incrustado público.
+function rutaMapaSrc(de,a){const o=encodeURIComponent(de), t=encodeURIComponent(a);
+  return CONFIG.GOOGLE_MAPS_KEY?`https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(CONFIG.GOOGLE_MAPS_KEY)}&origin=${o}&destination=${t}&mode=driving&language=es&region=MX`:`https://www.google.com/maps?saddr=${o}&daddr=${t}&dirflg=d&hl=es&output=embed`}
+function rutaMapaHTML(sx,dest){const u=S.salidaUI, o=S.salida, nombre=sx.hospital||sx.consultorio||'Consultorio';
+  if(o&&dest) return `<div class="rt-real"><iframe src="${esc(rutaMapaSrc(o.q,dest))}" title="Mapa con la ruta de ${esc(o.txt)} a ${esc(nombre)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="rt-tramo"><p><span class="rt-pto" aria-hidden="true"></span><span>${esc(o.txt)}</span></p><p><span class="rt-pto b" aria-hidden="true"></span><span>${esc(nombre)}</span></p><button class="link small" data-act="rutaCambiar">Cambiar salida</button></div>`;
+  const dib=`<div class="rt-mapa" aria-hidden="true"><svg viewBox="0 0 350 132" preserveAspectRatio="xMidYMid slice"><g class="rt-calles"><path d="M-10 42C90 26 210 52 360 34"/><path d="M-10 98C120 92 230 110 360 100"/><path d="M112 -10L132 142"/><path d="M262 -10L240 142"/></g>
+      <path class="rt-linea" pathLength="1" d="M44 97C70 95 100 97 126 98L119 41C160 40 205 45 250 42L254 26"/><circle class="rt-a" cx="44" cy="97" r="8"/><circle class="rt-b" cx="255" cy="24" r="9"/></svg>
+      <span class="rt-et rt-et-a">Tú</span><span class="rt-et rt-et-b">${esc(sx.consultorio||sx.hospital||'Consultorio')}</span></div>`;
+  if(!dest) return dib;
+  return `${dib}<div class="rt-pide">
+    ${u.err?`<p class="small rt-err" role="alert">${esc(u.err)}</p>`:''}
+    <button class="btn btn-primary btn-block" data-act="rutaUbicacion" ${u.busca?'disabled':''}>${I.pin} ${u.busca?'Buscando tu ubicación…':'Ver la ruta desde donde estoy'}</button>
+    ${u.manual?`<form id="rutaForm" class="rt-form" novalidate><label for="rt-desde" class="small">¿Desde dónde sales?</label><div><input class="input" id="rt-desde" maxlength="120" autocomplete="street-address" placeholder="Ej. Metro Coyoacán"><button class="btn btn-ghost" type="submit">Ver ruta</button></div></form>`:`<button class="link small" data-act="rutaManual">Salgo de otro lugar</button>`}
+    <p class="small muted">La salida que elijas se manda a Google Maps para trazar la ruta. Saly no la guarda.</p></div>`}
+function rtDatosHTML(x,m){const sale=restaMin(x.hora,m+COLCHON), llega=restaMin(x.hora,COLCHON), tarde=citaTime({fecha:x.fecha,hora:x.hora})-(m+COLCHON)*6e4<Date.now();
+  return `<div class="rt-datos"><div><h3 id="rtT">${tarde?'Ya es hora de salir':'Sal a las'}</h3><b class="rt-hora num" aria-live="polite">${tarde?'Ahora':sale}</b></div><p class="rt-llega">Llegas ${llega}<br><span class="muted">10 min antes de tu cita</span></p></div>`}
+// Cita que muestra la hoja abierta: la recién confirmada o la elegida en Mis citas.
+function rutaActual(){const x=S.sheet; if(!x||!x.fecha||!x.hora) return null; const c=x.type==='ruta'&&(S.citas||[]).find(k=>k.id===x.citaId), d=docById(x.id)||(c&&docHistorico(c)); return d?{d,x}:null}
+function pintaRuta(foco){const a=rutaActual(), n=$('#rutaTiempo'); if(!a||!n) return; n.outerHTML=rutaTiempoHTML(a.d,a.x); if(foco) document.querySelector('#rutaTiempo '+foco)?.focus({preventScroll:true})}
+function pedirUbicacion(){const u=S.salidaUI; if(u.busca) return; u.err='';
+  const falla=t=>{u.busca=false; u.manual=true; u.err=t; pintaRuta('#rt-desde')};
+  if(!navigator.geolocation) return falla('Este navegador no comparte la ubicación. Escribe desde dónde sales.');
+  u.busca=true; pintaRuta();
+  navigator.geolocation.getCurrentPosition(p=>{S.salidaUI={}; S.salida={q:p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5),txt:'Tu ubicación'}; pintaRuta('[data-act=rutaCambiar]')},
+    e=>falla(e&&e.code===1?'No diste permiso para usar tu ubicación. Actívalo en los ajustes de tu navegador o escribe desde dónde sales.':'No pudimos encontrar tu ubicación. Inténtalo de nuevo o escribe desde dónde sales.'),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})}
+function sheetRuta(){const a=rutaActual(); if(!a) return ''; const {d,x}=a;
+  return sheetFrame('Tu ruta',`<p class="rt-cita"><b>${esc(cap(teEsperanTxt(x.fecha)))} a las ${esc(horaSuave(x.hora))}</b><span class="small muted">Con ${esc(conArt(d.nombre))}</span></p>${rutaTiempoHTML(d,x)}${llegarBtnHTML(d.id,x.sede||(sedeEn(d,x.fecha,x.hora)||{}).id)}`,`<button class="btn btn-ghost btn-block" data-act="close">Listo</button>`)}
 const CAMINOS=[15,30,45,60,90], COLCHON=10;
 function caminoMin(){if(S.camino) return S.camino; let v=0; try{v=Number(localStorage.getItem('saly-camino'))}catch(e){} return CAMINOS.includes(v)?v:30}
 const restaMin=(h,m)=>{const [a,b]=h.split(':').map(Number); const t=(a*60+b-m+1440)%1440; return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const horaSuave=h=>String(h).replace(/^0/,'');
 function teEsperanTxt(f){return f===hoy()?'hoy':relDia(f)==='Mañana'?'mañana '+fmtLarga(f).split(/[ ,]/)[0].toLowerCase():'el '+diaLargo(f)}
 const conArt=n=>/^Dra\./.test(n)?'la '+n:/^Dr\./.test(n)?'el '+n:n;
-function rutaTiempoHTML(d,x){const m=caminoMin(), sx=sedeEn(d,x.fecha,x.hora), sale=restaMin(x.hora,m+COLCHON), llega=restaMin(x.hora,COLCHON);
-  const tarde=citaTime({fecha:x.fecha,hora:x.hora})-(m+COLCHON)*6e4<Date.now(), dir=[sx.hospital,sx.dir].filter(Boolean).join(', ');
-  return `<section class="rt" id="rutaTiempo" aria-labelledby="rtT"><div class="rt-mapa" aria-hidden="true"><svg viewBox="0 0 350 132" preserveAspectRatio="xMidYMid slice"><g class="rt-calles"><path d="M-10 42C90 26 210 52 360 34"/><path d="M-10 98C120 92 230 110 360 100"/><path d="M112 -10L132 142"/><path d="M262 -10L240 142"/></g>
-      <path class="rt-linea" pathLength="1" d="M44 97C70 95 100 97 126 98L119 41C160 40 205 45 250 42L254 26"/><circle class="rt-a" cx="44" cy="97" r="8"/><circle class="rt-b" cx="255" cy="24" r="9"/></svg>
-      <span class="rt-et rt-et-a">Tú</span><span class="rt-et rt-et-b">${esc(sx.consultorio||sx.hospital||'Consultorio')}</span></div>
-    <div class="rt-datos"><div><h3 id="rtT">${tarde?'Ya es hora de salir':'Sal a las'}</h3><b class="rt-hora num" aria-live="polite">${tarde?'Ahora':sale}</b></div><p class="rt-llega">Llegas ${llega}<br><span class="muted">10 min antes de tu cita</span></p></div>
-    <div class="rt-camino" role="group" aria-label="¿Cuánto haces de camino?"><span class="small">¿Cuánto haces de camino?</span><div class="rt-ops">${CAMINOS.map(v=>`<button data-act="camino" data-v="${v}" aria-pressed="${v===m}" aria-label="${v} minutos">${v===60?'1 h':v===90?'1½ h':v+' min'}</button>`).join('')}</div></div>
-    ${dir?`<a class="btn btn-ghost btn-block" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(dir)}" target="_blank" rel="noopener">${I.pin} Ver ruta y tráfico en Google Maps</a>`:''}</section>`}
+function rutaTiempoHTML(d,x){const m=caminoMin(), sx=sedeEn(d,x.fecha,x.hora)||{}, dest=rutaDestino(d,x), real=!!(S.salida&&dest);
+  return `<section class="rt" id="rutaTiempo" aria-labelledby="rtT">${rutaMapaHTML(sx,dest)}
+    ${rtDatosHTML(x,m)}
+    <div class="rt-camino" role="group" aria-label="¿Cuánto haces de camino?"><span class="small">${real?'¿Cuántos minutos marca el mapa? <span class="muted">Si dudas, elige más: el tráfico cambia con la hora.</span>':'¿Cuánto haces de camino?'}</span><div class="rt-ops">${CAMINOS.map(v=>`<button data-act="camino" data-v="${v}" aria-pressed="${v===m}" aria-label="${v} minutos">${v===60?'1 h':v===90?'1½ h':v+' min'}</button>`).join('')}</div></div>
+    ${dest?`<a class="btn btn-ghost btn-block" href="https://www.google.com/maps/dir/?api=1${S.salida?'&amp;origin='+encodeURIComponent(S.salida.q):''}&amp;destination=${encodeURIComponent(dest)}" target="_blank" rel="noopener">${I.pin} ${real?'Navegar con Google Maps':'Ver ruta y tráfico en Google Maps'}</a>`:''}</section>`}
 function llevaHTML(d,s,pago){const video=s.modo==='Videoconsulta', k='saly-lleva-'+(s.folio||s.citaId||''); let hechas=[]; try{hechas=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){}
   const L=[video?['lugar','Un lugar tranquilo y buena conexión']:['id','Tu identificación'],['est','Estudios y recetas que ya tengas'],['preg','Lo que quieres preguntarle, anotado'],
     ...(pago?[['pago',pago]]:[]),...(!video&&d.seguros.length?[['seg','Tu póliza, si vas a usar tu seguro']]:[])];
@@ -6163,6 +6203,7 @@ function sheetAviso(){
     <div class="note">${I.info}<span>Borrador de ejemplo para la demo. Antes de lanzar, el aviso definitivo debe revisarlo un abogado conforme a la LFPDPPP.</span></div>
     <h3>Qué datos usamos</h3><p>Nombre, teléfono, correo, las citas que reservas y el motivo que escribas. Los datos de salud se consideran sensibles y solo se usan para tu atención.</p>
     <h3>Para qué</h3><p>Agendar y recordarte tus consultas, administrar tu membresía y compartir con tu médico lo necesario para atenderte. No vendemos tus datos ni los usamos para publicidad de terceros.</p>
+    <h3>Tu ubicación (solo si la pides)</h3><p>Si tocas «Ver la ruta desde donde estoy», tu teléfono te pide permiso y tu ubicación se manda a Google Maps, junto con la dirección del consultorio, para trazar la ruta. Lo mismo pasa con el lugar que escribas. Saly no la guarda, no la comparte con tu médico y no te sigue en el camino.</p>
     <h3>Quién los ve</h3><p>Tu perfil es privado. Cada cita la ven tú y el médico con quien la reservas: tu nombre o el del familiar, el servicio, la fecha y el motivo si lo escribes, para poder atenderte. El personal autorizado de Saly solo accede para soporte o revisión de un caso, y queda registro.</p>
     <h3>Lo que no hacemos</h3><p>Saly agenda citas; no es un expediente clínico. No pedimos historia clínica para reservar y el motivo es opcional. No enviamos tu motivo de consulta a herramientas de publicidad.</p>
     <h3>Tus derechos (ARCO)</h3><p>Puedes acceder, rectificar, cancelar u oponerte al uso de tus datos. Desde Perfil puedes editar tu información o eliminarla. Las consultas ya atendidas se conservan sin tu nombre porque sirven de comprobante para el médico.</p>
@@ -6306,9 +6347,9 @@ document.addEventListener('click',async e=>{
     case 'irLabs': closeSheet(); S.volverA=S.tab; S.tab='servicios'; render(); window.scrollTo(0,0); break;
     case 'enfocaQ': {const q=$('#q'); if(q){q.placeholder='Cuéntanos qué sientes, por ejemplo: dolor de cabeza'; q.focus()} break}
     case 'esp': S.f.esp=v; document.querySelectorAll('[data-act="esp"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('#results').innerHTML=resultsHTML(); animaRes();
-      // Si eligió desde "Ver todas": se cierra la lista, su especialidad queda primero y se ven los médicos sin bajar.
-      if(S.espTodas){S.espTodas=false; const r=$('#espBloque'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow'); n.scrollLeft=0;
-        const nb=n.querySelector(`[data-act="esp"][data-v="${CSS.escape(v)}"]`); if(nb) setTimeout(()=>tapIcono(nb),30);
+      // Si eligió desde "Ver todas": se cierra la lista, se desliza hasta su especialidad y se ven los médicos sin bajar.
+      if(S.espTodas){S.espTodas=false; const r=$('#espBloque'); if(r){r.outerHTML=espRowHTML(); const n=$('#espRow');
+        const nb=n.querySelector(`[data-act="esp"][data-v="${CSS.escape(v)}"]`); n.scrollLeft=nb?Math.max(0,nb.offsetLeft-n.offsetLeft-24):0; if(nb) setTimeout(()=>tapIcono(nb),30);
         const y=n.getBoundingClientRect().top, top=y+scrollY-90; if(y<70||y>innerHeight*.45) window.scrollTo({top:Math.max(0,top),behavior:sinMovimiento()?'auto':'smooth'})}}
       break;
     case 'soloVideo': if(S.f.modo==='Videoconsulta'&&S.tab==='descubrir'){S.f.modo=''; render(); toast('Mostrando consultorio y videoconsulta.'); break}
@@ -6391,7 +6432,11 @@ document.addEventListener('click',async e=>{
       if(mp){mp.dataset.sec=k; mp.querySelectorAll('[data-act=pfIr]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));
         const h=document.getElementById(ids[k]); if(h){h.focus({preventScroll:true}); h.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'})}}
       break}
-    case 'camino': S.camino=Number(v)||30; try{localStorage.setItem('saly-camino',String(S.camino))}catch(e){} {const s=S.sheet, d=s&&docById(s.id), x=$('#rutaTiempo'); if(d&&x){x.outerHTML=rutaTiempoHTML(d,s); const b=document.querySelector(`#rutaTiempo [data-v="${v}"]`); b&&b.focus({preventScroll:true})}} break;
+    case 'camino': S.camino=Number(v)||30; try{localStorage.setItem('saly-camino',String(S.camino))}catch(e){} {const q=rutaActual(), n=$('#rutaTiempo'); if(q&&n){n.querySelector('.rt-datos').outerHTML=rtDatosHTML(q.x,S.camino); n.querySelectorAll('[data-act=camino]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===S.camino)))}} break;   // sin tocar el mapa: no se vuelve a cargar
+    case 'rutaUbicacion': pedirUbicacion(); break;
+    case 'rutaManual': S.salidaUI.manual=true; pintaRuta('#rt-desde'); break;
+    case 'rutaCambiar': S.salida=null; S.salidaUI={manual:true}; pintaRuta('#rt-desde'); break;
+    case 'rutaCita': {const c=(S.citas||[]).find(x=>x.id===v); if(c) openSheet({type:'ruta',citaId:c.id,id:c.doctorId,fecha:c.fecha,hora:c.hora,lugar:c.lugar||'',sede:c.sede||''}); break}
     case 'histMover': if(S.sheet){const y=($('#sheetBody')||{}).scrollTop||0, n=document.querySelectorAll('.hist-barras i').length||1; S.sheet.video=null; S.sheet.hist=((S.sheet.hist||0)+Number(v)+n)%n; renderSheet(); const bd=$('#sheetBody'); if(bd) bd.scrollTop=y; const z=document.querySelector(Number(v)<0?'.hist-zona.izq:not([disabled])':'.hist-zona.der'); z&&z.focus({preventScroll:true})} break;
     case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
     case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
@@ -6709,6 +6754,7 @@ document.addEventListener('change',e=>{
   if(id==='pt-doc'&&S.sheet){S.sheet.docId=e.target.value;refreshSheetSlots()}
 });
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='rutaForm'){e.preventDefault(); const t=$('#rt-desde').value.trim(); if(t.length<3){S.salidaUI.err='Escribe una calle, colonia o lugar conocido.'; pintaRuta('#rt-desde'); return} S.salidaUI={}; S.salida={q:t,txt:t}; pintaRuta('[data-act=rutaCambiar]'); return}
   if(e.target.id==='espForm'){e.preventDefault(); const s=S.sheet, er=$('#espErr'), fr=[...e.target.querySelectorAll('[name=esp-fr]:checked')].map(x=>x.value), de=$('#esp-desde').value, ha=$('#esp-hasta').value;
     const falla=(m,f)=>{er.textContent=m; er.hidden=false; f&&f.focus()};
     if(!fr.length) return falla('Elige al menos un horario (mañana, tarde o noche).');
