@@ -3129,7 +3129,7 @@ async function cargarLealtad(force){
   if(r&&r.activa&&r.modelo==='puntos'){const k='saly_pts_'+(ST.uid||''), tot=Number(r.ganados)||0, prev=lsGet(k)===null?0:Number(lsGet(k));
     if(tot>prev) setTimeout(()=>puntosGanados(tot-prev,r),400); lsSet(k,String(tot))}
   pintaPuntos();
-  if(S.sheet) renderSheet(); else if(['perfil','citas'].includes(S.tab)) render(true);
+  if(S.sheet){if(S.sheet.type==='doctor') actualizaHoja(); else renderSheet()} else if(['perfil','citas'].includes(S.tab)) render(true);
 }
 function cuponBoxHTML(citaId,precio){const u=cuponConsulta()||{}, fijo=u.tipo==='consulta50', monto=Number(S.lealtad&&S.lealtad.monto_consulta)||50, pct=Math.round(((S.flags&&S.flags.pctLealtad)||0.10)*100), tope=Number(S.lealtad&&S.lealtad.tope_consulta)||150, desc=fijo?Math.min(monto,precio):Math.min(Math.round(precio*pct/100),tope);
   return `<div class="card cupon-box"><p class="small"><b>Usa tu premio y ahorra ${money(desc)}</b> de tus puntos Saly: pagarías ${money(precio-desc)} en vez de ${money(precio)}. Lo paga Saly, no tu médico.</p><button class="btn btn-soft btn-sm" data-act="usarCupon" data-v="${citaId}">Usar mi ${pct}% en esta cita</button></div>`}
@@ -5114,7 +5114,7 @@ const ptsEbook=(total,docId)=>{if(!(S.flags&&S.flags.lealtad)||!ebVentaOn()||(S.
 const ptsEbookHTML=n=>n>0?`<span class="tag dest" style="white-space:nowrap">+${n} ${n===1?'punto':'puntos'} Saly</span>`:'';
 function cargarEbooksMed(forzar){
   if(!S.sb||(S._ebmCarga&&!forzar)) return; S._ebmCarga=true;
-  Promise.all([EBM.publicos(),ST&&ST.uid?EBM.compras():Promise.resolve([])]).then(([l,c])=>{S.ebooksMed=l; S.misEbooksMed=new Set(c); if(['salud'].includes(S.tab)||S.sheet&&S.sheet.type==='doctor') {render(true); if(S.sheet) renderSheet()}})
+  Promise.all([EBM.publicos(),ST&&ST.uid?EBM.compras():Promise.resolve([])]).then(([l,c])=>{S.ebooksMed=l; S.misEbooksMed=new Set(c); if(S.tab==='salud') render(true); if(S.sheet&&S.sheet.type==='doctor') actualizaHoja(); else if(S.tab==='salud'&&S.sheet) renderSheet()})
     .catch(()=>{S.ebooksMed=[]});
 }
 const ebmDe=id=>(S.ebooksMed||[]).find(e=>e.id===id);
@@ -6028,7 +6028,7 @@ function sheetTerminosMed(){
 /* ============ Hojas (detalle / reserva / formularios) ============ */
 function openSheet(s){if(!S.sheet){S._foco=document.activeElement; if(!S._hojaPush){try{history.pushState({hdHoja:1},'');S._hojaPush=true}catch(e){}}} S.sheet=s;renderSheet();document.body.style.overflow='hidden';
   const app=document.querySelector('.app'); if(app) app.inert=true;
-  requestAnimationFrame(()=>{const sh=document.querySelector('.sheet'); if(!sh) return; if(!sh.contains(document.activeElement)){const h=sh.querySelector('.sheet-head h2'); if(h){h.tabIndex=-1;h.focus()}}})}
+  requestAnimationFrame(()=>{const sh=document.querySelector('.sheet'); if(!sh) return; if(!sh.contains(document.activeElement)){const h=sh.querySelector('.sheet-head h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}})}
 function closeSheet(){const abierto=!!S.sheet; S.sheet=null;S._sig=null;$('#sheetRoot').innerHTML='';document.body.style.overflow='';
   if(S._hojaPush&&!S._porAtras){S._hojaPush=false; S._ignoraPop=true; try{history.back()}catch(e){}}
   const app=document.querySelector('.app'); if(app) app.inert=false;
@@ -6119,6 +6119,27 @@ function renderSheet(){
   else if(prev){const sh=document.querySelector('.sheet'),w=document.querySelector('.sheet-wrap'),b=$('#sheetBody');if(sh)sh.style.animation='none';if(w)w.style.animation='none';if(b&&!sinMovimiento())b.classList.add('paso-in')}
   if(s.type==='doctor'&&s.paso==='elegir'&&!same){const el=document.querySelector('.day[aria-pressed="true"]');el&&el.parentElement&&(el.parentElement.scrollLeft=el.offsetLeft-el.parentElement.offsetLeft-18)}
 }
+/* Lo que llega de la red con una hoja abierta (fotos, video, libros, puntos) cambia solo su pedacito: volver a dibujar todo
+   cortaba la animación al abrir a un doctor y se sentía trabado. Espera a que la hoja termine de subir. */
+function empalma(a,b){
+  if(a.isEqualNode(b)) return;
+  if(a.nodeType!==1||a.nodeName!==b.nodeName||a.matches('img,iframe,svg,input,select,textarea')){a.replaceWith(b); return}
+  for(const {name} of [...a.attributes]) if(!b.hasAttribute(name)) a.removeAttribute(name);
+  for(const {name,value} of b.attributes) if(a.getAttribute(name)!==value) a.setAttribute(name,value);
+  const A=[...a.childNodes], B=[...b.childNodes], par=(x,y)=>x.nodeType===y.nodeType&&x.nodeName===y.nodeName&&(x.nodeType!==1||(x.id===y.id&&x.classList[0]===y.classList[0]));
+  let i=0, j=0; const m=Math.min(A.length,B.length);
+  while(i<m&&par(A[i],B[i])) i++;
+  while(j<m-i&&par(A[A.length-1-j],B[B.length-1-j])) j++;
+  const fin=j?A[A.length-j]:null; for(let k=i;k<B.length-j;k++) a.insertBefore(B[k],fin); for(let k=i;k<A.length-j;k++) A[k].remove();
+  for(let k=0;k<i;k++) empalma(A[k],B[k]); for(let k=1;k<=j;k++) empalma(A[A.length-k],B[B.length-k])}
+function actualizaHoja(){const s=S.sheet, sh=document.querySelector('#sheetRoot .sheet'); if(!s||!sh||S._hojaPend) return;
+  const aplica=()=>{S._hojaPend=false; if(S.sheet!==s||!sh.isConnected||S._sig!==s.type+'|'+(s.paso||'')) return; const fn={doctor:sheetDoctor,historia:sheetHistoria}[s.type]; if(!fn) return renderSheet();
+    const t=document.createElement('template'); t.innerHTML=fn(s); const n=t.content.querySelector('.sheet'); if(!n) return;
+    for(const q of ['.sheet-body,.hs-cuerpo','.sheet-foot']){const x=sh.querySelector(q), y=n.querySelector(q); if(x&&y) empalma(x,y)}};
+  const an=sh.getAnimations?sh.getAnimations().filter(x=>x.playState==='running'):[]; if(!an.length) return aplica();
+  S._hojaPend=true; Promise.allSettled(an.map(x=>x.finished)).then(aplica)}
+// Con el dedo ya puesto en un doctor se piden sus fotos: casi siempre están listas cuando abre.
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-act=doctor],[data-act=historia]'); if(!b||!S.ready) return; const d=docById(b.dataset.v); if(d&&d.db) cargarMedios(d.id)},{passive:true});
 function repintarAgenda(){const s=S.sheet, d=docById(s.id), a=$('#agenda'); if(!a||s.type!=='doctor') return; const y=($('#sheetBody')||{}).scrollTop; const t=document.createElement('div'); t.innerHTML=agendaHTML(d,s,proximosDias(diasAgenda())); a.replaceWith(t.firstElementChild); if($('#sheetBody')) $('#sheetBody').scrollTop=y; const sel=document.querySelector('.day[aria-pressed="true"]'); sel&&sel.scrollIntoView({block:'nearest',inline:'center'}); updDocFoot()}
 function updDocFoot(){const s=S.sheet,d=docById(s.id);const f=document.querySelector('.sheet-foot');if(f&&f.querySelector('.sig'))f.innerHTML=pieElegirHTML(d,s)}
 // Franja «Siguiente paso»: dice qué falta y resume lo elegido (servicio, precio, lugar, día y hora).
@@ -6191,7 +6212,7 @@ function mediosPub(id){return mediosTodos(id).filter(m=>m.estado==='aprobado')}
 function cargarMedios(id,forzar){
   if(!id||!ST||!ST.mediosDe) return; if(!S.medios) S.medios=new Map(); if(S.medios.has(id)&&!forzar) return; if(!Array.isArray(S.medios.get(id))) S.medios.set(id,'cargando');
   return ST.mediosDe(id).then(l=>{S.medios.set(id,l||[]);
-    const s=S.sheet; if(s&&((s.type==='doctor'&&s.id===id&&s.paso!=='confirmar')||s.type==='medios'||(s.type==='historia'&&!s.video&&s.ids[s.i]===id&&l&&l.length))) renderSheet(); else if(!s&&S.miDoc&&S.miDoc.id===id&&['agenda','perfilmed'].includes(S.tab)) pintaMedios(); else if(!s&&S.tab==='citas') render(true)})
+    const s=S.sheet; if(s&&((s.type==='doctor'&&s.id===id&&s.paso!=='confirmar')||(s.type==='historia'&&!s.video&&s.ids[s.i]===id))) {if(l&&l.length) actualizaHoja()} else if(s&&s.type==='medios') renderSheet(); else if(!s&&S.miDoc&&S.miDoc.id===id&&['agenda','perfilmed'].includes(S.tab)) pintaMedios(); else if(!s&&S.tab==='citas') render(true)})
     .catch(()=>{S.medios.set(id,'error'); if(!S.sheet&&S.miDoc&&S.miDoc.id===id) pintaMedios()})}
 // En Agenda se pinta de nuevo (la tarjeta aún no existe); en Mi perfil solo se cambian las tarjetas para no borrar lo que se está escribiendo.
 function pintaMedios(){if(S.tab==='agenda') render(true); else if($('#confianza')) pintaConfianza(); else render(true)}
