@@ -101,7 +101,7 @@ ok(out.admin===5,'el equipo no ve las 5 piezas por revisar');
 out.adminTxt=await T(()=>document.querySelector('#adminMedios').innerText);ok(/Foto · Cirugía o procedimiento/.test(out.adminTxt)&&!/#cir/.test(out.adminTxt),'el equipo no ve qué dice mostrar la foto');delete out.adminTxt;
 await foto('4-admin');
 const ids=await T(()=>__T.medios_medico.map(m=>({id:m.id,k:m.tipo+m.orden})));
-for(const x of ids){ if(x.k==='lugar4') await p.click(`[data-act=adminMedioNo][data-v="${x.id}|Muy oscura o borrosa"]`); else await p.click(`[data-act=adminMedioOk][data-v="${x.id}"]`); await esc(250)}
+for(const x of ids){ if(x.k==='lugar4'){await T(()=>document.querySelectorAll('.adm-cambio').forEach(d=>d.open=true)); await p.click(`[data-act=adminMedioNo][data-v="${x.id}|Muy oscura o borrosa"]`)} else await p.click(`[data-act=adminMedioOk][data-v="${x.id}"]`); await esc(250)}
 out.estados=await T(()=>__T.medios_medico.map(m=>m.tipo+m.orden+':'+m.estado));
 ok(out.estados.filter(x=>/aprobado/.test(x)).length===4&&out.estados.includes('lugar4:rechazado'),'la revisión no quedó como se esperaba: '+out.estados.join(','));
 await T(()=>{S.adminPanel=false;render()});await p.click('[data-act=tab][data-v=perfilmed]');await esc(300);

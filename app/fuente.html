@@ -1303,6 +1303,7 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 .file-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .file-btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .file-btn:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.adm-cambio>summary{cursor:pointer;color:var(--brand-ink);min-height:44px;display:flex;align-items:center}
 .adm-medio-img{width:100%;max-width:420px;max-height:280px;object-fit:contain;border-radius:var(--r-s);background:var(--surface-2);display:block}
 /* ===== Agenda del profesional ===== */
 .ag-h{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;justify-content:space-between}
@@ -5567,10 +5568,12 @@ function revisarAdmin(){
 // Cuántos médicos esperan revisión de cédula (para el globito del equipo Saly).
 const pendCedula=L=>(L||[]).filter(x=>x.cedula_sep!=='aprobado'&&x.cedula_sep!=='rechazado');
 async function contarPendAdmin(){try{S.adminMedPend=((await AG.rpc('admin_medios'))||[]).length}catch(e){} try{const L=await ST.adminMedicos(false); S.adminPend=pendCedula(L).length; const sl=document.getElementById('adminPendSlot'); if(sl) sl.innerHTML=adminPendHTML(); else render(true)}catch(e){}}
+// Un aviso por cosa y cada uno abre donde se resuelve (antes los dos llevaban a «Médicos» y las fotos no se veían ahí).
 function adminPendHTML(){const a=S.adminPend||0, f=S.adminMedPend||0; if(!S.admin||!(a||f)) return '';
-  return `<button class="card row admin-pend" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${I.shield}</span><span class="grow" style="min-width:0"><b>${a?(a===1?'1 médico espera':a+' médicos esperan')+' tu revisión':''}${a&&f?' · ':''}${f?(f===1?'1 foto o video por revisar':f+' fotos o videos por revisar'):''}</b><span class="small muted" style="display:block">${a?'Revisa su cédula en la SEP y apruébalo con un toque.':'Revisa que no aparezcan pacientes y que coincida con el consultorio.'}</span></span><span class="pend-num num">${a+f}</span></button>`}
+  const b=(v,ic,t,s,n)=>`<button class="card row admin-pend" data-act="adminAbrir" data-v="${v}" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${ic}</span><span style="min-width:0;flex:1"><b>${t}</b><span class="small muted" style="display:block">${s}</span></span><span class="pend-num num">${n}</span></button>`;
+  return (a?b('medicos',I.shield,(a===1?'1 médico espera':a+' médicos esperan')+' tu revisión','Revisa su cédula en la SEP y apruébalo con un toque.',a):'')+(f?b('contenido',SVG_CAM,f===1?'1 foto o video por revisar':f+' fotos o videos por revisar','Tócalo para verlas y aprobarlas.',f):'')}
 function adminEntradaHTML(){if(!S.admin) return '';
-  return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos</b><span class="small muted" style="display:block">Aprueba cédulas e identidades · solo equipo Saly</span></span>${S.adminPend?`<span class="pend-num num" aria-label="${S.adminPend} por revisar">${S.adminPend}</span>`:''}${I.chev||''}</button>`}
+  return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos y fotos</b><span class="small muted" style="display:block">Aprueba cédulas, fotos y videos · solo equipo Saly</span></span>${(S.adminPend||0)+(S.adminMedPend||0)?`<span class="pend-num num" aria-label="${(S.adminPend||0)+(S.adminMedPend||0)} por revisar">${(S.adminPend||0)+(S.adminMedPend||0)}</span>`:''}${I.chev||''}</button>`}
 
 /* ===== Casos de ayuda y saldos a favor (equipo Saly). Las transferencias se hacen fuera de la app y aquí se registra cada paso. ===== */
 /* ===== Métricas del recorrido (solo administración). Cada indicador dice qué cuenta y sobre qué. ===== */
@@ -5620,12 +5623,15 @@ function adminSoporteHTML(){const C=S.adminCasos, K=S.adminSaldos;
       <label class="field"><span class="small">Comprobante (PDF, PNG o JPG, máximo 5 MB; privado)</span><input class="input" type="file" accept="application/pdf,image/png,image/jpeg" data-comprobante="${c.id}"></label></article>`).join('')
     :`<div class="card empty">${I.check}<h3>Sin saldos por transferir</h3></div>`;
   return `<section class="stack" style="gap:10px"><h2>Casos de ayuda</h2>${casos}</section><section class="stack" style="gap:10px"><h2>Saldos a favor por transferir</h2><p class="small muted">La transferencia se hace desde el banco de Saly. Aquí solo se registra cada paso; «Realizada» pide la referencia y la anota en el libro del médico.</p>${saldos}</section>`}
+async function cargarFotosAdmin(){S.adminMedErr=null; try{S.adminMed=(await AG.rpc('admin_medios'))||[]; S.adminMedPend=S.adminMed.length}catch(e){S.adminMed=null; S.adminMedErr=detalleErr(e)} if(S.adminPanel) render(true)}
+// Para el equipo: qué respondió el servidor, para poder resolverlo.
+const detalleErr=e=>ERR_TXT[e&&(e.message||e.code)]||(e&&(e.details||e.message))||'Sin conexión';
 async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.adminData=null; S.adminErr=null; render();
+  const fotos=cargarFotosAdmin();
   try{S.adminData=await ST.adminMedicos(S.adminTodos); if(!S.adminTodos) S.adminPend=pendCedula(S.adminData).length}catch(e){S.adminErr=errTxt(e,'No pudimos cargar la lista.')}
   try{S.adminRep=await AG.rpc('admin_reportes',{p_todos:false})}catch(e){S.adminRep=null}
   try{S.adminEb=await AG.rpc('admin_ebooks',{p_todos:false})}catch(e){S.adminEb=null}
-  try{S.adminMed=await AG.rpc('admin_medios'); S.adminMedPend=(S.adminMed||[]).length}catch(e){S.adminMed=null}
-  await cargarSoporteAdmin();
+  await fotos; await cargarSoporteAdmin();
   if(S.adminPanel) render(true);
   // Desde el correo: ?admin=medicos&rev=<id> lleva directo a ese médico.
   const m=new URLSearchParams(location.search).get('rev'); if(m&&S.adminPanel){S.adminResalta=m; render(true); setTimeout(()=>{const c=document.getElementById('adm-'+m); if(c) c.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})},80)}}
@@ -5666,10 +5672,10 @@ function viewAdmin(){
       ${(x.historial||[]).length?`<details><summary class="small">Historial (${x.historial.length})</summary><ul class="small admin-hist">${x.historial.map(h=>`<li><b>${esc(PASOS_ADMIN[h.paso]||h.paso)}</b> ${h.resultado==='aprobado'?'aprobada':'rechazada'} por ${esc(h.revisor)} · ${esc(String(h.creado).slice(0,10))}<br><span class="muted">${esc(h.evidencia)}</span></li>`).join('')}</ul></details>`:''}
     </article>`};
   return `<section class="stack" style="gap:14px">
-    <div class="row between" style="gap:8px"><h1>Revisar médicos</h1><button class="btn btn-ghost btn-sm" data-act="adminCerrar">Cerrar</button></div>
-    <p class="small muted">Con la cédula aprobada${tarjetaReq()?' y su tarjeta registrada':''}, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.</p>
-    <nav class="bandejas" aria-label="Bandejas de revisión">${[['medicos','Médicos',L?L.length:null],['reportes','Reportes',(S.adminRep||[]).length],['contenido','E-books y fotos',null],['soporte','Casos y saldos',S.adminCasos?S.adminCasos.length+(S.adminSaldos||[]).length:null],['metricas','Métricas',null]].map(([k,t,n])=>`<button data-act="adminBandeja" data-v="${k}" aria-pressed="${(S.adminBandeja||'medicos')===k}">${t}${n!=null?` <span class="num bandeja-n">${n}</span>`:''}</button>`).join('')}</nav>
-    ${(S.adminBandeja||'medicos')==='contenido'?`${adminEbooksHTML()}${adminMediosHTML()}`:''}
+    <div class="row between" style="gap:8px"><h1>Revisar</h1><button class="btn btn-ghost btn-sm" data-act="adminCerrar">Cerrar</button></div>
+    <p class="small muted">${(S.adminBandeja||'medicos')==='contenido'?'Lo que apruebes se publica en el perfil del doctor. Si pides un cambio, a él le llega el motivo.':`Con la cédula aprobada${tarjetaReq()?' y su tarjeta registrada':''}, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.`}</p>
+    <nav class="bandejas" aria-label="Bandejas de revisión">${[['medicos','Médicos',L?L.length:null],['reportes','Reportes',(S.adminRep||[]).length],['contenido','Fotos y e-books',S.adminMed||S.adminEb?(S.adminMed||[]).length+(S.adminEb||[]).length:null],['soporte','Casos y saldos',S.adminCasos?S.adminCasos.length+(S.adminSaldos||[]).length:null],['metricas','Métricas',null]].map(([k,t,n])=>`<button data-act="adminBandeja" data-v="${k}" aria-pressed="${(S.adminBandeja||'medicos')===k}">${t}${n!=null?` <span class="num bandeja-n">${n}</span>`:''}</button>`).join('')}</nav>
+    ${(S.adminBandeja||'medicos')==='contenido'?`${adminMediosHTML()}${adminEbooksHTML()}`:''}
     ${(S.adminBandeja||'medicos')==='soporte'?adminSoporteHTML():''}
     ${(S.adminBandeja||'medicos')==='metricas'?adminMetricasHTML():''}
     ${(S.adminBandeja||'medicos')==='medicos'?`<div class="seg" role="group" aria-label="Mostrar"><button data-act="adminFiltro" data-v="0" aria-pressed="${!S.adminTodos}">Pendientes</button><button data-act="adminFiltro" data-v="1" aria-pressed="${!!S.adminTodos}">Todos</button></div>`:''}
@@ -5681,7 +5687,7 @@ function viewAdmin(){
       <p class="small muted">${r.identidad_ok?'Su identidad ya estaba confirmada: revisa con calma.':'Su identidad no estaba confirmada. Llama al número público de su consultorio (abajo, en su ficha) antes de reactivarlo; para reactivarlo, aprueba de nuevo su cédula.'}</p>
       <div class="row" style="gap:8px"><input class="input" id="rr-${r.id}" placeholder="Qué hiciste (ej. llamé al consultorio)" maxlength="300" style="flex:1"><button class="btn btn-ghost btn-sm" data-act="repResolver" data-v="${r.id}">Resolver</button></div>
     </article>`).join('')}</section>`:''}
-    ${(S.adminBandeja||'medicos')!=='medicos'?'':S.adminErr?`<div class="card empty"><p>${esc(S.adminErr)}</p><button class="btn btn-soft btn-sm" data-act="adminFiltro" data-v="${S.adminTodos?1:0}">Reintentar</button></div>`:!L?'<div class="card empty"><p class="muted">Cargando…</p></div>':!L.length?`<div class="card empty">${I.check}<h3>Nada pendiente</h3><p class="small muted">Te llegará un correo cuando se registre otro médico.</p></div>`:L.map(card).join('')}
+    ${(S.adminBandeja||'medicos')!=='medicos'?'':S.adminErr?`<div class="card empty"><p>${esc(S.adminErr)}</p><button class="btn btn-soft btn-sm" data-act="adminFiltro" data-v="${S.adminTodos?1:0}">Reintentar</button></div>`:!L?'<div class="card empty"><p class="muted">Cargando…</p></div>':!L.length?`<div class="card empty">${I.check}<h3>Ningún médico pendiente</h3><p class="small muted">Te llegará un correo cuando se registre otro médico.</p>${(S.adminMed||[]).length?`<button class="btn btn-primary btn-sm" data-act="adminBandeja" data-v="contenido">${S.adminMed.length===1?'Ver 1 foto por revisar':`Ver ${S.adminMed.length} fotos por revisar`}</button>`:''}</div>`:L.map(card).join('')}
   </section>`;
 }
 function bannerDoc(){const d=S.miDoc;
@@ -6457,7 +6463,10 @@ async function procesarFoto(file){
 const nombreFoto=()=>{const a=new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
 async function recargarMisMedios(){const id=S.miDoc&&S.miDoc.id; if(!id) return; const l=await ST.mediosDe(id); if(!S.medios) S.medios=new Map(); S.medios.set(id,l||[]); pintaConfianza()}
 // --- Equipo de Saly ---
-function adminMediosHTML(){const L=S.adminMed; if(!L||!L.length) return '';
+function adminMediosHTML(){const L=S.adminMed;
+  if(S.adminMedErr) return `<div class="card empty" role="alert"><h3>No pudimos cargar las fotos</h3><p class="small muted">${esc(S.adminMedErr)}</p><button class="btn btn-soft btn-sm" data-act="adminFotosOtra">Reintentar</button></div>`;
+  if(!L) return '<div class="card empty"><p class="muted">Cargando las fotos…</p></div>';
+  if(!L.length) return (S.adminEb||[]).length?'':`<div class="card empty">${I.check}<h3>Sin fotos por revisar</h3><p class="small muted">Cuando un doctor suba fotos o un video, aparecerán aquí.</p></div>`;
   return `<section class="stack" style="gap:10px" id="adminMedios"><h2>Fotos y videos por revisar <span class="tag">${L.length}</span></h2>
   ${L.map(m=>{const et=m.tipo==='video'?'Conóceme · video':fotoInfo(m)?'Foto · '+FOTO_CATS[fotoInfo(m).cat][0]:`Cómo llegar · paso ${m.orden}`, txt=m.tipo!=='video'&&fotoInfo(m)?fotoInfo(m).pie:m.texto;
     return `<article class="card elev stack" style="gap:10px">
@@ -6466,7 +6475,9 @@ function adminMediosHTML(){const L=S.adminMed; if(!L||!L.length) return '';
       ${txt?`<p class="small" style="white-space:pre-line;background:var(--surface-2);border-radius:10px;padding:8px 10px">${esc(txt)}</p>`:''}
       ${(m.muestra||[]).length?`<p class="small">Dice que la foto muestra: <b>${esc(m.muestra.map(k=>ACCESO[k]||k).join(', '))}</b></p>`:''}
       <p class="small muted">Antes de aprobar: no se reconoce a ningún paciente · coincide con lo que dice · sin heridas ni sangre a la vista · sin precios, promociones ni antes y después${m.tipo==='video'?' · el resumen corresponde al video y no promete curas':''}.</p>
-      <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="adminMedioOk" data-v="${esc(m.id)}">${I.check} Aprobar y publicar</button>${MOTIVOS_MEDIO.filter(x=>m.tipo==='video'?!/oscura|coincide|Herida/.test(x):x!=='El video no cumple las reglas').map(x=>`<button class="btn btn-ghost btn-sm" data-act="adminMedioNo" data-v="${esc(m.id)}|${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="adminMedioOk" data-v="${esc(m.id)}">${I.check} Aprobar y publicar</button></div>
+      <details class="adm-cambio"><summary class="small">Pedir un cambio</summary><div class="row wrap" style="gap:8px;margin-top:10px">${MOTIVOS_MEDIO.filter(x=>m.tipo==='video'?!/oscura|coincide|Herida/.test(x):x!=='El video no cumple las reglas').map(x=>`<button class="btn btn-ghost btn-sm" data-act="adminMedioNo" data-v="${esc(m.id)}|${esc(x)}">${esc(x)}</button>`).join('')}</div></details>
+      ${S.adminMedFallo&&S.adminMedFallo.id===m.id?`<p class="msg err" role="alert">No se pudo guardar: ${esc(S.adminMedFallo.t)}</p>`:''}
     </article>`}).join('')}</section>`}
 function pasos(n){const t=['Horario','Confirmar','Confirmada'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
 // Colegas (registrados y visibles) que recomiendan a este médico.
@@ -6983,13 +6994,15 @@ document.addEventListener('click',async e=>{
       if(s.errV){renderSheet(); break}
       t.disabled=true; try{await ST.medioGuardar({tipo:'video',texto:txt,video:id}); await recargarMisMedios(); s.vUrl=null; s.vRes=null; s.aviso='Video enviado. Lo revisamos y aquí verás cuando se publique.'}catch(err){s.errV=errTxt(err,'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.')} renderSheet(); break}
     case 'medioBorrar': {t.disabled=true; try{const p=await ST.medioBorrar(v); ST.borrarMedios(p?[p]:[]); await recargarMisMedios(); if(S.sheet&&S.sheet.type==='medios'){S.sheet.aviso='Foto quitada.'; renderSheet()}}catch(err){toast(errTxt(err,'No se pudo quitar. Inténtalo de nuevo.')); t.disabled=false} break}
-    case 'adminMedioOk': case 'adminMedioNo': {const [mid,mot]=v.split('|'); t.disabled=true;
+    case 'adminFotosOtra': S.adminMedErr=null; S.adminMed=undefined; render(true); cargarFotosAdmin(); break;
+    case 'adminMedioOk': case 'adminMedioNo': {const [mid,mot]=v.split('|'), pieza=(S.adminMed||[]).find(x=>x.id===mid); t.disabled=true; S.adminMedFallo=null;
       try{const r=await AG.rpc('admin_revisar_medio',{p_id:mid,p_aprobar:a==='adminMedioOk',p_motivo:mot||null}); const b=(r&&r.borrar)||[]; if(b.length){try{await S.sb.storage.from('fotos-perfil').remove(b.flatMap(p=>[p,miniDe(p)]))}catch(e2){}}
-        S.adminMed=(S.adminMed||[]).filter(x=>x.id!==mid); S.adminMedPend=S.adminMed.length; render(true); toast(a==='adminMedioOk'?'Publicada.':'Le pedimos el cambio al médico.')}
-      catch(err){t.disabled=false; toast(errTxt(err,'No se pudo guardar. Inténtalo de nuevo.'))} break}
+        S.adminMed=(S.adminMed||[]).filter(x=>x.id!==mid); S.adminMedPend=S.adminMed.length; if(pieza&&S.medios) S.medios.delete(pieza.doctor_id);   // al abrir su perfil ya sale
+        render(true); const q=S.adminMedPend; toast((a==='adminMedioOk'?'Publicada.':'Le pedimos el cambio al médico.')+(q?` ${q===1?'Queda':'Quedan'} ${q}.`:''))}
+      catch(err){S.adminMedFallo={id:mid,t:detalleErr(err)}; render(true); t.disabled=false; toast('No se pudo guardar. Abajo de la foto dice por qué.')} break}
     case 'altHora': {const [f,h]=v.split('|'); S.sheet.fecha=f; S.sheet.hora=h; S.sheet.ocupado=null; renderSheet(); requestAnimationFrame(()=>{const b=document.querySelector(`#slotBox .slot[data-v="${h}"]`); if(b){b.scrollIntoView({block:'center'}); b.focus({preventScroll:true})}}); break}
     case 'confirmar': confirmarCita(); break;
-    case 'adminAbrir': abrirAdmin(false); break;
+    case 'adminAbrir': S.adminBandeja=v||(!S.adminPend&&S.adminMedPend?'contenido':'medicos'); abrirAdmin(false); break;
     case 'ebm': openSheet({type:'ebm',id:v}); break;
     case 'docVer': {const d=docById(v); if(!d){toast('Este médico no está disponible ahora.'); break} const x=proxima(d); openSheet({type:'doctor',id:v,serv:servPrincipal(d).id,paso:'elegir',fecha:x?x.fecha:hoy(),hora:null,modo:d.modos[0],paciente:S.perfil&&S.perfil.nombre,metodo:'consultorio'}); break}
     case 'ebmComprar':{t.disabled=true; try{const {data,error}=await S.sb.functions.invoke('pagos',{body:{accion:'ebook',ebook:v}}); if(error) throw error;
