@@ -591,6 +591,7 @@ textarea.input{min-height:84px;resize:vertical}
 /* Puntos Saly */
 .moneda{display:inline-grid;place-items:center;flex:none}
 .moneda svg{width:100%;height:100%;display:block}
+.moneda,.camino-m.on{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .puntos-mini{display:flex;align-items:center;gap:12px;text-align:left;width:100%;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 16%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .puntos-mini .moneda{width:42px;height:42px}
 .puntos-mini b{display:block}
@@ -620,6 +621,7 @@ textarea.input{min-height:84px;resize:vertical}
 .pts-escena .moneda{position:absolute;inset:25px;width:100px;height:100px}
 .pts-chispa{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:2px;background:var(--c);opacity:0}
 .pts-card h2{font-size:2rem;margin:0}
+.pts-card .sonido-btn{justify-self:center;min-height:44px}
 .pts-card h2 .num{color:var(--gold)}
 @media (prefers-reduced-motion:no-preference){
   .pts-pop{animation:ptsFondo .25s ease-out both}
@@ -3217,13 +3219,26 @@ function puntosCardHTML(){const L=S.lealtad;
 function contarPuntos(el,desde,hasta,ms=900){
   if(!el) return; if(sinMovimiento()){el.textContent=fmtPts(hasta); return}
   const t0=performance.now(); const paso=t=>{const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3); el.textContent=fmtPts(Math.round(desde+(hasta-desde)*e)); if(k<1) requestAnimationFrame(paso)}; requestAnimationFrame(paso)}
-function tocarMoneda(){
-  if(!sonidoOn()) return;
-  try{const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; _ac=_ac||new AC(); if(_ac.state==='suspended') _ac.resume();
-    const ac=_ac, t0=ac.currentTime+0.02, master=ac.createGain(); master.gain.value=0.18; master.connect(ac.destination);
-    [[987.77,0],[1318.51,0.08],[1975.53,0.16]].forEach(([f,d])=>{const o=ac.createOscillator(), g=ac.createGain(); o.type='triangle'; o.frequency.value=f;
-      g.gain.setValueAtTime(0.0001,t0+d); g.gain.exponentialRampToValueAtTime(0.9,t0+d+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.35);
-      o.connect(g); g.connect(master); o.start(t0+d); o.stop(t0+d+0.4)})}catch(e){}}
+/* Sonido de los Puntos Saly: campanitas en la misma escala que el jingle. Suenan al salir puntos y al tocarlos; se silencian aparte.
+   Quien apagó los sonidos de la app no las oye, salvo que prenda estas. */
+const PTS_NOTAS=[880,987.77,1108.73,1318.51,1479.98,1760,1975.53];
+const puntosSuenan=()=>lsGet('saly_sonpts')==='1'||(lsGet('saly_sonpts')!=='0'&&lsGet('saly_sonido')!=='0');
+const ptsSonTxt=()=>puntosSuenan()?`${SONIDO_IC.off}<span>Silenciar los puntos</span>`:`${SONIDO_IC.on}<span>Que suenen los puntos</span>`;
+function campanita(ac,out,f,t,vol,dur){[[1,1,dur],[2.76,0.26,dur*0.4],[5.4,0.09,dur*0.2]].forEach(([m,v,d])=>{const o=ac.createOscillator(), g=ac.createGain(); o.type='sine'; o.frequency.value=f*m;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol*v,t+0.006); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(out); o.start(t); o.stop(t+d+0.03)})}
+function sonidoMoneda(ac,out,t0,i){const f=PTS_NOTAS[i%6]; campanita(ac,out,f,t0,0.7,0.2); campanita(ac,out,f*1.5,t0+0.06,0.9,0.5)}
+// Una nota por tramo, al ritmo del número que sube (mismo frenado que contarPuntos), y un acorde al llegar.
+function sonidoSuben(ac,out,t0,ms){const n=PTS_NOTAS.length; for(let j=0;j<n-1;j++) campanita(ac,out,PTS_NOTAS[j],t0+ms/1000*(1-Math.cbrt(1-(j+0.5)/n)),0.42+j*0.05,0.22);
+  [[1760,0.8],[2217.46,0.5],[2637.02,0.38]].forEach(([f,v],k)=>campanita(ac,out,f,t0+ms/1000+k*0.035,v,0.9))}
+function suenaPts(fn){if(!puntosSuenan()) return; try{const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; _ac=_ac||new AC(); const ac=_ac, t=Date.now();
+  const va=()=>{const m=ac.createGain(), c=ac.createDynamicsCompressor(); m.gain.value=0.2; m.connect(c); c.connect(ac.destination); fn(ac,m,ac.currentTime+0.015)};
+  // Sin un toque antes, el navegador no deja sonar: se queda callado en vez de sonar tarde.
+  if(ac.state==='running') va(); else ac.resume().then(()=>{if(Date.now()-t<400) va()}).catch(()=>{})}catch(e){}}
+let _monT=0; const tocarMoneda=(i=0)=>{if(Date.now()-_monT<60) return; _monT=Date.now(); suenaPts((ac,o,t)=>sonidoMoneda(ac,o,t,i))}, tocarSuben=(ms=800)=>suenaPts((ac,o,t)=>sonidoSuben(ac,o,t,ms));
+// Tocar una moneda: salta y suena. En el camino, cada una es una nota más alta.
+document.addEventListener('click',e=>{const b=e.target.closest('.puntos-mini,.camino-m.on,.moneda'); if(!b) return; const m=b.matches('.moneda')?b:b.querySelector('.moneda'), c=e.target.closest('.camino-m.on');
+  tocarMoneda(c?[...c.parentElement.querySelectorAll('.camino-m.on')].indexOf(c):0);
+  if(m&&m.animate&&!sinMovimiento()) m.animate([{transform:'none'},{transform:'translateY(-22%) rotateY(180deg)',offset:.45},{transform:'translateY(0) rotateY(360deg)',offset:.85},{transform:'none'}],{duration:520,easing:'cubic-bezier(.3,.7,.4,1)'})});
 function puntosGanados(n,L){
   if(document.querySelector('.pts-pop')) return;
   const cols=['#F4B740','#FFD86B','var(--brand)','#FF7A8A','#7C6CF2'];
@@ -3233,9 +3248,9 @@ function puntosGanados(n,L){
     <h2 id="ptsT">+<span class="num" id="ptsN">${sinMovimiento()?fmtPts(n):'0'}</span> puntos</h2>
     <p class="muted">${u&&u.tipo==='verificacion'&&n===u.puntos?'Por verificar tu perfil.':u&&u.tipo==='ebook'&&n===u.puntos?`Por tu e-book${u.ebook?` «${esc(u.ebook)}»`:''}.`:u&&u.doctor&&u.tipo!=='ebook'&&n<=porConsulta()?`Por tu consulta con ${esc(u.doctor)}.`:'Por tu actividad en Saly.'} Ahora tienes <b>${fmtPts(ptsDe(L))}</b> puntos.</p>
     ${(()=>{const m=metaPuntos(L); return m.ya?`<p class="small"><b>¡Ya puedes canjear ${esc(m.ya.titulo)}!</b></p>`:m.sig?`<p class="small muted">Te faltan ${fmtPts(m.sig.puntos-m.p)} para ${esc(m.sig.titulo)}.</p>`:''})()}
-    <button class="btn btn-primary btn-block" data-act="verPuntos">Ver mis puntos</button><button class="btn btn-ghost btn-block" data-act="ptsCerrar">Seguir</button></div>`;
+    <button class="btn btn-primary btn-block" data-act="verPuntos">Ver mis puntos</button><button class="btn btn-ghost btn-block" data-act="ptsCerrar">Seguir</button><button class="link small sonido-btn" data-act="ptsSonido">${ptsSonTxt()}</button></div>`;
   document.body.appendChild(w); w.querySelector('.pts-card').focus({preventScroll:true});
-  setTimeout(()=>{tocarMoneda(); contarPuntos(document.getElementById('ptsN'),0,n,800)},sinMovimiento()?0:550);
+  setTimeout(()=>{if(!w.isConnected) return; tocarSuben(sinMovimiento()?250:800); contarPuntos(document.getElementById('ptsN'),0,n,800)},sinMovimiento()?0:550);
   w.addEventListener('click',e=>{if(e.target===w) w.remove()});
 }
 /* ===== Perfil verificado del paciente (actualización 22) ===== */
@@ -6788,7 +6803,7 @@ function sheetSeguros(){
 function sheetNotif(){
   const n=S.perfil.notif||{recordatorios:true,promos:false};
   const t=(id,lbl,sub,on)=>`<div class="row between card"><div style="min-width:0"><b>${lbl}</b><p class="small muted">${sub}</p></div><label class="toggle"><input type="checkbox" id="${id}" ${on?'checked':''} aria-label="${lbl}"><span></span></label></div>`;
-  return sheetFrame('Notificaciones y sonidos',`${t('n-rec','Recordatorios de citas',correoOn()?`Por correo, ${horasRecTxt()} antes de cada cita. Si los apagas, dejamos de enviar los pendientes.`:'Por correo. Los envíos todavía no están activos en Saly; tu preferencia queda guardada para cuando lo estén.',n.recordatorios!==false)}${t('n-pro','Novedades','Cuando lleguen doctores nuevos',!!n.promos)}${t('n-son','Sonidos de la app','Al confirmar o cancelar una cita y al ganar puntos',sonidoOn())}`,
+  return sheetFrame('Notificaciones y sonidos',`${t('n-rec','Recordatorios de citas',correoOn()?`Por correo, ${horasRecTxt()} antes de cada cita. Si los apagas, dejamos de enviar los pendientes.`:'Por correo. Los envíos todavía no están activos en Saly; tu preferencia queda guardada para cuando lo estén.',n.recordatorios!==false)}${t('n-pro','Novedades','Cuando lleguen doctores nuevos',!!n.promos)}${t('n-son','Sonidos de la app','Al confirmar o cancelar una cita',sonidoOn())}${lealtadOn()?t('n-pts','Sonido de los Puntos Saly','Cuando ganas puntos o los tocas',puntosSuenan()):''}`,
     `<button class="btn btn-ghost grow" data-act="close">Cancelar</button><button class="btn btn-primary grow" data-act="guardarNotif">Guardar</button>`);
 }
 function sheetAviso(){
@@ -7195,13 +7210,14 @@ document.addEventListener('click',async e=>{
         const L=S.adminData||[], mismo=L.find(x=>x.id===doc), sig=mismo||L[Math.min(idx,L.length-1)]; S.adminAbierto=sig?sig.id:null; render(true);
         if(sig){const a=document.getElementById('adm-'+sig.id), h=a&&a.querySelector('h3'); if(h){h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); a.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})}}}
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo guardar. Inténtalo de nuevo.'))} break}
-    case 'verPuntos': {const pop=document.querySelector('.pts-pop'); if(pop) pop.remove(); closeSheet(); S.tab='perfil'; render(); setTimeout(()=>{const c=document.getElementById('tarjetaSaly'); if(c) c.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'})},60); break}
+    case 'verPuntos': {const pop=document.querySelector('.pts-pop'); tocarMoneda(); if(pop) pop.remove(); closeSheet(); S.tab='perfil'; render(); setTimeout(()=>{const c=document.getElementById('tarjetaSaly'); if(c) c.scrollIntoView({behavior:sinMovimiento()?'auto':'smooth',block:'start'})},60); break}
     case 'puntosDemo': openSheet({type:'puntosDemo',paso:0}); break;
-    case 'demoPaso': if(S.sheet&&S.sheet.type==='puntosDemo'){S.sheet.paso=Math.max(0,Math.min(2,Number(v)||0)); renderSheet()} break;
+    case 'demoPaso': if(S.sheet&&S.sheet.type==='puntosDemo'){S.sheet.paso=Math.max(0,Math.min(2,Number(v)||0)); renderSheet(); if(S.sheet.paso===1) tocarSuben(sinMovimiento()?250:2600)} break;
+    case 'ptsSonido': {const si=!puntosSuenan(); lsSet('saly_sonpts',si?'1':'0'); t.innerHTML=ptsSonTxt(); if(si) tocarMoneda(); break}
     case 'ptsCerrar': {const pop=document.querySelector('.pts-pop'); if(pop) pop.remove(); break}
     case 'canjear': {const pr=((S.lealtad&&S.lealtad.premios)||[]).find(x=>x.tipo===v); if(!pr) break;
       if(!confirmar2(t,`Toca de nuevo para canjear ${pl(fmtPts(pr.puntos),'punto','puntos')} por ${pr.titulo}.`)) break;
-      t.disabled=true; try{const r=await ST.canjear(v); S.lealtad={...r,_t:Date.now()}; render(true); pintaPuntos(); toast(`Canjeaste ${pr.titulo}.`+(/^consulta/.test(v)?' Úsalo desde Mis citas.':''))}
+      t.disabled=true; try{const r=await ST.canjear(v); S.lealtad={...r,_t:Date.now()}; render(true); pintaPuntos(); tocarSuben(450); toast(`Canjeaste ${pr.titulo}.`+(/^consulta/.test(v)?' Úsalo desde Mis citas.':''))}
       catch(err){t.disabled=false; toast(errTxt(err,'No se pudo canjear. Inténtalo de nuevo.'))} break}
     case 'usarCupon':{const u=cuponConsulta(); if(!u){toast(ERR_TXT.cupon_invalido);break}
       t.disabled=true; try{const c=await ST.usarCupon(v,u.id); if(S.sheet&&S.sheet.citaId===v) S.sheet.descuento=Number(c.descuento)||0;
@@ -7275,7 +7291,7 @@ document.addEventListener('click',async e=>{
     case 'seguros': openSheet({type:'seguros'}); break;
     case 'guardarSeguros': {const sel=[...document.querySelectorAll('input[name="seg"]:checked')].map(i=>i.value); try{await ST.savePerfil({...S.perfil,seguros:sel});closeSheet();toast('Seguros actualizados.')}catch(err){} break}
     case 'notif': openSheet({type:'notif'}); break;
-    case 'guardarNotif': try{if($('#n-son')) lsSet('saly_sonido',$('#n-son').checked?'1':'0'); await ST.savePerfil({...S.perfil,notif:{recordatorios:$('#n-rec').checked,promos:$('#n-pro').checked}});closeSheet();toast('Preferencias guardadas.')}catch(err){} break;
+    case 'guardarNotif': try{if($('#n-son')&&$('#n-son').checked!==sonidoOn()) lsSet('saly_sonido',$('#n-son').checked?'1':'0'); if($('#n-pts')&&$('#n-pts').checked!==puntosSuenan()) lsSet('saly_sonpts',$('#n-pts').checked?'1':'0'); await ST.savePerfil({...S.perfil,notif:{recordatorios:$('#n-rec').checked,promos:$('#n-pro').checked}});closeSheet();toast('Preferencias guardadas.')}catch(err){} break;
     case 'aviso': e.preventDefault(); openSheet({type:'aviso'}); break;
     case 'borrar': openSheet({type:'borrar'}); break;
     case 'borrarSi': try{await ST.borrarTodo(); closeSheet(); S.tab='descubrir'; toast('Tus datos se eliminaron.')}catch(err){toast('No se pudieron eliminar todos los datos. Inténtalo de nuevo.')} break;
