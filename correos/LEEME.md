@@ -1,6 +1,6 @@
 # Correos de la cuenta de Saly
 
-Dos correos: **confirmar cuenta** y **cambiar contraseña**. Desde el 30 de diciembre de 2026 salen de **Saly** (`saly.avisos@gmail.com`) en producción, con estas plantillas. «Olvidé mi contraseña» se probó de punta a punta con una cuenta real; falta probar una cuenta nueva. El proyecto de pruebas sigue con el servicio de Supabase.
+Dos correos: **confirmar cuenta** y **cambiar contraseña**. Desde el 30 de diciembre de 2026 salen de **Saly** (`saly.avisos@gmail.com`) en producción, con estas plantillas. Los dos se probaron de punta a punta ese día: cuenta nueva y «Olvidé mi contraseña». El proyecto de pruebas sigue con el servicio de Supabase.
 
 **Por qué se cambió:** según [Supabase](https://supabase.com/docs/guides/auth/auth-smtp), ese servicio solo entrega a direcciones del equipo del proyecto y tiene un tope de 2 correos por hora en cualquier plan. Un paciente o doctor nuevo puede quedarse sin su correo. Además, los proyectos gratis creados después del 3 de junio de 2026 no pueden editar las plantillas hasta conectar un correo propio.
 
