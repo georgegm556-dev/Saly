@@ -3344,13 +3344,20 @@ async function verEnlace(sb,token){
       catch(err){b.disabled=false; b.textContent='Sí, iré a mi cita'; pinta(`<p class="small err" role="alert">${esc(msgErr(err))}</p>`)}}};
   pinta();
 }
+/* Correos de la cuenta (carpeta correos/): el botón trae #verificar=<tipo>.<clave>. Va después de # para que no viaje a ningún servidor
+   y para que un antivirus que abre enlaces no lo gaste. Sirve una sola vez. */
+const ENLACE_CORREO=/^#verificar=(email|recovery)\.([A-Za-z0-9_-]{20,200})$/;
+async function usarEnlaceCorreo(sb){const m=ENLACE_CORREO.exec(location.hash||''); if(!m) return '';
+  history.replaceState(null,'',location.pathname+location.search);
+  try{const {error}=await sb.auth.verifyOtp({token_hash:m[2],type:m[1]}); if(error) throw error; if(m[1]==='email') setTimeout(()=>toast('Listo, tu correo quedó confirmado.'),900); return ''}
+  catch(e){return /fetch|network/i.test(e&&e.message||'')?'No pudimos confirmar tu correo. Revisa tu internet y vuelve a tocar el botón del correo.':m[1]==='recovery'?'Ese enlace ya se usó o venció. Toca «Olvidé mi contraseña» y te mandamos otro.':'Ese enlace ya se usó o venció. Si ya confirmaste tu correo, entra con tu contraseña.'}}
 async function bootSupabase(){
   try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/dist/umd/supabase.js')}
   catch(e){$('#view').innerHTML='<div class="card empty"><h3>No se pudo conectar</h3><p class="muted small">Revisa tu conexión a internet y recarga la página.</p></div>';return}
   const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   S.sb=sb;
   {const cq=new URLSearchParams(location.search).get('credencial'); if(cq){verCredencial(sb,cq);return}}
-  window.addEventListener('hashchange',()=>{if(/^#\/a\/[0-9a-f]{48}$/.test(location.hash)) location.reload()});   // enlace abierto con Saly ya cargada
+  window.addEventListener('hashchange',()=>{if(/^#\/a\/[0-9a-f]{48}$/.test(location.hash)||ENLACE_CORREO.test(location.hash)) location.reload()});   // enlace abierto con Saly ya cargada
   {const m=/^#\/a\/([0-9a-f]{48})$/.exec(location.hash||''); if(m){verEnlace(sb,m[1]);return}}
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='SIGNED_OUT'||(session&&ST&&ST.uid&&ST.uid!==session.user.id)){borReset(); S.foto=null; S.portada=null; S.cargaErr=null; if(ev==='SIGNED_OUT') guardarPendiente(null); S.f.fav=false}   // nada de una cuenta pasa a otra
@@ -3358,7 +3365,9 @@ async function bootSupabase(){
     if(session&&!(S.auth&&S.auth.modo==='nueva')&&(!ST||ST.uid!==session.user.id)){S.pantalla=null;start(SupabaseStore(sb,session.user))}
     if(!session&&ev==='SIGNED_OUT'){closeSheet();S.pantalla=null;S.auth=null;S.miDoc=undefined;start(GuestStore(sb))}
   });
+  const fallo=await usarEnlaceCorreo(sb);
   const {data:{session}}=await sb.auth.getSession();
+  if(fallo){if(session) setTimeout(()=>toast(fallo),900); else {S.auth={modo:'entrar',motivo:fallo}; S.pantalla='auth'}}
   const qs=new URLSearchParams(location.search); const pago=qs.get('pago');
   const tarj=qs.get('tarjeta'); if(tarj){history.replaceState(null,'',location.pathname); if(tarj==='ok') S.volvioTarjeta=true; else setTimeout(()=>toast('Registro de tarjeta cancelado.'),1200)}
   const ebq=qs.get('ebook'); if(ebq){history.replaceState(null,'',location.pathname); S.tabTrasEntrar='salud';
@@ -3508,7 +3517,9 @@ function renderNav(){
 function showAuth(){if(S.pantalla==='auth'&&S.ready){render();return}$('#nav').hidden=true;renderCuentaBtn();const v=$('#view');v._k='';v.innerHTML=viewAuth()}
 function viewAuth(){
   const a=S.auth||{modo:'entrar'};
-  if(a.modo==='enviado') return `<section class="stack" style="gap:16px"><div class="hero-ok"><div class="ring">${I.check}</div><h1>Revisa tu correo</h1><p class="muted">${esc(a.msg)}</p></div><button class="btn btn-ghost btn-block" data-act="authModo" data-v="entrar">Volver a iniciar sesión</button></section>`;
+  if(a.modo==='enviado') return `<section class="stack" style="gap:16px"><div class="hero-ok"><div class="ring">${I.check}</div><h1>Revisa tu correo</h1><p class="muted">${esc(a.msg)}</p></div>
+    ${a.tipo?`<div class="card stack" style="gap:10px"><p><b>¿No llegó?</b></p><p class="small muted">Busca en Spam o en Promociones. ${a.tipo==='crear'?'Si ya tenías cuenta con ese correo, no llega otro: inicia sesión.':'Revisa que sea el correo con el que creaste tu cuenta.'}</p>${a.err?`<p class="small err" role="alert">${esc(a.err)}</p>`:''}<button class="btn btn-soft" data-act="correoOtra" ${a.busy||a.reenviado?'disabled':''}>${a.busy?'Enviando…':a.reenviado?'Enviado otra vez':'Enviar otra vez'}</button></div>`:''}
+    <button class="btn btn-ghost btn-block" data-act="authModo" data-v="entrar">Volver a iniciar sesión</button></section>`;
   const t={entrar:['Inicia sesión','Entrar'],crear:['Crea tu cuenta','Crear cuenta'],olvide:['Recupera tu contraseña','Enviar enlace'],nueva:['Elige una nueva contraseña','Guardar contraseña']}[a.modo];
   return `<section class="stack angosto" style="gap:18px">
     ${S.store&&S.store.invitado?`<button class="link small" data-act="seguirSinCuenta" style="align-self:flex-start">${I.back.replace('<svg','<svg style="width:16px;height:16px;vertical-align:-3px"')} Seguir explorando sin cuenta</button>`:''}
@@ -3531,7 +3542,7 @@ function viewAuth(){
     ${a.modo==='entrar'?`<p class="muted small" style="text-align:center">¿Aún no tienes cuenta? <button class="link" data-act="authModo" data-v="crear">Crear cuenta</button></p>`:a.modo!=='nueva'?`<p class="muted small" style="text-align:center">¿Ya tienes cuenta? <button class="link" data-act="authModo" data-v="entrar">Iniciar sesión</button></p>`:''}
   </section>`;
 }
-const AUTH_ERR = m=>/Invalid login/i.test(m)?'Correo o contraseña incorrectos.':/Email not confirmed/i.test(m)?'Confirma tu correo con el enlace que te enviamos antes de entrar.':/already registered/i.test(m)?'Ya existe una cuenta con ese correo. Inicia sesión.':/Password should be/i.test(m)?'La contraseña debe tener al menos 8 caracteres.':/rate limit/i.test(m)?'Demasiados intentos. Espera unos minutos.':'No se pudo completar. Revisa tus datos e inténtalo de nuevo.';
+const AUTH_ERR = m=>/Invalid login/i.test(m)?'Correo o contraseña incorrectos.':/Email not confirmed/i.test(m)?'Confirma tu correo con el enlace que te enviamos antes de entrar.':/already registered/i.test(m)?'Ya existe una cuenta con ese correo. Inicia sesión.':/Password should be/i.test(m)?'La contraseña debe tener al menos 8 caracteres.':/not authorized|sending .*email/i.test(m)?'No pudimos mandarte el correo de confirmación. No es tu culpa: inténtalo más tarde.':/rate limit|security purposes/i.test(m)?'Demasiados intentos. Espera unos minutos.':'No se pudo completar. Revisa tus datos e inténtalo de nuevo.';
 async function submitAuth(){
   const a=S.auth; const sb=S.sb; const mail=$('#a-mail')?.value.trim(); const pass=$('#a-pass')?.value||'';
   const fail=m=>{a.busy=false;a.err=m;a.email=mail;showAuth()};
@@ -3542,8 +3553,8 @@ async function submitAuth(){
   try{
     if(a.modo==='entrar'){const {error}=await sb.auth.signInWithPassword({email:mail,password:pass});if(error) return fail(AUTH_ERR(error.message))}
     else if(a.modo==='crear'){S.tabTrasEntrar=S.pendiente&&S.pendiente.tab||null;const rol=S.auth&&S.auth.rol==='asistente'?'asistente':(document.querySelector('input[name="rol"]:checked')||{}).value==='medico'?'medico':'paciente';const inv=invitacionPendiente();const {data,error}=await sb.auth.signUp({email:mail,password:pass,options:{emailRedirectTo:redirect+(rol==='asistente'&&inv?'?asistente='+inv:''),data:{rol}}});if(error) return fail(AUTH_ERR(error.message));
-      if(!data.session){S.auth={modo:'enviado',msg:'Te enviamos un enlace a '+mail+' para confirmar tu cuenta. Ábrelo y vuelve a iniciar sesión.'};showAuth()}}
-    else if(a.modo==='olvide'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:redirect});if(error) return fail(AUTH_ERR(error.message));S.auth={modo:'enviado',msg:'Si existe una cuenta con '+mail+', recibirás un enlace para cambiar tu contraseña.'};showAuth()}
+      if(!data.session){S.auth={modo:'enviado',tipo:'crear',email:mail,redir:redirect+(rol==='asistente'&&inv?'?asistente='+inv:''),msg:'Te enviamos un correo a '+mail+'. Ábrelo y confirma tu cuenta para entrar.'};showAuth()}}
+    else if(a.modo==='olvide'){const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:redirect});if(error) return fail(AUTH_ERR(error.message));S.auth={modo:'enviado',tipo:'olvide',email:mail,redir:redirect,msg:'Si existe una cuenta con '+mail+', te llegará un correo para elegir otra contraseña.'};showAuth()}
     else if(a.modo==='nueva'){const {error}=await sb.auth.updateUser({password:pass});if(error) return fail(AUTH_ERR(error.message));S.auth={modo:'entrar'};toast('Contraseña actualizada.');const {data:{session}}=await sb.auth.getSession();if(session) start(SupabaseStore(sb,session.user))}
   }catch(e){fail('No se pudo conectar. Revisa tu internet.')}
 }
@@ -6994,6 +7005,10 @@ document.addEventListener('click',async e=>{
       if(s.errV){renderSheet(); break}
       t.disabled=true; try{await ST.medioGuardar({tipo:'video',texto:txt,video:id}); await recargarMisMedios(); s.vUrl=null; s.vRes=null; s.aviso='Video enviado. Lo revisamos y aquí verás cuando se publique.'}catch(err){s.errV=errTxt(err,'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.')} renderSheet(); break}
     case 'medioBorrar': {t.disabled=true; try{const p=await ST.medioBorrar(v); ST.borrarMedios(p?[p]:[]); await recargarMisMedios(); if(S.sheet&&S.sheet.type==='medios'){S.sheet.aviso='Foto quitada.'; renderSheet()}}catch(err){toast(errTxt(err,'No se pudo quitar. Inténtalo de nuevo.')); t.disabled=false} break}
+    case 'correoOtra': {const x=S.auth; if(!x||x.modo!=='enviado'||x.busy) break; x.busy=true; x.err=''; showAuth();
+      try{const {error}=x.tipo==='crear'?await S.sb.auth.resend({type:'signup',email:x.email,options:{emailRedirectTo:x.redir}}):await S.sb.auth.resetPasswordForEmail(x.email,{redirectTo:x.redir}); if(error) throw error; x.reenviado=true}
+      catch(err){x.err=/fetch|network/i.test(err&&err.message||'')?'No se pudo conectar. Revisa tu internet.':AUTH_ERR(err&&err.message||'').replace('Revisa tus datos e inténtalo','Inténtalo')}
+      x.busy=false; if(S.auth===x) showAuth(); break}
     case 'adminFotosOtra': S.adminMedErr=null; S.adminMed=undefined; render(true); cargarFotosAdmin(); break;
     case 'adminMedioOk': case 'adminMedioNo': {const [mid,mot]=v.split('|'), pieza=(S.adminMed||[]).find(x=>x.id===mid); t.disabled=true; S.adminMedFallo=null;
       try{const r=await AG.rpc('admin_revisar_medio',{p_id:mid,p_aprobar:a==='adminMedioOk',p_motivo:mot||null}); const b=(r&&r.borrar)||[]; if(b.length){try{await S.sb.storage.from('fotos-perfil').remove(b.flatMap(p=>[p,miniDe(p)]))}catch(e2){}}
