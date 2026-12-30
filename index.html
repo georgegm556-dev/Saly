@@ -2287,6 +2287,11 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .dia-acc .btn{flex:1}
 .ce.ce-solo{background:none;padding:0}.ce.ce-solo .ce-acc{border:0;padding:0;margin:0}.ce .ce-acc:first-child{border:0;padding:0;margin:0}
 .ce p.ce-pend{display:flex}
+/* Avisos del equipo de Saly al doctor */
+.av-saly{background:var(--brand-soft);color:var(--ink);border-radius:28px 28px 28px 8px;padding:16px 18px 12px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.av-saly h2{font-size:1.3rem;font-weight:500;line-height:1.15}.av-saly .av-de{font-size:.9rem;color:var(--muted);margin:0}.av-saly .av-tx{margin:0;white-space:pre-line}
+.av-acc{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin-top:6px}.av-acc .link{min-height:44px}
+.av-lista{list-style:none;margin:0;padding:0}.av-lista li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 0;border-top:1px solid var(--line)}.av-lista li>span{min-width:0;overflow-wrap:anywhere}.av-lista .link{flex:none;min-height:44px;display:inline-flex;align-items:center}
 /* El médico se entera */
 .nov{background:#314C9C;color:#fff;border-radius:28px 28px 28px 8px;padding:17px 18px 14px;display:flex;flex-direction:column;gap:10px;animation:brota .5s cubic-bezier(.3,1.4,.5,1) both;transform-origin:0 100%}.nov h2{color:#fff;font-size:1.45rem;font-weight:500;line-height:1.1}
 .nov ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.nov li{line-height:1.35}.nov li b{font-weight:500}.nov-acc{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:2px}.nov .btn{background:var(--coral);color:#1B1B1B;border:0}.nov .link{color:#fff;min-height:44px}
@@ -3299,6 +3304,7 @@ const ERR_TXT={backend_incompleto:'El servidor todavía no admite este cambio. N
   servicio_invalido:'Ese servicio ya no está disponible. Elige otro.',fuera_de_agenda:'Ese horario ya no está en la agenda del médico.',modalidad_invalida:'El profesional no ofrece esa modalidad.',
   sin_cobertura:'Esta cita no se puede cubrir con tu membresía.',paciente_invalido:'El paciente debe ser el titular o un familiar registrado.',cita_cerrada:'Esta cita ya no se puede cambiar ni cancelar.',
   cita_no_encontrada:'No encontramos esa cita.',sin_perfil:'Completa tu perfil antes de reservar.',sin_sesion:'Inicia sesión para continuar.',no_medico:'Solo el médico de esta agenda puede hacer ese cambio.',
+  aviso_titulo:'El título va de 3 a 70 letras.',aviso_texto:'El texto va de 10 a 400 letras.',aviso_repetido:'Ese aviso ya está publicado.',
   cupon_invalido:'Ese beneficio ya no está disponible.',no_admin:'Solo el equipo de Saly puede ver esto.',sin_verificar:'Para publicar e-books necesitas tu cédula y tu identidad confirmadas.',pdf_invalido:'Sube tu e-book en PDF.',falta_nota:'Escribe qué debe corregir el médico.',demasiados_ebooks:'Máximo 20 e-books por médico.',limite_identidad:'Este médico está terminando de verificar su identidad y por ahora no tiene más horarios en Saly. Intenta en unos días.',falta_contacto:'Déjanos un teléfono o correo para contactarte.',demasiados_reportes:'Ya recibimos tus avisos de hoy. Los estamos revisando.',no_permiso:'No tienes permiso para hacer eso en esta agenda.',solo_consultorio:'Las citas de pacientes de Saly las reprograma el paciente. Puedes cancelarla si es necesario.',invitacion_invalida:'Esta invitación ya no es válida. Pide una nueva.',invitacion_usada:'Esta invitación ya la usó otra persona. Pide una nueva.',demasiadas_invitaciones:'Tienes 5 invitaciones sin usar. Cancela alguna primero.',url_invalida:'Ese enlace no parece de calendario. Copia la dirección secreta en formato iCal.',medico_no_disponible:'Esta agenda está pausada.',falta_evidencia:'Escribe qué revisaste (mínimo 5 letras).',ya_tiene_descuento:'Esta cita ya tiene tu descuento.',cita_cubierta:'Esta cita ya está incluida en tu membresía.',cupon_solo_app:'El descuento aplica en citas agendadas desde Saly.',lealtad_apagada:'Los puntos Saly aún no están activos.',puntos_insuficientes:'Aún no tienes puntos suficientes para ese premio.',premio_no_disponible:'Ese premio estará disponible muy pronto.',premio_invalido:'Ese premio ya no existe.',demasiados_cupones:'Ya tienes 2 de ese premio sin usar. Úsalos antes de canjear otro.',fuera_de_ventana:'Esa fecha está fuera de tu agenda. Sin membresía puedes reservar hasta 14 días antes.'};
 const errTxt=(e,def)=>ERR_TXT[e&&(e.message||e.code)]||def;
 // Mensaje para el paciente: el texto conocido, o el que explica el servidor (hd_error lo manda en details).
@@ -5585,7 +5591,7 @@ function revisarAdmin(){
     if(!ok&&ADMIN_IR[ir]) toast('Esta cuenta no es del equipo de Saly. Cierra sesión y entra con la del equipo.');
     if(ok) render(true)}).catch(()=>{S.admin=false});
 }
-const ADMIN_IR={medicos:1,contenido:1,reportes:1,soporte:1};
+const ADMIN_IR={medicos:1,contenido:1,avisos:1,reportes:1,soporte:1};
 // Cuántos médicos esperan revisión: su cédula o un documento que subieron (para el globito del equipo Saly).
 const pendCedula=L=>(L||[]).filter(x=>x.cedula_sep!=='aprobado'&&x.cedula_sep!=='rechazado'||(x.docs_nuevos||[]).length);
 // Lo que espera aprobación y lo que ya se publicó solo y nadie ha visto se cuentan aparte.
@@ -5698,9 +5704,10 @@ function viewAdmin(){
     </article>`};
   return `<section class="stack" style="gap:14px">
     <div class="row between" style="gap:8px"><h1>Revisar</h1><button class="btn btn-ghost btn-sm" data-act="adminCerrar">Cerrar</button></div>
-    <p class="small muted">${(S.adminBandeja||'medicos')==='contenido'?'Lo que apruebes se publica en el perfil del doctor. Si pides un cambio o quitas una foto, a él le llega el motivo.':`Con la cédula aprobada${tarjetaReq()?' y su tarjeta registrada':''}, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.`}</p>
-    <nav class="bandejas" aria-label="Bandejas de revisión">${[['medicos','Médicos',L?L.length:null],['reportes','Reportes',(S.adminRep||[]).length],['contenido','Fotos y e-books',S.adminMed||S.adminEb?(S.adminMed||[]).length+(S.adminEb||[]).length:null],['soporte','Casos y saldos',S.adminCasos?S.adminCasos.length+(S.adminSaldos||[]).length:null],['metricas','Métricas',null]].map(([k,t,n])=>`<button data-act="adminBandeja" data-v="${k}" aria-pressed="${(S.adminBandeja||'medicos')===k}">${t}${n!=null?` <span class="num bandeja-n">${n}</span>`:''}</button>`).join('')}</nav>
+    <p class="small muted" ${S.adminBandeja==='avisos'?'hidden':''}>${(S.adminBandeja||'medicos')==='contenido'?'Lo que apruebes se publica en el perfil del doctor. Si pides un cambio o quitas una foto, a él le llega el motivo.':`Con la cédula aprobada${tarjetaReq()?' y su tarjeta registrada':''}, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.`}</p>
+    <nav class="bandejas" aria-label="Bandejas de revisión">${[['medicos','Médicos',L?L.length:null],['reportes','Reportes',(S.adminRep||[]).length],['contenido','Fotos y e-books',S.adminMed||S.adminEb?(S.adminMed||[]).length+(S.adminEb||[]).length:null],['avisos','Avisos a doctores',null],['soporte','Casos y saldos',S.adminCasos?S.adminCasos.length+(S.adminSaldos||[]).length:null],['metricas','Métricas',null]].map(([k,t,n])=>`<button data-act="adminBandeja" data-v="${k}" aria-pressed="${(S.adminBandeja||'medicos')===k}">${t}${n!=null?` <span class="num bandeja-n">${n}</span>`:''}</button>`).join('')}</nav>
     ${(S.adminBandeja||'medicos')==='contenido'?`${adminMediosHTML()}${adminEbooksHTML()}`:''}
+    ${S.adminBandeja==='avisos'?adminAvisosHTML():''}
     ${(S.adminBandeja||'medicos')==='soporte'?adminSoporteHTML():''}
     ${(S.adminBandeja||'medicos')==='metricas'?adminMetricasHTML():''}
     ${(S.adminBandeja||'medicos')==='medicos'?`<div class="seg" role="group" aria-label="Mostrar"><button data-act="adminFiltro" data-v="0" aria-pressed="${!S.adminTodos}">Pendientes</button><button data-act="adminFiltro" data-v="1" aria-pressed="${!!S.adminTodos}">Todos</button></div>`:''}
@@ -5893,6 +5900,44 @@ function novedadesHTML(){const {nuevas:N,fuera:F}=novedades(); if(!N.length&&!F.
   return `<section class="nov" aria-labelledby="novT"><h2 id="novT">${N.length?(N.length===1?'Entró una cita':`Entraron ${N.length} citas`):F.length===1?'Se canceló una cita':`Se cancelaron ${F.length} citas`}</h2>
     <ul>${N.slice(0,max).map(c=>fila(c)).join('')}${N.length>max?`<li>y ${N.length-max} más</li>`:''}${F.slice(0,max).map(c=>fila(c,1)).join('')}</ul>
     <div class="nov-acc"><button class="btn btn-sm" data-act="novOk">Enterado</button>${avisoMedOn()?'':'<button class="link small" data-act="avMed">Que suene cuando entre otra</button>'}</div></section>`}
+/* Avisos del equipo de Saly: el doctor ve el más nuevo arriba de su agenda hasta que toca «Entendido» o el botón. Si la base no los tiene, no sale nada. */
+const AVISO_IR={fotos:['Subir fotos','cfIr','fotos'],perfil:['Ir a mi perfil','tab','perfilmed'],horarios:['Ver mis horarios','docHorarios',''],pagos:['Ver mis pagos','tab','pagosmed']};
+function avisoSalyCard(a){const ir=AVISO_IR[a.destino], id=esc(a.id||'prev');
+  return `<section class="av-saly" aria-labelledby="avT-${id}"><p class="av-de">Aviso de Saly</p><h2 id="avT-${id}">${esc(a.titulo)}</h2><p class="av-tx">${esc(a.texto)}</p>
+    <div class="av-acc">${ir?`<button class="btn btn-primary btn-sm" data-act="${ir[1]}" data-v="${ir[2]}" data-aviso="${id}">${ir[0]}</button>`:''}<button class="${ir?'link small':'btn btn-primary btn-sm'}" data-act="avSalyOk" data-aviso="${id}">Entendido</button></div></section>`}
+async function cargarAvisosSaly(did){S._avSaly=Date.now(); let l; try{l=await AG.rpc('mis_avisos_saly')}catch(e){return}
+  if(!S.miDoc||S.miDoc.id!==did||JSON.stringify(l)===JSON.stringify(S.avisosSaly||[])) return; S.avisosSaly=l||[]; if(S.tab==='agenda'&&!S.adminPanel) pideRender()}
+function avisosSalyHTML(d){if(!S.sb) return ''; if(S._avDoc!==d.id){S._avDoc=d.id; S.avisosSaly=[]; S._avSaly=0}
+  if(Date.now()-S._avSaly>6e5) cargarAvisosSaly(d.id);
+  const a=(S.avisosSaly||[])[0]; if(!a) return ''; if(S._avVisto!==a.id) setTimeout(()=>avisoVisto(a.id),1500); return avisoSalyCard(a)}
+// Cuenta como visto cuando de verdad estuvo en su pantalla.
+function avisoVisto(id){if(S._avVisto===id||document.hidden||!document.getElementById('avT-'+id)) return; S._avVisto=id; AG.rpc('aviso_saly_visto',{p_id:id,p_cerrar:false}).catch(()=>{S._avVisto=null})}
+function cerrarAvisoSaly(id){const antes=S.avisosSaly||[], a=antes.find(x=>x.id===id); if(!a) return; S.avisosSaly=antes.filter(x=>x!==a); pideRender();
+  AG.rpc('aviso_saly_visto',{p_id:id,p_cerrar:true}).catch(()=>{S.avisosSaly=[a,...(S.avisosSaly||[])]; toast('Sin conexión: el aviso seguirá aquí.'); if(S.tab==='agenda') render(true)})}
+/* El equipo escribe el aviso, lo ve como lo verá el doctor, lo publica y sabe quién lo vio. */
+const AVISO_EJ={t:'Tus fotos ahora se publican más rápido',x:'Cuando confirmamos tu identidad y te aprobamos una foto, muchas de las siguientes salen al momento. Si tu perfil dice «Identidad por confirmar», espera nuestra llamada a tu consultorio.',d:'fotos'};
+async function cargarAvisosAdmin(){if(S._avCarg) return; S._avCarg=true; try{S.adminAv=await AG.rpc('admin_avisos_saly'); S.adminAvErr=null}catch(e){S.adminAvErr=detalleErr(e)} S._avCarg=false; if(S.adminPanel&&S.adminBandeja==='avisos') render(true)}
+const avisoPrev=F=>avisoSalyCard({titulo:F.t.trim()||'Título del aviso',texto:F.x.trim()||'Aquí va el texto.',destino:F.d}).replace(/ data-(act|aviso|v)="[^"]*"/g,'');
+function avisoEscribe(){S.avForm={t:$('#av-t').value,x:$('#av-x').value,d:$('#av-d').value}; S.avErr=null; if(S.avConf){S.avConf=false; render(true)} else{$('#avPrev').innerHTML=avisoPrev(S.avForm); $('#avN').textContent=S.avForm.x.length+' de 400'}}
+const cuandoAv=x=>new Date(x).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function adminAvisosHTML(){const A=S.adminAv; if(!A){if(!S.adminAvErr) cargarAvisosAdmin(); return `<div class="card empty" role="status"><p class="muted">${S.adminAvErr?esc(S.adminAvErr):'Cargando…'}</p>${S.adminAvErr?'<button class="btn btn-soft btn-sm" data-act="avRe">Reintentar</button>':''}</div>`}
+  const F=S.avForm||(S.avForm=A.avisos.length?{t:'',x:'',d:''}:{...AVISO_EJ}), n=(A.doctores||[]).length, url=location.origin+location.pathname;
+  const uno=a=>{const D=a.doctores||[], v=D.filter(x=>x.visto).length, vivo=!a.retirado&&Date.parse(a.vence)>Date.now(), correos=D.map(x=>x.email).filter(Boolean), txt=a.titulo+'\n\n'+a.texto+'\n\nÁbrelo en Saly: '+url;
+    return `<article class="card elev stack" id="avi-${esc(a.id)}" style="gap:8px"><p class="small muted">${esc(cuandoAv(a.creado))} · ${esc(a.creado_por)}${a.retirado?' · quitado':vivo?'':' · ya no se muestra'}</p><h3>${esc(a.titulo)}</h3><p class="small av-tx" style="white-space:pre-line">${esc(a.texto)}</p>
+      <p><b>${D.length?`Lo ${v===1?'vio':'vieron'} ${v} de ${D.length}`:'No le llegó a nadie'}</b></p>
+      ${D.length?`<details class="adm-cambio"><summary class="small">Quién lo vio</summary><ul class="av-lista">${D.map(x=>{const nom=nomDoc(x.nombre), tel=telMx(x.telefono), sal=/^(Dra?\.) (\S+)/.exec(nom);
+        return `<li><span>${esc(nom)}<span class="small muted" style="display:block">${x.cerrado?'Tocó «Entendido» · '+esc(cuandoAv(x.cerrado)):x.visto?'Lo vio · '+esc(cuandoAv(x.visto)):'Aún no lo ve'}</span></span>${!x.visto&&vivo&&tel?`<a class="link small" href="${esc(`https://wa.me/${tel}?text=${encodeURIComponent(`Hola, ${sal?sal[1]+' '+sal[2]:nom}. Soy del equipo de Saly. ${txt}`)}`)}" target="_blank" rel="noopener" aria-label="Escribirle por WhatsApp a ${esc(nom)}">WhatsApp</a>`:''}</li>`}).join('')}</ul></details>`:''}
+      ${vivo?`<div class="row wrap" style="gap:8px">${correos.length?`<a class="btn btn-soft btn-sm" href="${esc(`mailto:?bcc=${correos.map(encodeURIComponent).join(',')}&subject=${encodeURIComponent('Saly: '+a.titulo)}&body=${encodeURIComponent('Hola:\n\n'+a.texto+'\n\nÁbrelo en Saly: '+url+'\n\nEquipo de Saly')}`)}">Mandarlo también por correo</a><button class="btn btn-ghost btn-sm" data-act="avCorreos" data-v="${esc(a.id)}">Copiar los correos</button>`:''}<button class="btn btn-ghost btn-sm" data-act="avQuitar" data-v="${esc(a.id)}">Quitar el aviso</button></div>
+      ${correos.length?'<p class="small muted">Van en copia oculta (Cco): nadie ve los correos de los demás. Antes de enviar, revisa que salga desde el Gmail de Saly.</p>':''}`:''}</article>`};
+  return `<section class="stack" style="gap:12px" id="avNuevo"><h2>Avisar a los doctores</h2><p class="small muted">Le sale arriba de su agenda hasta que toca «Entendido».</p>
+    <div class="field"><label for="av-t">Título</label><input class="input" id="av-t" maxlength="70" value="${esc(F.t)}" oninput="avisoEscribe()" placeholder="Qué cambió o qué necesitas"></div>
+    <div class="field"><label for="av-x">Texto</label><textarea class="input" id="av-x" rows="5" maxlength="400" oninput="avisoEscribe()" placeholder="Dos o tres frases cortas">${esc(F.x)}</textarea><p class="small muted num" id="avN">${F.x.length} de 400</p></div>
+    <div class="field"><label for="av-d">Botón</label><select class="input" id="av-d" onchange="avisoEscribe()"><option value="">Solo «Entendido»</option>${Object.entries(AVISO_IR).map(([k,o])=>`<option value="${k}" ${F.d===k?'selected':''}>${o[0]}</option>`).join('')}</select></div>
+    <h3>Así lo ve el doctor</h3><div id="avPrev" inert>${avisoPrev(F)}</div>
+    ${S.avConf?`<div class="card stack" style="gap:10px" role="group" aria-label="Confirmar"><p><b>¿Lo publicamos?</b> Les aparece a ${n===1?'1 doctor':`los ${n} doctores`} cuando abran Saly. No se manda ningún correo.</p><div class="row wrap" style="gap:8px"><button class="btn btn-primary" data-act="avPub" ${S.avBusy?'disabled':''}>${S.avBusy?'Publicando…':'Sí, publicar'}</button><button class="btn btn-ghost" data-act="avNo">Seguir editando</button></div></div>`
+      :`<button class="btn btn-primary" style="align-self:flex-start" data-act="avPide" ${n?'':'disabled'}>Publicar para ${n===1?'1 doctor':n+' doctores'}</button>`}
+    ${S.avErr?`<p class="msg err" role="alert">${esc(S.avErr)}</p>`:''}</section>
+    ${A.avisos.length?`<section class="stack" style="gap:10px"><h2>Publicados</h2>${A.avisos.map(uno).join('')}</section>`:''}`}
 // Con Saly abierta en su aparato: sonido y aviso en pantalla cuando alguien agenda o cancela. Sin nombre del paciente en la notificación.
 function vigilaCitas(l){const m=new Map(l.map(c=>[c.id,c.estado])), antes=S.citasVistas; S.citasVistas=m; if(!antes||!S.ready) return;
   const fut=l.filter(c=>c.origen!=='consultorio'&&inicioCita(c)>Date.now()), n=fut.find(c=>c.estado==='confirmada'&&!antes.has(c.id)), x=!n&&fut.find(c=>c.estado==='cancelada'&&c.canceladaPor!=='medico'&&antes.get(c.id)==='confirmada'); if(!n&&!x) return;
@@ -5938,7 +5983,7 @@ function viewDocAgenda(){
   return `<header class="ag-top ag-h"><div class="ag-top-t"><p class="muted small">${saludo()}, ${esc(nomDoc(d.nombre))}</p><h1>Agenda</h1><p class="ag-hoy">${esc(cap(fmtLarga(h)))}</p></div>
     <div class="ag-top-acc"><button class="btn btn-ghost btn-sm" data-act="docHorarios">${I.cal} Bloquear horarios</button>${S.sb?`<button class="btn btn-soft btn-sm" data-act="rcAbrir">Recepción</button>`:''}</div>
     ${g&&g.est==='ok'?`<p class="save" role="status">${I.check} Guardado: ${g.v==='asistio'?'atendida':'no asistió, sin comisión'}</p>`:''}</header>
-  ${(x=>x?`<div class="ag-avisos">${x}</div>`:'')(d.verificado?(madrugadaHTML(d)+novedadesHTML()).trim():'')}
+  ${(x=>x?`<div class="ag-avisos">${x}</div>`:'')(((d.verificado?madrugadaHTML(d)+novedadesHTML():'')+avisosSalyHTML(d)).trim())}
   ${adminPendHTML()}
   ${pub?fotoQuitadaHTML(d)+bvMain:bannerDoc()}
   ${conDia?'':confianzaHTML(d,true)}
@@ -6876,6 +6921,7 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const a=t.dataset.act, v=t.dataset.v;
   if(a==='scrim'){if(e.target===t) closeSheet();return}
+  if(t.dataset.aviso) cerrarAvisoSaly(t.dataset.aviso);
   switch(a){
     case 'volver': if(S._subPush){history.back()}else{S.tab=S.volverA||'descubrir'; render(); window.scrollTo(0,0)} break;
     case 'salidaDescartar': {const f=$('#dForm'); f&&f.classList.remove('sucio'); $('#salidaDlg')?.remove(); if(S._tabPend){const tv=S._tabPend; S._tabPend=null; document.querySelector(`[data-act="tab"][data-v="${tv}"]`)?.click()} else render(); break}
@@ -6962,7 +7008,7 @@ document.addEventListener('click',async e=>{
         if(nom.length<5){er.textContent='Escribe tu nombre completo, por ejemplo "Dra. Ana López Ruiz".';er.hidden=false;$('#d-nombre').focus();break}
         if(!/^\d{6,10}$/.test(ced)){er.textContent='La cédula profesional debe tener entre 6 y 10 dígitos.';er.hidden=false;$('#d-ced').focus();break}}
       altaIr(p+n); break}
-    case 'adminBandeja': S.adminBandeja=v; render(true); {const b=document.querySelector(`.bandejas [data-v="${v}"]`); if(b) b.focus()} break;
+    case 'adminBandeja': S.adminBandeja=v; S.avConf=false; if(v==='avisos'&&S.adminAv) cargarAvisosAdmin(); render(true); {const b=document.querySelector(`.bandejas [data-v="${v}"]`); if(b) b.focus()} break;
     case 'sfFechas': S.f.disp=''; render(true); break;
     case 'sfLinea': S.f.modo='Videoconsulta'; render(true); break;
     case 'sfPrecio': S.f.precio=''; render(true); break;
@@ -7046,6 +7092,15 @@ document.addEventListener('click',async e=>{
         if(!si){const c=/\/fotos-medicos\/([^/?]+)\//.exec(x.foto_url); if(c) try{await S.sb.storage.from('fotos-medicos').remove([c[1]+'/perfil.jpg',c[1]+'/portada.jpg'])}catch(e2){} if(ST.refresh) ST.refresh('doctores')}
         ponMedios((S.adminMed||[]).filter(m=>m!==x)); render(true); toast(si?'Listo.':'Quitada. Al doctor le llega el motivo.')}
       catch(err){S.adminMedFallo={id:did,t:detalleErr(err)}; render(true); t.disabled=false} break}
+    case 'avSalyOk': break;   // lo cierra data-aviso
+    case 'avRe': S.adminAvErr=null; render(true); break;
+    case 'avNo': S.avConf=false; render(true); $('#av-t')?.focus(); break;
+    case 'avPide': {const F=S.avForm; S.avErr=F.t.trim().length<3?'Escribe el título.':F.x.trim().length<10?'Escribe el texto del aviso.':null; S.avConf=!S.avErr; render(true); if(S.avErr) $(F.t.trim().length<3?'#av-t':'#av-x').focus(); else document.querySelector('[data-act=avPub]')?.focus(); break}
+    case 'avPub': {if(S.avBusy) break; const F=S.avForm; S.avBusy=true; render(true);
+      try{await AG.rpc('admin_aviso_saly_publicar',{p_titulo:F.t.trim(),p_texto:F.x.trim(),p_destino:F.d||null}); S.avForm={t:'',x:'',d:''}; S.avConf=false; S.avErr=null; S._avCarg=false; await cargarAvisosAdmin(); toast('Publicado. Aquí verás quién lo va viendo.')}
+      catch(err){S.avConf=false; S.avErr='No se publicó: '+detalleErr(err)} S.avBusy=false; render(true); break}
+    case 'avQuitar': {if(t.dataset.seguro!=='1'){t.dataset.seguro='1'; t.textContent='Toca otra vez para quitarlo'; break} t.disabled=true; try{await AG.rpc('admin_aviso_saly_retirar',{p_id:v}); await cargarAvisosAdmin(); toast('Quitado. Ya no les aparece.')}catch(err){t.disabled=false; toast('No se pudo quitar: '+detalleErr(err))} break}
+    case 'avCorreos': {const a=((S.adminAv||{}).avisos||[]).find(x=>x.id===v), l=((a||{}).doctores||[]).map(x=>x.email).filter(Boolean).join(', '); try{await navigator.clipboard.writeText(l); toast('Copiados. Pégalos en «Cco» para que nadie vea los de los demás.')}catch(e){toast('No se pudieron copiar aquí. Usa el botón de correo.')} break}
     case 'altHora': {const [f,h]=v.split('|'); S.sheet.fecha=f; S.sheet.hora=h; S.sheet.ocupado=null; renderSheet(); requestAnimationFrame(()=>{const b=document.querySelector(`#slotBox .slot[data-v="${h}"]`); if(b){b.scrollIntoView({block:'center'}); b.focus({preventScroll:true})}}); break}
     case 'confirmar': confirmarCita(); break;
     case 'adminAbrir': S.adminBandeja=v||(!S.adminPend&&S.adminMedPend?'contenido':'medicos'); abrirAdmin(false); break;
