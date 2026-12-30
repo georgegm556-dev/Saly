@@ -23,6 +23,8 @@ Necesitas la actualización 8 (`actualizacion-8-verificacion.sql`) corrida en Su
 
 **Por qué la cédula no es automática.** Se probó el 30 de diciembre: la SEP protege su búsqueda con reCAPTCHA, su servidor rechaza el enlace directo con número (`?cedula=`) y la Constancia de Situación Profesional se comprueba por folio, pero solo confirma el nombre y si está vigente, no el número ni la carrera. Un PDF editado pasaría. Por eso la cédula se busca por número en la SEP.
 
+**Avisarles algo a los doctores.** Panel del equipo › **Avisos a doctores**: título, texto (hasta 400 letras) y un botón que abre una parte de Saly. Pide confirmar antes de publicar. Cada doctor lo ve arriba de su agenda hasta que toca «Entendido»; el panel dice quién lo vio. Le llega a los que ya estaban registrados y no están pausados, y deja de salir a los 60 días o al quitarlo. No manda correos solo: «Mandarlo también por correo» abre el correo ya escrito con todos en copia oculta, para enviarlo desde `saly.avisos@gmail.com`. Máximo uno o dos al mes. (Actualización 32.)
+
 **Apagar algo:** `update config_plataforma set valor='false' where clave='avisos_equipo'` (o `'fotos_confianza'`).
 
 ## 1. Ver quién está esperando
