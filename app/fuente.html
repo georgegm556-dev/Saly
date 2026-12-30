@@ -1303,6 +1303,12 @@ html.cambia-tema,html.cambia-tema *{transition:background-color .35s ease,color 
 .file-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .file-btn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .file-btn:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.ya-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;align-items:start}
+.ya-grid>li{display:flex;flex-direction:column;gap:8px;padding:10px}
+.ya-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-s);background:var(--surface-2);display:block}
+.ya-grid img.ya-por{aspect-ratio:3/1}
+.ya-tx{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.ya-tx b{font-weight:500}
 .adm-cambio>summary{cursor:pointer;color:var(--brand-ink);min-height:44px;display:flex;align-items:center}
 .adm-medio-img{width:100%;max-width:420px;max-height:280px;object-fit:contain;border-radius:var(--r-s);background:var(--surface-2);display:block}
 /* ===== Agenda del profesional ===== */
@@ -3024,7 +3030,7 @@ function GuestStore(sb){
   const on=k=>cb=>{L[k].push(cb);refetch(k)}; const no=async()=>{throw {code:'login'}};
   return {modo:'supabase', invitado:true, uid:null, rol:'paciente', flags:()=>leerFlags(sb), refresh:k=>refetch(k),
     // Quien entra sin cuenta también ve las fotos y el video aprobados del médico (la base ya lo permite).
-    async mediosDe(doc){const {data,error}=await sb.from('medios_medico').select('id,doctor_id,tipo,sede,orden,texto,foto,video,muestra,estado,creado').eq('doctor_id',doc).eq('estado','aprobado'); if(error) throw error; return (data||[]).map(toCamel)},
+    async mediosDe(doc){const {data,error}=await sb.from('medios_medico').select('id,doctor_id,tipo,sede,orden,texto,foto,video,muestra,estado,creado,auto,visto').eq('doctor_id',doc).eq('estado','aprobado'); if(error) throw error; return (data||[]).map(toCamel)},
     urlMedio(path){return sb.storage.from('fotos-perfil').getPublicUrl(path).data.publicUrl},
     go(){ch.subscribe()}, stop(){try{sb.removeChannel(ch)}catch(e){} for(const k in L) L[k]=[]},
     onPerfil:cb=>setTimeout(()=>cb(null),0), onCitas:cb=>setTimeout(()=>cb([]),0), onOcupados:on('ocupados'), onResenas:on('resenas'), onDoctores:on('doctores'),
@@ -3379,6 +3385,7 @@ async function bootSupabase(){
     if(ant==='ok'){S.pagoEnProceso=qs.get('cita')||'?';[1500,5000,12000,25000].forEach(t=>setTimeout(()=>ST&&ST.refresh&&ST.refresh('citas'),t))}
     else setTimeout(()=>toast('No se hizo ningún cargo. Puedes pagar el anticipo desde Mis citas mientras tu horario siga apartado.'),1200)}
   if(pago){history.replaceState(null,'',location.pathname); if(pago==='ok'){S.tab='membresia';S.esperandoPago=Date.now()} else setTimeout(()=>toast('Pago cancelado. No se hizo ningún cargo.'),1200)}
+  if(!session&&!S.auth&&ADMIN_IR[qs.get('admin')]){S.auth={modo:'entrar',motivo:'Entra con la cuenta del equipo de Saly para revisarlo.'}; S.pantalla='auth'}
   if(session&&!(S.auth&&S.auth.modo==='nueva')){if(!ST||ST.invitado) start(SupabaseStore(sb,session.user))} else if(S.auth&&S.auth.modo==='nueva'){showAuth()} else if(!ST){if(S.irA){S.auth={modo:'entrar',motivo:S.irA==='pagos'?'Entra para ver tus pagos.':'Entra para ver tu agenda.'}; S.pantalla='auth'} start(GuestStore(sb))}
 }
 async function boot(){
@@ -5572,19 +5579,24 @@ function revisarAdmin(){
   const uid=(S.store&&S.store.uid)||null; if(S.adminUid!==uid){S.adminUid=uid; S.admin=undefined; S.adminPanel=false; S.adminData=null}
   if(S.admin!==undefined||!S.store||S.store.modo!=='supabase'||!ST||!ST.esAdmin||!ST.uid) return;
   S.admin=null; ST.esAdmin().then(ok=>{S.admin=ok;
+    const ir=new URLSearchParams(location.search).get('admin');
     if(ok) contarPendAdmin();
-    if(ok&&new URLSearchParams(location.search).get('admin')==='medicos'){abrirAdmin(); return}
+    if(ok&&ADMIN_IR[ir]){S.adminBandeja=ir; abrirAdmin(); return}
+    if(!ok&&ADMIN_IR[ir]) toast('Esta cuenta no es del equipo de Saly. Cierra sesión y entra con la del equipo.');
     if(ok) render(true)}).catch(()=>{S.admin=false});
 }
-// Cuántos médicos esperan revisión de cédula (para el globito del equipo Saly).
-const pendCedula=L=>(L||[]).filter(x=>x.cedula_sep!=='aprobado'&&x.cedula_sep!=='rechazado');
-async function contarPendAdmin(){try{S.adminMedPend=((await AG.rpc('admin_medios'))||[]).length}catch(e){} try{const L=await ST.adminMedicos(false); S.adminPend=pendCedula(L).length; const sl=document.getElementById('adminPendSlot'); if(sl) sl.innerHTML=adminPendHTML(); else render(true)}catch(e){}}
+const ADMIN_IR={medicos:1,contenido:1,reportes:1,soporte:1};
+// Cuántos médicos esperan revisión: su cédula o un documento que subieron (para el globito del equipo Saly).
+const pendCedula=L=>(L||[]).filter(x=>x.cedula_sep!=='aprobado'&&x.cedula_sep!=='rechazado'||(x.docs_nuevos||[]).length);
+// Lo que espera aprobación y lo que ya se publicó solo y nadie ha visto se cuentan aparte.
+function ponMedios(l){S.adminMed=l; S.adminMedPend=(l||[]).filter(m=>!m.auto).length; S.adminVer=(l||[]).filter(m=>m.auto).length}
+async function contarPendAdmin(){try{const l=(await AG.rpc('admin_medios'))||[], antes=S.adminMed; ponMedios(l); if(!S.adminPanel) S.adminMed=antes}catch(e){} try{const L=await ST.adminMedicos(false); S.adminPend=pendCedula(L).length; const sl=document.getElementById('adminPendSlot'); if(sl) sl.innerHTML=adminPendHTML(); else render(true)}catch(e){}}
 // Un aviso por cosa y cada uno abre donde se resuelve (antes los dos llevaban a «Médicos» y las fotos no se veían ahí).
-function adminPendHTML(){const a=S.adminPend||0, f=S.adminMedPend||0; if(!S.admin||!(a||f)) return '';
+function adminPendHTML(){const a=S.adminPend||0, f=S.adminMedPend||0, y=S.adminVer||0; if(!S.admin||!(a||f||y)) return '';
   const b=(v,ic,t,s,n)=>`<button class="card row admin-pend" data-act="adminAbrir" data-v="${v}" style="gap:12px;text-align:left;width:100%"><span class="li-ic">${ic}</span><span style="min-width:0;flex:1"><b>${t}</b><span class="small muted" style="display:block">${s}</span></span><span class="pend-num num">${n}</span></button>`;
-  return (a?b('medicos',I.shield,(a===1?'1 médico espera':a+' médicos esperan')+' tu revisión','Revisa su cédula en la SEP y apruébalo con un toque.',a):'')+(f?b('contenido',SVG_CAM,f===1?'1 foto o video por revisar':f+' fotos o videos por revisar','Tócalo para verlas y aprobarlas.',f):'')}
+  return (a?b('medicos',I.shield,(a===1?'1 médico espera':a+' médicos esperan')+' tu revisión','Revisa su cédula en la SEP o el documento que subió.',a):'')+(f?b('contenido',SVG_CAM,f===1?'1 foto o video por revisar':f+' fotos o videos por revisar','Tócalo para verlas y aprobarlas.',f):'')+(y?b('contenido',SVG_CAM,y===1?'1 foto ya publicada por ver':y+' fotos ya publicadas por ver','Se publicaron solas. Si algo no va, la quitas con un toque.',y):'')}
 function adminEntradaHTML(){if(!S.admin) return '';
-  return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos y fotos</b><span class="small muted" style="display:block">Aprueba cédulas, fotos y videos · solo equipo Saly</span></span>${(S.adminPend||0)+(S.adminMedPend||0)?`<span class="pend-num num" aria-label="${(S.adminPend||0)+(S.adminMedPend||0)} por revisar">${(S.adminPend||0)+(S.adminMedPend||0)}</span>`:''}${I.chev||''}</button>`}
+  return `<button class="card elev row admin-entrada" data-act="adminAbrir" style="gap:12px;text-align:left;width:100%"><span class="li-ic" style="background:var(--brand-soft);color:var(--brand)">${I.shield}</span><span class="grow"><b>Revisar médicos y fotos</b><span class="small muted" style="display:block">Aprueba cédulas, fotos y videos · solo equipo Saly</span></span>${(n=>n?`<span class="pend-num num" aria-label="${n} por revisar">${n}</span>`:'')((S.adminPend||0)+(S.adminMedPend||0)+(S.adminVer||0))}${I.chev||''}</button>`}
 
 /* ===== Casos de ayuda y saldos a favor (equipo Saly). Las transferencias se hacen fuera de la app y aquí se registra cada paso. ===== */
 /* ===== Métricas del recorrido (solo administración). Cada indicador dice qué cuenta y sobre qué. ===== */
@@ -5634,7 +5646,7 @@ function adminSoporteHTML(){const C=S.adminCasos, K=S.adminSaldos;
       <label class="field"><span class="small">Comprobante (PDF, PNG o JPG, máximo 5 MB; privado)</span><input class="input" type="file" accept="application/pdf,image/png,image/jpeg" data-comprobante="${c.id}"></label></article>`).join('')
     :`<div class="card empty">${I.check}<h3>Sin saldos por transferir</h3></div>`;
   return `<section class="stack" style="gap:10px"><h2>Casos de ayuda</h2>${casos}</section><section class="stack" style="gap:10px"><h2>Saldos a favor por transferir</h2><p class="small muted">La transferencia se hace desde el banco de Saly. Aquí solo se registra cada paso; «Realizada» pide la referencia y la anota en el libro del médico.</p>${saldos}</section>`}
-async function cargarFotosAdmin(){S.adminMedErr=null; try{S.adminMed=(await AG.rpc('admin_medios'))||[]; S.adminMedPend=S.adminMed.length}catch(e){S.adminMed=null; S.adminMedErr=detalleErr(e)} if(S.adminPanel) render(true)}
+async function cargarFotosAdmin(){S.adminMedErr=null; try{ponMedios((await AG.rpc('admin_medios'))||[])}catch(e){S.adminMed=null; S.adminMedErr=detalleErr(e)} if(S.adminPanel) render(true)}
 // Para el equipo: qué respondió el servidor, para poder resolverlo.
 const detalleErr=e=>ERR_TXT[e&&(e.message||e.code)]||(e&&(e.details||e.message))||'Sin conexión';
 async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.adminData=null; S.adminErr=null; render();
@@ -5645,30 +5657,32 @@ async function abrirAdmin(todos){S.adminPanel=true; S.adminTodos=!!todos; S.admi
   await fotos; await cargarSoporteAdmin();
   if(S.adminPanel) render(true);
   // Desde el correo: ?admin=medicos&rev=<id> lleva directo a ese médico.
-  const m=new URLSearchParams(location.search).get('rev'); if(m&&S.adminPanel){S.adminResalta=m; render(true); setTimeout(()=>{const c=document.getElementById('adm-'+m); if(c) c.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})},80)}}
+  const m=new URLSearchParams(location.search).get('rev'); if(m&&S.adminPanel&&S.adminBandeja==='medicos'){if(S.adminData&&!S.adminData.some(x=>x.id===m)){toast('Ese médico ya está revisado.'); return} S.adminResalta=S.adminAbierto=m; render(true); setTimeout(()=>{const c=document.getElementById('adm-'+m); if(c) c.scrollIntoView({block:'start',behavior:sinMovimiento()?'auto':'smooth'})},80)}}
 const PASOS_ADMIN={cedula_sep:'Cédula (SEP)',identidad:'Identidad (llamada con INE)',especialidad:'Especialidad',consejo:'Certificación del consejo',consultorio:'Consultorio'};
 const EVID_DEF={cedula_sep:'SEP: ',get identidad(){const d=new Date();return `Llamé al consultorio (número público de Google Maps/Doctoralia) el ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} y confirmaron que se registró`},especialidad:'Cédula de especialidad: ',consejo:'Certificado del consejo vigente: ',consultorio:'Comprobante/placa coincide con la dirección'};
+// «especialidad-1767070000000.pdf» → «Cédula de especialidad · 30 dic»
+function docTit(n){const m=/^([a-z]+)-(\d{10,13})\./.exec(String(n).split('/').pop()), o=m&&DOCS_OPC.find(x=>x.tipo===m[1]); if(!o) return String(n).split('/').pop(); return `${o.t} · ${new Date(+m[2]).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}`}
 function telMx(t){const d=String(t||'').replace(/\D/g,'');return d.length===10?'52'+d:d}
 function viewAdmin(){
   const L=S.adminData, chip=(st,txt)=>`<span class="tag ${st==='aprobado'?'ok':st==='rechazado'?'warn':''}">${txt}: ${st==='aprobado'?'aprobada':st==='rechazado'?'rechazada':'pendiente'}</span>`;
-  const card=x=>{const pend=x.cedula_sep!=='aprobado'?'cedula_sep':x.identidad!=='aprobado'?'identidad':'especialidad';
+  const card=x=>{const nuevos=x.docs_nuevos||[], esNuevo=n=>nuevos.some(o=>o.nombre===n), pend=x.cedula_sep!=='aprobado'?'cedula_sep':nuevos.length?nuevos[0].paso:x.identidad!=='aprobado'?'identidad':'especialidad';
     const nom=String(x.nombre||'').replace(/^(dra?\.?\s+)/i,''), saludo=/^dra\b/i.test(x.nombre||'')?'Dra.':'Dr.';
     const wa=x.telefono?`https://wa.me/${telMx(x.telefono)}?text=${encodeURIComponent(`Hola ${saludo} ${nom.split(' ')[0]}, soy del equipo de Saly. ¡Gracias por registrarte! ${x.cedula_sep==='aprobado'?'Tu cédula ya está verificada.':'Estamos revisando tu cédula.'} Para confirmar tu identidad necesitamos una videollamada de 5 minutos (con tu INE a la mano). ¿Qué día y hora te acomoda?`)}`:'';
     return `<article class="card elev stack admin-doc${S.adminResalta===x.id?' resalta':''}" id="adm-${esc(x.id)}">
       <div class="row between wrap" style="gap:8px;align-items:flex-start"><div style="min-width:0"><h3>${esc(x.nombre)}</h3><p class="small muted">${esc(x.especialidad||'')}${x.zona?' · '+esc(x.zona):''} · se registró ${esc(relDia((d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(new Date(x.creado))).toLowerCase())}</p></div>
         ${x.publicado?'<span class="tag ok">Visible en Saly</span>':'<span class="tag">No visible aún</span>'}</div>
-      <div class="row wrap" style="gap:6px">${chip(x.cedula_sep,'Cédula')}${chip(x.identidad,'Identidad')}${tarjetaReq()||x.tarjeta_ok?`<span class="tag ${x.tarjeta_ok?'ok':''}">Tarjeta: ${x.tarjeta_ok?'registrada':tarjetaReq()?'pendiente':'opcional'}</span>`:''}${x.suspendido?'<span class="tag warn">Pausado</span>':''}</div>
+      <div class="row wrap" style="gap:6px">${nuevos.length?`<span class="tag warn">${nuevos.length===1?'1 documento nuevo':nuevos.length+' documentos nuevos'}</span>`:''}${chip(x.cedula_sep,'Cédula')}${chip(x.identidad,'Identidad')}${tarjetaReq()||x.tarjeta_ok?`<span class="tag ${x.tarjeta_ok?'ok':''}">Tarjeta: ${x.tarjeta_ok?'registrada':tarjetaReq()?'pendiente':'opcional'}</span>`:''}${x.suspendido?'<span class="tag warn">Pausado</span>':''}</div>
       <details class="adm-det" ${S.adminAbierto===x.id||(!S.adminAbierto&&L.indexOf(x)===0)?'open':''} data-doc="${esc(x.id)}"><summary>Revisar caso</summary><div class="stack" style="gap:12px;margin-top:10px">
       <dl class="kv"><dt>Cédula</dt><dd><b class="num">${esc(x.cedula||'')}</b> <button class="link small" data-act="adminCopiar" data-v="${esc(x.cedula||'')}">Copiar</button> · <a class="link small" href="https://cedulaprofesional.sep.gob.mx/" target="_blank" rel="noopener">Buscar en la SEP</a><br><span class="small muted">¿La SEP no abre?</span> <a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('site:doctoralia.com.mx "'+(x.cedula||'')+'"')}" target="_blank" rel="noopener">Buscar su cédula en Doctoralia</a></dd>
         ${x.universidad?`<dt>Escuela (dice él)</dt><dd>${esc(x.universidad)}</dd>`:''}
         ${x.telefono?`<dt>Teléfono</dt><dd><a class="link" href="tel:${esc(x.telefono)}">${esc(x.telefono)}</a> · <a class="link" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></dd>`:''}
         ${x.email?`<dt>Correo</dt><dd><a class="link" href="mailto:${esc(x.email)}">${esc(x.email)}</a></dd>`:''}</dl>
-      ${x.cedula_sep!=='aprobado'&&x.cedula?`<div class="sep-rapido stack" style="gap:8px"><p class="small"><b>Revisión rápida:</b> copia la cédula, búscala en la SEP y revisa que salga a nombre de <b>${esc(nom)}</b> como médico.</p>
+      ${x.cedula_sep!=='aprobado'&&x.cedula?`<div class="sep-rapido stack" style="gap:8px"><p class="small"><b>Revisión rápida:</b> toca el primer botón. En la SEP elige <b>Número de cédula</b>, pégala y busca. Debe salir <b>${esc(nom)}</b> con una carrera de salud.</p>
         <div class="row wrap" style="gap:8px"><button class="btn btn-soft btn-sm" data-act="adminSepAbrir" data-v="${esc(x.cedula)}">${I.search} Copiar y abrir la SEP</button><button class="btn btn-primary btn-sm" data-act="adminSepOk" data-v="${esc(x.id)}">${I.check} Coincide con la SEP</button></div></div>`:''}
       ${x.publicado&&x.telefono?`<a class="btn btn-soft btn-sm" style="align-self:flex-start" href="${esc(`https://wa.me/${telMx(x.telefono)}?text=${encodeURIComponent(`Hola ${saludo} ${nom.split(' ')[0]}, soy del equipo de Saly. ¡Ya apareces en Saly y los pacientes pueden agendar contigo! 🎉\n\nDos cosas que ayudan mucho:\n1. Sube tu foto de perfil (Mi perfil → Foto).\n2. Comparte tu enlace con tus pacientes; las citas que lleguen por ahí no pagan comisión:\n${location.origin+location.pathname}?m=${x.id}`)}`)}" target="_blank" rel="noopener">${I.chat||''} Darle la bienvenida por WhatsApp</a>`:''}
       <div class="note" style="flex-direction:column;align-items:stretch;gap:6px">${I.shield}<span class="small"><b>Para confirmar su identidad, usa un número que él no te dio.</b> Busca el teléfono de su consultorio u hospital y pregunta ahí si se registró en Saly. Quien copia datos de una receta puede poner su propio celular, pero no contesta en el consultorio.</span>
         <span class="row wrap" style="gap:8px"><a class="link small" href="https://www.google.com/maps/search/${encodeURIComponent(x.nombre+' '+(x.especialidad||'')+' '+(x.zona||''))}" target="_blank" rel="noopener">Buscar en Google Maps</a><a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('"'+String(x.nombre||'').replace(/^(dra?\.?\s+)/i,'')+'" '+(x.especialidad||'')+' teléfono consultorio')}" target="_blank" rel="noopener">Buscar en Google</a><a class="link small" href="https://www.google.com/search?q=${encodeURIComponent('site:doctoralia.com.mx "'+String(x.nombre||'').replace(/^(dra?\.?\s+)/i,'')+'"')}" target="_blank" rel="noopener">Buscar en Doctoralia</a></span></div>
-      ${(x.documentos||[]).length?`<div class="stack" style="gap:4px"><b class="small">Documentos que subió</b>${x.documentos.map(o=>`<button class="link small" style="text-align:left" data-act="adminDoc" data-v="${esc(o.nombre)}">${esc(String(o.nombre).split('/').pop())}</button>`).join('')}</div>`:''}
+      ${(x.documentos||[]).length?`<div class="stack" style="gap:4px"><b class="small">Documentos que subió</b>${x.documentos.map(o=>`<button class="link small" style="text-align:left" data-act="adminDoc" data-v="${esc(o.nombre)}">${esc(docTit(o.nombre))}${esNuevo(o.nombre)?' · <b>sin revisar</b>':''}</button>`).join('')}</div>`:''}
       <form class="stack admin-form" data-doc="${esc(x.id)}" style="gap:8px" onsubmit="return false">
         <label class="small" for="ap-${esc(x.id)}"><b>¿Qué revisas?</b></label>
         <select class="input" id="ap-${esc(x.id)}" name="paso">${Object.entries(PASOS_ADMIN).map(([k,t])=>`<option value="${k}"${k===pend?' selected':''}>${t}</option>`).join('')}</select>
@@ -5684,7 +5698,7 @@ function viewAdmin(){
     </article>`};
   return `<section class="stack" style="gap:14px">
     <div class="row between" style="gap:8px"><h1>Revisar</h1><button class="btn btn-ghost btn-sm" data-act="adminCerrar">Cerrar</button></div>
-    <p class="small muted">${(S.adminBandeja||'medicos')==='contenido'?'Lo que apruebes se publica en el perfil del doctor. Si pides un cambio, a él le llega el motivo.':`Con la cédula aprobada${tarjetaReq()?' y su tarjeta registrada':''}, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.`}</p>
+    <p class="small muted">${(S.adminBandeja||'medicos')==='contenido'?'Lo que apruebes se publica en el perfil del doctor. Si pides un cambio o quitas una foto, a él le llega el motivo.':`Con la cédula aprobada${tarjetaReq()?' y su tarjeta registrada':''}, el médico aparece en Saly con la etiqueta "Identidad por confirmar". Al aprobar la identidad, la etiqueta se quita.`}</p>
     <nav class="bandejas" aria-label="Bandejas de revisión">${[['medicos','Médicos',L?L.length:null],['reportes','Reportes',(S.adminRep||[]).length],['contenido','Fotos y e-books',S.adminMed||S.adminEb?(S.adminMed||[]).length+(S.adminEb||[]).length:null],['soporte','Casos y saldos',S.adminCasos?S.adminCasos.length+(S.adminSaldos||[]).length:null],['metricas','Métricas',null]].map(([k,t,n])=>`<button data-act="adminBandeja" data-v="${k}" aria-pressed="${(S.adminBandeja||'medicos')===k}">${t}${n!=null?` <span class="num bandeja-n">${n}</span>`:''}</button>`).join('')}</nav>
     ${(S.adminBandeja||'medicos')==='contenido'?`${adminMediosHTML()}${adminEbooksHTML()}`:''}
     ${(S.adminBandeja||'medicos')==='soporte'?adminSoporteHTML():''}
@@ -5698,9 +5712,11 @@ function viewAdmin(){
       <p class="small muted">${r.identidad_ok?'Su identidad ya estaba confirmada: revisa con calma.':'Su identidad no estaba confirmada. Llama al número público de su consultorio (abajo, en su ficha) antes de reactivarlo; para reactivarlo, aprueba de nuevo su cédula.'}</p>
       <div class="row" style="gap:8px"><input class="input" id="rr-${r.id}" placeholder="Qué hiciste (ej. llamé al consultorio)" maxlength="300" style="flex:1"><button class="btn btn-ghost btn-sm" data-act="repResolver" data-v="${r.id}">Resolver</button></div>
     </article>`).join('')}</section>`:''}
-    ${(S.adminBandeja||'medicos')!=='medicos'?'':S.adminErr?`<div class="card empty"><p>${esc(S.adminErr)}</p><button class="btn btn-soft btn-sm" data-act="adminFiltro" data-v="${S.adminTodos?1:0}">Reintentar</button></div>`:!L?'<div class="card empty"><p class="muted">Cargando…</p></div>':!L.length?`<div class="card empty">${I.check}<h3>Ningún médico pendiente</h3><p class="small muted">Te llegará un correo cuando se registre otro médico.</p>${(S.adminMed||[]).length?`<button class="btn btn-primary btn-sm" data-act="adminBandeja" data-v="contenido">${S.adminMed.length===1?'Ver 1 foto por revisar':`Ver ${S.adminMed.length} fotos por revisar`}</button>`:''}</div>`:L.map(card).join('')}
+    ${(S.adminBandeja||'medicos')!=='medicos'?'':S.adminErr?`<div class="card empty"><p>${esc(S.adminErr)}</p><button class="btn btn-soft btn-sm" data-act="adminFiltro" data-v="${S.adminTodos?1:0}">Reintentar</button></div>`:!L?'<div class="card empty"><p class="muted">Cargando…</p></div>':!L.length?`<div class="card empty">${I.check}<h3>Ningún médico pendiente</h3><p class="small muted">Te llega un correo cuando un doctor se registra o sube algo.</p>${S.adminMedPend?`<button class="btn btn-primary btn-sm" data-act="adminBandeja" data-v="contenido">${S.adminMedPend===1?'Ver 1 foto por revisar':`Ver ${S.adminMedPend} fotos por revisar`}</button>`:''}</div>`:L.map(card).join('')}
   </section>`;
 }
+// El equipo quitó su foto de perfil: aquí sabe por qué, hasta que suba otra.
+const fotoQuitadaHTML=d=>!d.fotoUrl&&/^Quitamos tu foto/.test(d.verificacionNota||'')?`<div class="note">${I.info}<span>${esc(d.verificacionNota)} <button class="link small" data-act="cfIr" data-v="foto">Subir otra</button></span></div>`:'';
 function bannerDoc(){const d=S.miDoc;
   if(d.suspendido) return `<div class="confirm-box"><p class="small"><b>Tu perfil está pausado.</b> No pudimos cobrar la comisión del mes. Actualiza tu tarjeta para volver a aparecer en el directorio.</p><button class="btn btn-danger btn-sm" data-act="docTarjeta">Actualizar tarjeta</button></div>`;
   if(ST.misVerificaciones&&S.verif===undefined) cargarVerif();
@@ -5924,7 +5940,7 @@ function viewDocAgenda(){
     ${g&&g.est==='ok'?`<p class="save" role="status">${I.check} Guardado: ${g.v==='asistio'?'atendida':'no asistió, sin comisión'}</p>`:''}</header>
   ${(x=>x?`<div class="ag-avisos">${x}</div>`:'')(d.verificado?(madrugadaHTML(d)+novedadesHTML()).trim():'')}
   ${adminPendHTML()}
-  ${pub?bvMain:bannerDoc()}
+  ${pub?fotoQuitadaHTML(d)+bvMain:bannerDoc()}
   ${conDia?'':confianzaHTML(d,true)}
   <nav class="ag-dias" aria-label="Elegir día de la agenda">${dias.map(f=>{const dt=parseYmd(f), n=nDia(f);
     return `<button class="ag-dia" data-act="agDia" data-v="${f}" aria-pressed="${f===dia}" aria-label="${esc(cap(fmtLarga(f)))}: ${n?pl(n,'cita','citas'):'sin citas'}"><span class="ag-dia-d">${f===h?'Hoy':esc(DIAS[dt.getDay()])}</span><b class="num">${dt.getDate()}</b><span class="ag-dia-n num">${n||'·'}</span></button>`}).join('')}</nav>
@@ -6320,6 +6336,7 @@ function fotosPub(id){return mediosPub(id).filter(m=>m.tipo!=='video'&&fotoInfo(
 const RUTA_PASOS=['Fachada o entrada','Estacionamiento','Elevador o escaleras','Pasillo','Puerta del consultorio'];
 const LUGAR_FOTOS=['Recepción','Sala de espera','Consultorio','Exploración'];
 const ACCESO={sin_escalones:'Acceso sin escalones',elevador:'Elevador',estacionamiento:'Estacionamiento',bano_accesible:'Baño accesible'};
+const MOTIVOS_PERFIL=['No se ve tu cara','Aparece un paciente','No es una foto tuya','Tiene precios, teléfonos o promociones'];
 const MOTIVOS_MEDIO=['Se reconoce a un paciente','Herida o sangre a la vista','Muy oscura o borrosa','No coincide con lo que dice','Tiene precio, promoción o antes y después','El video no cumple las reglas'];
 const SVG_PLAY='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.52 4.05L19.32 10.45Q19.63 10.63 19.84 10.92Q20.06 11.21 20.14 11.55Q20.23 11.9 20.18 12.26Q20.13 12.61 19.95 12.92Q19.71 13.31 19.32 13.55L8.52 19.95Q8.21 20.13 7.86 20.18Q7.5 20.23 7.15 20.14Q6.81 20.06 6.52 19.84Q6.23 19.63 6.05 19.32Q5.8 18.89 5.8 18.4L5.8 5.6Q5.8 5.24 5.94 4.91Q6.07 4.58 6.33 4.33Q6.58 4.07 6.91 3.94Q7.24 3.8 7.6 3.8Q8.09 3.8 8.52 4.05Z"/></svg>';
 const SVG_CAM='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 6.2L7.4 6.2L7.4 6C7.4 4.56 8.56 3.4 10 3.4L14 3.4C15.44 3.4 16.6 4.56 16.6 6L16.6 6.2L17.4 6.2C19.94 6.2 22 8.26 22 10.8L22 16C22 18.54 19.94 20.6 17.4 20.6L3.3 20.6C2.58 20.6 2 20.02 2 19.3L2 10.8C2 8.26 4.06 6.2 6.6 6.2ZM12 8.8C9.57 8.8 7.6 10.77 7.6 13.2C7.6 15.63 9.57 17.6 12 17.6C14.43 17.6 16.4 15.63 16.4 13.2C16.4 10.77 14.43 8.8 12 8.8ZM12 11C13.22 11 14.2 11.98 14.2 13.2C14.2 14.42 13.22 15.4 12 15.4C10.78 15.4 9.8 14.42 9.8 13.2C9.8 11.98 10.78 11 12 11Z"/></svg>';
@@ -6363,7 +6380,7 @@ function abrirRuta(docId,sede,i){const d=docById(docId); if(!d) return; const r=
   abrirGaleria({type:'galeria',ruta:true,titulo:'Así llegas',sub:[sedeTxt(sx),sx.dir].filter(Boolean).join(' · '),mapa:mapsUrl([sx.hospital,sx.dir].filter(Boolean).join(', ')),items:r.map(m=>({foto:m.foto,txt:m.texto,creado:m.creado})),i:Math.min(i||0,r.length-1)})}
 function sheetGaleria(s){const n=s.items.length, it=s.items[s.i]||s.items[0];
   return sheetFrame(s.titulo,`${n>1?`<div class="gal-barras" aria-hidden="true">${s.items.map((_,k)=>`<span class="${k<=s.i?'on':''}"></span>`).join('')}</div>`:''}
-    <figure class="gal-fig"><img src="${esc(fotoUrl(it.foto))}" alt="${esc(it.txt||s.titulo)}"><figcaption class="small muted">Foto de ${esc(mesFoto(it.creado))} · revisada por Saly</figcaption></figure>
+    <figure class="gal-fig"><img src="${esc(fotoUrl(it.foto))}" alt="${esc(it.txt||s.titulo)}"><figcaption class="small muted">Foto de ${esc(mesFoto(it.creado))} ${it.sinVer?'':' · revisada por Saly'}</figcaption></figure>
     ${s.ruta?`<p class="gal-paso" aria-live="polite">Paso ${s.i+1} de ${n}</p>`:''}${it.txt?`<h2 class="gal-txt">${esc(it.txt)}</h2>`:''}
     ${s.sub?`<p class="small muted" style="margin-top:6px">${esc(s.sub)}</p>`:''}
     ${s.mapa?`<a class="link small" style="display:inline-block;margin-top:10px" href="${esc(s.mapa)}" target="_blank" rel="noopener">Abrir la dirección en Mapas</a>`:''}`,
@@ -6419,7 +6436,7 @@ function fotoLibre(){const l=mediosTodos(S.miDoc.id); return FOTO_LUGARES.find((
 function sheetMedios(s){const d=S.miDoc, l=mediosTodos(d.id), fotos=misFotos(), hay=!!fotoLibre(), viejas=l.filter(m=>m.tipo==='ruta'&&!fotoInfo(m));
   const v=slotDe(l,'video','p',1), [vt,vc]=mediosEstado(v), lin=String(v&&v.texto||'').split('\n');
   return sheetFrame('Fotos y video de tu perfil',`<div class="stack" style="gap:18px">
-    <p class="small muted">Enseña cómo trabajas: tú eliges qué fotos subir. Saly las revisa antes de publicarlas.</p>
+    <p class="small muted">Enseña cómo trabajas: tú eliges qué fotos subir. Saly las revisa. Cuando ya confirmamos tu identidad y te aprobamos una, muchas se publican al momento.</p>
     ${s.aviso?`<p class="save" role="status">${SVG_OK.replace('<svg','<svg width="16" height="16"')} ${esc(s.aviso)}</p>`:''}
     <details class="note" style="background:var(--sol-soft);display:block"><summary style="font-weight:460;cursor:pointer">Qué no se publica</summary><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>Pacientes que se puedan reconocer, ni sus nombres o expedientes.</li><li>Heridas abiertas o sangre en primer plano.</li><li>Fotos de antes y después.</li><li>Promesas de resultados o curas.</li><li>Precios o promociones dentro de la imagen.</li></ul><p class="small" style="margin-top:6px">La publicidad de servicios de salud está regulada por COFEPRIS, y la privacidad de tus pacientes va primero.</p></details>
     <section class="stack" style="gap:12px" aria-labelledby="mfT"><div class="section-head"><h3 id="mfT">Tus fotos</h3><span class="small muted">${fotos.length} de ${FOTOS_MAX}</span></div>
@@ -6452,7 +6469,7 @@ function sheetCaptura(s){const f=s.foto, [nombre,,ej]=FOTO_CATS[s.cat], otra=s.c
       <div class="row wrap" style="gap:6px 14px;margin-top:6px">${Object.entries(ACCESO).map(([k,t])=>`<label class="small" style="display:flex;gap:6px;align-items:center;min-height:36px"><input type="checkbox" name="mc-acc" value="${k}" ${(s.muestra||[]).includes(k)?'checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>`:''}
     <label class="small" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="mc-nopac" ${s.nopac?'checked':''} style="margin-top:2px"> No se reconoce a ningún paciente ni se ven sus datos.</label>
     ${errorFijoHTML(s.err,s.errRetry?'medioEnviar':null,null,'Tu foto sigue aquí.')}
-  </div>`,`<button class="btn btn-ghost grow" data-act="galVolver">Cancelar</button><button class="btn btn-primary grow" data-act="medioEnviar" ${s.busy||s.leyendo?'disabled':''}>${s.busy?'Enviando…':'Enviar a revisión'}</button>`,'galVolver');
+  </div>`,`<button class="btn btn-ghost grow" data-act="galVolver">Cancelar</button><button class="btn btn-primary grow" data-act="medioEnviar" ${s.busy||s.leyendo?'disabled':''}>${s.busy?'Enviando…':'Enviar foto'}</button>`,'galVolver');
 }
 function leeCaptura(s){const t=$('#mc-txt'); if(t) s.texto=t.value; const n=$('#mc-nopac'); if(n) s.nopac=n.checked; if(s.cat==='con'&&document.querySelector('input[name="mc-acc"]')) s.muestra=[...document.querySelectorAll('input[name="mc-acc"]:checked')].map(x=>x.value)}
 // Reduce la foto en el teléfono (grande ~1280 px y miniatura ~480 px), quita los datos EXIF (GPS) y revisa luz y nitidez.
@@ -6474,13 +6491,21 @@ async function procesarFoto(file){
 const nombreFoto=()=>{const a=new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
 async function recargarMisMedios(){const id=S.miDoc&&S.miDoc.id; if(!id) return; const l=await ST.mediosDe(id); if(!S.medios) S.medios=new Map(); S.medios.set(id,l||[]); pintaConfianza()}
 // --- Equipo de Saly ---
-function adminMediosHTML(){const L=S.adminMed;
+function adminYaHTML(l){if(!l.length) return '';
+  return `<section class="stack" style="gap:10px" id="adminYa"><h2>Ya publicadas, por ver <span class="tag">${l.length}</span></h2><p class="small muted">Se publicaron solas porque ya conocemos al doctor, o son su foto de perfil. Dales un vistazo.</p>
+  <ul class="ya-grid">${l.map(m=>{const pf=m.tipo==='perfil', f=!pf&&fotoInfo(m), por=pf&&portadaDe(m.foto_url), t=pf?(por?'Foto de perfil y portada':'Foto de perfil'):f?fotoTit(f):'Foto', src=pf?m.foto_url:fotoUrl(m.foto,true), id=esc(m.id), k=pf?'adminPerfil':'adminMedio';
+    return `<li class="card elev" id="med-${pf?'p-':''}${id}"><a href="${esc(pf?m.foto_url:fotoUrl(m.foto))}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="${esc(t+' de '+m.medico)}" loading="lazy"></a>${por?`<a href="${esc(por)}" target="_blank" rel="noopener"><img class="ya-por" src="${esc(por)}" alt="Portada de ${esc(m.medico)}" loading="lazy"></a>`:''}
+      <div class="ya-tx"><b>${esc(m.medico)}</b><span class="small muted">${esc(t)}${f&&f.pie&&f.cat!=='otr'?': '+esc(f.pie):''}</span></div>
+      <button class="btn btn-soft btn-sm" data-act="${k}Ok" data-v="${id}">${I.check} Está bien</button>
+      <details class="adm-cambio"><summary class="small">Quitarla</summary><div class="row wrap" style="gap:8px;margin-top:6px">${(pf?MOTIVOS_PERFIL:MOTIVOS_MEDIO.slice(0,5)).map(x=>`<button class="btn btn-ghost btn-sm" data-act="${k}No" data-v="${id}|${esc(x)}">${esc(x)}</button>`).join('')}</div></details>
+      ${S.adminMedFallo&&S.adminMedFallo.id===m.id?`<p class="msg err" role="alert">No se pudo guardar: ${esc(S.adminMedFallo.t)}</p>`:''}</li>`}).join('')}</ul></section>`}
+function adminMediosHTML(){const T0=S.adminMed, L=T0&&T0.filter(m=>!m.auto), ya=(T0||[]).filter(m=>m.auto);
   if(S.adminMedErr) return `<div class="card empty" role="alert"><h3>No pudimos cargar las fotos</h3><p class="small muted">${esc(S.adminMedErr)}</p><button class="btn btn-soft btn-sm" data-act="adminFotosOtra">Reintentar</button></div>`;
   if(!L) return '<div class="card empty"><p class="muted">Cargando las fotos…</p></div>';
-  if(!L.length) return (S.adminEb||[]).length?'':`<div class="card empty">${I.check}<h3>Sin fotos por revisar</h3><p class="small muted">Cuando un doctor suba fotos o un video, aparecerán aquí.</p></div>`;
+  if(!L.length) return ya.length?adminYaHTML(ya):(S.adminEb||[]).length?'':`<div class="card empty">${I.check}<h3>Sin fotos por revisar</h3><p class="small muted">Cuando un doctor suba fotos o un video, aparecerán aquí.</p></div>`;
   return `<section class="stack" style="gap:10px" id="adminMedios"><h2>Fotos y videos por revisar <span class="tag">${L.length}</span></h2>
   ${L.map(m=>{const et=m.tipo==='video'?'Conóceme · video':fotoInfo(m)?'Foto · '+FOTO_CATS[fotoInfo(m).cat][0]:`Cómo llegar · paso ${m.orden}`, txt=m.tipo!=='video'&&fotoInfo(m)?fotoInfo(m).pie:m.texto;
-    return `<article class="card elev stack" style="gap:10px">
+    return `<article class="card elev stack" id="med-${esc(m.id)}" style="gap:10px">
       ${m.tipo==='video'?`<a class="btn btn-soft btn-sm" style="align-self:flex-start" href="https://www.youtube.com/watch?v=${esc(m.video)}" target="_blank" rel="noopener">${SVG_PLAY} Ver el video en YouTube</a>`:`<a href="${esc(fotoUrl(m.foto))}" target="_blank" rel="noopener"><img class="adm-medio-img" src="${esc(fotoUrl(m.foto,true))}" alt="Foto enviada: ${esc(et)}"></a>`}
       <div><p class="small" style="color:var(--brand-ink);font-weight:460">${esc(et)}</p><h3>${esc(m.medico)}</h3><p class="small muted">Cédula ${esc(m.cedula||'')}${m.lugar?' · '+esc(m.lugar):''}</p></div>
       ${txt?`<p class="small" style="white-space:pre-line;background:var(--surface-2);border-radius:10px;padding:8px 10px">${esc(txt)}</p>`:''}
@@ -6489,7 +6514,7 @@ function adminMediosHTML(){const L=S.adminMed;
       <div class="row wrap" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="adminMedioOk" data-v="${esc(m.id)}">${I.check} Aprobar y publicar</button></div>
       <details class="adm-cambio"><summary class="small">Pedir un cambio</summary><div class="row wrap" style="gap:8px;margin-top:10px">${MOTIVOS_MEDIO.filter(x=>m.tipo==='video'?!/oscura|coincide|Herida/.test(x):x!=='El video no cumple las reglas').map(x=>`<button class="btn btn-ghost btn-sm" data-act="adminMedioNo" data-v="${esc(m.id)}|${esc(x)}">${esc(x)}</button>`).join('')}</div></details>
       ${S.adminMedFallo&&S.adminMedFallo.id===m.id?`<p class="msg err" role="alert">No se pudo guardar: ${esc(S.adminMedFallo.t)}</p>`:''}
-    </article>`}).join('')}</section>`}
+    </article>`}).join('')}</section>${adminYaHTML(ya)}`}
 function pasos(n){const t=['Horario','Confirmar','Confirmada'];return `<ol class="steps" aria-label="Paso ${n} de 3">${t.map((x,i)=>`<li class="${i+1<n?'done':i+1===n?'now':''}"><span>${i+1<n?'✓':i+1}</span>${x}</li>`).join('')}</ol>`}
 // Colegas (registrados y visibles) que recomiendan a este médico.
 const recomiendanA=id=>allDocs().filter(x=>x.db&&!x.oculto&&x.id!==id&&(x.recomendados||[]).includes(id));
@@ -6978,7 +7003,7 @@ document.addEventListener('click',async e=>{
     case 'histMover': if(S.sheet){const y=($('#sheetBody')||{}).scrollTop||0, n=document.querySelectorAll('.hist-barras i').length||1; S.sheet.video=null; S.sheet.hist=((S.sheet.hist||0)+Number(v)+n)%n; renderSheet(); const bd=$('#sheetBody'); if(bd) bd.scrollTop=y; const z=document.querySelector(Number(v)<0?'.hist-zona.izq:not([disabled])':'.hist-zona.der'); z&&z.focus({preventScroll:true})} break;
     case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
     case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
-    case 'verFoto': {const [d0,i0]=v.split('|'), l=fotosPub(d0); if(l.length) abrirGaleria({type:'galeria',titulo:'Fotos',items:l.map(m=>{const f=fotoInfo(m);return {foto:m.foto,txt:fotoTit(f)+(f.pie&&f.cat!=='otr'?' · '+f.pie:''),creado:m.creado}}),i:Number(i0)||0}); break}
+    case 'verFoto': {const [d0,i0]=v.split('|'), l=fotosPub(d0); if(l.length) abrirGaleria({type:'galeria',titulo:'Fotos',items:l.map(m=>{const f=fotoInfo(m);return {foto:m.foto,txt:fotoTit(f)+(f.pie&&f.cat!=='otr'?' · '+f.pie:''),creado:m.creado,sinVer:m.auto&&!m.visto}}),i:Number(i0)||0}); break}
     case 'galMover': {const s=S.sheet; if(!s||!s.items) break; const n=s.items.length; s.i=(s.i+Number(v)+n)%n; if(Number(v)<0&&s.i===n-1) s.i=0; renderSheet(); break}
     case 'galVolver': {const g=S.sheet, p=g&&g.prev; if(p){S.sheet=p; renderSheet(); const b=$('#sheetBody'); if(b&&g.prevY) b.scrollTop=g.prevY} else closeSheet(); break}
     case 'mediosAbrir': cargarMedios(S.miDoc.id,true); openSheet({type:'medios'}); break;
@@ -6996,7 +7021,7 @@ document.addEventListener('click',async e=>{
         await ST.subirMedio(s.foto.blob,path); subidas.push(path); await ST.subirMedio(s.foto.mini,miniDe(path));
         const r=await ST.medioGuardar({tipo:s.tipo,sede:s.sede,orden:s.orden,texto:('#'+s.cat+' '+String(s.texto||'').trim()).trim(),foto:path,muestra:s.cat==='con'?s.muestra:[]});
         ST.borrarMedios(r&&r.borrar); await recargarMisMedios();
-        const p=s.prev||{type:'medios'}; p.aviso='Foto enviada. La revisamos y aquí verás cuando se publique.'; S.sheet=p; renderSheet();
+        const p=s.prev||{type:'medios'}; p.aviso=r&&r.publicada?'Foto publicada. Ya se ve en tu perfil.':'Foto enviada. La revisamos y aquí verás cuando se publique.'; S.sheet=p; renderSheet();
       }catch(err){if(subidas.length) ST.borrarMedios(subidas); s.busy=false; s.err=err&&err.message==='no_imagen'?'No pudimos leer esa foto. Prueba con otra.':errTxt(err,'No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo.'); s.errRetry=true; renderSheet(); enfocaErr()}
       break}
     case 'medioVideo': {const s=S.sheet; if(!s||s.type!=='medios') break; const u=($('#mv-url')||{}).value||''; const rs=[1,2,3].map(i=>(($('#mv-r'+i)||{}).value||'').trim());
@@ -7012,9 +7037,15 @@ document.addEventListener('click',async e=>{
     case 'adminFotosOtra': S.adminMedErr=null; S.adminMed=undefined; render(true); cargarFotosAdmin(); break;
     case 'adminMedioOk': case 'adminMedioNo': {const [mid,mot]=v.split('|'), pieza=(S.adminMed||[]).find(x=>x.id===mid); t.disabled=true; S.adminMedFallo=null;
       try{const r=await AG.rpc('admin_revisar_medio',{p_id:mid,p_aprobar:a==='adminMedioOk',p_motivo:mot||null}); const b=(r&&r.borrar)||[]; if(b.length){try{await S.sb.storage.from('fotos-perfil').remove(b.flatMap(p=>[p,miniDe(p)]))}catch(e2){}}
-        S.adminMed=(S.adminMed||[]).filter(x=>x.id!==mid); S.adminMedPend=S.adminMed.length; if(pieza&&S.medios) S.medios.delete(pieza.doctor_id);   // al abrir su perfil ya sale
-        render(true); const q=S.adminMedPend; toast((a==='adminMedioOk'?'Publicada.':'Le pedimos el cambio al médico.')+(q?` ${q===1?'Queda':'Quedan'} ${q}.`:''))}
+        ponMedios((S.adminMed||[]).filter(x=>x.id!==mid)); if(pieza&&S.medios) S.medios.delete(pieza.doctor_id);   // al abrir su perfil ya sale
+        render(true); if(pieza&&pieza.auto){toast(a==='adminMedioOk'?'Listo.':'Quitada. Al doctor le llega el motivo.'); break}
+        const q=S.adminMedPend; toast((a==='adminMedioOk'?'Publicada.':'Le pedimos el cambio al médico.')+(q?` ${q===1?'Queda':'Quedan'} ${q}.`:''))}
       catch(err){S.adminMedFallo={id:mid,t:detalleErr(err)}; render(true); t.disabled=false; toast('No se pudo guardar. Abajo de la foto dice por qué.')} break}
+    case 'adminPerfilOk': case 'adminPerfilNo': {const [did,mot]=v.split('|'), x=(S.adminMed||[]).find(m=>m.tipo==='perfil'&&m.id===did); if(!x) break; const si=a==='adminPerfilOk'; t.disabled=true; S.adminMedFallo=null;
+      try{await AG.rpc('admin_revisar_perfil',{p_doctor:did,p_foto:x.foto_url,p_aprobar:si,p_motivo:mot||null});
+        if(!si){const c=/\/fotos-medicos\/([^/?]+)\//.exec(x.foto_url); if(c) try{await S.sb.storage.from('fotos-medicos').remove([c[1]+'/perfil.jpg',c[1]+'/portada.jpg'])}catch(e2){} if(ST.refresh) ST.refresh('doctores')}
+        ponMedios((S.adminMed||[]).filter(m=>m!==x)); render(true); toast(si?'Listo.':'Quitada. Al doctor le llega el motivo.')}
+      catch(err){S.adminMedFallo={id:did,t:detalleErr(err)}; render(true); t.disabled=false} break}
     case 'altHora': {const [f,h]=v.split('|'); S.sheet.fecha=f; S.sheet.hora=h; S.sheet.ocupado=null; renderSheet(); requestAnimationFrame(()=>{const b=document.querySelector(`#slotBox .slot[data-v="${h}"]`); if(b){b.scrollIntoView({block:'center'}); b.focus({preventScroll:true})}}); break}
     case 'confirmar': confirmarCita(); break;
     case 'adminAbrir': S.adminBandeja=v||(!S.adminPend&&S.adminMedPend?'contenido':'medicos'); abrirAdmin(false); break;
