@@ -1,8 +1,8 @@
 # Correos de la cuenta de Saly
 
-Dos correos: **confirmar cuenta** y **cambiar contraseña**. Hoy los manda el servicio de prueba de Supabase, con su nombre y en inglés.
+Dos correos: **confirmar cuenta** y **cambiar contraseña**. Desde el 30 de diciembre de 2026 salen de **Saly** (`saly.avisos@gmail.com`) en producción, con estas plantillas. «Olvidé mi contraseña» se probó de punta a punta con una cuenta real; falta probar una cuenta nueva. El proyecto de pruebas sigue con el servicio de Supabase.
 
-**Por qué urge cambiarlo:** según [Supabase](https://supabase.com/docs/guides/auth/auth-smtp), ese servicio solo entrega a direcciones del equipo del proyecto y tiene un tope de 2 correos por hora en cualquier plan. Un paciente o doctor nuevo puede quedarse sin su correo. Además, los proyectos gratis creados después del 3 de junio de 2026 no pueden editar las plantillas hasta conectar un correo propio.
+**Por qué se cambió:** según [Supabase](https://supabase.com/docs/guides/auth/auth-smtp), ese servicio solo entrega a direcciones del equipo del proyecto y tiene un tope de 2 correos por hora en cualquier plan. Un paciente o doctor nuevo puede quedarse sin su correo. Además, los proyectos gratis creados después del 3 de junio de 2026 no pueden editar las plantillas hasta conectar un correo propio.
 
 ## Dos caminos
 
@@ -37,6 +37,15 @@ El de Gmail es para empezar. No usar el correo personal ni el de la empresa: el 
 6. **Probar** con un correo que no sea del equipo: crear cuenta, tocar el botón, entrar; luego «Olvidé mi contraseña».
 
 Conviene hacerlo primero en el proyecto de pruebas (`vysqslajstqbqivlenni`).
+
+## Si dejan de salir
+
+Supabase › Logs › Auth, filtro *Error*. Lo que contesta Gmail:
+
+- `534 5.7.9 Application-specific password required`: se guardó la contraseña normal. Crear otra de aplicación y pegarla en SMTP Settings.
+- `535 5.7.8 Username and Password not accepted`: la de aplicación está mal escrita o se borró. Cambiar la contraseña del Gmail borra las de aplicación.
+
+Mientras falle, nadie puede confirmar una cuenta nueva ni recuperar su contraseña.
 
 ## Cómo funciona el botón
 
