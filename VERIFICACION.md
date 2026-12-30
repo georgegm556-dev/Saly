@@ -4,6 +4,27 @@ Un médico aparece en el directorio solo cuando tiene **cédula** e **identidad*
 
 Necesitas la actualización 8 (`actualizacion-8-verificacion.sql`) corrida en Supabase.
 
+## Cómo te enteras y qué se publica solo (desde el 30 de diciembre de 2026)
+
+**Correo al equipo.** Cada 2 minutos la base revisa si hay algo nuevo. Junta lo que sube un doctor y manda un solo correo cuando deja de subir. El botón abre justo eso y pide la cuenta del equipo. A las 9 a. m. recuerda lo que lleva casi un día esperando.
+
+| Qué pasa | ¿Se publica solo? | Qué haces |
+|---|---|---|
+| Se registra un doctor | No | Cédula en la SEP y llamada de identidad |
+| Cambia su especialidad | No: deja de verse | Revisas su cédula de nuevo |
+| Sube un documento | Nunca se publica | Lo abres y apruebas la insignia |
+| Foto de un doctor nuevo, cirugía, «otra foto», video | No | Aprobar o pedir un cambio |
+| Foto de consultorio, retrato, equipo o congreso de un doctor **de confianza** | Sí | «Está bien» o «Quitarla» |
+| Foto de perfil o portada | Sí, como siempre | «Está bien» o «Quitarla» |
+
+**De confianza** quiere decir: identidad confirmada, no está pausado y la última foto que revisó el equipo se aprobó. Si le quitas una, la siguiente vuelve a esperar. Aunque sea de confianza, esperan las fotos que dicen mostrar accesibilidad o que traen precios, teléfonos, enlaces, promociones o la palabra «paciente».
+
+**Quién ve qué.** Los documentos están en una carpeta privada: solo ese doctor y la cuenta del equipo. El paciente ve el número de cédula y el resultado («Cédula verificada», «Identidad por confirmar» y las insignias). Una foto que nadie ha visto no dice «revisada por Saly».
+
+**Por qué la cédula no es automática.** Se probó el 30 de diciembre: la SEP protege su búsqueda con reCAPTCHA, su servidor rechaza el enlace directo con número (`?cedula=`) y la Constancia de Situación Profesional se comprueba por folio, pero solo confirma el nombre y si está vigente, no el número ni la carrera. Un PDF editado pasaría. Por eso la cédula se busca por número en la SEP.
+
+**Apagar algo:** `update config_plataforma set valor='false' where clave='avisos_equipo'` (o `'fotos_confianza'`).
+
 ## 1. Ver quién está esperando
 
 En Supabase → **SQL Editor → New query**:
