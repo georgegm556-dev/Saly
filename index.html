@@ -2177,10 +2177,9 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .pt-bur{position:absolute;right:-14%;top:-34%;width:74%;aspect-ratio:1.15;border-radius:32% 32% 32% 7%;background:rgba(255,255,255,.34);transform:rotate(-8deg)}
 .pt-bur.b2{right:auto;left:-20%;top:52%;width:62%;border-radius:32% 32% 7% 32%;background:rgba(27,27,27,.06);transform:rotate(6deg)}
 .pt-dice{position:absolute;z-index:3;left:18px;right:18px;top:74px;width:fit-content;max-width:min(330px,100%);background:#fff;color:#1B2A5C;padding:11px 15px;border-radius:20px 20px 20px 6px;font-size:1rem;font-weight:460;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;animation:brota .5s .15s cubic-bezier(.3,1.4,.5,1) backwards}
-.hist-barras{position:absolute;z-index:4;left:14px;right:14px;top:10px;display:flex;gap:5px;pointer-events:none}
-.hist-barras i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.45)}.hist-barras i.on{background:#fff}
-.hist-zona{position:absolute;z-index:2;top:0;bottom:0;border:0;background:none;padding:0;cursor:pointer}.hist-zona.izq{left:0;width:35%}.hist-zona.der{right:0;width:65%}.hist-zona:disabled{cursor:default}
-.hist-zona:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.pt-media img{object-position:50% 25%}.pt-media img.alta{object-position:50% 6%}.lugar-img img.alta,.mf-img img.alta{object-position:50% 6%}
+.pt-fotos{position:absolute;z-index:3;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border:0;border-radius:18px 18px 18px 6px;background:#fff;color:#1B2A5C;font:inherit;font-size:.98rem;font-weight:460;cursor:pointer;box-shadow:0 2px 10px rgba(16,22,48,.22)}
+.pt-fotos:focus-visible{outline:3px solid #1B2A5C;outline-offset:2px;box-shadow:0 0 0 2px #fff}
 .pf-id.pt .fav-btn{z-index:5;top:22px;right:14px}
 .pt.viendo .fav-btn{top:auto;bottom:0;display:none}
 .pt-fila{position:relative;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:-68px;padding:0 16px;pointer-events:none}.pt-fila>button{pointer-events:auto}
@@ -2229,6 +2228,7 @@ h1,h2,.h-sec,.display,.dc-nombre,.sheet h2{font-family:var(--f-title)}
 .ped-vista{position:relative;padding-bottom:58px}
 .ped-port{position:relative;height:clamp(150px,44vw,230px);border-radius:26px 26px 26px 7px;overflow:hidden;background:var(--esp);display:grid;place-items:center}
 .ped-port img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ped-mueve{display:flex;flex-direction:column;gap:2px}.ped-mueve[hidden]{display:none}.ped-mueve input{width:100%;height:44px;margin:0;accent-color:var(--brand);cursor:pointer}
 .ped-vacia{background:#fff;color:#1B2A5C;padding:10px 15px;border-radius:18px 18px 18px 5px;font-weight:460;margin-bottom:22px}
 .ped-vista .avatar.xl{position:absolute;left:14px;bottom:0;width:96px;height:116px;border-radius:26px 26px 26px 7px;overflow:hidden;box-shadow:0 0 0 5px var(--card);background:#1B2A5C;color:#fff;font-size:2rem;font-family:var(--f-title)}
 .ped-vista .avatar.xl img{width:100%;height:100%;object-fit:cover}
@@ -2594,11 +2594,13 @@ async function prepararFoto(file,op){op=op||{};
     if(!src){const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error(/heic|heif/.test(file.type+ext)?'Tu teléfono no pudo abrir esta foto HEIC. En Ajustes › Cámara › Formatos elige «Más compatible», o envía una captura de pantalla de la foto.':'No se pudo leer la imagen. Prueba con otra foto.'));i.src=url}); src=img; iw=img.naturalWidth; ih=img.naturalHeight}
     if(Math.min(iw,ih)<120) throw new Error('La imagen es muy pequeña. Usa una de al menos 300 × 300 px.');
     const r=W/H; let sw=iw, sh=iw/r; if(sh>ih){sh=ih; sw=ih*r}
-    const sx=(iw-sw)/2, sy=op.forma==='retrato'?Math.max(0,Math.min(ih-sh,(ih-sh)*0.35)):(ih-sh)/2;   // retrato: un poco más arriba del centro
+    // Portada: la acomoda el médico (op.pos, 0 a 1). De entrada, una vertical se toma desde arriba para no cortarle la cabeza a nadie.
+    const eje=sh<ih-1?'y':sw<iw-1?'x':'', sobra=eje==='y'?1-sh/ih:eje==='x'?1-sw/iw:0, pos=op.pos??(op.forma==='retrato'&&eje==='y'?.35:op.forma==='portada'&&ih>iw?.06:.5);   // retrato: un poco más arriba del centro
+    const sx=(iw-sw)*(eje==='x'?pos:.5), sy=(ih-sh)*(eje==='y'?pos:.5);
     const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
     ctx.drawImage(src,sx,sy,sw,sh,0,0,W,H);
     const blob=await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error('No se pudo preparar la foto. Prueba con otra.')),'image/jpeg',0.86));
-    return {blob,preview:c.toDataURL('image/jpeg',0.8)};
+    return {blob,preview:c.toDataURL('image/jpeg',0.8),eje:sobra>.06?eje:'',pos};
   } finally{cerrar(); if(url) URL.revokeObjectURL(url)}
 }
 // Portada del médico: vive junto a su foto de perfil (misma carpeta y permisos). La marca «portada=…» en la dirección de la
@@ -4952,6 +4954,10 @@ const ESTADO_TXT={paciente_propio:'Tu paciente · 0%',cobrable:'Atendida',no_asi
 function horasDesde(ini,fin,dur){const out=[];let m=minutos(ini);const f=minutos(fin);while(m+dur<=f){out.push(pad(Math.floor(m/60))+':'+pad(m%60));m+=dur}return out}
 function slugDoc(n){return (String(n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^(dra?|psic|lic|mtr[oa])\.?\s+/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'medico')+'-'+Math.random().toString(36).slice(2,6)}
 
+// Mover la portada elegida antes de guardarla: se vuelve a recortar del archivo original.
+let mueveT=0, mueveN=0;
+document.addEventListener('input',e=>{if(e.target.id!=='d-portada-pos') return; const pos=Number(e.target.value)/100; clearTimeout(mueveT); mueveT=setTimeout(async()=>{const C=S.portada; if(!C||!C.file) return; const n=++mueveN;
+  try{const r=await prepararFoto(C.file,{forma:'portada',pos}); if(n!==mueveN||S.portada!==C) return; S.portada={...r,file:C.file}; const im=$('#portadaPrev img'); if(im) im.src=r.preview}catch(er){}},60)});
 // Portada y foto de perfil juntas, como las ve el paciente.
 function perfilFotosHTML(d,nuevo,et){const F=S.foto||{}, C=S.portada||{}, foto=F.preview||(!F.quitar&&d.fotoUrl)||'', port=C.preview||(!C.quitar&&!F.quitar&&portadaDe(d.fotoUrl))||'';
   return `<div class="card elev stack ped"${et}><h3>Portada y foto de perfil${nuevo?' <span class="muted small">(opcional)</span>':''}</h3>
@@ -4959,8 +4965,9 @@ function perfilFotosHTML(d,nuevo,et){const F=S.foto||{}, C=S.portada||{}, foto=F
       <div class="avatar xl" id="fotoPrev">${esc(iniciales(d.nombre||'Dr'))}${foto?`<img src="${esc(foto)}" alt="Tu foto de perfil">`:''}</div></div>
     <div class="ped-bot"><label class="btn btn-soft btn-sm" for="d-foto">${I.user} <span id="fotoTxt">${foto?'Cambiar foto':'Subir foto'}</span></label><input type="file" id="d-foto" accept="image/*,.heic,.heif" class="sr-only">
       <label class="btn btn-soft btn-sm" for="d-portada">${SVG_CAM} <span id="portadaTxt">${port?'Cambiar portada':'Subir portada'}</span></label><input type="file" id="d-portada" accept="image/*,.heic,.heif" class="sr-only"></div>
+    <div class="ped-mueve" id="portadaMueve" ${C.eje?'':'hidden'}><label class="small" for="d-portada-pos">Acomoda tu portada: <span id="portadaEje">${C.eje==='x'?'izquierda o derecha':'más arriba o más abajo'}</span></label><input type="range" id="d-portada-pos" min="0" max="100" value="${Math.round((C.pos??.5)*100)}"></div>
     <div class="row wrap" style="gap:14px"><button type="button" class="link small" data-act="fotoQuitar" style="color:var(--danger)" ${foto?'':'hidden'}>Quitar foto</button><button type="button" class="link small" data-act="portadaQuitar" style="color:var(--danger)" ${port?'':'hidden'}>Quitar portada</button></div>
-    <ul class="small muted ped-tips"><li><b>Foto de perfil:</b> tuya, de frente y con luz natural. El logo no va aquí; los pacientes quieren ver a quién van a consultar.</li><li><b>Portada:</b> horizontal. Tu consultorio, tú atendiendo o un diseño con tu marca. La parte de abajo a la izquierda queda detrás de tu foto.</li><li>Sin pacientes que se puedan reconocer, sin antes y después y sin precios.</li></ul>
+    <ul class="small muted ped-tips"><li><b>Foto de perfil:</b> tuya, de frente y con luz natural. El logo no va aquí; los pacientes quieren ver a quién van a consultar.</li><li><b>Portada:</b> es una sola foto y se ve mejor horizontal; tus demás fotos van en «Fotos». Tu consultorio, tú atendiendo o un diseño con tu marca. La parte de abajo a la izquierda queda detrás de tu foto.</li><li>Sin pacientes que se puedan reconocer, sin antes y después y sin precios.</li></ul>
     <p class="small"><b>Se publican al tocar «${nuevo?'Crear mi perfil de médico':'Guardar cambios'}».</b></p></div>`}
 function docFormHTML(d,nuevo){
   d=d||{}; const dias=d.dias||[1,2,3,4,5]; const horas=d.horas||[]; const serv=(d.servicios&&d.servicios.length&&servPrincipal(d))||{};
@@ -6436,8 +6443,9 @@ function rutaStripHTML(d,sede,titulo){const r=rutaDe(d.id,sede); if(!r.length) r
     <div class="ruta-strip">${r.map((m,i)=>`<button class="ruta-it" data-act="verRuta" data-v="${esc(d.id)}|${esc(sede)}|${i}" aria-label="Paso ${i+1} de ${r.length}: ${esc(m.texto||'')}"><span class="ruta-img"><img src="${esc(fotoUrl(m.foto,true))}" alt="" loading="lazy" decoding="async"><span class="ruta-n">${i+1}</span></span><span class="small">${esc(m.texto||'')}</span></button>`).join('')}</div></div>`}
 function accesoHTML(d){const s=new Set(mediosPub(d.id).filter(m=>m.tipo!=='video').flatMap(m=>m.muestra||[])); if(!s.size) return '';
   return `<div class="stack" style="gap:6px"><div class="row wrap" style="gap:6px">${Object.entries(ACCESO).filter(([k])=>s.has(k)).map(([,t])=>`<span class="tag ok">${SVG_OK.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${esc(t)}</span>`).join('')}</div><p class="small muted">Se ve en las fotos del consultorio, revisadas por Saly.</p></div>`}
-function fotosHTML(d){const l=fotosPub(d.id); if(!l.length) return '';
-  return `<section class="stack" style="gap:10px" id="pfFotos"><h3>Fotos</h3><div class="lugar-grid">${l.map((m,i)=>{const f=fotoInfo(m);return `<figure><button class="lugar-img" data-act="verFoto" data-v="${esc(d.id)}|${i}" aria-label="Ver foto: ${esc(fotoAlt(f))}"><img src="${esc(fotoUrl(m.foto,true))}" alt="" loading="lazy" decoding="async"></button><figcaption class="small"><b>${esc(fotoTit(f))}</b>${f.pie&&f.cat!=='otr'?`<span class="muted">${esc(f.pie)}</span>`:''}</figcaption></figure>`}).join('')}</div></section>`}
+const FOTOS_VISTA=4;   // en el perfil se ven cuatro; las demás se abren en el visor
+function fotosHTML(d){const l=fotosPub(d.id), n=l.length; if(!n) return '';
+  return `<section class="stack" style="gap:10px" id="pfFotos"><h3>Fotos</h3><div class="lugar-grid">${l.slice(0,FOTOS_VISTA).map((m,i)=>{const f=fotoInfo(m), u=fotoUrl(m.foto,true);return `<figure><button class="lugar-img" data-act="verFoto" data-v="${esc(d.id)}|${i}" aria-label="Ver foto: ${esc(fotoAlt(f))}"><img src="${esc(u)}" ${claseAlta(u)} alt="" loading="lazy" decoding="async" onload="fotoAlta(this)"></button><figcaption class="small"><b>${esc(fotoTit(f))}</b>${f.pie&&f.cat!=='otr'?`<span class="muted">${esc(f.pie)}</span>`:''}</figcaption></figure>`}).join('')}</div>${n>FOTOS_VISTA?`<button class="btn btn-soft btn-block" data-act="verFoto" data-v="${esc(d.id)}|0">Ver las ${n} fotos</button>`:''}</section>`}
 function llegarBtnHTML(docId,sede){const n=rutaDe(docId,sede).length; if(!n) return '';
   return `<button class="btn btn-soft llegar-btn" data-act="verRuta" data-v="${esc(docId)}|${esc(sede||'p')}|0">${I.pin} <span class="grow">Cómo llegar · ${n===1?'1 foto':n+' pasos con fotos'}</span>${I.chev||''}</button>`}
 function abrirGaleria(g){if(S.sheet){g.prev=S.sheet; g.prevY=($('#sheetBody')||{}).scrollTop||0; S.sheet=g; renderSheet()} else openSheet(g)}
@@ -6506,7 +6514,7 @@ function sheetMedios(s){const d=S.miDoc, l=mediosTodos(d.id), fotos=misFotos(), 
     ${s.aviso?`<p class="save" role="status">${SVG_OK.replace('<svg','<svg width="16" height="16"')} ${esc(s.aviso)}</p>`:''}
     <details class="note" style="background:var(--sol-soft);display:block"><summary style="font-weight:460;cursor:pointer">Qué no se publica</summary><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>Pacientes que se puedan reconocer, ni sus nombres o expedientes.</li><li>Heridas abiertas o sangre en primer plano.</li><li>Fotos de antes y después.</li><li>Promesas de resultados o curas.</li><li>Precios o promociones dentro de la imagen.</li></ul><p class="small" style="margin-top:6px">La publicidad de servicios de salud está regulada por COFEPRIS, y la privacidad de tus pacientes va primero.</p></details>
     <section class="stack" style="gap:12px" aria-labelledby="mfT"><div class="section-head"><h3 id="mfT">Tus fotos</h3><span class="small muted">${fotos.length} de ${FOTOS_MAX}</span></div>
-      ${fotos.length?`<ul class="mf-grid">${fotos.map(m=>{const f=fotoInfo(m), [et,ec]=mediosEstado(m); return `<li><span class="mf-img"><img src="${esc(fotoUrl(m.foto,true))}" alt="${esc(fotoAlt(f))}"></span><b>${esc(fotoTit(f))}</b>${f.pie&&f.cat!=='otr'?`<span class="small muted">${esc(f.pie)}</span>`:''}<span class="med-est ${ec}">${esc(et)}</span>
+      ${fotos.length?`<ul class="mf-grid">${fotos.map(m=>{const f=fotoInfo(m), [et,ec]=mediosEstado(m); return `<li><span class="mf-img"><img src="${esc(fotoUrl(m.foto,true))}" ${claseAlta(fotoUrl(m.foto,true))} alt="${esc(fotoAlt(f))}" onload="fotoAlta(this)"></span><b>${esc(fotoTit(f))}</b>${f.pie&&f.cat!=='otr'?`<span class="small muted">${esc(f.pie)}</span>`:''}<span class="med-est ${ec}">${esc(et)}</span>
         <span class="mf-acts"><button class="link small" data-act="medioTomar" data-v="${m.tipo}|${m.orden}" aria-label="Cambiar foto: ${esc(fotoAlt(f))}">Cambiar</button><button class="link small" data-act="medioBorrar" data-v="${esc(m.id)}" aria-label="Quitar foto: ${esc(fotoAlt(f))}" style="color:var(--danger)">Quitar</button></span></li>`}).join('')}</ul>`:''}
       ${hay?`<p style="font-weight:460">${fotos.length?'Agregar otra foto':'¿Qué quieres mostrar?'}</p><div class="mf-cats">${Object.entries(FOTO_CATS).map(([k,[t,x]])=>`<button data-act="medioNueva" data-v="${k}"><span class="grow"><b>${t}</b><span class="small muted">${x}</span></span><span class="mf-mas" aria-hidden="true">${SVG_CAM}</span></button>`).join('')}</div>`:`<p class="small muted">Ya tienes el máximo de ${FOTOS_MAX}. Cambia o quita una para subir otra.</p>`}</section>
     ${viejas.length?`<section class="stack" style="gap:8px"><h3>Fotos de cómo llegar</h3><p class="small muted">Las subiste antes. Se siguen viendo en tu perfil hasta que las quites.</p><ul class="mf-grid">${viejas.map(m=>`<li><span class="mf-img"><img src="${esc(fotoUrl(m.foto,true))}" alt=""></span><b>${esc(m.texto||RUTA_PASOS[m.orden-1])}</b><span class="med-est ${mediosEstado(m)[1]}">${esc(mediosEstado(m)[0])}</span><span class="mf-acts"><button class="link small" data-act="medioBorrar" data-v="${esc(m.id)}" style="color:var(--danger)">Quitar</button></span></li>`).join('')}</ul></section>`:''}
@@ -6670,16 +6678,20 @@ function llevaHTML(d,s){const video=s.modo==='Videoconsulta', k='saly-lleva-'+(s
     ...(!video&&d.seguros.length?[['seg','Tu póliza, si vas a usar tu seguro']]:[])];
   return `<section class="lleva" aria-labelledby="llevaT"><h3 id="llevaT">${video?'Ten a la mano':'Lleva contigo'}</h3><div>${L.map(([id,t])=>`<label><input type="checkbox" data-lleva="${esc(k)}" value="${id}" ${hechas.includes(id)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div></section>`}
 /* ---------- Perfil del médico: portada atrás y foto de perfil encima ----------
-   La portada usa, en este orden: su video (al tocar), sus fotos aprobadas del consultorio o el color de su especialidad con una frase suya. */
-function portadaMedHTML(d,s,c){const v=mediosPub(d.id).find(m=>m.tipo==='video'), lug=fotosPub(d.id).filter(m=>fotoInfo(m).cat!=='cir');   // las de cirugía no reciben al paciente: están en «Fotos»
-  if(d.portadaUrl) lug.unshift({propia:d.portadaUrl});
-  const n=lug.length, i=Math.min(s.hist||0,Math.max(0,n-1)), play=!!v&&s.video===v.video, fav=((S.perfil||{}).favoritos||[]).includes(d.id), L=n?lug[i]:null;
-  const frase=n?'':fraseDoc(d);
+   La portada es UNA imagen: la que eligió el médico; si no tiene, una foto aprobada (primero del consultorio); si no, el color de su especialidad
+   con una frase suya. Las demás no se repiten aquí: el botón «Ver fotos» las abre completas, sin recortar. El video se ve al tocar. */
+const ALTAS=new Set();   // fotos verticales: se muestran desde arriba para que no se corte la cara
+function fotoAlta(im){const k=im.getAttribute('src'); if(im.naturalHeight>im.naturalWidth){ALTAS.add(k); im.classList.add('alta')}}
+const claseAlta=u=>ALTAS.has(u)?'class="alta"':'';
+function portadaMedHTML(d,s,c){const v=mediosPub(d.id).find(m=>m.tipo==='video'), F=fotosPub(d.id), n=F.length;
+  const cat=c=>F.find(m=>fotoInfo(m).cat===c), L=d.portadaUrl?{propia:d.portadaUrl}:cat('con')||F.find(m=>fotoInfo(m).cat!=='cir')||null, u=L?L.propia||fotoUrl(L.foto):'';   // las de cirugía no reciben al paciente
+  const play=!!v&&s.video===v.video, fav=((S.perfil||{}).favoritos||[]).includes(d.id);
+  const frase=L?'':fraseDoc(d);
   const media=play?`<iframe src="https://www.youtube-nocookie.com/embed/${esc(v.video)}?autoplay=1&rel=0&playsinline=1" title="Presentación de ${esc(d.nombre)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-    :L?`<img src="${esc(L.propia||fotoUrl(L.foto))}" alt="${L.propia?'Portada de '+esc(d.nombre):esc(fotoAlt(fotoInfo(L)))}" onerror="this.remove()">`:'<span class="pt-bur" aria-hidden="true"></span><span class="pt-bur b2" aria-hidden="true"></span>';
-  return `<section class="pf-id pt ${n?'con-foto':'sin-foto'} ${play?'viendo':''}" aria-labelledby="pfN" style="--esp:${espColor(d.esp)}">
+    :L?`<img src="${esc(u)}" ${claseAlta(u)} alt="${L.propia?'Portada de '+esc(d.nombre):esc(fotoAlt(fotoInfo(L)))}" onload="fotoAlta(this)" onerror="this.remove()">`:'<span class="pt-bur" aria-hidden="true"></span><span class="pt-bur b2" aria-hidden="true"></span>';
+  return `<section class="pf-id pt ${L?'con-foto':'sin-foto'} ${play?'viendo':''}" aria-labelledby="pfN" style="--esp:${espColor(d.esp)}">
     <div class="pt-cover"><div class="pt-media ${play?'video-box':''}">${media}</div>
-      ${n>1&&!play?`<div class="hist-barras" aria-hidden="true">${lug.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><button class="hist-zona izq" data-act="histMover" data-v="-1" aria-label="Foto anterior" ${i===0?'disabled':''}></button><button class="hist-zona der" data-act="histMover" data-v="1" aria-label="Foto siguiente, ${i+1} de ${n}"></button>`:''}
+      ${n&&!play?`<button class="pt-fotos" data-act="verFoto" data-v="${esc(d.id)}|0">${SVG_CAM}<span>${n===1?'Ver foto':`Ver ${n} fotos`}</span></button>`:''}
       ${frase&&!play?`<p class="pt-dice">${esc(frase)}</p>`:''}</div>
     <button class="fav-btn" data-act="fav" data-v="${d.id}" aria-pressed="${fav}" aria-label="${fav?'Quitar de':'Guardar en'} favoritos">${heart(fav)}</button>
     <div class="pt-fila">${avatar(d,'pt-av')}${v&&!play?`<button class="hist-play video-poster" data-act="verVideo" data-v="${esc(v.video)}" aria-label="Ver la presentación de ${esc(d.nombre)}">${SVG_PLAY}<span>Ver presentación</span></button>`:''}</div>
@@ -7067,7 +7079,6 @@ document.addEventListener('click',async e=>{
     case 'avisarle': avisarleA(JSON.parse(v)); break;
     case 'pregIdea': pregGuarda(t.closest('.preg').dataset.k,l=>[...l,v],true); break;
     case 'pregQuita': pregGuarda(t.closest('.preg').dataset.k,l=>l.filter((_,i)=>i!==Number(v)),true); break;
-    case 'histMover': if(S.sheet){const y=($('#sheetBody')||{}).scrollTop||0, n=document.querySelectorAll('.hist-barras i').length||1; S.sheet.video=null; S.sheet.hist=((S.sheet.hist||0)+Number(v)+n)%n; renderSheet(); const bd=$('#sheetBody'); if(bd) bd.scrollTop=y; const z=document.querySelector(Number(v)<0?'.hist-zona.izq:not([disabled])':'.hist-zona.der'); z&&z.focus({preventScroll:true})} break;
     case 'verVideo': if(S.sheet){S.sheet.video=v; renderSheet(); requestAnimationFrame(()=>{const f=document.querySelector('.video-box iframe'); if(f) f.focus()})} break;
     case 'verRuta': {const [d0,s0,i0]=v.split('|'); abrirRuta(d0,s0,Number(i0)||0); break}
     case 'verFoto': {const [d0,i0]=v.split('|'), l=fotosPub(d0); if(l.length) abrirGaleria({type:'galeria',titulo:'Fotos',items:l.map(m=>{const f=fotoInfo(m);return {foto:m.foto,txt:fotoTit(f)+(f.pie&&f.cat!=='otr'?' · '+f.pie:''),creado:m.creado,sinVer:m.auto&&!m.visto}}),i:Number(i0)||0}); break}
@@ -7348,7 +7359,7 @@ document.addEventListener('click',async e=>{
     case 'terminosMed': e.preventDefault(); openSheet({type:'terminosMed'}); break;
     case 'lnkEjemplo': toast('Es un perfil de ejemplo: este enlace no lleva a una cuenta real.'); break;
     case 'fotoQuitar': S.foto={quitar:true}; $('#fotoPrev img')?.remove(); t.hidden=true; $('#fotoTxt').textContent='Subir foto'; $('#dForm')?.classList.add('sucio'); if(!S.portada?.preview&&$('#portadaPrev img')) toast('La portada se muestra junto con tu foto: si guardas sin foto, también se quita.'); break;
-    case 'portadaQuitar': S.portada={quitar:true}; $('#portadaPrev').innerHTML='<span class="ped-vacia">Aquí va tu portada</span>'; t.hidden=true; $('#portadaTxt').textContent='Subir portada'; $('#dForm')?.classList.add('sucio'); break;
+    case 'portadaQuitar': S.portada={quitar:true}; $('#portadaMueve').hidden=true; $('#portadaPrev').innerHTML='<span class="ped-vacia">Aquí va tu portada</span>'; t.hidden=true; $('#portadaTxt').textContent='Subir portada'; $('#dForm')?.classList.add('sucio'); break;
     case 'salcat': S.sal.cat=v; salRender(`#salTemas [data-v="${CSS.escape(v)}"]`); break;
     case 'ebook': openSheet({type:'ebook',id:v}); break;
     case 'articulo': openSheet({type:'articulo',id:v}); break;
@@ -7397,7 +7408,7 @@ document.addEventListener('change',e=>{
       const lb=document.querySelector('label[for="v-foto"]'); if(lb) lb.innerHTML=`${I.user} Cambiar foto`}).catch(er=>toast(er.message)); e.target.value=''}
   if(e.target.dataset&&e.target.dataset.lleva){const k=e.target.dataset.lleva; try{localStorage.setItem(k,JSON.stringify([...document.querySelectorAll('[data-lleva]:checked')].map(x=>x.value)))}catch(_){} return}
   if(id==='d-foto'||id==='d-portada'){const f=e.target.files&&e.target.files[0]; if(!f) return; const esP=id==='d-portada';
-    prepararFoto(f,{forma:esP?'portada':'retrato'}).then(r=>{S[esP?'portada':'foto']=r; const pv=$(esP?'#portadaPrev':'#fotoPrev');
+    prepararFoto(f,{forma:esP?'portada':'retrato'}).then(r=>{S[esP?'portada':'foto']=esP?{...r,file:f}:r; if(esP&&$('#portadaMueve')){$('#portadaMueve').hidden=!r.eje; $('#portadaEje').textContent=r.eje==='x'?'izquierda o derecha':'más arriba o más abajo'; $('#d-portada-pos').value=Math.round(r.pos*100)} const pv=$(esP?'#portadaPrev':'#fotoPrev');
       if(pv){pv.querySelector('img,.ped-vacia')?.remove(); const im=document.createElement('img'); im.src=r.preview; im.alt=esP?'Tu foto de portada':'Tu foto de perfil'; pv.appendChild(im)}
       const q=document.querySelector(`[data-act="${esP?'portadaQuitar':'fotoQuitar'}"]`); if(q) q.hidden=false; const x=$(esP?'#portadaTxt':'#fotoTxt'); if(x) x.textContent=esP?'Cambiar portada':'Cambiar foto';
       const sinFoto=esP&&!$('#fotoPrev img'); toast(sinFoto?'Portada lista. Sube también tu foto de perfil: las dos se publican juntas.':(esP?'Portada lista.':'Foto lista.')+' Falta guardar tu perfil.')}).catch(er=>toast(er.message)); e.target.value=''}
