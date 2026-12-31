@@ -4,7 +4,7 @@ import {PRE, archivos, como} from './base.mjs';
 const R = new URL('../../', import.meta.url).pathname, A = 'actualizacion-32-avisos-a-doctores.sql'; const fallos = []; let n = 0; const ok = (c, m) => { n++; if (!c) { fallos.push(m); console.log('  ✗', m); } };
 const db = new PGlite({extensions: {btree_gist, pgcrypto}}); await db.exec('create schema if not exists extensions; create extension btree_gist; create extension pgcrypto schema extensions;'); await db.exec(PRE);
 const corre = async f => { try { await db.exec(fs.readFileSync(R + f, 'utf8').replace(/create extension[^;]*;/gi, '')); } catch (e) { console.log('ERROR', f, e.message); process.exit(1); } };
-for (const f of archivos().filter(f => f !== A && !(process.env.SIN30 && /-30-/.test(f)))) await corre(f); await corre(A); await corre(A);
+for (const f of archivos().filter(f => !(parseInt(f.split('-')[1]) >= 32) && !(process.env.SIN30 && /-30-/.test(f)))) await corre(f); await corre(A); await corre(A);
 const q = async (s, p) => (await db.query(s, p)).rows, uno = async (s, p) => (await q(s, p))[0]; const rpc = (u, s, p) => como(db, u, async () => { try { return {data: (await uno(s, p))?.r}; } catch (e) { return {error: e.message}; } });
 const M = '00000000-0000-0000-0000-0000000000b1', N = '00000000-0000-0000-0000-0000000000b2', S = '00000000-0000-0000-0000-0000000000b3', AD = '00000000-0000-0000-0000-0000000000c1', P = '00000000-0000-0000-0000-0000000000a1';
 for (const [k, id] of Object.entries({m: M, n: N, s: S, ad: AD, p: P})) await q(`insert into auth.users(id, email) values ($1, $2)`, [id, k + '@prueba.test']);
