@@ -41,7 +41,7 @@ Publicada en `main`. Diseño elegido en el lienzo «Saly · direcciones de dise�
 - Pasa en el teléfono: lo que se escribe no se guarda ni se manda. Solo se cuenta, sin nombre, la especialidad buscada.
 
 **Lo conoces antes de ir** (`sheetHistoria`)
-- «Conócelos» abre historias a pantalla completa: foto o video aprobado (YouTube solo al tocar), una frase suya y sus tres horas más próximas. Se pasan con el dedo, las flechas o el teclado.
+- «Conócelos» abre historias a pantalla completa: foto o video aprobado (YouTube solo al tocar), una frase suya y sus tres horas más próximas. Se pasan con el dedo, las flechas o el teclado. En la fila de Inicio, la hora va abajo de la foto para no tapar la cara (31 dic).
 
 **Te cuida el tiempo** (`diaHTML`)
 - La siguiente cita dice a qué hora salir, la ruta, «Avisarle a alguien» (menú de compartir, sin el motivo) y «Para preguntarle», notas que se quedan en el teléfono. Si el doctor avisa que va tarde, cambia la hora de salir. Lo demás está en «Detalles de la cita».
@@ -71,6 +71,8 @@ Publicada en `main`. Diseño elegido en el lienzo «Saly · direcciones de dise�
 
 **Nombres y horas** (`nomDoc`, `nomCorto`, `horaSuave`): «Dr Jorge» se ve «Dr. Jorge» y las iniciales no toman el título. Antes de las 6 se escribe «3:00 am» y el perfil las agrupa en «Madrugada», para que nadie llegue a las 3 de la tarde.
 
+**Mensajes a los doctores** (`mensajeDoc`, `saludoEq`, `leFaltaFotos`; pedido de Arumi, 31 dic: «no son tan personales»): saludan por su nombre, dicen quién escribe («Soy Arumi, de Saly») y lo que le falta a ese doctor; a quien ya cumplió se le agradece. Nada de «soy del equipo de Saly» ni listas numeradas. Vale para avisos, WhatsApp, correo, identidad y bienvenida. La tarjeta en su agenda empieza con «Hola, Dr. Marcos» y termina con la firma. Prueba: t67.
+
 **Bienestar:** cada lectura «dice» algo (Mmm, Zzz, Uf). Al final se lee quién la escribió y que todavía no la revisa un médico.
 
 ## Qué no cambió
@@ -80,4 +82,4 @@ Reglas de precio, comisión, IVA, membresías, anticipos, laboratorios (director
 Plan mensual de cada médico, venta de e-books, reserva en laboratorios, que «Sal a las» se calcule solo con los minutos reales (necesita un servicio de rutas de pago).
 
 ## Pruebas
-`tests/todas.sh` corre t16–t66. Última corrida completa: 390 claro (31 dic). `diseno-qa` revisa contraste, desbordes y áreas de toque en 320, 360, 390, 768 y 1280, claro y oscuro, incluidas la plática, las historias, la confirmación, Citas, el alta y la agenda del doctor. Nuevas: t51 (nada inventado), t52 (plática), t53 (historias), t54 (día de la consulta), t55 (agenda del doctor). `tests/comun.mjs` abre la app para las pruebas nuevas.
+`tests/todas.sh` corre t16–t67. Última corrida completa: 390 claro (31 dic). `diseno-qa` revisa contraste, desbordes y áreas de toque en 320, 360, 390, 768 y 1280, claro y oscuro, incluidas la plática, las historias, la confirmación, Citas, el alta y la agenda del doctor. Nuevas: t51 (nada inventado), t52 (plática), t53 (historias), t54 (día de la consulta), t55 (agenda del doctor). `tests/comun.mjs` abre la app para las pruebas nuevas.
