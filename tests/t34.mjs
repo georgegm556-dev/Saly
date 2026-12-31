@@ -119,14 +119,14 @@ await p.click('#cuentaBtn');await esc(200);await p.click('[data-act=authModo][da
 await p.fill('#o-nombre','María González');await p.check('#o-aviso');await p.click('#onbForm button[type=submit]');await esc(500);
 await p.fill('#q','Ana López');await esc(300);await p.click('.dc:has-text("Ana López") .dc-abrir');await esc(800);
 out.perfil=await T(()=>({poster:!!document.querySelector('.video-poster'),iframe:!!document.querySelector('.video-box iframe'),resumen:[...document.querySelectorAll('.con-lista li')].map(x=>x.textContent),
-  ruta:[...document.querySelectorAll('.ruta-it')].map(x=>x.innerText.replace(/\s+/g,' ')),acceso:[...document.querySelectorAll('.pf-c .tag.ok')].map(x=>x.textContent.trim()),fotos:[...document.querySelectorAll('.lugar-grid figure')].map(x=>x.innerText.replace(/\s+/g,' ')),hist:document.querySelectorAll('.pt-cover [data-act=histMover]').length,portada:document.querySelector('.pt-media img')?.alt}));
+  ruta:[...document.querySelectorAll('.ruta-it')].map(x=>x.innerText.replace(/\s+/g,' ')),acceso:[...document.querySelectorAll('.pf-c .tag.ok')].map(x=>x.textContent.trim()),fotos:[...document.querySelectorAll('.lugar-grid figure')].map(x=>x.innerText.replace(/\s+/g,' ')),ver:document.querySelector('.pt-fotos')?.innerText.trim(),enPortada:document.querySelectorAll('.pt-media img').length,portada:document.querySelector('.pt-media img')?.alt}));
 ok(out.perfil.poster&&!out.perfil.iframe,'el video se carga sin que el paciente lo toque');
 ok(out.perfil.resumen.length===3,'no se ve el resumen del video');
 ok(out.perfil.ruta.length===2&&/puerta principal/.test(out.perfil.ruta[0]),'no se ve «Así llegas» con 2 pasos');
 ok(out.perfil.acceso.includes('Acceso sin escalones')&&out.perfil.acceso.includes('Elevador'),'no se ve la accesibilidad confirmada con foto');
 ok(out.perfil.fotos.length===3&&out.perfil.fotos.some(x=>/Cirugía o procedimiento Artroscopia de rodilla/.test(x))&&!out.perfil.fotos.some(x=>/#|biblioteca/.test(x)),'las fotos del perfil no son las 3 aprobadas');
 ok(out.perfil.portada==='Consultorio: Sala de espera','la portada no describe la foto');
-ok(!await T(()=>{for(let i=0;i<9;i++){S.sheet.hist=i;renderSheet();if(/Cirugía/.test(document.querySelector('.pt-media img')?.alt||''))return true}S.sheet.hist=0;renderSheet();return false}),'una foto de cirugía sale de portada');
+ok(out.perfil.enPortada===1&&out.perfil.ver==='Ver 3 fotos','la portada no es una sola foto con su botón: '+JSON.stringify(out.perfil));
 await p.locator('#pfFotos').scrollIntoViewIfNeeded();await foto('5b-perfil-fotos');await p.click('#pfFotos .lugar-img >> nth=1');await esc(300);out.visor=await T(()=>document.querySelector('.gal-txt')?.textContent);ok(out.visor==='Cirugía o procedimiento · Artroscopia de rodilla','el visor no dice qué muestra la foto');await p.click('.sheet-head [data-act=galVolver]');await esc(300);
 await foto('5-perfil-video');
 await p.click('.video-poster');await esc(300);
