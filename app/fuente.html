@@ -5938,7 +5938,9 @@ function cerrarAvisoSaly(id){const antes=S.avisosSaly||[], a=antes.find(x=>x.id=
   AG.rpc('aviso_saly_visto',{p_id:id,p_cerrar:true}).catch(()=>{S.avisosSaly=[a,...(S.avisosSaly||[])]; toast('Sin conexión: el aviso seguirá aquí.'); if(S.tab==='agenda') render(true)})}
 /* Mensajes del equipo a UN doctor: con su nombre, quién le escribe y lo que le falta a él. Se abren escritos en WhatsApp o en el correo; los envía una persona. */
 const firmaEq=()=>{const f=lsGet('saly_firma'); return String(f!==null&&f!==undefined?f:(S.perfil||{}).nombre||'').trim().split(f?'\n':' ')[0]};
-const tratoDoc=n=>{const x=nomDoc(n); return /^Dra?\./.test(x)?x.split(' ').slice(0,2).join(' '):x.replace(TITULO,'').split(' ')[0]};
+// «Dr. Marcos García Nava» → «Dr. Marcos»; con dos nombres y dos apellidos, los dos nombres: «Dr. Juan Manuel», «Ana Laura».
+const tratoDoc=n=>{const x=nomDoc(n), t=(/^Dra?\. /.exec(x)||[''])[0], w=x.replace(TITULO,'').split(' '), largo=w.filter(k=>!/^(de|del|la|las|los|y)$/i.test(k)).length;
+  return t+w.slice(0,largo>=4&&!/^(de|del|la|las|los|y)$/i.test(w[1])?2:1).join(' ')};
 const saludoEq=n=>`Hola, ${tratoDoc(n)}, ¿cómo estás? ${firmaEq()?`Soy ${firmaEq()}, de Saly.`:'Te escribimos de Saly.'}`;
 const enFrase=t=>{t=String(t||'').trim().replace(/[.]+$/,''); return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t)&&!/^Saly\b/.test(t)?t[0].toLowerCase()+t.slice(1):t};
 const FIRMA_FIN=/\n\n[^\n]{1,24}, de Saly$/, firmaTxt=()=>firmaEq()?`\n\n${firmaEq()}, de Saly`:'';
