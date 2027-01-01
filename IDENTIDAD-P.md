@@ -71,7 +71,7 @@ Publicada en `main`. Diseño elegido en el lienzo «Saly · direcciones de dise�
 
 **Nombres y horas** (`nomDoc`, `nomCorto`, `horaSuave`): «Dr Jorge» se ve «Dr. Jorge» y las iniciales no toman el título. Antes de las 6 se escribe «3:00 am» y el perfil las agrupa en «Madrugada», para que nadie llegue a las 3 de la tarde.
 
-**Mensajes a los doctores** (`mensajeDoc`, `saludoEq`, `leFaltaFotos`; pedido de Arumi, 31 dic: «no son tan personales»): saludan por su nombre, dicen quién escribe («Soy Arumi, de Saly») y lo que le falta a ese doctor; a quien ya cumplió se le agradece. Nada de «soy del equipo de Saly» ni listas numeradas. Vale para avisos, WhatsApp, correo, identidad y bienvenida. La tarjeta en su agenda empieza con «Hola, Dr. Marcos» y termina con la firma. Prueba: t67.
+**Mensajes a los doctores** (`mensajeDoc`, `saludoEq`, `leFaltaFotos`; pedido de Arumi, 31 dic: «no son tan personales»): saludan por su nombre y dicen lo que le falta a ese doctor; a quien ya cumplió se le agradece. **Firma solo Saly, nunca una persona, y llevan emojis, máximo cuatro por mensaje (1 ene 2027, a petición de Arumi).** Nada de «soy del equipo de Saly» ni listas numeradas. Vale para avisos, WhatsApp, correo, identidad y bienvenida. La tarjeta en su agenda empieza con «Hola, Dr. Marcos 👋» y termina con «Saly 💙». Prueba: t67.
 
 **Bienestar:** cada lectura «dice» algo (Mmm, Zzz, Uf). Al final se lee quién la escribió y que todavía no la revisa un médico.
 
